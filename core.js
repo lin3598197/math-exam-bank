@@ -136,7 +136,8 @@ function card(q,{mode='show',a=null,onA,head=true,grp=true,src=true,reveal=false
    const press=n=>{const B=had();a=one?[n]:B.has(n)?[...B].filter(x=>x!==n):[...B,n].sort();onA(a);mark()};
    const E=(q.options||[]).map((t,i)=>h('button',{type:'button',cls:'opt',role:one?'radio':'checkbox',on:{click:()=>press(i+1)}},h('span',{cls:'oc'},i+1),h('span',null,tex(t,true))));
    mark();list.append(...E);
-   if(one)list.addEventListener('keydown',e=>{const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key],i=E.indexOf(e.target);if(!d||i<0||e.ctrlKey||e.metaKey||e.altKey)return;e.preventDefault();e.stopPropagation();const n=(i+d+E.length)%E.length;press(n+1);E[n].focus()});
+   // 用 Tab 移到選項時，方向鍵才換選項；用滑鼠或數字鍵選完之後，方向鍵是上下題或捲動，不會動到答案
+   if(one)list.addEventListener('keydown',e=>{const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key],i=E.indexOf(e.target);if(!d||i<0||!byTab||ST.keys?.[e.key]||e.ctrlKey||e.metaKey||e.altKey)return;e.preventDefault();e.stopPropagation();const n=(i+d+E.length)%E.length;press(n+1);E[n].focus()});
    box.key=k=>{const n=+k;if(!(n>=1&&n<=E.length))return false;press(n);E[n-1].focus({preventScroll:true});return true}}
   else{const B=had();list.append(...(q.options||[]).map((t,i)=>{const n=i+1,on=B.has(n)&&(mode==='mark'||mode==='rev'),r=(mode!=='read'||reveal)&&A.has(n),miss=r&&!on&&(mode==='mark'||mode==='rev'),w=on&&!r;
    return h('div',{cls:'opt'+(r?' r':w?' w':''),role:'listitem'},h('span',{cls:'oc'+(miss?' miss':r?' ok':w?' no':''),role:'img','aria-label':n+(tag?'':miss?'，正解，你沒選':r?(on?'，你選對了':'，正解'):w?'，你選錯了':'')},n),h('span',null,tex(t)),(r||w)&&tag&&h('em',null,r?(miss?'正解，你沒選':on?'你選對了':'正解'):'你選的'))}))}
@@ -168,13 +169,14 @@ function card(q,{mode='show',a=null,onA,head=true,grp=true,src=true,reveal=false
  return box}
 function solution(q){return h('div',null,figure(q.solFig),h('ol',null,q.solution.split('\n').filter(x=>x.trim()).map(x=>h('li',null,tex(x)))),typeof tagRow==='function'&&tagRow(q))}
 let toastT;const hush=()=>{if($('toast').dataset.k){clearTimeout(toastT);$('toast').replaceChildren()}}; // 開始新的作答時，收掉「回到練習」這類已經過時的通知
-// 通知放在底部選單、按鈕列的上方，不蓋住按鈕
-const overDock=()=>{const y=Math.min(...[...document.querySelectorAll('#nav,.dock')].map(e=>e.getBoundingClientRect()).filter(r=>r.width>innerWidth/2&&r.top>innerHeight/2&&r.top<innerHeight).map(r=>r.top),innerHeight-12);$('toast').style.bottom=innerHeight-y+12+'px'};
+// 通知放在畫面底部。底部有選單或按鈕列時放在它上面；按鈕列沒有貼底、下面還放得下，就放在下面，才不會蓋住選項
+const overDock=()=>{let y=innerHeight-12;for(const r of[...document.querySelectorAll('#nav,.dock,.askc')].map(e=>e.getBoundingClientRect()).filter(r=>r.width>Math.min(innerWidth/2,400)&&r.top>innerHeight/2&&r.top<innerHeight).sort((a,b)=>b.bottom-a.bottom))if(y-r.bottom<80)y=Math.min(y,r.top);$('toast').style.bottom=innerHeight-y+12+'px'};
 function toast(t,undo,label='復原',k=''){overDock();$('toast').dataset.k=k;clearTimeout(toastT);const off=()=>$('toast').replaceChildren(),wait=()=>{clearTimeout(toastT);toastT=setTimeout(off,undo?9000:3600)};
  $('toast').replaceChildren(h('div',{cls:'toast',on:{pointerenter:()=>clearTimeout(toastT),pointerleave:wait,focusin:()=>clearTimeout(toastT),focusout:wait}},h('span',null,t),undo&&h('button',{type:'button',on:{click:()=>{off();undo()}}},label)));wait()}
 // 瀏覽器不讓網站存資料（無痕、空間滿了）時先放在記憶體，關掉分頁前都還在
-const mem=new Map(),store={get(k){if(mem.has(k))return JSON.parse(mem.get(k));try{return JSON.parse(localStorage.getItem('qbank.'+MODE+'.'+k))}catch{return null}},
- set(k,v){mem.delete(k);try{v==null?localStorage.removeItem('qbank.'+MODE+'.'+k):localStorage.setItem('qbank.'+MODE+'.'+k,JSON.stringify(v))}catch{mem.set(k,JSON.stringify(v??null))}}};
+// kept：這一頁最後讀進來或存下的樣子，和 raw 不同就是另一個分頁存過
+const mem=new Map(),kept={},raw=k=>{try{return localStorage.getItem('qbank.'+MODE+'.'+k)}catch{return null}},store={get(k){if(mem.has(k))return JSON.parse(mem.get(k));try{return JSON.parse(localStorage.getItem('qbank.'+MODE+'.'+k))}catch{return null}},
+ set(k,v){mem.delete(k);try{v==null?localStorage.removeItem('qbank.'+MODE+'.'+k):localStorage.setItem('qbank.'+MODE+'.'+k,JSON.stringify(v))}catch{mem.set(k,JSON.stringify(v??null))}kept[k]=raw(k)}};
 function ago(t){const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`}
 /* 線段 AB 上方的橫線與字母留一點距離（和公式小書相同）；純數字的循環小數不變 */
 function segFix(t){let out='',i=0,k;while((k=t.indexOf('\\overline{',i))>=0){const a=k+10;let d=1,j=a;while(j<t.length&&d){if(t[j]==='{')d++;else if(t[j]==='}')d--;j++}const inner=t.slice(a,j-1);out+=t.slice(i,a)+(/[A-Za-z]/.test(inner.replace(/\\[A-Za-z]+/g,''))?'\\rule{0pt}{0.82em}':'')+segFix(inner)+'}';i=j}return out+t.slice(i)}

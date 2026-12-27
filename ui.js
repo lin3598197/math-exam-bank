@@ -45,7 +45,7 @@ const focusOn=s=>{const e=typeof s==='string'?document.querySelector(s):s;if(e){
 
 /* ── 浮動面板：手機從底部拉出；平板以上，pop 貼著按鈕展開、side 從右側滑出。
    draw() 回傳 {head,body,foot}，每次重畫都會重新呼叫，捲動位置與焦點會保留 ── */
-const SH={el:null,o:null,get modal(){return!!SH.el?.open&&SH.el.matches(':modal')}};
+const SH={el:null,o:null,get modal(){return!!SH.el?.open&&!SH.el.classList.contains('pop')}};
 function openSheet(o){if(SH.o)shutSheet();
  const d=SH.el??=sheetEl(),pop=popUI.matches&&o.kind==='pop';SH.o=o; // 高度不夠（手機橫放）時不用 pop，改從右側滑出，底部按鈕才不會掉到畫面外
  d.className='sheet'+(pop?' pop':wideUI.matches?' side':o.tall?' tall':'');d.setAttribute('aria-label',o.label);d.style.cssText='';
@@ -86,15 +86,17 @@ const NAV={t:0,w:0,skip:0,
  layers:()=>[pageBack(),ST.p.run||ST.m.run?leaveRun:0,document.querySelector('.pj')?()=>closePresent():0,SH.modal?closeSheet:0,document.querySelector('.askbox')?.shut].filter(Boolean),
  sync(){clearTimeout(NAV.t);NAV.t=setTimeout(NAV.now)},
  // 退回歷史紀錄是非同步的：上一次還沒退完之前不再退第二次，否則連續操作時會多退一格、離開網站
- now(){if(NAV.skip)return;const have=history.state?.d||0,want=NAV.layers().length;try{
-  const at=location.hash.slice(1)||'practice';if(at!==ST.tab&&!have)history[isTab(at)?'pushState':'replaceState']({d:0},'','#'+ST.tab);
+ // 換了分頁、網址還停在舊的那一頁時，先退到底再換成這一頁，否則按返回會跳到別的分頁
+ now(){if(NAV.skip)return;const have=history.state?.d||0,at=location.hash.slice(1)||'practice',want=have&&at!==ST.tab?0:NAV.layers().length;try{
+  if(at!==ST.tab&&!have)history[isTab(at)?'pushState':'replaceState']({d:0},'','#'+ST.tab);
   if(want>have)for(let i=have+1;i<=want;i++)history.pushState({d:i},'');
   else if(want<have){NAV.skip=1;NAV.w=setTimeout(()=>{NAV.skip=0;NAV.sync()},1500);history.go(want-have)}}catch{NAV.skip=0}}};
 history.scrollRestoration='manual';
 addEventListener('popstate',e=>{if(NAV.skip){NAV.skip=0;clearTimeout(NAV.w);return NAV.sync()}if(!S.loaded)return;
+ if(SH.o&&!SH.modal){closeSheet();return NAV.sync()} // 平板：先收起展開的面板，剛勾的試卷還在
  for(let L;(L=NAV.layers()).length>(e.state?.d||0);){const n=L.length;L.at(-1)();if(NAV.layers().length>=n)break}
  const t=location.hash.slice(1)||'practice';if(isTab(t)&&t!==ST.tab)openTab(t);NAV.sync()});
-const isTab=t=>Object.hasOwn(STABS,t);
+const isTab=t=>STABS.hasOwnProperty(t);
 // 「跳到主要內容」只移動焦點，不改網址，也就不會被當成返回鍵
 document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();focusOn('#main')});
 
@@ -113,7 +115,7 @@ addEventListener('pointerdown',()=>{byTab=false},true);
 addEventListener('keydown',e=>{if(e.key==='Tab')byTab=true;else if(/^\d$/.test(e.key))byTab=false},true);
 addEventListener('keydown',e=>{
  if(e.key==='Escape'&&SH.o&&!SH.modal){e.preventDefault();return closeSheet()}
- if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing||document.querySelector('.pj,dialog:modal')||e.target.closest?.('input,textarea,select'))return;
+ if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing||document.querySelector('.pj,.askbox')||SH.modal||e.target.closest?.('input,textarea,select'))return;
  const act=ST.keys?.[e.key.length===1?e.key.toLowerCase():e.key];if(!act)return;
  // Enter 在按鈕上時照原本的意思按下那個按鈕；停在選項、選填的格子上才當作送出，但用 Tab 移到還沒選的選項時，Enter 是選它
  if(e.key==='Enter'&&(e.target.closest?.('button:not(.opt,.cell),a,summary')||byTab&&e.target.closest?.('.opt[aria-checked=false]')))return;

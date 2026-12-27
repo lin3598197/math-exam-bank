@@ -2,8 +2,21 @@
 const ST={tab:'practice',rec:null,p:{run:null},r:{src:null,unit:[],tag:[],diffs:[],types:[],lit:[],only:false,n:20,ans:false,way:'list'},o:{},m:{way:'paper',paper:null,src:[],min:100,auto:true,cnt:{single:6,multi:6,fill:5,essay:0,group:1},units:[],run:null,done:null},fq:{},F:{},cards:[],keys:{}};
 const STABS={practice:'刷題目',mock:'模擬考',wrong:'錯題本',prog:'學習成果',freq:'考點統計'};
 // q 每題紀錄、exams 評分紀錄、h 逐次作答、c 錯因、f 收藏、m 筆記、lv 闖關、plan 讀書計畫
-function rec(){if(!ST.rec){const r=ST.rec=store.get('rec')||{q:{},exams:[]};r.h??=[];for(const k of['c','f','m','lv'])r[k]??={}}return ST.rec}
+function rec(){if(!ST.rec){kept.rec=raw('rec');const r=ST.rec=store.get('rec')||{q:{},exams:[]};r.h??=[];for(const k of['c','f','m','lv'])r[k]??={}}return ST.rec}
 function saveRec(){store.set('rec',ST.rec)}
+/* 同一個網站開了兩個分頁（例如又點了一次連結）：回到這一頁時先讀進另一頁存的紀錄，才不會用舊的整份蓋掉。
+   只換內容、不換物件，畫面上的按鈕拿著的還是同一份 */
+function pull(){const o=ST.rec,r=ST.r,R=ST.m.run;let n=0;
+ if(o&&raw('rec')!==kept.rec){ST.rec=null;const x=rec();for(const k in o)delete o[k];ST.rec=Object.assign(o,x);n=1}
+ if(r.v===2&&raw('read')!==kept.read){const x=store.get('read')||{};kept.read=raw('read');r.a=x.a||{};r.g=x.v===2?x.g||{}:{};n=1}
+ // 同一份模擬考在另一頁接著寫：換成那一頁的進度；那一頁已經交卷或放棄，這一頁就不再交一次
+ if(R&&raw('mock')!==kept.mock){const M=store.get('mock');kept.mock=raw('mock');n=1;if(M?.t0===R.t0){for(const k in R)delete R[k];Object.assign(R,M,{on:''})}else{clearInterval(tick);ST.m.run=null}}
+ return n}
+{const back=()=>{const R=ST.m.run;if(document.hidden||!S.loaded||!pull())return;
+  if(R&&!ST.m.run){document.querySelector('.askbox')?.shut();if(SH.o)shutSheet()}
+  else if(ST.p.run||document.querySelector('.pj,dialog[open]')||document.activeElement?.matches('textarea,input:not([type=radio])'))return; // 正在做的事不打斷，紀錄已經讀進來了
+  const y=scrollY;studentView();scrollTo(0,y)};
+ document.addEventListener('visibilitychange',back);for(const n of['focus','pageshow'])addEventListener(n,back)}
 function log(q,a,{sure=0,sec=0}={}){const r=rec(),x=r.q[q.id]??={n:0,ok:0,last:0},P=+q.points||0;x.n++;const f=full(q,a);if(f)x.ok++;x.last=f?1:0;x.t=Date.now();if(f&&sure===1)x.g=1;else delete x.g;if(f)delete r.c[q.id];
  r.h.push([Math.round(x.t/1000),q.id,P?Math.round(100*score(q,a)/P)/100:0,sure,Math.round(Math.min(sec,1800))]);if(r.h.length>3000)r.h.splice(0,r.h.length-3000);saveRec();return f}
 const pool=()=>all().filter(q=>MODE==='student'||q.status==='live');
@@ -117,12 +130,12 @@ function leaveRun(){const R=ST.p.run,M=ST.m.run;
  if(M){clearInterval(tick);spend(M,'');store.set('mock',M);ST.m.run=null;studentView();scrollTo(0,0);toast('考卷已保存，計時會繼續跑')}}
 // 還沒交卷的模擬考
 function mockCard(){const M=store.get('mock'),left=M&&Math.ceil((M.end-Date.now())/6e4);
- return M&&h('div',{cls:'note row more'},h('span',null,h('b',null,`「${M.title}」還沒交卷。`),left>0?`計時還在跑，剩 ${left} 分鐘。`:'時間已經到了，打開就會交卷。'),btn(left>0?'繼續作答':'看成績',()=>{hush();M.on='';ST.tab='mock';noDone();ST.m.run=M;studentView('#run-h');scrollTo(0,0)},'pri'),btn('放棄',()=>{store.set('mock',null);studentView();toast('已放棄這份模擬考',()=>{store.set('mock',M);studentView()},'復原','run')}))}
+ return M&&h('div',{cls:'note row more'},h('span',null,h('b',null,`「${M.title}」還沒交卷。`),left>0?`計時還在跑，剩 ${left} 分鐘。`:'時間已經到了，打開就會交卷。'),btn(left>0?'繼續作答':'看成績',()=>{const M=store.get('mock');if(!M)return studentView();kept.mock=raw('mock');hush();M.on='';ST.tab='mock';noDone();ST.m.run=M;studentView('#run-h');scrollTo(0,0)},'pri'),btn('放棄',()=>{store.set('mock',null);studentView();toast('已放棄這份模擬考',()=>{store.set('mock',M);studentView()},'復原','run')}))}
 // 還沒做完的練習：選題的開頭，和當初開始練習的那一頁都看得到
 function runCard(here){const R=oldRun();if(!R||here&&(R.tab||'practice')!==ST.tab)return null;
  return h('div',{cls:'note row more'},h('span',null,h('b',null,'上次的練習還沒做完。'),`${R.title}，做到第 ${R.i+1} / ${R.ids.length} 題。`),btn('接著做',()=>{hush();ST.p.run=R;R.y=0;studentView('#run-h');scrollTo(0,0)},'pri'),btn('不用了',()=>{store.set('run',null);studentView()}))}
 // 在考卷上寫到一半、還沒評分的那一份（作答本來就都存著，這裡只是帶回原來的篩選和位置）
-function listCard(){const f=store.get('read')?.f;if(!f?.w||!Array.isArray(f.src))return null;
+function listCard(){const f=store.get('read')?.f;if(!f?.w||!Array.isArray(f.src)||!spool().some(q=>q.id===f.q))return null; // 只看 108 課綱時，舊考卷先不提
  return h('div',{cls:'note row more'},h('span',null,h('b',null,`「${f.t}」寫到一半。`),`已作答 ${f.w} / ${f.n} 題，還沒評分。`),btn('繼續寫',()=>{const r=ST.r;for(const k of LISTK)r[k]=[...(f[k]||[])];Object.assign(r,{only:!!f.only,way:'list',n:Math.max(20,(+f.i||0)+1),fresh:null});studentView();$('r-'+f.q)?.scrollIntoView({block:'start'})},'pri'),btn('不用了',()=>{const o=store.get('read');delete o.f;store.set('read',o);studentView()}))}
 const LISTK=['src','unit','tag','types','diffs','lit'];
 /* 返回鍵：闖關、混合退回選題；列出來的題目退回一開始的選題畫面；考點統計列出的題目收起來 */
@@ -133,7 +146,7 @@ function practiceRun(){const R=ST.p.run,lv=R.mode==='lv',q=Q.get(R.ids[R.i]);
  const quit=()=>{ST.p.run=null;store.set('run',null);if(lv)ST.r.way='lv';studentView();scrollTo(0,R.y||0)};
  if(R.i>=R.ids.length||R.end)return runEnd(R,quit);
  if(!q){R.i++;return practiceRun()}
- const d=R.done[q.id],at=q.id+(d?'r':R.peek===q.id?'p':'');if(seen!==at){seen=at;seenT=performance.now()}if(R.on!==q.id){R.on=q.id;R.t1=Date.now()}saveRun();
+ const d=R.done[q.id],at=q.id+(d?'r':R.peek===q.id?'p':R.k?.[q.id]?'k':'');if(seen!==at){seen=at;seenT=performance.now()}if(R.on!==q.id){R.on=q.id;R.t1=Date.now()}saveRun();
  const next=()=>{R.i++;R.msg='';studentView('#run-h');scrollTo(0,0)};
  // 送出後題目留在原處，選項直接標出對錯；寬螢幕的詳解在右邊，從頭看起
  const show=()=>{studentView('#vd');innerWidth>=1100?scrollTo(0,0):$('vd')?.scrollIntoView({block:'nearest'})};
@@ -213,7 +226,7 @@ function listView(qs){const r=ST.r,every=spool(),srcs=[...new Set(every.map(srcN
  const jump=q=>{if(SH.modal)closeSheet();if(!$('r-'+q.id)){r.n=L.length;studentView()}const e=$('r-'+q.id);e?.scrollIntoView({block:'start'});focusOn(e)};
  const short=q=>h('span',{cls:'q'},tex(ansText(q).replace(/\\frac/g,'\\dfrac')));
  // 作答後整份一起評分。a：答案；g：評分時間（也是成績紀錄的編號）；都留在這台裝置
- if(r.v!==2){const o=r.a?{a:r.a}:store.get('read')||{};r.a=o.a||{};r.g=o.v===2?o.g||{}:{};if(o.v!==2)for(const k in r.a)if(!Array.isArray(r.a[k]))delete r.a[k];r.v=2}
+ if(r.v!==2){const o=r.a?{a:r.a}:store.get('read')||{};r.a=o.a||{};r.g=o.v===2?o.g||{}:{};if(o.v!==2)for(const k in r.a)if(!Array.isArray(r.a[k]))delete r.a[k];r.v=2;kept.read=raw('read')}
  // f：最近作答的那一份（篩選、進度、寫到哪一題），全部評分後就不用記了
  const keepA=id=>{const X=L.filter(q=>q.type!=='essay'),w=X.filter(q=>!r.g[q.id]&&!blank(q,r.a[q.id])).length,old=store.get('read')?.f;
   const f=id?w&&{...Object.fromEntries(LISTK.map(k=>[k,r[k]])),only:r.only,t:title,w,n:X.length,i:L.findIndex(q=>q.id===id),q:id}:old&&L.some(q=>q.id===old.q)?w&&{...old,w}:old;
@@ -308,7 +321,7 @@ function mockRun(){const R=ST.m.run,q=Q.get(R.ids[R.i]),save=()=>store.set('mock
  const ck=h('span',{cls:'clock',role:'timer','aria-label':'剩餘時間'}),say=h('span',{cls:'vh',role:'status'}),upd=()=>{const s=Math.max(0,Math.round((R.end-Date.now())/1000));
   if(pc){const ex=PC.at(R.min*60-s),dn=R.ids.filter(wrote).length,lag=ex-dn,me=(R.sec?.[R.on]||0)+(Date.now()-R.t1)/1000,li=PC.one(R.i);pc.className='pc'+(lag>=3?' lag':'');pc.textContent=(lag>=3?`比建議進度慢 ${lag} 題，卡住的先標記跳過`:`建議寫完 ${ex} 題，已寫 ${dn} 題`)+`・本題 ${me/60|0}:${String(me%60|0).padStart(2,'0')}`+(me>li*1.8?'，已經太久':'')}
   ck.textContent=`${s/60|0}:${String(s%60).padStart(2,'0')}`;ck.classList.toggle('low',s<300);if(s===600||s===300||s===60)say.textContent=`剩 ${s/60} 分鐘`;
-  if(!s&&ST.m.run===R){clearInterval(tick);document.querySelector('.askbox')?.shut();submitMock();toast('時間到，已自動交卷')}};
+  if(!s&&ST.m.run===R){clearInterval(tick);document.querySelector('.askbox')?.shut();pull();if(!ST.m.run)return studentView();submitMock();toast('時間到，已自動交卷')}};
  tick=setInterval(upd,1000);setTimeout(upd);
  const to=k=>{if(SH.modal)closeSheet();R.i=k;save();studentView('#run-h');scrollTo(0,0)},mark=()=>{R.flag[q.id]=!R.flag[q.id];save();studentView()};
  const submit=()=>{if(SH.modal)closeSheet();const E=empty(),M=marked(),row=(t,X,cls)=>X.length>0&&h('div',null,h('p',null,t),h('div',{cls:'nums'},X.map(([z,k])=>h('button',{type:'button','aria-label':`到第 ${k+1} 題`,on:{click:()=>{document.querySelector('.askbox')?.shut();to(k)}}},h('span',{cls:'oc '+cls(z)},k+1)))));
@@ -386,13 +399,13 @@ function sumView(){const r=rec(),qs=pool(),got=qs.filter(q=>r.q[q.id]?.ok),done=
  const D=doneBySrc(qs),papers=srcKinds(qs).filter(g=>g[1].length).map(([k,P])=>{const ids=new Set(P.map(x=>x[0])),X=qs.filter(q=>ids.has(srcName(q))),ok=X.filter(q=>r.q[q.id]?.ok).length;
   const fill=()=>{if(d.dataset.f)return;d.dataset.f=1;d.append(h('div',{cls:'papers'},P.map(([s])=>{const [a,b]=D.get(s);return h('div',null,h('p',{cls:'sub b'},s,h('span',{style:'font-weight:400'},`　答對過 ${a} / ${b}`)),h('div',{cls:'nums'},X.filter(q=>srcName(q)===s).map(q=>{const x=r.q[q.id],st=x?.ok?'答對過':x?'還沒答對':'還沒練';return h('button',{type:'button','aria-label':`${label(q)}，${st}`,title:label(q),on:{click:()=>startP([q],1,'單題練習')}},h('span',{cls:'oc t-'+q.type+(x?.ok?' on':x?' no':'')},q.no||'·'))})))})))},
    d=h('details',{cls:'rev',open:!!ST.o['sum'+k],on:{toggle:()=>{ST.o['sum'+k]=d.open;if(d.open)fill()}}},h('summary',null,h('span',{cls:'sp'},k),h('span',{cls:'sub'},`答對過 ${ok} / ${X.length} 題`)));if(d.open)fill();return d}); // 本來就展開的先畫好，做完一題回來時才捲得到原來的地方
- const restore=()=>{try{const o=dec(ta.value);if(!o||typeof o.q!=='object'||!Array.isArray(o.exams))throw 0;const z=structuredClone(r); // 先在副本上合併，中途出錯就整份不採用
+ const restore=()=>{try{const o=dec(ta.value);if(!o||typeof o.q!=='object'||!Array.isArray(o.exams))throw 0;const z=JSON.parse(JSON.stringify(r)); // 先在副本上合併，中途出錯就整份不採用
    const newer=k=>{const x=o.q[k],y=r.q[k];return x&&(!y||(x.t||0)>(y.t||0))}; // 同一題兩邊都有時，以比較晚作答的那一邊為準，錯誤原因也跟著那一邊
    for(const k in o.q)if(newer(k)){const x=o.q[k];z.q[k]={n:+x.n||0,ok:+x.ok||0,last:x.last?1:0,t:+x.t||0,...(x.g?{g:1}:{})};if(x.last||o.c?.[k]!=null)delete z.c[k]}
    const hs=new Set(z.h.map(x=>x[0]+x[1]));if(Array.isArray(o.h))for(const x of o.h)if(Array.isArray(x)&&!hs.has(x[0]+x[1]))z.h.push([+x[0]||0,String(x[1]),+x[2]||0,+x[3]||0,+x[4]||0]);z.h.sort((a,b)=>a[0]-b[0]);
    for(const k in o.c||{})if(newer(k)||!r.q[k]?.last)z.c[k]??=+o.c[k]||0;for(const k in o.f||{})z.f[k]=1;for(const k in o.m||{})z.m[k]??=String(o.m[k]);for(const k in o.lv||{})z.lv[k]??={l:+o.lv[k].l||1,s:0,x:0,...(o.lv[k].d?{d:1}:{})};if(o.plan&&!z.plan)z.plan=o.plan;
    const have=new Set(z.exams.map(e=>e.t));for(const e of o.exams)if(!have.has(e.t))z.exams.push({t:+e.t||0,title:String(e.title),s:+e.s||0,f:+e.f||0,p:+e.p||0,...(Array.isArray(e.w)?{w:e.w.map(String),u:Object.fromEntries(Object.entries(e.u||{}).map(([k,v])=>[k,[+v?.[0]||0,+v?.[1]||0]]))}:{})});z.exams.sort((a,b)=>a.t-b.t);ST.rec=z;saveRec();studentView();toast('已還原紀錄')}catch{toast('備份碼不完整，請重新複製整段')}};
- const wipe=()=>ask({title:'清除這台裝置上的全部紀錄？',body:h('p',null,'錯題本、成績、收藏、筆記、闖關進度和讀書計畫都會清掉。'),yes:'確定清除',bad:true}).then(ok=>{if(!ok)return;const old=ST.rec,R=ST.r,a=R.a,g=R.g,rd=store.get('read'),md=ST.m.done;noDone();ST.rec={q:{},exams:[],h:[],c:{},f:{},m:{},lv:{}};saveRec();R.a={};R.g={};store.set('read',null);studentView();toast('已清除紀錄',()=>{ST.rec=old;saveRec();R.a=a;R.g=g;store.set('read',rd);ST.m.done=md;keepDone();studentView()})});
+ const wipe=()=>ask({title:'清除這台裝置上的全部紀錄？',body:h('p',null,'錯題本、成績、收藏、筆記、闖關進度、讀書計畫，還有沒寫完的考卷、練習和模擬考，都會清掉。'),yes:'確定清除',bad:true}).then(ok=>{if(!ok)return;const old=ST.rec,R=ST.r,a=R.a,g=R.g,rd=store.get('read'),md=ST.m.done,run=store.get('run'),mk=store.get('mock');noDone();ST.rec={q:{},exams:[],h:[],c:{},f:{},m:{},lv:{}};saveRec();R.a={};R.g={};for(const k of['read','run','mock'])store.set(k,null);studentView();toast('已清除紀錄',()=>{ST.rec=old;saveRec();R.a=a;R.g=g;if(!a)R.v=0;store.set('read',rd);store.set('run',run);store.set('mock',mk);ST.m.done=md;keepDone();studentView()})});
  return h('div',{cls:'col',style:'gap:30px'},h('div',{cls:'panel2'},h('div',{cls:'col',style:'gap:26px'},h('div',null,h('h2',null,'答對過的題目'),h('p',{style:'margin-top:10px'},h('span',{cls:'big'},nf(got.length)),h('span',{cls:'of'},`/ ${nf(qs.length)} 題`))),
     h('div',null,h('h2',{style:'margin-bottom:8px'},'各單元答對率'),us.length?bars(us,x=>`${x.s} / ${x.f} 次`):h('p',{cls:'sub'},'練習之後，最弱的單元會排在最上面。'))),
    h('div',{cls:'col',style:'gap:26px'},causeStat(),r.exams.length>0&&h('div',{cls:'xl'},h('h2',{style:'margin-bottom:10px'},'評分紀錄'),examLog(r.exams.slice(ST.o.xl?0:-6)),r.exams.length>6&&!ST.o.xl&&btn(`看全部 ${r.exams.length} 次`,()=>{ST.o.xl=1;studentView();$('main').querySelectorAll('.xl>details>summary')[6]?.focus({preventScroll:true})},'quiet')))),

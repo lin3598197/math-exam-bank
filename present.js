@@ -4,7 +4,7 @@
 let P=null;
 
 const CSS=`
-.pj{position:fixed;inset:0;height:100%;height:100dvh;z-index:1000;background:var(--paper);color:var(--ink);display:flex;flex-direction:column;font:16px/1.5 var(--ui);text-align:left}
+.pj{position:fixed;inset:0;height:100%;height:100dvh;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);z-index:1000;background:var(--paper);color:var(--ink);display:flex;flex-direction:column;font:16px/1.5 var(--ui);text-align:left}
 .pj *{box-sizing:border-box;min-width:0}
 .pj-top{display:flex;gap:8px 16px;align-items:center;padding:6px clamp(12px,2.5vw,40px);padding-top:max(6px,env(safe-area-inset-top));border-bottom:1px solid var(--line);flex:none;min-height:48px}
 .pj-meta{flex:1;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 16px;font-size:clamp(14px,1.15vw,22px);color:var(--sub)}
@@ -78,11 +78,11 @@ const CSS=`
 /* 按下去會多出「1/2」的兩個按鈕先留好寬度，旁邊的按鈕才不會移位 */
 .pj-step{min-width:112px}.pj-hint{min-width:110px}
 .pj-pop{position:absolute;z-index:5;background:var(--paper);border:2px solid var(--act);border-radius:12px;padding:12px;max-height:60%;overflow:auto;bottom:66px;box-shadow:var(--lift)}
-.pj-pop.list{left:8px;width:min(480px,calc(100% - 16px));display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:6px}
+.pj-pop.list{left:calc(8px + env(safe-area-inset-left));width:min(480px,calc(100% - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)));display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:6px}
 .pj-pop.list p{grid-column:1/-1;margin:4px 0 0;font-weight:700;font-size:14px;color:var(--sub)}
 .pj-pop.list .pj-btn{padding:0;min-width:0}
-.pj-pop.time{right:8px;display:flex;gap:6px}
-.pj-ex{position:absolute;inset:0;z-index:6;background:var(--paper);display:flex;flex-direction:column;padding:10px clamp(10px,2vw,30px);gap:8px}
+.pj-pop.time{right:calc(8px + env(safe-area-inset-right));display:flex;gap:6px}
+.pj-ex{position:absolute;inset:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);z-index:6;background:var(--paper);display:flex;flex-direction:column;padding:10px clamp(10px,2vw,30px);gap:8px}
 .pj-ex>.pj-btn{align-self:flex-end}
 .pj-exb{flex:1;min-height:0;overflow:auto}
 .pj #toast{inset:64px 0 auto!important}
@@ -99,7 +99,7 @@ const CSS=`
  .pj.dw-on .pj-mid{display:flex;flex-wrap:nowrap;overflow-x:auto;justify-content:start}.pj.dw-on .pj-mid .pj-btn{padding-inline:10px}
 }
 @media(max-width:374px){.pj-bar>.pj-g .pj-btn,.pj-exit{padding-inline:7px}.pj-bar>.pj-g .i{display:none}.pj-count{min-width:58px}}
-@media(max-height:500px){.pj-top{min-height:34px;padding-block:2px}.pj-bar{flex-wrap:nowrap;overflow-x:auto;padding-block:4px}.pj-mid{order:0;display:flex;flex:1 0 auto;flex-wrap:nowrap}.pj-mid .pj-btn{padding-inline:9px;white-space:nowrap}.pj-btn{min-height:40px}.pj-exit{position:sticky;right:0;z-index:1;box-shadow:-10px 0 8px var(--soft)}}
+@media(max-height:500px){.pj-top{min-height:34px;padding-block:2px}.pj-bar{flex-wrap:nowrap;overflow-x:auto;padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}.pj-mid{order:0;display:flex;flex:1 0 auto;flex-wrap:nowrap}.pj-mid .pj-btn{padding-inline:9px;white-space:nowrap}.pj-btn{min-height:40px}.pj-exit{position:sticky;right:0;z-index:1;box-shadow:-10px 0 8px var(--soft)}}
 /* 手寫工具（draw.js）的面板跟著換色 */
 .pj .tvw,.pj .tvo,.pj .tvhint,.pj .tvo .ipt{background-color:var(--paper)}
 .pj .tvw.gr{background-image:linear-gradient(to right,var(--line) 1px,transparent 1px),linear-gradient(to bottom,var(--line) 1px,transparent 1px)}
@@ -120,7 +120,7 @@ const CSS=`
 const INKD={'#15202b':'#e9ecf5','#2352c8':'#93b0ff','#d0342c':'#ff9d8b','#16803c':'#6fd6a3','#d9670b':'#f7b26b','#a9b6c6':'#5b6885','#c3cdd8':'#48546f','#5a6a79':'#aab3ca','rgba(35, 82, 200, 0.08)':'rgba(147,176,255,.14)'};
 const CSS_=window.CSS;
 const inkOf=v=>!LOOK.dark||typeof v!=='string'?v:v==='#fff'?getComputedStyle(document.documentElement).getPropertyValue('--paper').trim():INKD[v]||(/^rgba\(.*, 0\.42\)$/.test(v)?v.replace('0.42','0.32'):v);
-function inkWrap(cv){const g=cv.getContext('2d');if(Object.hasOwn(g,'fillStyle'))return;for(const k of['fillStyle','strokeStyle']){const d=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,k);Object.defineProperty(g,k,{configurable:true,get(){return d.get.call(g)},set(v){d.set.call(g,inkOf(v))}})}}
+function inkWrap(cv){const g=cv.getContext('2d');if(g.hasOwnProperty('fillStyle'))return;for(const k of['fillStyle','strokeStyle']){const d=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,k);Object.defineProperty(g,k,{configurable:true,get(){return d.get.call(g)},set(v){d.set.call(g,inkOf(v))}})}}
 function inkLook(){const{INK,H}=DRAW._;if(!INK||!H)return;const b=document.createElement('canvas');inkWrap(b);INK.base=b;inkWrap(H.cv);DRAW.relayout()}
 // 存成圖片：在按下的當下先放開釘住的題目（圖片裡沒有捲動，筆跡要在題目原本的位置）、把題目圖換回淺色原圖，複製完再換回來
 addEventListener('click',e=>{if(!P||!e.target.closest?.('[data-t=shot]'))return;
@@ -153,13 +153,13 @@ function present(ids,start=0,title=''){
  on(window,'pointerdown',()=>{P.tab=false},true); // P.tab：焦點是用 Tab 移過去的
  on(window,'keydown',onKey,true);
  on(window,'keyup',e=>{if(e.key===' '&&!P.ex&&!onBtn(e))e.preventDefault()},true);
- on(window,'resize',()=>{keepLay();P.new=!P.st.step;P.sk=0;render()});
+ on(window,'resize',()=>{keepLay();P.new=!P.st.step&&!P.sized;P.sk=0;render()}); // P.sized：這一題按過字小或字大，之後不再自動調整
  for(const n of['pointerup','click'])on(P.el,n,()=>setTimeout(keepLay)); // 一寫字就把版面記下來，突然關機也不會對不上
  on(document,'fullscreenchange',()=>{if(P)P.full.hidden=!!document.fullscreenElement});
  on(window,'look',()=>{lookBtn();inkLook()});
  on(P.scroll,'scroll',()=>{if(P.pin)paintSoon()}); // 題目釘住時，筆跡要跟著它
  P.ro=new ResizeObserver(()=>paintSoon());P.ro.observe(P.scroll);P.ro.observe(P.content);
- if(document.fonts)on(document.fonts,'loadingdone',()=>{P.new=!P.st.step&&!hasInk();render()}); // 這一題才用到的字型剛載入：字寬變了，重新排一次
+ if(document.fonts)on(document.fonts,'loadingdone',()=>{P.new=!P.st.step&&!P.sized&&!hasInk();render()}); // 這一題才用到的字型剛載入：字寬變了，重新排一次
  goFull();open();render();P.el.focus({preventScroll:true});NAV.sync();
 }
 
@@ -220,7 +220,7 @@ function build(){
    筆跡記的是「在哪一塊的哪個位置」，那一塊的字級、寬度、換行一變，字就對不上。所以第一次寫字時把版面記下來，
    之後不管視窗多大，都把同一個版面整個等比例放大縮小。
    P.lay[題目]：v 視窗寬、w 題目區寬、h 可用高度、k 字級、f 整頁縮放、s 左右分開時左邊的縮放（0＝沒有分開）、b 每一塊在第幾個字換行；o 是原本的網站寫的字，照原本的版面排 */
-const hasInk=()=>!!DRAW._.INK?.d?.q?.length;
+const hasInk=()=>{const I=DRAW._.INK;return!!I?.d?.q?.length||!DRAW.board&&I?.pend?.p?.length>=6}; // 畫到一半的多邊形，換題時會自動收成一筆，也要先記版面
 const mid=(a,x,b)=>Math.min(b,Math.max(a,x));
 const unit=w=>w/mid(1500,Math.round(w/.2),4800); // 一個畫布單位是幾 px，和 draw.js 的 UW 一致
 // 照哪一個視窗排：沒寫過字的照現在的；寫過字的照當時的，z 是放大幾倍。視窗比當時窄、放不下時也照現在的排
@@ -231,13 +231,13 @@ function place(){P.old=!!P.lay[cur().id]?.o;P.scroll.style.scrollbarGutter=P.old
  for(const[k,n]of[['x',F.z],['pl',x*F.z],['pt',mid(12,.018*F.v,30)*F.z]])P.el.style.setProperty('--'+k,n+'px');
  P.el.style.setProperty('--cw',F.z===1&&F.v===innerWidth?'auto':(F.w-2*x)*F.z+'px')}
 function keepLay(leave){if(!P?.fr||!DRAW._.INK?.loaded)return;const id=cur().id,I=DRAW._.INK,L=P.lay[id];
- if(hasInk()){if(L?.v||L?.o)return;const{v,w,h,k}=P.fr;P.lay[id]={v,w,h,k,f:P.f,s:P.split?P.sk||.85:0,b:{}};rewrap()}
+ if(hasInk()||leave===1&&!DRAW.board&&I.cur?.o){if(L?.v||L?.o)return;const{v,w,h,k}=P.fr;P.lay[id]={v,w,h,k,f:P.f,s:P.split?P.sk||.85:0,b:{}};rewrap()}
  else if(!L||leave!==1&&(I.u.q?.length||I.r.q?.length))return;else delete P.lay[id]; // 剛清掉的筆跡還可以復原，換題時才忘記
  store.set('pj.lay',P.lay)}
 // 換到一題：讀入筆跡。沒有版面紀錄、也沒寫在空白處那兩塊的，是原本的網站留下來的筆跡
 function open(){const id=cur().id;DRAW.load(id);inkLook();const I=DRAW._.INK;
  I.ready.then(()=>{if(!P||DRAW._.INK!==I)return;const L=P.lay[id];if(!hasInk())return L&&(keepLay(1),P.new=true,render());
-  if(!L?.v&&!L?.o){if(I.d.q.some(o=>/^padr?$/.test(o.ah?.[0])))delete P.lay[id],keepLay();else{P.lay[id]={o:1};store.set('pj.lay',P.lay)}}
+  if(!L?.v&&!L?.o){if(I.u.q?.[0]==='[]'||I.d.q.some(o=>/^padr?$/.test(o.ah?.[0])))delete P.lay[id],keepLay();else{P.lay[id]={o:1};store.set('pj.lay',P.lay)}}
   P.new=true;render()})}
 // 一塊文字裡的每個字；公式裡不能斷開的一小段（.base）算一個字
 function*atoms(e){const w=document.createTreeWalker(e,5,n=>n.nodeType===3?1:n.matches('.base')?1:n.matches('.oc,.katex-mathml')?2:3);
@@ -335,8 +335,10 @@ function fit(){for(const k of P.content.querySelectorAll('.katex')){if(k.closest
 const view=()=>P.scroll.clientHeight+P.tools.offsetHeight-62;
 // 題目比畫面高一點點時，把字縮小到剛好一頁（最多縮到八成）；差太多就不縮，照常捲動。老師自己放大過字就不動
 const setF=f=>{P.f=f;P.el.style.setProperty('--fs',P.base*f+'px');fit()};
-function autofit(){const L=P.lay[cur().id],H=view();if(L)return setF(L.f||1);
- if(P.fr.k<=1)for(const room of[H-4,H+58])for(const f of[1,.94,.87,.8]){setF(f);if(P.content.offsetTop+P.content.offsetHeight<=room)return}setF(1)}
+// 打開著的提示、參考答案不算進去，否則字型晚一點載入時，整題會突然縮小
+function autofit(){const L=P.lay[cur().id],H=view();if(L)return setF(L.f||1);if(P.fr.k>1)return setF(1);
+ const X=[...P.content.querySelectorAll('.pj-box')],f=(X.forEach(e=>e.hidden=true),[H-4,H+58].flatMap(room=>[1,.94,.87,.8].map(f=>[room,f])).find(([room,f])=>{setF(f);return P.content.offsetTop+P.content.offsetHeight<=room})?.[1]);
+ X.forEach(e=>e.hidden=false);setF(f||1)}
 // 左右分開時，讓左邊的題目整個放得進畫面才釘得住；同一題只算一次，字級才不會跳來跳去
 function shrink(main,left){const set=k=>{main.style.fontSize=k+'em';fit()},had=P.lay[cur().id]?.s||P.sk;if(had)return set(had);
  for(const k of[.92,.85,.78,.72]){set(P.sk=k);if(left.offsetHeight<=view()-24)return}set(P.sk=.85)}
@@ -344,12 +346,12 @@ function reveal(s){requestAnimationFrame(()=>{const e=P?.content.querySelector(s
   const a=t.getBoundingClientRect(),c=P.scroll.getBoundingClientRect();
   if(a.bottom>c.bottom-12)P.scroll.scrollTop+=Math.min(a.bottom-c.bottom+24,a.top-c.top-12)})}
 
-function go(i){if(i<0||i>=P.qs.length)return;keepLay(1);P.split=false;P.new=true;P.sk=0;P.i=i;P.st=fresh();open();closePop();closeExplore();P.scroll.scrollTop=0;render();P.scroll.scrollTop=0}
+function go(i){if(i<0||i>=P.qs.length)return;keepLay(1);P.split=false;P.new=true;P.sized=false;P.sk=0;P.i=i;P.st=fresh();open();closePop();closeExplore();P.scroll.scrollTop=0;render();P.scroll.scrollTop=0}
 function hint(){const n=Math.min(2,meta(cur()).h?.length||0);if(!n)return;P.st.hint=(P.st.hint+1)%(n+1);render();if(P.st.hint)reveal('.pj-box:not(.ans)')}
 function answer(){P.st.ans=!P.st.ans;if(P.st.ans)P.st.opt=true;render();if(P.st.ans)reveal(cur().type==='essay'?'.pj-box.ans':'.opt.r,.fill')}
 function step(){const n=lines(cur().solution).length;if(!n)return;if(P.st.cmp){P.st.cmp=false;P.st.step=0}if(P.st.step>=n)return;P.st.step++;render();reveal('.pj-steps')}
-// 寫過字的題目有自己的字級，在這一題按放大縮小才會變
-function size(d){const L=P.lay[cur().id];P.k=mid(.7,Math.round((P.fr.k+d)*10)/10,1.8);store.set('pj.fs',P.k);if(L?.v){L.k=P.k;L.b={};store.set('pj.lay',P.lay)}P.new=true;render()}
+// 寫過字的題目有自己的字級，在這一題按放大縮小才會變。自動縮小的比例留著不重算，否則按「字小」字反而會變大
+function size(d){const L=P.lay[cur().id],z=k=>mid(.7,Math.round((k+d)*10)/10,1.8);P.k=z(P.k);store.set('pj.fs',P.k);if(L?.v){L.k=z(P.fr.k);L.b={};store.set('pj.lay',P.lay)}P.sized=true;render()}
 
 /* ── 彈出清單、計時、動態圖 ── */
 function closePop(){if(!P?.pop)return;P.pop.el.remove();P.pop.by.setAttribute('aria-expanded','false');P.pop=null}
