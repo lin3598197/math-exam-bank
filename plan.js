@@ -115,7 +115,7 @@ window.trendView=function(rec){const root=h('div',{cls:'pl-root'}),st={u:'',rang
  const E=events(rec);
  const draw=()=>{ro?.disconnect();const now=new Date();
   if(!E.length){const old=Object.keys(rec?.q||{}).length;
-   return root.replaceChildren(h('h2',null,'進步曲線'),empty(old?'還沒有附時間的作答紀錄':'還沒有作答紀錄',old?'舊的練習紀錄沒有逐次時間，畫不出曲線。從下一次作答開始會自動記錄。':'做幾題練習或一份模擬考，這裡就會出現每週的得分率。'))}
+   return root.replaceChildren(h('h2',null,'進步曲線'),empty(old?'還沒有附時間的作答紀錄':'還沒有作答紀錄',old?'舊的練習紀錄沒有逐次時間，畫不出曲線。從下一次作答開始會自動記錄。':'做幾題練習或寫一份試卷，這裡就會出現每週的得分率。'))}
   const units=(typeof ALLU!=='undefined'?ALLU:[...new Set(E.flatMap(e=>e.units))]).filter(u=>E.some(e=>e.units.includes(u)));
   if(st.u&&!units.includes(st.u))st.u='';
   const thisMon=monday(now),first=st.range==='4'?addDays(thisMon,-3*WEEK):st.range==='13'?addDays(thisMon,-12*WEEK):monday(new Date(E[0].t));
@@ -129,7 +129,7 @@ window.trendView=function(rec){const root=h('div',{cls:'pl-root'}),st={u:'',rang
     read.textContent=`${md(v.from)}–${md(addDays(v.from,6))} 這週：`+(v.n?`得分率 ${pc(v.r)}，${v.n} 題${v.n<3?'（資料少，僅供參考）':''}`:'沒有作答')};
    ro=new ResizeObserver(()=>{const c=sc.clientWidth;if(c&&c!==width){width=c;paint();sc.scrollLeft=sc.scrollWidth}});ro.observe(sc);
    body=h('div',{cls:'pl-box'},h('div',{cls:'pl-legend'},h('span',null,mark('dot'),'每週得分率'),h('span',null,mark('hollow'),'少於 3 題'),h('span',null,mark('bar'),'作答題數'),h('span',null,'點圖看數字')),h('div',{cls:'pl-plot'},ax,sc),read,
-    mine.some(e=>e.ex)&&h('p',{cls:'sub'},'較早的模擬考沒有逐題紀錄，題數依配分約略換算。'))}
+    mine.some(e=>e.ex)&&h('p',{cls:'sub'},'較早的整份評分沒有逐題紀錄，題數依配分約略換算。'))}
   const len=st.range==='4'?14:st.range==='13'?45:Math.max(7,Math.ceil((diffDays(new Date(E[0].t),now)+1)/2));
   const C=changes(E,len,now),up=C.filter(x=>x.d>=.05).sort((a,b)=>b.d-a.d).slice(0,3),down=C.filter(x=>x.d<=-.05).sort((a,b)=>a.d-b.d).slice(0,3);
   const list=(t,L,cls,none)=>h('div',{cls:'pl-box'},h('h3',null,t),L.length?L.map(x=>h('div',{cls:'pl-li'},h('span',null,x.u,h('small',null,`${pc(x.a.r)}（${x.a.n} 題）→ ${pc(x.b.r)}（${x.b.n} 題）`)),h('span',{cls},(x.d>0?'+':'−')+Math.abs(Math.round(x.d*100))+' 分'))):h('p',{cls:'sub'},none));
@@ -255,15 +255,15 @@ window.planView=function(rec,{onStart}={}){const root=h('div',{cls:'pl-root'});l
    const g=s('svg',{class:'pl-prog',viewBox:'0 0 100 10',preserveAspectRatio:'none','aria-hidden':'true'});g.append(s('rect',{width:100,height:10,fill:now?'#fff':'#f2f4fa'}),s('rect',{width:100*r,height:10,fill:r>=1?'#0f7a55':'#2146c7'}));
    const start=mock=>onStart?.({units:mock?rangeUnits(P.hi):[...w.units],n:P.n,mock});
    return h('div',{cls:'pl-week'+(now?' now':''),'aria-current':now?'date':null},
-    h('div',{cls:'pl-h'},h('b',null,now?'本週':`第 ${i+1} 週`,'　',a.getTime()===b.getTime()?md(a):`${md(a)}–${md(b)}`),h('span',{cls:'sub'},w.final?'模擬考與錯題複習':w.mock?'含一份模擬考':'')),
+    h('div',{cls:'pl-h'},h('b',null,now?'本週':`第 ${i+1} 週`,'　',a.getTime()===b.getTime()?md(a):`${md(a)}–${md(b)}`),h('span',{cls:'sub'},w.final?'整份試卷與錯題複習':w.mock?'含一份整卷練習':'')),
     h('div',{cls:'pl-units'},w.units.map(u=>h('span',null,u))),
-    h('div',null,h('p',{cls:'sub'},future?`建議 ${w.target} 題`:`完成 ${done} / ${w.target} 題`,w.mock&&!future?`，模擬考${w.mocked?'已完成':'未完成'}`:''),!future&&g),
-    left>0&&parse(w.to)>=today&&h('div',{cls:'pl-acts'},btn(w.final?'複習弱點':'開始練習',()=>start(false),now?'pri':''),w.mock&&btn('整份模擬考',()=>start(true))))};
+    h('div',null,h('p',{cls:'sub'},future?`建議 ${w.target} 題`:`完成 ${done} / ${w.target} 題`,w.mock&&!future?`，整份試卷${w.mocked?'已完成':'未完成'}`:''),!future&&g),
+    left>0&&parse(w.to)>=today&&h('div',{cls:'pl-acts'},btn(w.final?'複習弱點':'開始練習',()=>start(false),now?'pri':''),w.mock&&btn('寫整份試卷',()=>start(true))))};
   const all=weeks.map((w,i)=>[w,i]),past=all.filter(([w])=>w.mon<thisMon||parse(w.to)<today),rest=all.filter(x=>!past.includes(x)),shown=rest.slice(0,6),more=rest.slice(6);
   const grid=L=>h('div',{cls:'pl-weeks'},L.map(([w,i])=>card(w,i)));
   const fold=(t,L,on,set)=>L.length>0&&h('details',{open:on,on:{toggle:e=>set(e.target.open)}},h('summary',null,t),grid(L));
   root.replaceChildren(...[head,
-   left<=0?h('p',{cls:'note warn'},left<0?'到下方填新的考試日期，就能排下一個計畫。過去的完成紀錄會保留。':'帶好證件和文具，放輕鬆作答。'):left>366?h('p',{cls:'note warn'},'考試日期超過一年，請確認日期。'):left<WEEK?h('p',{cls:'note warn'},'不到一週了，以模擬考和錯題複習為主，不再排新進度。'):h('p',{cls:'sub'},`每週 ${P.days} 天、每次 ${P.n} 題，${P.hi?'含高三':'第一～四冊'}。進度依實際作答自動計算。`),
+   left<=0?h('p',{cls:'note warn'},left<0?'到下方填新的考試日期，就能排下一個計畫。過去的完成紀錄會保留。':'帶好證件和文具，放輕鬆作答。'):left>366?h('p',{cls:'note warn'},'考試日期超過一年，請確認日期。'):left<WEEK?h('p',{cls:'note warn'},'不到一週了，以整份試卷和錯題複習為主，不再排新進度。'):h('p',{cls:'sub'},`每週 ${P.days} 天、每次 ${P.n} 題，${P.hi?'含高三':'第一～四冊'}。進度依實際作答自動計算。`),
    left>0&&P.skip?.length>0&&h('p',{cls:'note'},`時間有限，先排最需要的單元。沒排到：${P.skip.join('、')}。`),
    left>0&&h('div',null,grid(shown)),
    left>0&&fold(`之後的 ${more.length} 週`,more,later,v=>{later=v}),

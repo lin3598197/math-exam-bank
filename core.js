@@ -4,14 +4,25 @@ const UNITS={高一:['數與式','直線與圓','多項式函數','數列與級�
  高二:['三角函數','指數與對數函數','平面向量','空間向量','空間中的平面與直線','圓錐截痕','矩陣'],
  高三:['數列極限與無窮級數','函數與極限','微分','積分','離散型隨機變數','二次曲線','複數','線性規劃']};
 const ALLU=Object.values(UNITS).flat();
+// 三個分區：大考、段考、競賽。題目、圖包、作答紀錄都分開存，一次只載入目前這一區，彼此不能互選
+const ZONES={
+ exam:{n:'大考',q:'questions',g:'groups',f:'figq',kinds:['學測試題','指考分科','學測模擬','分科模擬'],units:{...UNITS}},
+ school:{n:'段考',q:'school_q',g:'school_g',f:'school_figq',kinds:['高一','高二數A','高二數B','高三數甲','高三數乙'],units:{...UNITS}},
+ contest:{n:'競賽',q:'contest_q',g:'contest_g',f:'contest_figq',kinds:['複賽','決賽','IMO'],units:{領域:['代數','幾何','數論','組合']}}};
+let Z='exam';
+const KINDS=[];
+function zoneLists(){const z=ZONES[Z];for(const k in UNITS)delete UNITS[k];Object.assign(UNITS,z.units);ALLU.splice(0,ALLU.length,...Object.values(z.units).flat());KINDS.splice(0,KINDS.length,...z.kinds)}
+zoneLists();
 const TYPES={single:'單選',multi:'多選',fill:'選填',essay:'非選'};
 const STATUS={live:'已上架',pending:'已下架'};
 const Q=new Map(),G=new Map();           // 題目、題組
 // 題目有增刪改時才重新排序
 let qv=0,av=-1,sorted=[];for(const m of['set','delete','clear']){const f=Q[m];Q[m]=function(...a){qv++;return f.apply(this,a)}}
-// meta.js（標籤、提示）與 draw.js（手寫）不擋畫面，載入完成時會送出事件
+// meta.js（標籤、提示）不擋畫面，載入完成時會送出事件；draw.js（畫圖，較大）等畫面閒下來才先載，手機則第一次投影時才載
 const ready=(has,ev)=>new Promise(r=>{if(has())return r();addEventListener(ev,r,{once:true});setTimeout(r,20000)});
-const metaReady=ready(()=>typeof META==='object','qmeta'),drawReady=ready(()=>!!window.DRAW,'qdraw');
+const metaReady=ready(()=>typeof META==='object','qmeta');
+let drawP=null;const drawReady=()=>drawP||(drawP=new Promise(r=>{const s=document.createElement('script');s.src='draw.js';s.onload=()=>r();s.onerror=()=>{drawP=null;s.remove();r()};document.body.append(s)}));
+addEventListener('load',()=>setTimeout(()=>{if(innerWidth>=900&&!navigator.connection?.saveData)(window.requestIdleCallback||setTimeout)(drawReady)},4000));
 const S={view:'',loaded:false,err:''};
 // 題目的附加資料（標籤、提示、素養、第二解法、動態圖、答對率）：meta.js 為整批整理的結果，題目自己的 meta 欄位優先
 const _mc=new WeakMap(),metaOf=q=>{let m=_mc.get(q);if(!m){m={...(typeof META==='object'&&META[q.id]||{}),...(q.meta||{})};_mc.set(q,m)}return m};
@@ -37,8 +48,8 @@ const pkNext=()=>{while(pkOn<4&&pkQ.length){pkOn++;pkQ.shift()().finally(()=>{pk
 async function pkGet(p){if(typeof db==='undefined'||!db){const r=await fetch(p+'.json?v='+(window.QV||''));if(!r.ok)throw 0;return(await r.json()).m}
  for(let i=0;;i++)try{const s=await db.doc(p).get();if(!s.exists)throw{code:'none'};return s.data().m}catch(e){if(i>3||!['resource_exhausted','unavailable'].includes(e?.code))throw e;await new Promise(r=>setTimeout(r,500*2**i+Math.random()*300))}}
 function pack(p){let x=PK.get(p);if(!x){x={m:null};x.t=new Promise((ok,no)=>{pkQ.push(()=>pkGet(p).then(m=>{x.m=m;ok(m)},e=>{PK.delete(p);no(e)}))});PK.set(p,x);pkNext()}return x}
-// 題目附圖先在背景整批載入，隨機出題時不用等
-async function warmFigs(){try{(await db.collection('figq').get()).docs.forEach(d=>{const p='figq/'+d.id,m=d.data().m,x=PK.get(p);if(x)x.m??=m;else PK.set(p,{m,t:Promise.resolve(m)})})}catch{}}
+// 題目附圖先在背景整批載入，出題時不用等
+async function warmFigs(){const F=ZONES[Z].f;try{(await db.collection(ZONES[Z].f).get()).docs.forEach(d=>{const p=F+'/'+d.id,m=d.data().m,x=PK.get(p);if(x)x.m??=m;else PK.set(p,{m,t:Promise.resolve(m)})})}catch{}}
 const svgUrl=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
 function figure(fig){if(!fig||!(fig.svg||fig.asset||fig.src||fig.p))return null;
  const wh=/^<svg[^>]*? width="([\d.]+)" height="([\d.]+)"/.exec(fig.svg||'')||(fig.p&&[0,fig.w,fig.h]);
@@ -49,11 +60,12 @@ function figure(fig){if(!fig||!(fig.svg||fig.asset||fig.src||fig.p))return null;
  return im}
 const srcName=q=>`${q.year?q.year+(q.exam&&isMock(q)?'':' '):''}${q.exam||'未填來源'}`;
 // 試卷四大類，依考試名稱自動判斷：有模擬、全模、全國、北北基、新北基、新竹、中區等字樣是模擬考；其中有「分科」或以甲、乙結尾的是分科模擬，其餘是學測模擬
-const KINDS=['學測試題','指考分科','學測模擬','分科模擬'];
 const kindOf=q=>{const s=String(q.exam||''),adv=/分科|指考|指定科目/.test(s);
+ if(Z==='school')return KINDS[/甲/.test(s)?3:/乙/.test(s)?4:/[Aa]/.test(s)?1:/[Bb]/.test(s)?2:0];
+ if(Z==='contest')return KINDS[/IMO|奧林匹/.test(s)?2:/決賽/.test(s)?1:0];
  if(/模|全國|公私立|北北基|新北基|新竹|[縣市]|[北中南東]區|聯合|聯考/.test(s))return KINDS[adv||/[甲乙]\s*$/.test(s)?3:2];
  return adv?KINDS[1]:/學測|學科能力/.test(s)?KINDS[0]:KINDS[/[甲乙]\s*$/.test(s)?3:2]};
-const isMock=q=>KINDS.indexOf(kindOf(q))>1;
+const isMock=q=>Z==='exam'&&KINDS.indexOf(kindOf(q))>1;
 // 依類別分組的試卷：[[類別,[[試卷,題數],…]],…]
 const srcKinds=qs=>{const m=new Map(KINDS.map(k=>[k,new Map()]));for(const q of qs){const g=m.get(kindOf(q)),s=srcName(q);g.set(s,(g.get(s)||0)+1)}return[...m].map(([k,g])=>[k,[...g]])};
 const label=q=>`${srcName(q)}${q.no?' 第 '+q.no+' 題':''}`;
@@ -114,7 +126,9 @@ function solution(q){return h('div',null,figure(q.solFig),h('ol',null,q.solution
 let toastT;function toast(t,undo){clearTimeout(toastT);$('toast').replaceChildren(h('div',{cls:'toast'},h('span',null,t),undo&&h('button',{type:'button',on:{click:()=>{$('toast').replaceChildren();undo()}}},'復原')));toastT=setTimeout(()=>$('toast').replaceChildren(),undo?7000:3200)}
 // 兩段式確認：第一次按變成「確定…？」
 function sure(t,t2,fn,cls){let on=false,tm;const b=btn(t,()=>{if(on){clearTimeout(tm);on=false;b.textContent=t;fn()}else{on=true;b.textContent=t2;tm=setTimeout(()=>{on=false;b.textContent=t},4000)}},cls);return b}
-const store={get(k){try{return JSON.parse(localStorage.getItem('qbank.'+MODE+'.'+k))}catch{return null}},set(k,v){try{v==null?localStorage.removeItem('qbank.'+MODE+'.'+k):localStorage.setItem('qbank.'+MODE+'.'+k,JSON.stringify(v))}catch{}}};
+// 作答紀錄、作答中的答案：段考和競賽各存一份，大考沿用原來的
+const skey=k=>'qbank.'+MODE+'.'+(Z!=='exam'&&['rec','read'].includes(k)?Z+'.':'')+k;
+const store={get(k){try{return JSON.parse(localStorage.getItem(skey(k)))}catch{return null}},set(k,v){try{v==null?localStorage.removeItem(skey(k)):localStorage.setItem(skey(k),JSON.stringify(v))}catch{}}};
 function ago(t){const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`}
 /* 線段 AB 上方的橫線與字母留一點距離（和公式小書相同）；純數字的循環小數不變 */
 function segFix(t){let out='',i=0,k;while((k=t.indexOf('\\overline{',i))>=0){const a=k+10;let d=1,j=a;while(j<t.length&&d){if(t[j]==='{')d++;else if(t[j]==='}')d--;j++}const inner=t.slice(a,j-1);out+=t.slice(i,a)+(/[A-Za-z]/.test(inner.replace(/\\[A-Za-z]+/g,''))?'\\rule{0pt}{0.82em}':'')+segFix(inner)+'}';i=j}return out+t.slice(i)}
