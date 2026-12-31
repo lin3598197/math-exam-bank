@@ -8,7 +8,7 @@ const CSS=`
 .pj *{box-sizing:border-box;min-width:0}
 .pj-top{display:flex;gap:4px 12px;align-items:center;padding:4px 8px 4px clamp(12px,1.6vw,28px);border-bottom:1px solid var(--line);background:var(--soft);flex:none}
 .pj-meta{flex:1 1 0;display:flex;flex-wrap:wrap;gap:0 14px;font-size:clamp(14px,1.05vw,20px);line-height:1.35;color:var(--sub)}
-.pj .pj-meta .dr{display:inline}
+.pj .pj-meta .dr{display:inline}.pj .pj-meta .p5.dr{display:flex;flex:1 0 100%;margin:1px 0 0;font-size:13px;gap:3px;flex-wrap:nowrap}.pj .pj-meta .p5>span{padding:0 4px;gap:3px;white-space:nowrap}
 .pj-side{flex:1 1 0}
 .pj-meta b{color:var(--ink)}
 .pj-clock{display:flex;gap:8px;align-items:center;flex:none;position:sticky;right:0;z-index:1;border-radius:8px;padding:0 0 0 10px;background:#fff;border:1.5px solid var(--line)}
@@ -250,7 +250,7 @@ function draw(){
  scale(sizeNow(),P.ff||Math.min(1,sizeNow()/P.k));
  const r=m.r==null||m.r===''?null:+m.r;
  P.meta.replaceChildren(...[P.title&&P.title!==srcName(q)&&h('b',null,P.title),h('span',null,srcName(q)),q.no&&h('b',null,`第 ${q.no} 題`),h('span',null,TYPES[q.type]||''),
-   h('span',null,(q.units||[]).flatMap((u,i)=>[i?'、':'',h('span',{style:'display:inline-block'},u)])),!P.nd&&q.diff&&h('span',{cls:'dr'},'難度 '+q.diff),!P.nd&&r!=null&&!isNaN(r)&&h('b',{cls:'dr'},`全國${metaOf(q).rk?'得分率':'答對率'} ${Math.round(r<=1?r*100:r)}%`)].filter(Boolean));
+   h('span',null,(q.units||[]).flatMap((u,i)=>[i?'、':'',h('span',{style:'display:inline-block'},u)])),!P.nd&&q.diff&&h('span',{cls:'dr'},'難度 '+q.diff),!P.nd&&r!=null&&!isNaN(r)&&h('b',{cls:'dr'},`全國${metaOf(q).rk?'得分率':'答對率'} ${Math.round(r<=1?r*100:r)}%`),!P.nd&&typeof five==='function'&&five(q)].filter(Boolean));
 
  // 選擇、選填可以直接作答；按「答案」就標出對錯；打完成績後不能再改
  const av=P.a[q.id],has=filled(q),es=q.type==='essay';

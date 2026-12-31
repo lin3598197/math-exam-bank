@@ -873,7 +873,7 @@ function inkOpen(tid, d) {
   const hold = k => { clearTimeout(k.ht); k.ht = setTimeout(() => { if (I.cur !== k || k.tool !== 'pen' || !k.o || k.o.k !== 'p') return; const o = iTidy(k.o.p); if (o) { k.raw = k.o; k.o = o; k.fix = o.k; k.sp = o.p.slice(0, 2); k.hq = null; live(); } }, 500); };
   c.addEventListener('pointerdown', e => {
     if (!T || T.tool === 'hand' || I.cur || (e.pointerType === 'mouse' && e.button)) return; e.preventDefault(); if (e.pointerType === 'pen') T.pen = Date.now();
-    const q = at(e), tool = e.pointerType === 'pen' && (e.buttons & 32) ? 'era' : T.tool, k = (I.cur = { id: e.pointerId, sx: e.clientX, sy: e.clientY, tm: Date.now(), palm: palm(e), tool, q, l: q });
+    const q = at(e), tool = e.pointerType === 'pen' && (e.buttons & 34) ? 'era' : T.tool, k = (I.cur = { id: e.pointerId, sx: e.clientX, sy: e.clientY, tm: Date.now(), palm: palm(e), tool, q, l: q });
     try { c.setPointerCapture(e.pointerId); } catch (x) {} if (k.palm) return; INK.ed = ''; if (INK.pl) { iPlayOff(); tPanel(); } INK.pp = null; if (T.pan && T.pan !== 'sel' && T.pan !== 'ms') { T.pan = ''; tPanel(); }
     if (tool === 'era') { iErase2([q], k); eraFrame(k); return; }
     if (tool === 'pen') { k.o = { k: 'p', c: ISET.pnc, w: 1, sw: ISET.sw, p: q.slice() }; if (ISET.pd) k.o.d = ISET.pd; hold(k); } else if (tool === 'hi') k.o = { k: 'h', c: ISET.hc, w: 1, sw: ISET.hsw, p: q.slice() }; else if (tool === 'las') { k.la = { t: Date.now(), c: ISET.lc, p: q.slice() }; I.las.push(k.la); }
@@ -15050,6 +15050,25 @@ function palmGuard(el) {
   el.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; D.set(e.pointerId, Date.now()); if (!on() || skip(e)) return; if (TS.pen !== null || INK.cur || szOf(e) > PALM) { D.set(e.pointerId, -1); e.preventDefault(); e.stopPropagation(); } }, true);
   el.addEventListener('click', e => { if (e.pointerType !== 'touch' || !D.has(e.pointerId)) return; const t = D.get(e.pointerId); D.delete(e.pointerId); if (on() && !skip(e) && (t < 0 || TS.last > t)) { e.preventDefault(); e.stopPropagation(); } }, true);
 }
+/* 觸控筆的側鍵：筆尖懸空時按一下換成橡皮擦，再按一下換回原本的工具。
+   Android 的瀏覽器懸空按側鍵只送 pointermove（buttons 帶 1、沒有壓力、前面沒有 pointerdown）；電腦是 buttons 帶 2，或按鍵 2、沒有壓力的 pointerdown。
+   Android 按住側鍵碰到螢幕的筆畫不會傳給網頁，做不到「按住就擦」；電腦會傳，照樣擦（見 inkOpen 的 pointerdown） */
+function penAir(el) {
+  let ct = null, dn = false, at = 0, back = 'pen';
+  const flip = () => {
+    if (!T || !INK || INK.cur || EQ || Date.now() - at < 250) return; at = Date.now();
+    if (T.tool === 'era') { if (/^(pen|hi|las)$/.test(back)) toolTap(back); else { tTool(back); if (back === 'draw') { T.pan = ''; tPanel(); } } } else { back = T.tool === 'pen' || T.tool === 'hi' || T.tool === 'las' ? ISET.pm : T.tool; toolTap('era'); }
+    if (H) H.tap = null; toast(T.tool === 'era' ? '橡皮擦：再按一下側鍵換回來' : '已換回原本的工具');
+  };
+  const see = e => {
+    if (e.pointerType !== 'pen') return; const air = e.pressure === 0 && ct === null;
+    if (e.type === 'pointerdown') { if (air && e.button === 2) { e.preventDefault(); e.stopImmediatePropagation(); if (!dn) flip(); dn = true; } else { ct = e.pointerId; dn = false; } return; }
+    if (e.type === 'pointerup' || e.type === 'pointercancel') { if (ct === e.pointerId) ct = null; dn = false; return; }
+    if (!air) return; const on = !!(e.buttons & 3); if (on && !dn) flip(); dn = on;
+  };
+  ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach(n => el.addEventListener(n, see, true));
+  el.addEventListener('pointerleave', e => { if (e.pointerType === 'pen') { ct = null; dn = false; } });
+}
 /* 舊版手寫存的格式：白板是 b、b2…，現在是 q:b、q:b2… */
 const oldKey = k => (/^b\d*$/.test(k) ? 'q:' + k : k);
 /* 對外 */
@@ -15059,7 +15078,7 @@ window.DRAW = {
     h.scroll.replaceWith(tv); if (h.bar) { tv.append(h.bar); h.bar.insertBefore(tv.querySelector('.tvf'), h.bar.lastChild); } const b = tv.firstChild; h.scroll.classList.add('tvc'); b.prepend(h.scroll);
     H = { ...h, on: false, tv, b, w: b.querySelector('.tvw'), c0: b.querySelector('#ink0'), cv: b.querySelector('#ink'), fs: document.documentElement.style.fontSize, slow: 0 };
     T = { L: { id: 'q', segs: [{ key: 'q', k: '', F: [], sec: 0, get x() { return { p: { body: H && H.body ? H.body() : '' } }; } }], secs: [] }, i: 0, n: 0, tool: 'hand', pan: '', lv: 2, pen: 0, board: false, bp: 1, zoom: false }; penReset(); size();
-    palmGuard(h.el); h.scroll.addEventListener('scroll', onScroll, { passive: true });
+    palmGuard(h.el); penAir(h.el); h.scroll.addEventListener('scroll', onScroll, { passive: true });
     b.addEventListener('wheel', e => { if (H && !e.ctrlKey && (e.target === H.cv || (e.target === H.w && !T.board)) && !(T.board && !tHalf())) { e.preventDefault(); H.scroll.scrollBy({ left: e.deltaX * (e.deltaMode ? 32 : 1), top: e.deltaY * (e.deltaMode ? 32 : 1), behavior: 'instant' }); } }, { passive: false });
     h.el.addEventListener('click', e => { if (!T || !T.board || tHalf()) return; const q = e.target.closest('.pj-mid .pj-btn'); if (q && PEEK.test(q.textContent)) { e.stopPropagation(); tBoard(false); } }, true);
   },

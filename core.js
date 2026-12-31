@@ -35,11 +35,16 @@ const btn=(t,fn,cls,at)=>h('button',{type:'button',cls:'btn '+(cls||''),on:{clic
 const chip=(t,on,fn,n)=>h('button',{type:'button',cls:'chip','aria-pressed':String(!!on),on:{click:fn}},t,n!=null&&h('small',null,n));
 const field=(t,el)=>h('label',{cls:'f'},t,el);
 const sel=(id,opts,val,fn)=>{const e=h('select',{id,on:{change:()=>fn(e.value)}},opts.map(([v,t])=>Array.isArray(t)?h('optgroup',{label:v},t.map(([a,b])=>h('option',{value:a},b))):h('option',{value:v},t)));e.value=val;return e};
+// 比畫面寬的長數學式自動縮小，手機上才不會被切掉（最小縮到 55%）
+const longs=new Set(),longOf=new WeakMap(),longRO=window.ResizeObserver&&new ResizeObserver(L=>{for(const{target:b}of L)shrink(b)});
+function shrink(b){const o=longOf.get(b);if(!o||!b.clientWidth)return;const c=getComputedStyle(b),w=b.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight),key=(w|0)+c.fontSize;if(o.key===key)return;o.key=key;
+ for(const e of o.L){e.style.fontSize='';const m=Math.max(0,...[...e.querySelectorAll('.base')].map(x=>x.offsetWidth));if(m>w+1)e.style.fontSize=Math.max(.55,Math.floor(w/m*98)/100)+'em'}}
+function fitLong(e){if(!longRO)return;if(!longs.size)requestAnimationFrame(()=>{for(const e of longs){let b=e.parentElement;while(b&&getComputedStyle(b).display==='inline')b=b.parentElement;if(!b||!e.isConnected)continue;const o=longOf.get(b);if(o){o.L=o.L.filter(x=>x.isConnected);o.L.push(e);o.key=''}else longOf.set(b,{L:[e],key:''});longRO.observe(b)}longs.clear()});longs.add(e)}
 function tex(s){const f=document.createDocumentFragment();
  for(const p of String(s??'').split(/(\$\$[\s\S]+?\$\$|\$[^$]+\$)/)){if(!p)continue;
   const d=p.startsWith('$$')&&p.length>4,i=!d&&p.length>2&&p[0]==='$'&&p.at(-1)==='$';
   if(d||i){const e=document.createElement('span');const src=segFix(p.slice(d?2:1,d?-2:-1)).replace(/\\(?:my)?vec(?![a-zA-Z])|\\overrightarrow(?![a-zA-Z])/g,'\\overrightharpoon');
-   try{katex.render(src,e,{displayMode:d,throwOnError:false,strict:'ignore'})}catch{e.textContent=p}f.append(e)}
+   try{katex.render(src,e,{displayMode:d,throwOnError:false,strict:'ignore'})}catch{e.textContent=p}f.append(e);if(src.length>40)fitLong(e)}
   else p.split('\n').forEach((t,k)=>{if(k)f.append(document.createElement('br'));f.append(t)})}
  return f}
 // 附圖有三種：直接存在題目裡（svg、src、asset），或放在「圖包」裡（p：圖包位置、k：圖的代號、w、h：尺寸），用到時才載入
@@ -53,7 +58,7 @@ async function warmFigs(){const F=ZONES[Z].f;try{(await db.collection(ZONES[Z].f
 const svgUrl=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
 function figure(fig){if(!fig||!(fig.svg||fig.asset||fig.src||fig.p))return null;
  const wh=/^<svg[^>]*? width="([\d.]+)" height="([\d.]+)"/.exec(fig.svg||'')||(fig.p&&[0,fig.w,fig.h]);
- const im=h('img',{cls:'fig'+(wh&&wh[2]/wh[1]>1.25?' tall':''),alt:fig.alt||'題目附圖'});
+ const im=h('img',{cls:'fig'+(wh&&wh[2]/wh[1]>1.25?' tall':wh&&wh[1]>430&&wh[2]/wh[1]<.75?' wide':''),alt:fig.alt||'題目附圖'});
  if(!fig.p||fig.svg)im.src=fig.svg?svgUrl(fig.svg):fig.asset?'/_blob/'+encodeURIComponent(fig.asset):fig.src;
  else{const box=t=>svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="${+fig.w||300}" height="${+fig.h||200}">${t?`<text x="50%" y="50%" fill="#5a6070" font-size="15" text-anchor="middle" font-family="sans-serif">${t}</text>`:''}</svg>`);
   const go=()=>{const x=pack(fig.p),put=m=>{if(m[fig.k]){im.src=svgUrl(m[fig.k]);im.onclick=null}else im.src=box('找不到這張圖')};if(x.m)return put(x.m);im.src=box('');x.t.then(put,()=>{im.src=box('圖沒有載入，點這裡再試');im.onclick=go})};go()}
@@ -91,9 +96,12 @@ const drOn=()=>document.body.classList.contains('drs');
 function drSync(){document.querySelectorAll('.drb').forEach(b=>{b.setAttribute('aria-pressed',String(drOn()))})}
 function drToggle(){document.body.classList.toggle('drs');drSync()}
 // 題目卡。mode：do 作答、show 題目＋答案、rev 作答後檢討、read 只有題目（reveal：在選項或空格上直接顯示答案）、mark 評分後在原處標出對錯（tap：選填的按鍵點了才展開）。fav：題號那一排最後面放收藏按鈕
+// 能力五等分答對率（大考中心把考生依成績分五組，各 20%）：跟著「難度」一起顯示
+const P5=['最高','次高','中間','次低','最低'];
+function five(q){const p=metaOf(q).p5;return Array.isArray(p)&&p.length===5?h('div',{cls:'p5 dr',role:'group','aria-label':'依成績分五組的答對率',title:'大考中心把考生依成績由高到低分成五組，每組 20%'},h('b',null,'五組'),p.map((x,i)=>h('span',{cls:i===2?'mid':null,style:`--p:${x}%`},h('small',null,P5[i]),x+'%'))):null}
 function card(q,{mode='show',a=null,onA,head=true,grp=true,src=true,reveal=false,tap=false,fav=true,extra}={}){
  const g=q.group&&G.get(q.group),box=h('div',{cls:'q t-'+q.type});
- if(head)box.append(h('div',{cls:'head'},h('span',{cls:'hi'},h('span',{cls:'no'},q.no||'·'),h('b',null,TYPES[q.type]),h('span',null,`${num(+q.points||0)} 分`),h('span',{cls:'dr'},'難度 '+q.diff),metaOf(q).r!=null&&h('span',{cls:'dr',title:metaOf(q).rs?'全國數字，取自御藍教育整理的大考中心資料':'大考中心公布的全國數字'},`${metaOf(q).rk?'得分率':'答對率'} ${Math.round(metaOf(q).r*100)}%`),h('span',null,(q.units||[]).join('、')),src&&h('span',{cls:'sub'},srcName(q))),fav&&typeof favBtn==='function'&&favBtn(q)));
+ if(head)box.append(h('div',{cls:'head'},h('span',{cls:'hi'},h('span',{cls:'no'},q.no||'·'),h('b',null,TYPES[q.type]),h('span',null,`${num(+q.points||0)} 分`),h('span',{cls:'dr'},'難度 '+q.diff),metaOf(q).r!=null&&h('span',{cls:'dr',title:metaOf(q).rs?'全國數字，取自御藍教育整理的大考中心資料':'大考中心公布的全國數字'},`${metaOf(q).rk?'得分率':'答對率'} ${Math.round(metaOf(q).r*100)}%`),h('span',null,(q.units||[]).join('、')),src&&h('span',{cls:'sub'},srcName(q))),fav&&typeof favBtn==='function'&&favBtn(q)),five(q)||'');
  if(g&&grp)box.append(h('div',{cls:'grp'},h('div',{cls:'sub',style:'font-family:"Noto Sans TC",sans-serif'},'題組：'+(g.label||'')),tex(g.stem),figure(g.fig)));
  box.append(h('div',null,tex(q.stem)));const f=figure(q.fig);if(f)box.append(f);
  const A=new Set((q.type==='single'||q.type==='multi')?(q.answer||[]).map(Number):[]);

@@ -9,7 +9,8 @@ function log(q,a,{sure=0,sec=0}={}){const r=rec(),x=r.q[q.id]??={n:0,ok:0,last:0
  r.h.push([Math.round(x.t/1000),q.id,P?Math.round(100*score(q,a)/P)/100:0,sure,Math.round(Math.min(sec,1800))]);if(r.h.length>3000)r.h.splice(0,r.h.length-3000);saveRec();return f}
 const pool=()=>all().filter(q=>MODE==='student'||q.status==='live');
 // 課綱：108 課綱從 111 年度的考試開始。右上的「108課綱」按鈕預設開啟，試卷、單元、題目都只看 111 年度以後；關掉的選擇會記在這個瀏覽器
-const isNew=q=>+q.year>=111;
+// 110 學年度的模擬考考的是 111 學測，也是新課綱
+const isNew=q=>+q.year>=(isMock(q)?110:111);
 const both=()=>{if(Z!=='exam')return false;const L=pool();return L.some(isNew)&&!L.every(isNew)};
 const only108=()=>(ST.cur??=store.get('all')?'all':'108')==='108'&&both();
 const spool=()=>only108()?pool().filter(isNew):pool();
