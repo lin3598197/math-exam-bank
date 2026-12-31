@@ -31,12 +31,54 @@ function studentView(){
 const tog=(arr,x)=>{const i=arr.indexOf(x);i<0?arr.push(x):arr.splice(i,1)};
 // 可複選的下拉選單。groups：[[組名,[[值,題數],…]],…]；arr 空的代表全部。one 有值時只能選一份：{pick:選到時,on:只看108課綱,set:切換課綱}
 function picker(id,name,unit,groups,arr,re,must,one,top,note){const v=arr.length,ch=()=>{arr.auto=false;re()};
+ if(Z==='exam'&&groups[0]?.[2])return paperPick(id,name,unit,groups,arr,re,must,one);
  const tabs=kindTabs(id,groups,arr,re);
  const d=h('details',{cls:'pickr',id,open:!!ST.o[id],on:{toggle:()=>{ST.o[id]=d.open}}},h('summary',null,h('span',{cls:'cut'},!v?(must==='sel'?'選'+name:must?'請選'+name:'全部'+name):v===1?arr[0]:`${name}：已選 ${v} ${unit}`,note)),
   h('div',{cls:'panel',on:{scroll:e=>{ST.o[id+'y']=e.target.scrollTop}}},one&&curTabs(one.on,one.set),!groups[0]?.[2]&&h('div',{cls:'row'},chip('全部'+name,!v,()=>{arr.length=0;ch()}),h('span',{cls:'sub'},'可以複選'),h('span',{cls:'sp'}),h('button',{type:'button',cls:'done',on:{click:()=>{ST.o[id]=false;re()}}},'完成')),
    top,tabs,groups.filter(x=>!x[2]||x[0]===ST.o[id+'k']).map(([g,L,kind])=>{const f=kind?ST.o[id+'f'+g]??={y:[],r:[]}:null,V=f?L.filter(([x])=>fits(f,x)):L,own=()=>{if(arr.auto&&!V.some(([x])=>x===arr[0]))arr.length=0};
     return h('div',null,f&&L.length>1&&quick(f,g,L,re),kind?kindHead(g,V,arr,ch,V.length<L.length,own,one):g&&h('p',{cls:'sub b'},g),h('div',kind?{cls:'seg same',style:`--w:${boxW(L)}px`}:{cls:'seg'},V.map(([x,n])=>chip(x,arr.includes(x),()=>{if(one)return one.pick(x);own();tog(arr,x);ch()},n))))})));
  const y=ST.o[id+'y'];if(y&&ST.o[id])queueMicrotask(()=>{d.lastChild.scrollTop=y});
+ return d}
+// 大考的試卷選單：模擬考先選年份，再看「地區 × 範圍」的對照表；大考試題是「卷別 × 年份」。
+// 名稱的寫法認不出來的試卷列在最下面的「其他」，不會漏掉
+const REG=['公私立','北北基','全模'];
+function mockName(x){const s=x.replace(/^\d{2,3}(?!\d)\s*/,''),m=/^(.+?)(?:(\d{1,2})-)?([1-6][ABab]?)$/.exec(s)||/^(.+?)(?:分科)?()([甲乙])$/.exec(s);return m&&{r:m[1],no:m[2]||'',c:m[3].toUpperCase()}}
+const recent=()=>(store.get('rcnt')||[]).filter(x=>typeof x==='string');
+const used=x=>store.set('rcnt',[x,...recent().filter(y=>y!==x)].slice(0,8));
+function paperPick(id,name,unit,groups,arr,re,must,one){
+ groups=[['大考試題',[...groups[0][1],...groups[1][1]],true],...groups.slice(2)]; // 學測試題與指考分科在選單裡合成一類
+ const O=ST.o,v=arr.length,has=x=>arr.includes(x),every=X=>X.length>0&&X.every(has),N=new Map(groups.flatMap(g=>g[1])),all=[...N.keys()];
+ if(!O[id]||!O[id+'rc'])O[id+'rc']=recent();
+ const RC=O[id+'rc'].filter(x=>N.has(x)).slice(0,4);
+ const pick=x=>{if(!has(x))used(x);if(one)return one.pick(x);if(arr.auto)arr.length=0;arr.auto=false;tog(arr,x);re()};
+ const many=X=>{const on=every(X);if(arr.auto)arr.length=0;arr.auto=false;for(const x of X){const i=arr.indexOf(x);if(on)i>=0&&arr.splice(i,1);else if(i<0)arr.push(x)}re()};
+ const cell=(t,x,sub)=>h('button',{type:'button',cls:'pc','aria-pressed':String(has(x)),'aria-label':`${x}，${N.get(x)} 題`,on:{click:()=>pick(x)}},t,sub&&h('small',null,sub));
+ const head=(t,X,cls,say)=>one?h('span',{cls:'ph '+cls},t):h('button',{type:'button',cls:'ph '+cls,'aria-pressed':String(every(X)),'aria-label':say,on:{click:()=>many(X)}},t);
+ const tabs=kindTabs(id,groups,arr,re),k=O[id+'k'],L=groups.find(g=>g[0]===k)[1],mock=KINDS.indexOf(k)>1;
+ const others=X=>X.length>0&&h('div',null,h('p',{cls:'sub b'},'其他'),h('div',{cls:'seg same',style:`--w:${boxW(X.map(x=>[x,N.get(x)]))}px`},X.map(x=>chip(x,has(x),()=>pick(x),N.get(x)))));
+ const body=()=>{
+  if(!L.length)return[h('p',{cls:'sub b'},`${k}還沒有試卷，上傳後會自動出現在這裡。`)];
+  if(!mock){const m=new Map(),rest=[];for(const [x] of L){const y=yearOf(x),n=x.replace(/^\d{2,3}(?!\d)\s*/,'');if(y==='未填'||!n){rest.push(x);continue}if(!m.has(n))m.set(n,[]);m.get(n).push([y,x])}
+   return[h('div',{cls:'pyr'},[...m].map(([n,X])=>[head(/.補考$/.test(n)?[n.slice(0,-2),h('wbr'),'補考']:n,X.map(z=>z[1]),'rn',`${n}，全部 ${X.length} 個年度`),h('div',{cls:'pyc'},X.map(([y,x])=>cell(y,x)))])),others(rest)]}
+  const yrs=[...new Set(L.map(([x])=>yearOf(x)))].sort((a,b)=>(+b||0)-(+a||0));
+  if(!yrs.includes(O[id+'yr'])){const p=arr.find(x=>N.has(x)&&L.some(z=>z[0]===x));O[id+'yr']=p?yearOf(p):yrs[0]}
+  const Y=O[id+'yr'],P=L.map(([x])=>({x,y:yearOf(x),...mockName(x)})),cols=[...new Set(P.filter(p=>p.c).map(p=>p.c))].sort(),cnt={};for(const p of P)if(p.r)cnt[p.r]=(cnt[p.r]||0)+1;
+  const W=P.filter(p=>p.y===Y),rest=W.filter(p=>!p.r).map(p=>p.x),rows=new Map(),ser=new Map();
+  for(const p of W)if(p.r){if(p.no){if(!ser.has(p.r))ser.set(p.r,[]);ser.get(p.r).push(p);continue}
+   if(!rows.has(p.r))rows.set(p.r,{});const R=rows.get(p.r);if(R[p.c])rest.push(p.x);else R[p.c]=p.x}
+  const rk=r=>(REG.indexOf(r)+1)||9,by=(a,b)=>rk(a)-rk(b)||cnt[b]-cnt[a]||a.localeCompare(b,'zh-Hant');
+  const T=[one?h('span'):head('全選',W.map(p=>p.x),'cn',`${Y} 年全部 ${W.length} 份`),...cols.map(c=>{const X=W.filter(p=>p.c===c&&!p.no).map(p=>p.x);return X.length?head(c,X,'cn',`${Y} 年範圍 ${c}，共 ${X.length} 份`):h('span',{cls:'ph cn no'},c)})];
+  for(const r of [...rows.keys()].sort(by)){const R=rows.get(r);T.push(head(r,Object.values(R),'rn',`${Y} 年${r}，全部 ${Object.keys(R).length} 份`),...cols.map(c=>R[c]?cell(c,R[c],N.get(R[c])<15&&N.get(R[c])+' 題'):h('span',{cls:'pn','aria-hidden':'true'},'·')))}
+  for(const [r,X] of ser){const key=id+'s'+r,on=!!O[key],n=X.filter(p=>has(p.x)).length,cs=[...new Set(X.map(p=>p.c))];X.sort((a,b)=>+a.no-+b.no);
+   T.push(head(r,X.map(p=>p.x),'rn',`${Y} 年${r}，全部 ${X.length} 份`),h('button',{type:'button',cls:'pc own','aria-expanded':String(on),on:{click:()=>{O[key]=!on;re()}}},`${cs.join('、')}　共 ${X.length} 回${n&&!one?`，已選 ${n}`:''}`,h('b',null,on?'收起':'展開')));
+   if(on)T.push(h('div',{cls:'pse'},X.map(p=>cell(cs.length>1?p.no+' '+p.c:p.no,p.x))))}
+  return[h('div',{cls:'pys',role:'group','aria-label':'年份'},yrs.map(y=>{const n=one?0:L.filter(([x])=>yearOf(x)===y&&has(x)).length;return h('button',{type:'button','aria-pressed':String(y===Y),on:{click:()=>{O[id+'yr']=y;re()}}},y,n>0&&h('small',null,'選 '+n))})),
+   h('div',{cls:'pmx',style:`--n:${cols.length}`},T),others(rest),
+   h('p',{cls:'sub'},(k===KINDS[2]?'範圍的數字是考到第幾冊，A、B 是數學 A、數學 B。':'')+(one?'':'點地區或範圍，可以整排一起選。'))]};
+ const d=h('details',{cls:'pickr papers',id,open:!!O[id],on:{toggle:()=>{O[id]=d.open}}},h('summary',null,h('span',{cls:'cut'},!v?(must==='sel'?'選'+name:must?'請選'+name:'全部'+name):v===1?arr[0]:`${name}：已選 ${v} ${unit}`)),
+  h('div',{cls:'panel'},one&&curTabs(one.on,one.set),
+   RC.length>0&&h('div',{cls:'prc'},h('span',{cls:'sub b'},'最近'),RC.map(x=>cell(x,x))),tabs,...body().filter(Boolean),
+   !one&&h('div',{cls:'pft'},h('span',null,v?`已選 ${v} 份，${arr.reduce((s,x)=>s+(N.get(x)||0),0)} 題`:'可以複選，換年份或類別時會保留'),v>0&&h('button',{type:'button',cls:'clr',on:{click:()=>{arr.length=0;re()}}},'清除'),h('button',{type:'button',cls:'done',on:{click:()=>{O[id]=false;re()}}},'完成'))));
  return d}
 // 同一類試卷的方框一樣寬：依這一類最長的名稱決定，篩選時也不變
 const boxW=L=>Math.max(...L.map(([x,n])=>[...x].reduce((a,c)=>a+(c>'\u2e7f'?14:8.6),0)+String(n).length*7.5),0)+32|0;

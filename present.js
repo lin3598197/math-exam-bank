@@ -250,7 +250,7 @@ function draw(){
  scale(sizeNow(),P.ff||Math.min(1,sizeNow()/P.k));
  const r=m.r==null||m.r===''?null:+m.r;
  P.meta.replaceChildren(...[P.title&&P.title!==srcName(q)&&h('b',null,P.title),h('span',null,srcName(q)),q.no&&h('b',null,`第 ${q.no} 題`),h('span',null,TYPES[q.type]||''),
-   h('span',null,(q.units||[]).flatMap((u,i)=>[i?'、':'',h('span',{style:'display:inline-block'},u)])),!P.nd&&q.diff&&h('span',{cls:'dr'},'難度 '+q.diff),!P.nd&&r!=null&&!isNaN(r)&&h('b',{cls:'dr'},`全國${metaOf(q).rk?'得分率':'答對率'} ${Math.round(r<=1?r*100:r)}%`),!P.nd&&typeof five==='function'&&five(q)].filter(Boolean));
+   h('span',null,(q.units||[]).flatMap((u,i)=>[i?'、':'',h('span',{style:'display:inline-block'},u)])),!P.nd&&q.diff&&h('span',{cls:'dr'},'難度 '+q.diff),!P.nd&&r!=null&&!isNaN(r)&&h('b',{cls:'dr'},`${metaOf(q).rs==='北北基'?'北北基':'全國'}${metaOf(q).rk?'得分率':'答對率'} ${Math.round(r<=1?r*100:r)}%`),!P.nd&&typeof five==='function'&&five(q)].filter(Boolean));
 
  // 選擇、選填可以直接作答；按「答案」就標出對錯；打完成績後不能再改
  const av=P.a[q.id],has=filled(q),es=q.type==='essay';
