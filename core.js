@@ -101,7 +101,7 @@ function card(q,{mode='show',a=null,onA,head=true,grp=true,src=true,reveal=false
   const list=h('div',{cls:'opts',role:q.type==='single'?'radiogroup':'group','aria-label':'選項'});
   const draw=()=>{const B=new Set((a||[]).map(Number));list.replaceChildren(...(q.options||[]).map((t,i)=>{const n=i+1,on=B.has(n);
    if(mode==='do'){const e=h('button',{type:'button',cls:'opt',role:q.type==='single'?'radio':'checkbox','aria-checked':String(on),on:{click:()=>{
-     a=q.type==='single'?[n]:on?[...B].filter(x=>x!==n):[...B,n].sort();onA(a);const was=n;draw();list.children[was-1].focus()}}},h('span',{cls:'bub'+(on?' on':'')},n),h('span',null,tex(t)));return e}
+     a=q.type==='single'?(on?[]:[n]):on?[...B].filter(x=>x!==n):[...B,n].sort();onA(a);const was=n;draw();list.children[was-1].focus()}}},h('span',{cls:'bub'+(on?' on':'')},n),h('span',null,tex(t)));return e}
    if(mode==='mark'){const r=A.has(n);return h('div',{cls:'opt'+(r?' r':on?' w':'')},h('span',{cls:'bub'+(r?(on?' ok':' miss'):on?' no':''),'aria-label':n+(r?(on?'，你選對了':'，正解，你沒選'):on?'，你選錯了':'')},n),h('span',null,tex(t)))}
    const r=(mode!=='read'||reveal)&&A.has(n),w=mode==='rev'&&on&&!r,miss=mode==='rev'&&r&&!on;
    return h('div',{cls:'opt'+(r?' r':w?' w':'')},h('span',{cls:'bub'+(mode==='rev'?(on?' on':''):r?(reveal?' ok':' on'):''),'aria-label':reveal&&r?n+'，正解':null},n),h('span',null,tex(t)),(r||w)&&!reveal&&h('em',null,r?(miss?'正解，你沒選':'正解'):'你選的'))}))};

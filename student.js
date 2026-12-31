@@ -146,7 +146,7 @@ function listView(qs){const r=ST.r;
   draw();box.append(res,H?.box||'',h('div',{cls:'peek'},key,H?.b,T.row),pa||'',sf||'',T.pn,ps);return box};
  const view=h('div',{cls:'runner col',style:'width:100%'},
   h('div',{cls:'picks'},picker('r-src','試卷','份',srcG(qs),r.src,re,idle&&'sel'),picker('r-unit','單元','個',unitG(base),r.unit,re,idle&&'sel',null,condBox(re),nCond()?`・${nCond()} 個條件`:'')),
-  !idle&&h('div',{cls:'rtool'},chip('顯示答案',r.ans,()=>{r.ans=!r.ans;studentView()}),h('button',{type:'button',cls:'chip drb','aria-pressed':String(drOn()),title:'顯示每題的難度',on:{click:drToggle}},'顯示難度'),chip('答案總表 ↓',false,()=>{const d=$('r-key');d.open=true;d.scrollIntoView({block:'start'})}),L.length>0&&typeof present==='function'&&h('button',{type:'button',cls:'chip pjb',on:{click:()=>present(L.map(q=>q.id),0,shown.length>2?`${shown[0]} 等 ${shown.length} 份`:shown.join('＋'))}},'投影作答')),
+  !idle&&h('div',{cls:'rtool'},chip('顯示答案',r.ans,()=>{r.ans=!r.ans;studentView()}),chip('答案總表',false,()=>{const d=$('r-key');d.open=true;d.scrollIntoView({block:'start'})}),h('button',{type:'button',cls:'chip drb','aria-pressed':String(drOn()),title:'顯示每題的難度',on:{click:drToggle}},'顯示難度'),L.length>0&&typeof present==='function'&&h('button',{type:'button',cls:'chip pjb',on:{click:()=>present(L.map(q=>q.id),0,shown.length>2?`${shown[0]} 等 ${shown.length} 份`:shown.join('＋'))}},'投影作答')),
   idle&&h('p',{cls:'note'},'先選試卷或單元，題目就會列在這裡。'),
   !idle&&!L.length&&h('div',{cls:'note row'},h('span',null,'沒有符合的題目。'),h('span',{cls:'sp'}),btn('清除條件',()=>{if(r.unit.length||nCond())clearCond();else r.src=[];re()})),
   L.length>0&&(shown.length>4||L.length>100)&&h('p',{cls:'sub'},`共 ${L.length} 題，來自 ${shown.length} 份試卷`),
