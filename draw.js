@@ -387,6 +387,7 @@ html[data-sk="E"] #tv .tvd.dwc2 .ipt { width: 2.1rem; }
 html[data-sk="E"] #tv .tvd.dwc2 .ipt button { flex: none; height: auto; min-height: max(40px, calc(1.85rem * var(--sf))); padding: 2px 0; }
 
 
+#tv .tvo .fnpk { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.2rem; width: 100%; } #tv .tvo.dh .fnpk { grid-template-columns: repeat(6, minmax(0, 1fr)); } #tv .tvo .fnpk > button { min-width: 0; padding: 0 0.1rem; }
 /* 題庫版面：小書的結構放進題庫投影；顏色、字型沿用小書，題目區換回題庫自己的 */
 #tv.qb{--qi:#16181d;--ql:#d9dde7;--qs:#5a6070;--bg:#f4f6f9;--surface:#fff;--paper:#fcfdff;--ink:#15202b;--muted:#5a6a79;--line:#dde4ea;--accent:#2352c8;--accent-ink:#fff;--accent-soft:#e8efff;--good:#19794a;--bad:#b3372b;--c-qz:#2352c8;--tkc:#2352c8;--serif:"Noto Serif TC","Songti TC","PMingLiU","Noto Serif CJK TC",serif;--font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
 flex:1;min-height:0;display:flex;flex-direction:column;position:relative;background:#fff;color:#15202b;font:400 1rem/1.8 var(--font)}
@@ -415,7 +416,8 @@ html #tv.qb.qb .tvf.tvf .tvbk>s{display:none}
 @media(max-width:900px){#tv.qb>.pj-bar{flex-wrap:wrap}html #tv.qb.qb .tvf.tvf{order:3;flex:1 0 100%;padding-block:0}}
 @media(max-width:700px){html #tv.qb.qb .tvf.tvf{justify-content:safe start}}
 #tv.qb .tvw[hidden],#tv.qb .tvm[hidden],#tv.qb .tvsay[hidden]{display:none}
-#tv.qb.hb .pj-scroll{right:46.667%} /* 半邊白板：題目縮到左半邊（2560／4800） */
+#tv.qb.hb .pj-scroll{right:46.667%}
+#tv.qb.rm>.tvb{overflow:visible} /* 半邊白板：題目縮到左半邊（2560／4800） */
 #tv.qb.hb .tvw{border-left:1px solid #a9b6c6}
 #tv.qb .pj-scroll{position:absolute;inset:0;display:block;font:16px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:var(--qi);--ink:var(--qi);--line:var(--ql);--sub:var(--qs)}
 .pj.dw-on #tv .pj-stage{-webkit-user-select:none;user-select:none}
@@ -520,15 +522,15 @@ function tbPen() {
   return tpS(h ? l + `<path d="M14.500 2l5 5-6.200 6.200-5-5z" fill="#fff"/><path d="M8.300 8.200l5 5-2.500 1.500H6.800V10.700z" fill="${c}" stroke="${c}" stroke-width="1"/>` : `<path d="M15.300 1.800l4.400 4.400L10 15.900H5.600v-4.400z" fill="#fff"/><path d="M5.600 11.500v4.400H10z" fill="${c}" stroke="${c}" stroke-width="1"/><path d="M13 4.100l4.400 4.400"/>` + l);
 }
 const TBERA = tpS('<g transform="translate(-1.300 -2.200) scale(.9)"><path d="M9.200 20.500l-5-5a1.600 1.600 0 0 1 0-2.300l8.900-8.900a1.600 1.600 0 0 1 2.300 0l5 5a1.600 1.600 0 0 1 0 2.300l-8.900 8.900z"/><path d="M4.200 13.200a1.600 1.600 0 0 0 0 2.300l5 5h2.300l4.300-4.300-7.300-7.300z" fill="#15202b" fill-opacity=".22" stroke="none"/><path d="M8.500 8.900l7.300 7.300"/></g><circle cx="20.12" cy="20.12" r="2.88" fill="#fff" stroke-width="1.500"/>');
-/* 工具列有三支筆，各自記住種類、顏色、粗細、線條；每次開始投影都回到黑、紅、藍（調色盤的前三色；粗細沿用） */
+/* 工具列有四支筆，各自記住種類、顏色、粗細、線條；每次開始投影都回到黑、紅、藍、綠（調色盤的前四色），橡皮擦回到整筆擦除（粗細沿用） */
 const PENF = ['pm', 'pnc', 'sw', 'pd', 'hc', 'hsw', 'lc'], penOf = () => Object.fromEntries(PENF.map(k => [k, ISET[k]]));
 function penKeep() { if (ISET.pens) ISET.pens[ISET.pk] = penOf(); }
-function penReset() { const old = ISET.pens || []; ISET.pens = PAL.c.D.slice(0, 3).map((c, j) => ({ ...penOf(), sw: (old[j] || ISET).sw, pm: 'pen', pnc: c, pd: 0 })); ISET.pk = 0; Object.assign(ISET, ISET.pens[0]); isetSave(); }
+function penReset() { const old = ISET.pens || []; ISET.erm = 1; ISET.pens = PAL.c.D.slice(0, 4).map((c, j) => ({ ...penOf(), sw: (old[j] || ISET).sw, pm: 'pen', pnc: c, pd: 0 })); ISET.pk = 0; Object.assign(ISET, ISET.pens[0]); isetSave(); }
 function penPick(j) { if (j === ISET.pk) return; penKeep(); ISET.pk = j; Object.assign(ISET, ISET.pens[j]); isetSave(); if (H) H.tap = null; }
 function penIcon(q) { const o = penOf(); Object.assign(ISET, q); try { return tbPen(); } finally { Object.assign(ISET, o); } }
 function tFoot() {
   penKeep(); const u = INK.u[tKey()], v = INK.r[tKey()], has = !!(INK.d[tKey()] || []).length || !!INK.pend, s = T.L.segs[T.i], b = (t, n, on, x = '') => `<button type="button" data-t="${t}"${on === undefined ? '' : ` aria-pressed="${on}"`}${x}>${n}</button>`, ic = (t, n, off) => b(t, `<svg viewBox="0 0 24 26" aria-hidden="true"><path d="${TIC[t]}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`, undefined, ` class="tic" aria-label="${n}" title="${n}"${off ? ' disabled' : ''}`);
-  $('tv').querySelector('.tvf').innerHTML = `<span class="tvt">${TB.map(([k, n]) => k === 'pen' ? ISET.pens.map((q, j) => { const nm = q.pm === 'hi' ? '螢光筆' : q.pm === 'las' ? '雷射筆' : ['黑筆', '紅筆', '藍筆'][PAL.c.D.slice(0, 3).indexOf(q.pnc)] || ICN[q.pnc] + '筆'; return b('tool', penIcon(q), /^(pen|hi|las)$/.test(T.tool) && ISET.pk === j, ` data-k="pen" data-pn="${j}" class="tic tpi" title="${nm}" aria-label="${nm}"`); }).join('') : b('tool', k === 'era' ? TBERA : k === 'draw' && T.tool === 'draw' ? fnNm(ISET.sh) : n, T.tool === k, ` data-k="${k}"${k === 'era' ? ' class="tic tpi" title="橡皮擦" aria-label="橡皮擦"' : ''}`)).join('')}${ic('undo', '復原', !(has || (u && u.length)))}${ic('redo', '重做', !(v && v.length))}${ic('clr', '清整頁', !has)}</span>` +
+  $('tv').querySelector('.tvf').innerHTML = `<span class="tvt">${TB.map(([k, n]) => k === 'pen' ? ISET.pens.map((q, j) => { const nm = q.pm === 'hi' ? '螢光筆' : q.pm === 'las' ? '雷射筆' : ['黑筆', '紅筆', '藍筆', '綠筆'][PAL.c.D.slice(0, 4).indexOf(q.pnc)] || ICN[q.pnc] + '筆'; return b('tool', penIcon(q), /^(pen|hi|las)$/.test(T.tool) && ISET.pk === j, ` data-k="pen" data-pn="${j}" class="tic tpi" title="${nm}" aria-label="${nm}"`); }).join('') : b('tool', k === 'era' ? TBERA : k === 'draw' && T.tool === 'draw' ? fnNm(ISET.sh) : n, T.tool === k, ` data-k="${k}"${k === 'era' ? ' class="tic tpi" title="橡皮擦" aria-label="橡皮擦"' : ''}`)).join('')}${ic('undo', '復原', !(has || (u && u.length)))}${ic('redo', '重做', !(v && v.length))}${ic('clr', '清整頁', !has)}</span>` +
     `<span class="tvt">${b('board', '白板', T.board)}${s.L && !T.board ? b('zoom', T.zoom ? '縮回' : '放大圖', T.zoom) : ''}<span class="tlv" role="group" aria-label="字級">${b('lv', 'A−', undefined, ' data-k="-1" aria-label="字縮小"')}<b>${T.lv}</b>${b('lv', 'A＋', undefined, ' data-k="1" aria-label="字放大"')}</span></span>` +
     `<span class="tvt nav">${b('prev', '←', undefined, ' aria-label="上一步"')}${b('next', '下一步')}</span>`;
   const H = $('tv').querySelector('.tvhint'), LS = INK.step && INK.step.q0, st = T.tool === 'draw' && (LS ? [0, ISET.sh === 'circ' ? '點圓上一點' : '點另一端'] : INK.step && INK.step.pt ? STEP[ISET.sh === 'mA' ? 'agp' : 'rgp'] : STEP[iSh()]), hx = T.tool === 'draw' && !T.pan && !INK.step && !INK.pend ? iHintX() : ['', ''], t = T.pan || T.tool !== 'draw' ? '' : INK.pend ? '點下一點或回起點' : st ? st[INK.step ? (INK.step.a ? INK.step.a.length : INK.step.pt ? INK.step.pt.length : 1) : 0] : hx[0]; H.hidden = !t && !hx[1]; H.innerHTML = t || hx[1] ? `<b>${fnNm(ISET.sh)}</b>${t}${hx[1]}${INK.pend && INK.pend.p.length >= 6 ? b('close', '完成') : INK.step ? b('stop', '取消') : ''}` : ''; if (!H.hidden) menuMath(H);
@@ -622,7 +624,8 @@ const ISH = [['seg', '線段'], ['line', '直線'], ['ray', '射線'], ['vec', '
 const ISN = Object.fromEntries(ISH), LINES = { seg: 1, line: 1, ray: 1, vec: 1 }, BOXES = { ell: 1, rect: 1, grid: 1 };
 const IB = [[2, '2'], [3, '3'], [10, '10'], [1 / 2, '1/2'], [1 / 3, '1/3'], [Math.E, 'e'], [1 / 10, '1/10']]; // 指數、對數的底；自己輸入的放在 o.bt
 const ibP = s => { const m = /^\s*(\d{1,4})\s*(?:\/\s*(\d{1,4}))?\s*$/.exec(String(s)), v = m ? Number(m[1]) / (m[2] ? Number(m[2]) : 1) : 0; return v > 0 && isFinite(v) && Math.abs(v - 1) > 1e-9 ? v : 0; }, iBs = o => { const v = o.bt && ibP(o.bt); return v ? [v, o.bt.replace(/\s/g, '')] : IB[o.v.n]; };
-const IFN = { l: ['一次', { a: 1, b: 0 }], q: ['二次', { a: 1, b: 0, c: 0 }], t: ['三次', { a: 1, b: 0, c: 0, d: 0 }], s: ['sin', { a: 1, b: 1, c: 0, d: 0 }], o: ['cos', { a: 1, b: 1, c: 0, d: 0 }], n: ['tan', { a: 1, b: 1, d: 0 }], e: ['指數', { a: 1, n: 0, d: 0 }], g: ['對數', { a: 1, n: 0, d: 0 }], b: ['絕對值', { a: 1, h: 0, k: 0 }], r: ['根號', { a: 1, h: 0, k: 0 }], v: ['分式', { a: 1, h: 0, k: 0 }], k: ['圓', { h: 0, k: 0, r: 2 }] };
+const IFN = { l: ['一次', { a: 1, b: 0 }], q: ['二次', { a: 1, b: 0, c: 0 }], t: ['三次', { a: 1, b: 0, c: 0, d: 0 }], s: ['sin', { a: 1, b: 1, c: 0, d: 0 }], o: ['cos', { a: 1, b: 1, c: 0, d: 0 }], n: ['tan', { a: 1, b: 1, d: 0 }], e: ['指數', { a: 1, n: 0, d: 0 }], g: ['對數', { a: 1, n: 0, d: 0 }], b: ['絕對值', { a: 1, h: 0, k: 0 }], r: ['根號', { a: 1, h: 0, k: 0 }], v: ['分式', { a: 1, h: 0, k: 0 }], k: ['圓', { h: 0, k: 0, r: 2 }] }, fNo = o => o.f === 'k' || o.f === 'm' || fnVx(o) !== null; // fNo：不是 y＝f(x) 的（圓、一般式的鉛直線）
+IFN.l[0] = '直線';
 const NOD = /^(ax|nl|grid|pt|sp|uc|bar|hist|pie)$/;
 let ISET = Object.assign({ c: 0, sw: 18, hc: 0, hsw: 135, er: 0, ersw: 60, bg: 0, dash: 0, sh: 'seg', un: 1, pi: 0, gd: 0, side: 0, hb: 1, pm: 'pen', ps: 4, dw: 9, pf: 0, hz: 5, lt: 1, cm: 0, am: 0, xp: 0 }, store.get('qb-draw-set', {}) || {});
 ISET.tb = 0; ['rc', 'pc', 'ph', 'qt'].forEach(k => delete ISET[k]); ISET.mo = ISET.mo || {}; ISET.rg = ISET.rg || {}; if (!ISET.v3) { ISET.v3 = 1; ISET.lt = 1; } if (!ISET.v4) { ISET.v4 = 1; ISET.ps = 2; ISET.dw = 9; ISET.rg = {}; } if (!ISET.v5) { ISET.v5 = 1; ISET.c = 0; ISET.hc = 0; ISET.lc = 30; ISET.side = 1; ISET.op = 0; ISET.pal = [0, 2, 3, 1, 29]; ISET.hpal = [0, 1, 2, 3, 4]; ISET.lpal = [30, 31, 32, 21, 33]; } const IOLD = { quad: 'par4', dco: 'con', segL: 'seg', cirR: 'circ', c3: 'circ', arc: 'circ', ac: 'circ', ctan: 'tang', pr3: 'prm', pr6: 'prm', py3: 'pyd', pyr: 'pyd', py6: 'pyd', fr4: 'pyd', fco: 'cone', hem: 'sph', cel: 'ell', rect: 'par4', rhom: 'par4', trap: 'poly', grid: 'ax' }; if (IOLD[ISET.sh]) ISET.sh = IOLD[ISET.sh]; // 合併後的工具名稱
@@ -630,19 +633,43 @@ const isetSave = () => store.set('qb-draw-set', ISET);
 const iL = () => (INK.d[tKey()] = INK.d[tKey()] || []), iHyp = (a, b, c, d) => Math.hypot(a - c, b - d);
 
 /* ---------- 函數 ---------- */
+/* 直線的四種寫法：o.lf ''＝斜截式 y＝mx＋b（v.a 斜率、v.b）、p 點斜式（m、x0、y0）、i 截距式（a、b）、g 一般式 ax＋by＋c＝0（b＝0 是鉛直線） */
+const LNF = [['p', '點斜式'], ['', '斜截式'], ['i', '截距式'], ['g', '一般式']];
+function fnVx(o) { return o.f === 'x' ? o.v.k : o.f === 'l' && o.lf === 'g' && Math.abs(o.v.b) < 1e-9 ? -o.v.c / o.v.a : null; }
+function lnMk(o) { const v = o.v; return o.lf === 'p' ? [v.m, v.y0 - v.m * v.x0] : o.lf === 'i' ? [-v.b / v.a, v.b] : o.lf === 'g' ? [-v.a / v.b, -v.c / v.b] : [v.a, v.b]; }
+function lnV(o, f) { const [m, k] = lnMk(o), v = o.v; return f === 'p' ? { m, x0: 1, y0: m + k } : f === 'i' ? { a: -k / m, b: k } : f === 'g' ? (o.lf === 'i' ? { a: v.b, b: v.a, c: -v.a * v.b } : lnInt(m, -1, k)) : { a: m, b: k }; }
+function lnInt(a, b, c) { let d = 1; while (d < 60 && [a, b, c].some(q => Math.abs(q * d - Math.round(q * d)) > 1e-6)) d++; if (d === 60) d = 1; const s = (a || b) < 0 ? -d : d, R = q => (d === 1 && Math.abs(q - Math.round(q)) > 1e-6 ? q * s : Math.round(q * s) + 0); return { a: R(a), b: R(b), c: R(c) }; } // 一般式盡量用整數係數、第一個係數取正
+const lnSg = o => (o.f !== 'l' ? 1 : o.lf === 'g' ? Math.sign(o.v.b) || Math.sign(o.v.a) || 1 : o.lf === 'i' ? Math.sign(o.v.b) || 1 : 1); // 式子的「＞」對應直線上方還是下方
+const lnKey = (o, q) => (o.f !== 'l' ? `<i>${q}</i>` : q === 'a' && !o.lf ? '<i>m</i>' : /0$/.test(q) ? `<i>${q[0]}</i><sub>0</sub>` : `<i>${q}</i>`);
+function lnKeep(o, f) { const w = iqOf(o, iL()); f(); if (w) iqSet(o, w); } // 不等號照畫面上的式子，係數變號時換邊
+function lnPut(o, q, v) { const t = { ...o.v, [q]: v }; if (o.lf === 'i' ? !t.a || !t.b : o.lf === 'g' && !t.a && !t.b) return; lnKeep(o, () => { o.v = t; }); }
+function lnTo(o, f) {
+  if ((o.lf || '') === f) return; const R = v => Object.fromEntries(Object.entries(v).map(([k, q]) => [k, Math.round(q * 1e9) / 1e9 + 0])); let v;
+  if (fnVx(o) !== null) { v = f === 'i' ? { a: 2, b: 3 } : lnV({ v: { a: 1, b: 0 } }, f); toast('鉛直線只能寫成一般式，先換成另一條直線'); }
+  else { const [m, k] = lnMk(o); if (f === 'i' && (Math.abs(m) < 1e-9 || Math.abs(k) < 1e-9)) { v = { a: 2, b: 3 }; toast('通過原點或水平的直線沒有截距式，先換成另一條直線'); } else v = lnV(o, f); }
+  o.v = R(v); if (f) o.lf = f; else delete o.lf; // 換寫法時區域不變，不等號跟著式子換
+}
+function lnEq(o) {
+  const v = o.v, D = q => decT(Math.round(q * 1e4) / 1e4), N = q => { const h = Math.round(q * 100) / 100; if (Math.abs(h - q) < 1e-9) return decT(h); const s = String(nice(q)); return s.includes('/') ? s + '\u200a' : D(q); };
+  const S = L => { let s = ''; L.forEach(([c, x]) => { if (Math.abs(c) < 1e-9) return; const a = Math.abs(c); s += (s ? (c < 0 ? ' − ' : ' + ') : c < 0 ? '−' : '') + (x && Math.abs(a - 1) < 1e-9 ? '' : N(a)) + x; }); return s || '0'; };
+  if (o.lf === 'p') { const t = v.x0 ? `x ${v.x0 > 0 ? '−' : '+'} ${N(Math.abs(v.x0))}` : 'x', m = v.m; return `${v.y0 ? `y ${v.y0 > 0 ? '−' : '+'} ${N(Math.abs(v.y0))}` : 'y'} = ${!m ? '0' : m === 1 ? t : (m === -1 ? '−' : N(m)) + (v.x0 ? `(${t})` : 'x')}`; }
+  if (o.lf === 'i') { const t = (s, q) => (q === 1 ? s : `${s}/${D(q)}`); return `${t('x', v.a)} + ${t('y', v.b)} = 1`; }
+  if (o.lf === 'g') return S([[v.a, 'x'], [v.b, 'y'], [v.c, '']]) + ' = 0'; return 'y = ' + S([[v.a, 'x'], [v.b, '']]);
+}
 function ifnF(o) { const f = ifnF0(o); return o.dm ? x => (x < o.dm[0] - 1e-9 || x > o.dm[1] + 1e-9 ? NaN : f(x)) : f; }
 function ifnF0(o) {
   const v = o.v;
-  if (o.f === 'l') return x => v.a * x + v.b; if (o.f === 'q') return x => (v.a * x + v.b) * x + v.c; if (o.f === 't') return x => ((v.a * x + v.b) * x + v.c) * x + v.d;
+  if (fNo(o)) return () => NaN; if (o.f === 'l') { const [m, k] = lnMk(o); return x => m * x + k; } if (o.f === 'q') return x => (v.a * x + v.b) * x + v.c; if (o.f === 't') return x => ((v.a * x + v.b) * x + v.c) * x + v.d;
   if (o.f === 's' || o.f === 'o') { const g = o.f === 's' ? Math.sin : Math.cos; return x => v.a * g(v.b * x + v.c * Math.PI / 4) + v.d; }
-  if (o.f === 'b') return x => v.a * Math.abs(x - v.h) + v.k; if (o.f === 'r') return x => (x < v.h - 1e-12 ? NaN : v.a * Math.sqrt(Math.max(0, x - v.h)) + v.k); if (o.f === 'v') return x => (Math.abs(x - v.h) < 1e-12 ? NaN : v.a / (x - v.h) + v.k); if (o.f === 'n') return x => (Math.abs(Math.cos(v.b * x)) < 1e-9 ? NaN : v.a * Math.tan(v.b * x) + v.d); if (o.f === 'k') return () => NaN;
+  if (o.f === 'b') return x => v.a * Math.abs(x - v.h) + v.k; if (o.f === 'r') return x => (x < v.h - 1e-12 ? NaN : v.a * Math.sqrt(Math.max(0, x - v.h)) + v.k); if (o.f === 'v') return x => (Math.abs(x - v.h) < 1e-12 ? NaN : v.a / (x - v.h) + v.k); if (o.f === 'n') return x => (Math.abs(Math.cos(v.b * x)) < 1e-9 ? NaN : v.a * Math.tan(v.b * x) + v.d); 
   if (o.f === 'z') { const L = iL(), a = iRef(L, o.r1), g0 = iRef(L, o.r2); if (!a || !g0) return () => NaN; const f = ifnF(a), g = ifnF(g0); return { fg: x => f(g(x)), gf: x => g(f(x)), ad: x => f(x) + g(x), sb: x => f(x) - g(x), ml: x => f(x) * g(x), dv: x => { const q = g(x); return Math.abs(q) < 1e-12 ? NaN : f(x) / q; } }[o.op]; } // 合成與四則
   const b = iBs(o)[0]; return o.f === 'e' ? x => v.a * b ** x + v.d : x => (x <= 0 ? NaN : v.a * Math.log(x) / Math.log(b) + v.d);
 }
 function ifnEq(o) { // ^{} _{} 為上下標
   if (o.f === 'z') return 'y = ' + CFE[o.op]; const v = o.v, j = l => 'y = ' + linS(l);
-  if (o.f === 'l') return j([[v.a, 'x'], [v.b, '']]); if (o.f === 'q') return j([[v.a, 'x^{2}'], [v.b, 'x'], [v.c, '']]); if (o.f === 't') return j([[v.a, 'x^{3}'], [v.b, 'x^{2}'], [v.c, 'x'], [v.d, '']]);
+  if (o.f === 'l') return lnEq(o); if (o.f === 'q') return j([[v.a, 'x^{2}'], [v.b, 'x'], [v.c, '']]); if (o.f === 't') return j([[v.a, 'x^{3}'], [v.b, 'x^{2}'], [v.c, 'x'], [v.d, '']]);
   if (o.f === 's' || o.f === 'o') return DEMOS.wave.eq({ a: v.a, b: v.b, c: v.c, d: v.d, fn: o.f === 's' ? 'sin' : 'cos' });
+  if (o.f === 'x') return 'x = ' + decT(Math.round(v.k * 1e4) / 1e4);
   if (/[brvnk]/.test(o.f)) {
     const N = q => decT(Math.round(q * 1e4) / 1e4), sh = (s, q) => (q ? `${s} ${q > 0 ? '−' : '+'} ${N(Math.abs(q))}` : s), tail = q => (q ? (q > 0 ? ' + ' : ' − ') + N(Math.abs(q)) : ''), co = v.a === 1 || v.a === undefined ? '' : v.a === -1 ? '−' : N(v.a);
     if (o.f === 'k') { const p = (s, q) => (q ? `(${sh(s, q)})^{2}` : `${s}^{2}`); return `${p('x', v.h)} + ${p('y', v.k)} = ${N(v.r * v.r)}`; } if (!v.a) return 'y = ' + N(o.f === 'n' ? v.d : v.k);
@@ -691,6 +718,7 @@ function IGEO0(o, L) { // -> {l:[{p,d,w,c}], a:[[x,y,角度]], t:[[x,y,字,大�
     const flush = () => { if (s.length > 3) add(s, bd); s = []; };
     const a = A.ox + A.nx0 * A.tk - 30, n = 480, h = (A.nx1 * A.tk + 30 - A.nx0 * A.tk + 30) / n, H = yb - yt, Yv = px => { const v = f((px - A.ox) / A.kx); return isFinite(v) ? A.oy - v * A.u : NaN; }, rim = (p, q) => { for (let i = 0; i < 26; i++) { const m = (p + q) / 2; if (isFinite(Yv(m))) p = m; else q = m; } return p; }; let pd = 0; // rim：定義域的邊
     if (o.f === 'k') add(iArc(A.ox + o.v.h * A.kx, A.oy - o.v.k * A.u, o.v.r * A.kx, o.v.r * A.u, 0, 2 * Math.PI, 120), bd);
+    else if (fnVx(o) !== null) { const x0 = A.ox + fnVx(o) * A.kx; if (x0 >= a - 1 && x0 <= a + n * h + 1) add([x0, yt, x0, yb], bd); }
     else for (let i = 0; i <= n; i++) {
       const px = a + i * h, py = Yv(px), ok = py >= yt && py <= yb;
       if (pv && isFinite(pv[1]) !== isFinite(py)) { const q = isFinite(py) ? rim(px, pv[0]) : rim(pv[0], px), y = Yv(q); if (y >= yt && y <= yb) s.push(q, y); if (!isFinite(py)) flush(); }
@@ -719,7 +747,8 @@ let IGC = new WeakMap(); const iGeo = o => { let g = IGC.get(o); if (!g) { g = I
 /* iText（數學字）在 name5.js */
 /* ---------- 樣式：線條、塗色、點的形狀；o.ls[部分] 蓋過整個圖的設定 ---------- */
 const SWN = [4, 9, 13, 18, 25, 32, 40, 49, 59, 70], HWN = [30, 60, 90, 120, 150, 180, 210, 240, 270, 300], PSN = [9, 13, 17, 21, 26, 32, 39, 47, 56, 66], HZN = [14, 19, 24, 29, 34, 41, 49, 58, 68, 80]; // 大小 1～10
-const lvTo = (A, n) => { n = Math.max(1, Math.min(10, n)); const i = Math.min(8, Math.floor(n) - 1), t = n - 1 - i; return A[i] + (A[i + 1] - A[i]) * t; }, lvOf = (A, v) => { if (v <= A[0]) return 1; for (let i = 0; i < 9; i++) if (v <= A[i + 1]) return Math.round((i + 1 + (v - A[i]) / (A[i + 1] - A[i])) * 100) / 100; return 10; }; // 大小可以是小數
+let SIZX = 0; /* 1＝lvOf 回傳精確級數，也可以小於 1（siz18 用） */
+const lvTo = (A, n) => { if (n > 0 && n < 1) return A[0] * n; n = Math.max(1, Math.min(10, n)); const i = Math.min(8, Math.floor(n) - 1), t = n - 1 - i; return A[i] + (A[i + 1] - A[i]) * t; }, lvOf = (A, v) => { if (v <= A[0]) return SIZX ? v / A[0] : 1; for (let i = 0; i < 9; i++) if (v <= A[i + 1]) return Math.round((i + 1 + (v - A[i]) / (A[i + 1] - A[i])) * 100) / 100; return 10; }; // 大小可以是小數
 const iDash = (d, w) => (d === 3 ? [w * 2.4 + 34, w * 1.5 + 22, 0.01, w * 1.5 + 22] : d === 2 ? [0.01, w * 1.9 + 16] : d ? [w * 2.2 + 32, w * 1.6 + 30] : []);
 function iFill(g, p, col, al, hat, hole, subs) { // hat：斜線；hole：中間挖空
   const path = () => { g.beginPath(); for (let i = 0; i < p.length; i += 2) i ? g.lineTo(p[i], p[i + 1]) : g.moveTo(p[0], p[1]); g.closePath(); if (hole) { for (let i = 0; i < hole.length; i += 2) i ? g.lineTo(hole[i], hole[i + 1]) : g.moveTo(hole[0], hole[1]); g.closePath(); } (subs || []).forEach(q => { for (let i = 0; i < q.length; i += 2) i ? g.lineTo(q[i], q[i + 1]) : g.moveTo(q[0], q[1]); g.closePath(); }); }; g.save(); path();
@@ -738,7 +767,7 @@ function iDraw(g, o, top) { // top：最後再補坐標軸的刻度字，才不�
   const G = iGeo(o), hi = o.k === 'h', W = o.sw || (hi ? IH[o.w] : IW[o.w] || 17), col = hi ? `rgba(${IHC[o.c || 0]}, ${HA})` : IC[o.c] || IC[0], LS = o.ls || {}, hat = o.fl === 2;
   if (top) { G.t.forEach(([x, y, s, z, al, c, ar, fr]) => { g.fillStyle = c || col; iText(g, x, y, s, z, al, 1, ar, fr); }); return; }
   if (o.fl && !NOF[o.k] && G.l[0] && !G.l[0].f) iFill(g, G.l[0].p, col, 0.16, hat, G.l[0].hole);
-  const stroke = (p, S, l, sm) => { const c = S.c !== undefined ? IC[S.c] : l.c || col, w = S.sw || (l.w ? l.w * (l.kw || !o.sw || o.sw >= 18 ? 1 : Math.max(0.6, o.sw / 18)) : W); g.strokeStyle = c; g.lineWidth = w; g.setLineDash(iDash(l.hd ? 1 : S.d !== undefined ? S.d : l.d || (!l.w || l.ud ? o.d : 0), w)); g.beginPath(); g.moveTo(p[0], p[1]);
+  const stroke = (p, S, l, sm) => { const c = S.c !== undefined ? IC[S.c] : l.c || col, w = S.sw || (l.w ? l.w * (l.kw || !o.sw || o.sw >= 18 ? 1 : Math.max(o.z5 ? 0.35 : 0.6, o.sw / 18)) : W); g.strokeStyle = c; g.lineWidth = w; g.setLineDash(iDash(l.hd ? 1 : S.d !== undefined ? S.d : l.d || (!l.w || l.ud ? o.d : 0), w)); g.beginPath(); g.moveTo(p[0], p[1]);
     if (p.length < 4) g.lineTo(p[0] + 1, p[1]); else if (sm) { for (let i = 2; i < p.length - 2; i += 2) g.quadraticCurveTo(p[i], p[i + 1], (p[i] + p[i + 2]) / 2, (p[i + 1] + p[i + 3]) / 2); g.lineTo(p[p.length - 2], p[p.length - 1]); } else for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.stroke(); };
   G.l.forEach((l, i) => {
     const id = lId(l, i), S = LS[id] || {}; if (l.f && !(o.fl === 0 && NOF[o.k])) iFill(g, l.p, S.c !== undefined ? IC[S.c] : l.c || col, l.f === 1 ? 0.1 : l.f < 4 ? 0.2 : 0.5, hat, l.hole, l.subs); if (l.w !== undefined && l.w < 1) return;
@@ -747,7 +776,7 @@ function iDraw(g, o, top) { // top：最後再補坐標軸的刻度字，才不�
   });
   g.setLineDash([]); g.lineCap = 'round';
   G.a.forEach(([x, y, a, w0, c0]) => { g.fillStyle = c0 || col; const s = 62 + (w0 || W) * 2.1, c = Math.cos(a), n = Math.sin(a), e = (w0 || W) * 0.7; g.beginPath(); g.moveTo(x + c * e, y + n * e); g.lineTo(x - s * c + s * 0.38 * n, y - s * n - s * 0.38 * c); g.lineTo(x - s * 0.72 * c, y - s * 0.72 * n); g.lineTo(x - s * c - s * 0.38 * n, y - s * n + s * 0.38 * c); g.closePath(); g.fill(); });
-  G.q.forEach(([x, y, r, c, f, z]) => iMark(g, x, y, o.ps && !z ? lvTo(PSN, o.ps) * (r < 20 && o.k !== 'pt' ? 0.8 : 1) : r, f === undefined ? o.pf || 0 : f, c || col));
+  G.q.forEach(([x, y, r, c, f, z]) => iMark(g, x, y, o.ps && !z ? lvTo(PSN, o.ps) * (r < 20 && o.k !== 'pt' ? 0.8 : 1) : o.z5 ? sizR(r) : r, f === undefined ? o.pf || 0 : f, c || col));
   G.t.forEach(([x, y, s, z, al, c, ar, fr]) => { g.fillStyle = c || col; iText(g, x, y, s, z, al, 0, ar, fr); });
 }
 function iAll(g) { const L = INK.d[tKey()] || []; const mv = o => INK.cur && INK.cur.mv && (o === INK.sel || (INK.ms && INK.ms.includes(o))), at = L.findIndex(o => o.k === 'cp' && clipRas(o)), n = at < 0 ? L.length : at, top = () => { S.forEach(o => { if (o.k !== 'p' && o.k !== 'pt') iDraw(g, o, 1); }); S = []; }; let S = []; L.forEach((o, i) => { if (o.k === 'h' && i < n) iDraw(g, o); }); L.forEach((o, i) => { if ((o.k === 'h' && i < n) || mv(o)) return; if (o.k === 'cp' && clipRas(o)) top(); iDraw(g, o); S.push(o); }); top(); } /* 剪貼的圖片會蓋住比它早畫的東西 */
@@ -818,9 +847,9 @@ function iMove(o, dx, dy) { const t = q => { q.p = q.p.map((v, i) => Math.round(
 function iCopy() { const o = INK.sel; if (!o) return; iPush(); const N = iDup([o]), n = N[0]; if (o.k === 'fn' || o.k === 'sq') { n.m = 0; n.c = nxC(o.c); } else iMove(n, 160, 160); N.slice(1).forEach(q => { if (q.k === 'fn') q.m = 0; }); delete n.lk; iDone(); iPick(n); }
 let IDN = 0; const iId = () => (Date.now() % 1e9) * 1000 + (IDN = (IDN + 1) % 1000); // 不會重複
 function iFnNew(f) { // 沒有坐標軸就先畫一個
-  iPush(); const L = iL(); let A = INK.sel && (INK.sel.k === 'ax' ? INK.sel : INK.sel.k === 'fn' ? L.find(q => q.id === INK.sel.ax) : null) || [...L].reverse().find(q => q.k === 'ax'); const tr = f === 's' || f === 'o' || f === 'n';
+  INK.fnp = 0; iPush(); const L = iL(); let A = INK.sel && (INK.sel.k === 'ax' ? INK.sel : INK.sel.k === 'fn' ? L.find(q => q.id === INK.sel.ax) : null) || [...L].reverse().find(q => q.k === 'ax'); const tr = f === 's' || f === 'o' || f === 'n';
   if (!A) { const x = T.board && !tHalf() ? 700 : 2590; A = { k: 'ax', id: iId(), c: 0, w: 1, u: ISET.un, g: ISET.gd, pi: tr ? 1 : 0, p: [x, 60, x + 2150, 1780, x + 1040, 950] }; L.push(A); }
-  const o = { k: 'fn', ax: A.id, f, v: { ...IFN[f][1] }, c: ICA.find(c => !L.some(q => q.k === 'fn' && q.ax === A.id && q.c === c)) ?? 1, w: 1, sw: ISET.dw, d: ISET.dash, m: 0, p: [0, 0] }; if (A.pi && !tr) A.pi = L.some(q => q.k === 'fn' && q.ax === A.id) ? A.pi : 0; else if (tr && !L.some(q => q.k === 'fn' && q.ax === A.id)) A.pi = 1; L.push(o); iDone(); INK.sel = o; tTool('sel'); iPick(o);
+  const o = { k: 'fn', ax: A.id, f, v: { ...IFN[f][1] }, c: ICA.find(c => !L.some(q => q.k === 'fn' && q.ax === A.id && q.c === c)) ?? ICA[L.filter(q => q.k === 'fn' && q.ax === A.id).length % ICA.length], w: 1, sw: ISET.dw, d: ISET.dash, m: 0, p: [0, 0] }; if (A.pi && !tr) A.pi = L.some(q => q.k === 'fn' && q.ax === A.id) ? A.pi : 0; else if (tr && !L.some(q => q.k === 'fn' && q.ax === A.id)) A.pi = 1; L.push(o); iDone(); INK.sel = o; tTool('sel'); iPick(o);
 }
 function iLabAt(x, y) { // 字母放在頂點外側最空的方向
   const R = []; iEdges().forEach(e => { if (iSegD(x, y, ...e) < 9) [[e[0], e[1]], [e[2], e[3]]].forEach(([a, b]) => { if (iHyp(a, b, x, y) > 60) R.push(Math.atan2(b - y, a - x)); }); }); if (!R.length) return [x + 75, y - 75];
@@ -862,7 +891,7 @@ function inkOpen(tid, d) {
     else if (k.tool === 'sel') {
       if (k.box) { k.box = [...k.q, ...q]; live(); return; }
       if (k.mg) { if (!k.mv && !far) return; if (!k.mv) { iPush(); k.mv = 1; mnHide(); inkPaint(); } if (k.mg === 'm') { iMoveAll(I.ms, q[0] - k.l[0], q[1] - k.l[1]); iStale(); } else msScale(Math.max(0.15, Math.min(6, Math.max((q[0] - k.a[0]) / (k.q[0] - k.a[0]), (q[1] - k.a[1]) / (k.q[1] - k.a[1])))), k.a, k.O); k.l = q; if (I.ms.some(o => o.id || o.uid || o.b || o.fx)) inkPaint(); else live(); return; }
-      const o = I.sel; if (o && o.k === 'sq' && k.h === undefined && far) k.h = crdGrab(o, k.q); if (!o || (!k.mv && !far) || (k.h === undefined && (o.k === 'fn' || o.k === 'sq' || !o.p.length))) return; if (!k.mv) { iPush(); k.mv = 1; mnHide(); if (o.k === 'vec' && k.h === undefined && o.b) delete o.b; if (o.k === 'vec' && typeof k.h === 'number') delete o.pvx; inkPaint(); if (o.id || o.uid || o.ref || o.b || o.fx || o.k === 'mz') k.mv = 2; }
+      const o = I.sel; if (o && o.k === 'sq' && k.h === undefined && far) k.h = crdGrab(o, k.q); if (o && k.h === undefined && far && (o.k === 'par8' || o.s3f || o.dvt || o.k === 'lgs')) k.h = o.k === 'par8' ? par8Grab(o, k.q) : s3Grab28(o, k.q); if (!o || (!k.mv && !far) || (k.h === undefined && (o.k === 'fn' || o.k === 'sq' || !o.p.length))) return; if (!k.mv) { iPush(); k.mv = 1; mnHide(); if (o.k === 'vec' && k.h === undefined && o.b) delete o.b; if (o.k === 'vec' && typeof k.h === 'number') delete o.pvx; inkPaint(); if (o.id || o.uid || o.ref || o.b || o.fx || o.k === 'mz') k.mv = 2; }
       if (k.h === undefined) { if (!crdBody(o, k, q)) iMoveAll([o], q[0] - k.l[0], q[1] - k.l[1]); }
       else if (typeof k.h === 'string' && k.h[0] === 'L') lbMv(o, k.h.slice(1), q, k.l); else if (typeof k.h === 'string') { if (!iTurn3(o, k.h, q)) iTurn(o, k.h, q, k.l); }
       else if (o.k === 'fn') { o.m = 1; o.p = [q[0] - 45, q[1] + 30]; } else { const axh = o.k === 'ax' ? axHold(o) : null; let s = (o.k === 'pt' && k.h) || ROT[o.k] ? q : (o.k === 'sect' || o.k === 'pbl') && k.h ? iEnd(...o.p.slice(0, 2), ...q) : LINES[o.k] && o.p.length === 4 ? iEnd(...o.p.slice(k.h ? 0 : 2, k.h ? 2 : 4), ...q) : iSnap(...q, o); s = crdSnap(o, k.h, s, q); if (o.k === 'poly' && o.p.length === 6 && !I.snap) triSnap(o, k.h, s); if (o.k === 'nl') o.p[k.h] = q[0]; else { if ((PTK[o.k] || CEN[o.k]) && !(o.k === 'pt' && k.h)) iPutPt(o, k.h, s); else { o.p[k.h] = s[0]; o.p[k.h + 1] = s[1]; } if (o.k === 'uc' && k.h) { o.p[2] = Math.round(o.p[0] + iHyp(...s, o.p[0], o.p[1])); o.p[3] = o.p[1]; } if (o.k === 'par4') parFix(o, k.h); } if (o.k === 'ax') { axh.box(); if (!axh.off[0]) o.p[4] = Math.max(Math.min(o.p[0], o.p[2]) + 60, Math.min(Math.max(o.p[0], o.p[2]) - 100, o.p[4])); if (!axh.off[1]) o.p[5] = Math.max(Math.min(o.p[1], o.p[3]) + 100, Math.min(Math.max(o.p[1], o.p[3]) - 60, o.p[5])); I.snap = null; } }
@@ -873,7 +902,7 @@ function inkOpen(tid, d) {
   const up = e => {
     const k = I.cur; if (!k || e.pointerId !== k.id) return; I.cur = null; I.snap = null; clearTimeout(k.ht); if (k.tool === 'era' && !k.palm) { if (e.type !== 'pointercancel') iErase2([k.l, at(e)], k); if (k.er) { if (INK.sel && !iL().includes(INK.sel)) iPick(null); iDone(); } else inkPaint(true); return; } if (e.type === 'pointercancel' && !k.mv) { inkPaint(); return; }
     const tap = Math.hypot(e.clientX - k.sx, e.clientY - k.sy) < 6 && Date.now() - k.tm < 350;
-    if (tap && k.tool !== 'era') { c.style.pointerEvents = 'none'; const u = document.elementFromPoint(e.clientX, e.clientY), b = u && u.closest('.tcov.on, .tvc button'); c.style.pointerEvents = ''; if (b && !T.board) { b.click(); inkPaint(); return; } } // 拿著筆也能點開遮住的內容
+    if (tap && k.tool !== 'era' && k.tool !== 'draw') { c.style.pointerEvents = 'none'; const u = document.elementFromPoint(e.clientX, e.clientY), b = u && (u.closest('.opt') ? u.closest('.bub') && u.closest('.opt') : u.closest('.tcov.on, .tvc button')); c.style.pointerEvents = ''; /* 題庫：拿著筆或選取時，要點到選項前面的數字才算選，旁邊空白處可以照常寫 */ if (b && !T.board) { b.click(); inkPaint(); return; } } // 拿著筆也能點開遮住的內容
     if (k.palm || k.gp) return; if (k.la) { k.la.t = Date.now(); inkPaint(true); return; }
     if (k.mulPrev && !k.mv && mulUp(k)) return; if (k.box) { if (iHyp(...k.box) > 80) msPick(k.box); else if (k.lkb) iPick(k.lkb); else inkPaint(); return; } if (k.mg) { if (k.mv) iDone(); tPanel(); inkPaint(); return; }
     if (k.tool === 'sel') { if (k.mv) { iDone(); tPanel(); } else { if (tap && typeof meaTap === 'function' && meaTap(k)) return; if (tap && I.sel && I.sel.k === 'nl') nlTap(I.sel, k.q, k.was === I.sel); else if (tap && I.sel && k.was === I.sel) iPart(k); inkPaint(); } return; }
@@ -883,10 +912,10 @@ function inkOpen(tid, d) {
   };
   c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up); return I;
 }
-const iSh = () => (ISET.sh === 'circ' && ISET.cm ? 'c3' : ISET.sh);
+const iSh = () => (ISET.sh === 'circ' && ISET.cm ? 'c3' : ISET.sh === 'fn' ? 'ax' : ISET.sh === 'tree' ? 'ctr' : ISET.sh === 'dul' ? ISET.pk || 'cube' : ISET.sh); // 函數畫圖：先放坐標軸，再從功能表選函數
 const hypFit = o => { const p = o.p, x = (p[0] + p[2]) / 2, y = (p[1] + p[3]) / 2, W = Math.abs(p[2] - p[0]) / 2, H = Math.abs(p[3] - p[1]) / 2; let a = W / 2.2; for (let i = 0; i < 6; i++) a = W / Math.max(1.9, Math.min(2.5, 1 + 900 / Math.max(1, a))); const k = W / Math.max(1, a), b = H / k; o.p = [x - a, y - b, x + a, y + b].map(Math.round); }; // 拖的框＝整個雙曲線的範圍
 function iShape(s, q, k = iSh()) { // 拖曳中的圖形
-  const b = { k, c: ISET.c, w: 1, sw: ISET.dw, ...(LINES[k] ? {} : { ps: 4 }) }; if (STEP[k]) return (k === 'tr' || k === 'ext') && INK.step ? { ...b, k: 'vec', d: 1, p: [...s, ...iEnd(...s, ...q)] } : k === 'mi' && INK.step ? { ...b, k: 'line', d: 1, p: [...s, ...iEnd(...s, ...q)] } : k === 'dv' && !INK.step ? { ...b, k: 'seg', d: 1, p: [...s, ...iEnd(...s, ...q)] } : k === 'area' ? { ...b, k: 'seg', d: 1, p: [...s, q[0], s[1]] } : null; if (ISET.dash && !NOD.test(k)) b.d = ISET.dash; if (LBK[k]) b.lb = 0; if (k === 'rgl') return rglNew(b, s, q);
+  const b = { k, c: ISET.c, w: 1, sw: ISET.dw, ...(LINES[k] ? {} : { ps: SIZ_P }) }; if (STEP[k]) return (k === 'tr' || k === 'ext') && INK.step ? { ...b, k: 'vec', d: 1, p: [...s, ...iEnd(...s, ...q)] } : k === 'mi' && INK.step ? { ...b, k: 'line', d: 1, p: [...s, ...iEnd(...s, ...q)] } : k === 'dv' && !INK.step ? { ...b, k: 'seg', d: 1, p: [...s, ...iEnd(...s, ...q)] } : k === 'area' ? { ...b, k: 'seg', d: 1, p: [...s, q[0], s[1]] } : null; if (ISET.dash && !NOD.test(k)) b.d = ISET.dash; if (LBK[k]) b.lb = 0; if (k === 'rgl') return rglNew(b, s, q);
   const N = iNew2(b, s, ROT[k] || (CEN[k] && k !== 'circ') || DEF[k] ? q : iSnap(...q)); if (N) { if (k === 'hyp') hypFit(N); if (k === 'circ' && ISET.nc) N.nc = 1; return N; }
   if (LINES[k]) return { ...b, p: [...s, ...iEnd(...s, ...q)] };
   if (k === 'tri' || k === 'poly') return { ...b, k: 'seg', p: [...(INK.pend ? INK.pend.p.slice(-2) : s), ...iEnd(...(INK.pend ? INK.pend.p.slice(-2) : s), ...q)] };
@@ -896,7 +925,7 @@ function iShape(s, q, k = iSh()) { // 拖曳中的圖形
   return null;
 }
 function iFinish(k) {
-  const sh = iSh(), b = { k: sh, c: ISET.c, w: 1, sw: ISET.dw, ...(LINES[sh] ? {} : { ps: 4 }) }, drag = !!k.o; if (STEP[sh]) { iStep(k, drag); return; }
+  const sh = iSh(), b = { k: sh, c: ISET.c, w: 1, sw: ISET.dw, ...(LINES[sh] ? {} : { ps: SIZ_P }) }, drag = !!k.o; if (STEP[sh]) { iStep(k, drag); return; }
   if (sh === 'tri' || sh === 'poly') {
     const P = INK.pend || (INK.pend = { ...b, k: 'poly', d: ISET.dash || 0, lb: 0, p: [] }), n = P.p.length, add = q => { const p = P.p; if (p.length >= 6 && iHyp(...q, p[0], p[1]) < 70) return true; if (!p.length || iHyp(...q, ...p.slice(-2)) > 30) p.push(...q); return sh === 'tri' && p.length === 6; };
     let end = false; if (!n) end = add(k.s); if (drag) end = add(k.o.p.slice(2, 4)); else if (n) end = add(iEnd(...P.p.slice(-2), ...k.q)); INK.snap = null; if (end) iClose(); else { inkPaint(); tFoot(); } return;
@@ -904,10 +933,10 @@ function iFinish(k) {
   if ((LINES[sh] || (sh === 'circ' && !INK.nosn)) && !drag) { // 不拖的話點兩下：線段點兩端；圓先點圓心、再點圓上一點
     const S = INK.step; if (!S) { INK.step = { q0: k.s }; INK.snap = null; inkPaint(); tFoot(); return; } INK.step = null; INK.sn = true; const o = iShape(S.q0, k.q); INK.snap = null; if (iHyp(...S.q0, ...o.p.slice(2, 4)) < 60) { INK.step = S; inkPaint(); return; } iAdd(o); if (sh === 'circ') iTune(o); return;
   }
-  INK.step = null; if (drag) { const o = k.o; if (iHyp(o.p[0], o.p[1], o.p[2], o.p[3]) < 60 && sh !== 'pt') { inkPaint(); return; } if ((sh === 'ax' && (Math.abs(o.p[0] - o.p[2]) < 500 || Math.abs(o.p[1] - o.p[3]) < 500)) || (sh === 'nl' && Math.abs(o.p[0] - o.p[2]) < 500)) { toast('再拖大一點，才放得下刻度'); inkPaint(); return; } if (sh === 'sp' && Math.min(Math.abs(o.p[0] - o.p[2]), Math.abs(o.p[1] - o.p[3])) < 620) { toast('再拖大一點，才放得下三個坐標軸'); inkPaint(); return; } if (BOXES[sh] || (ROT[sh] || DEF[sh] || /^(par4|rhom|trap)$/.test(sh)) && !CEN[sh]) if (Math.min(Math.abs(o.p[0] - o.p[2]), Math.abs(o.p[1] - (sh === 'par4' ? o.p[5] : o.p[3]))) < 60) { toast('斜斜地拖，拉出一個框'); inkPaint(); return; } iAdd(o); if (AUTO(sh)) iTune(o); if (TBL[sh]) tbOpen(o); return; }
+  INK.step = null; if (drag) { const o = k.o; if (iHyp(o.p[0], o.p[1], o.p[2], o.p[3]) < 60 && sh !== 'pt') { inkPaint(); return; } if ((sh === 'ax' && (Math.abs(o.p[0] - o.p[2]) < 500 || Math.abs(o.p[1] - o.p[3]) < 500)) || (sh === 'nl' && Math.abs(o.p[0] - o.p[2]) < 500)) { toast('再拖大一點，才放得下刻度'); inkPaint(); return; } if (sh === 'sp' && Math.min(Math.abs(o.p[0] - o.p[2]), Math.abs(o.p[1] - o.p[3])) < 620) { toast('再拖大一點，才放得下三個坐標軸'); inkPaint(); return; } if (BOXES[sh] || (ROT[sh] || DEF[sh] || /^(par4|rhom|trap)$/.test(sh)) && !CEN[sh]) if (Math.min(Math.abs(o.p[0] - o.p[2]), Math.abs(o.p[1] - (sh === 'par4' ? o.p[5] : o.p[3]))) < 60) { toast('斜斜地拖，拉出一個框'); inkPaint(); return; } iAdd(o); if (sh === 'ax') ISET.op = 1; if (AUTO(sh) || sh === 'ax') iTune(o); if (TBL[sh]) tbOpen(o); return; }
   const [x, y] = k.q; // 只點一下
   if (sh === 'pt') iAdd({ ...b, ps: ISET.ps, pf: ISET.pf, t: ISET.lt ? '' : iLetter(), p: [...k.s, ...iLabAt(...k.s)] });
-  else if (sh === 'fn') { toast('先在下面選一種函數'); inkPaint(); } else iPut(sh, k.s);
+  else { const X = sh === 'ax' && iAxAt(...k.q); if (sh === 'ax') ISET.op = 1; if (X) iTune(X); else iPut(sh, k.s); }
 }
 const PSZ = { ax: [2050, 1560], nl: [2100, 200], sp: [1700, 1500], uc: [1750, 1150], hyp: [1300, 1000], pbl: [1100, 1000], venn: [1500, 1050], tree: [1500, 1050], norm: [1750, 950], pln: [1300, 700], pl2: [1300, 1000], cyl: [750, 1000], cone: [850, 1000], dco: [750, 1100], ell: [1300, 850], rect: [1200, 800], par4: [1300, 750], trap: [1200, 750], pyd: [1000, 1000], prm: [950, 1050], pl3: [1500, 1200], con: [1300, 1350], earth: [1350, 1350], star: [900, 900], gear: [900, 900], an: [1000, 900], bar: [1900, 1350], hist: [1900, 1350], pie: [1500, 1250], lnc: [1900, 1350] };
 function iPut(k, s) { // 點一下：放一個大小適中的圖，整個留在畫面裡
@@ -1101,7 +1130,7 @@ const iHgt = () => { const c = $('ink'); return c && c.width ? VU() * c.height /
 /* ---------- 線與夾角 ---------- */
 function iLnOf(c, L) { // 限制式的直線 [x1,y1,x2,y2]
   const o = iRef(L, c.ref); if (!o) return null; if (o.k === 'ax') return c.e === 'x' ? [o.p[4], o.p[5], o.p[4] + 100, o.p[5]] : [o.p[4], o.p[5], o.p[4], o.p[5] - 100]; if (LINES[o.k]) return o.p;
-  if (o.k === 'fn') { const X = L.find(q => q.k === 'ax' && q.id === o.ax); if (!X) return null; const A = iAx(X), f = ifnF(o); return [A.ox, A.oy - f(0) * A.u, A.ox + A.kx * 2, A.oy - f(2) * A.u]; } return null;
+  if (o.k === 'fn') { const X = L.find(q => q.k === 'ax' && q.id === o.ax); if (!X) return null; const A = iAx(X), f = ifnF(o), vx = fnVx(o); if (vx !== null) return [A.ox + vx * A.kx, A.y0, A.ox + vx * A.kx, A.y1]; return [A.ox, A.oy - f(0) * A.u, A.ox + A.kx * 2, A.oy - f(2) * A.u]; } return null;
 }
 const iSide = (l, x, y) => Math.sign((l[2] - l[0]) * (y - l[1]) - (l[3] - l[1]) * (x - l[0]));
 function iCut(P, l, s) { // 多邊形留下直線的一側
@@ -1140,14 +1169,14 @@ function IGEO3(o, L, G) {
     const a = iRef(L, o.r1), b = iRef(L, o.r2); if (!a || !b) return true; const A = a.p, B = b.p, u = [A[2] - A[0], A[3] - A[1]], v = [B[2] - B[0], B[3] - B[1]], S = (p, q, k = 1) => [p[0] + k * q[0], p[1] + k * q[1]], O = o.t === 'vp' ? [B[0], B[1]] : [A[0], A[1]], th = { w: 9, d: 1, id: 'h1' }, th2 = { w: 9, d: 1, id: 'h2' }, W = { w: (o.sw || 18) + 8, id: 'r' };
     const nm = (p, q, s, f) => { const l = iHyp(...p, ...q) || 1, nx = (q[1] - p[1]) / l, ny = -(q[0] - p[0]) / l, k = (ny > 0 ? -1 : 1) * (f ? -1 : 1); const m = s.length > 6 ? 96 : 66; txt((p[0] + q[0]) / 2 + m * nx * k, (p[1] + q[1]) / 2 + m * ny * k + 28, s, 88); }; let r;
     if (o.t !== 'vp') { if (iHyp(B[0], B[1], ...O) > 8) arw(O, S(O, v), { ...th, id: 'cp' }); if (o.t === 'va') { r = [O, S(S(O, u), v)]; add([...S(O, u), ...r[1]], th); add([...S(O, v), ...r[1]], th2); } else r = [S(O, v), S(O, u)]; }
-    else { if (iHyp(A[0], A[1], ...O) > 8) arw(O, S(O, u), { ...th, id: 'cp' }); const t = (u[0] * v[0] + u[1] * v[1]) / (v[0] * v[0] + v[1] * v[1] || 1); r = [O, S(O, v, t)]; add([...S(O, u), ...r[1]], th); if (t < 0 || t > 1) add([...O, ...r[1]], th2); if (o.ra) { /* 直角標記 */ const l = Math.hypot(...v) || 1, h = [O[0] + u[0] - r[1][0], O[1] + u[1] - r[1][1]], hl = Math.hypot(...h), z = Math.min(24 + 15 * o.ra, hl * 0.8), sg = (o.rs ? -1 : 1) * (t > 0 ? -1 : 1), e = [v[0] / l * sg * z, v[1] / l * sg * z], f = [h[0] / (hl || 1) * z, h[1] / (hl || 1) * z], F = r[1]; if (hl > 30) add([F[0] + e[0], F[1] + e[1], F[0] + e[0] + f[0], F[1] + e[1] + f[1], F[0] + f[0], F[1] + f[1]], { w: 9, id: 'ra' }); } }
+    else { if (iHyp(A[0], A[1], ...O) > 8) arw(O, S(O, u), { ...th, id: 'cp' }); const t = (u[0] * v[0] + u[1] * v[1]) / (v[0] * v[0] + v[1] * v[1] || 1); r = [O, S(O, v, t)]; add([...S(O, u), ...r[1]], th); if (t < 0 || t > 1) add([...O, ...r[1]], th2); if (o.ra) { /* 直角標記 */ const l = Math.hypot(...v) || 1, h = [O[0] + u[0] - r[1][0], O[1] + u[1] - r[1][1]], hl = Math.hypot(...h), z = Math.min(84, hl * 0.8), sg = (o.rs ? -1 : 1) * (t > 0 ? -1 : 1), e = [v[0] / l * sg * z, v[1] / l * sg * z], f = [h[0] / (hl || 1) * z, h[1] / (hl || 1) * z], F = r[1]; if (hl > 30) add([F[0] + e[0], F[1] + e[1], F[0] + e[0] + f[0], F[1] + e[1] + f[1], F[0] + f[0], F[1] + f[1]], { w: 9, id: 'ra' }); } }
     arw(...r, W); if (!o.nn) { const na = nmV(a.lab || 'a'), nb = nmV(b.lab || 'b'); nm([A[0], A[1]], [A[2], A[3]], na); nm([B[0], B[1]], [B[2], B[3]], nb); nm(...r, { va: na + ' + ' + nb, vs: na + ' − ' + nb, vp: na + ' 在 ' + nb + ' 上的正射影' }[o.t], o.t === 'vp'); } return true;
   }
   return false;
 }
 /* ---------- 逐步作圖 ---------- */
 const iPickAt = (x, y, ok, R = 120) => { let b = null, m = R; iL().slice().reverse().forEach(o => { if (!ok(o)) return; const d = iDist(o, x, y); if (d < m) { m = Math.max(0, d) + 3; b = o; } }); return b; };
-const iBase = () => { const b = { c: ISET.c, w: 1, sw: ISET.dw, ps: 4 }; if (ISET.dash) b.d = ISET.dash; return b; };
+const iBase = () => { const b = { c: ISET.c, w: 1, sw: ISET.dw, ps: SIZ_P }; if (ISET.dash) b.d = ISET.dash; return b; };
 function iStep(k, drag) {
   if ((STEPX[iSh()] && STEPX[iSh()](k, drag)) || iStepC(k) || iStepL(k, drag)) return;
   const sh = iSh(), [x, y] = k.q, s = k.s, S = INK.step, b = iBase(), no = t => { toast(t); inkPaint(); }, done = o => { INK.step = null; iPush(); [].concat(o).forEach(q => iL().push(q)); iDone(); }, next = q => { INK.step = q; inkPaint(); tFoot(); };
@@ -1163,8 +1192,8 @@ function iStep(k, drag) {
     if (!best) return no('先畫直線或函數，再點它的一側'); const side = best.u || iSide(best.l, x, y), ax = X ? X.id : 0; if (!side) return no('請點在直線旁邊，不要點在線上'); iPush(); let o = INK.newHp ? null : L.slice().reverse().find(q => q.k === 'hp' && (q.ax || 0) === ax); if (!o) { o = { k: 'hp', c: ICA[L.filter(q => q.k === 'hp').length % 5], w: 1, cs: [], p: [], vt: 1, ...(ax ? { ax } : {}) }; L.unshift(o); INK.newHp = 0; }
     const old = o.cs.find(c => c.ref === best.c.o.uid && c.e === best.c.e); if (old) { if (best.u) { old.u = side; delete old.s; } else old.s = side; } else o.cs.push({ ref: best.c.o.uid, [best.u ? 'u' : 's']: side, ...(best.c.e ? { e: best.c.e } : {}) }); iDone(); if (!iGeo(o).l.length) toast('這些條件沒有共同的區域'); return;
   }
-  const F = iPickAt(...(drag ? k.s : k.q), q => q.k === 'fn', drag ? 1e9 : 130); if (!F) return no(iL().some(q => q.k === 'fn') ? '請點在函數圖形上' : '先用「函數」畫一個圖形'); const A = iAx(iL().find(q => q.k === 'ax' && q.id === F.ax)), at = v => Math.round((v - A.ox) / A.tk * 2) / 2 * A.tk / A.kx, g = v => { const h = at(v); return Math.abs(A.ox + h * A.kx - v) < 34 ? h : (v - A.ox) / A.kx; };
-  const o = sh === 'tan' ? { k: 'tg', ref: iUid(F), x: g(x), x1: g(x) + A.tk / A.kx, c: nxC(F.c), w: 1, sw: ISET.dw, ps: 4, p: [] } : { k: 'ar', ref: iUid(F), a: drag ? g(k.s[0]) : at(x - A.tk), b: drag ? g(k.l[0]) : at(x + A.tk), n: 6, m: 0, c: nxC(nxC(F.c)), w: 1, p: [] }; if (sh === 'area' && Math.abs(o.a - o.b) < 1e-6) o.b = o.a + A.tk / A.kx; done(o); iTune(o);
+  const F = iPickAt(...(drag ? k.s : k.q), q => q.k === 'fn' && !fNo(q), drag ? 1e9 : 130); if (!F) return no(iL().some(q => q.k === 'fn') ? '請點在函數圖形上' : '先用「函數畫圖」畫一個圖形'); const A = iAx(iL().find(q => q.k === 'ax' && q.id === F.ax)), at = v => Math.round((v - A.ox) / A.tk * 2) / 2 * A.tk / A.kx, g = v => { const h = at(v); return Math.abs(A.ox + h * A.kx - v) < 34 ? h : (v - A.ox) / A.kx; };
+  const o = sh === 'tan' ? { k: 'tg', ref: iUid(F), x: g(x), x1: g(x) + A.tk / A.kx, c: nxC(F.c), w: 1, sw: ISET.dw, ps: SIZ_P, p: [] } : { k: 'ar', ref: iUid(F), a: drag ? g(k.s[0]) : at(x - A.tk), b: drag ? g(k.l[0]) : at(x + A.tk), n: 6, m: 0, c: nxC(nxC(F.c)), w: 1, p: [] }; if (sh === 'area' && Math.abs(o.a - o.b) < 1e-6) o.b = o.a + A.tk / A.kx; done(o); iTune(o);
 }
 function iHand3(o) { const L = iL(); if (o.k === 'tf') { const p = o.p; return o.t === 'tr' || o.t === 'mi' ? [[p[0], p[1], 0], [p[2], p[3], 2]] : [[p[0], p[1], 0]]; } const F = (o.k === 'tg' || o.k === 'ar') && iRef(L, o.ref); if (!F) return []; const X = L.find(q => q.k === 'ax' && q.id === F.ax), A = iAx(X), f = ifnF(F), P = (x, h) => [A.ox + x * A.kx, h === 'x' || h === 'x1' ? A.oy - f(x) * A.u : A.oy, h]; return o.k === 'tg' ? [P(o.x, 'x'), ...(o.sc ? [P(o.x1, 'x1')] : [])] : [P(o.a, 'a'), P(o.b, 'b')]; }
 function iTurn3(o, h, q) { if (iTurn5(o, h, q)) return true; if (o.k === 'nl' && nlDrag(o, h, q)) return true; if (o.k === 'mz') { o.p = [q[0] - o.an[0], q[1] - o.an[1] - 60]; return true; }
@@ -1274,7 +1303,7 @@ function iArcOf(p) { const [a, b, c, d, e, f] = p, D = 2 * (a * (d - f) + c * (f
 function rCv(f) { // 參照的曲線：直線、圓、圓弧或函數
   const L = iL(), o = iRef(L, f.r); if (!o || o.hid) return null; if (f.e !== undefined || f.q !== undefined || LINES[o.k]) { const p = rEd(f); return p && { ln: p, ty: o.k === 'ax' ? 'line' : LINES[o.k] && o.k !== 'vec' ? o.k : 'seg' }; }
   if (o.k === 'circ' || o.k === 'uc') { const ci = [o.p[0], o.p[1], iHyp(...o.p.slice(0, 4))], A = cArc(o); return A ? { ci, arc: { c: ci, t0: -A[0] * DEG, g: -(A[1] - A[0]) * DEG } } : { ci }; } if (o.k === 'arc') { const a = iArcOf(o.p); return a && { ci: a.c, arc: a }; } if (o.k === 'ac') { const C = rCv({ r: o.ref }); return C && C.ci && { ci: C.ci, arc: { c: C.ci, t0: -o.a0 * DEG, g: -(o.a1 - o.a0) * DEG } }; }
-  if (o.k === 'fn') { const X = L.find(q => q.k === 'ax' && q.id === o.ax); if (!X) return null; const A = iAx(X); return o.f === 'k' ? (X.pi ? null : { ci: [A.ox + o.v.h * A.kx, A.oy - o.v.k * A.u, o.v.r * A.u] }) : { fn: ifnF(o), A }; } return null;
+  if (o.k === 'fn') { const X = L.find(q => q.k === 'ax' && q.id === o.ax); if (!X) return null; const A = iAx(X); if (fnVx(o) !== null) { const x0 = A.ox + fnVx(o) * A.kx; return { ln: [x0, A.y1, x0, A.y0], ty: 'line' }; } return o.f === 'm' ? null : o.f === 'k' ? (X.pi ? null : { ci: [A.ox + o.v.h * A.kx, A.oy - o.v.k * A.u, o.v.r * A.u] }) : { fn: ifnF(o), A }; } return null;
 }
 const tOn = (l, x, y) => { const dx = l[2] - l[0], dy = l[3] - l[1]; return ((x - l[0]) * dx + (y - l[1]) * dy) / (dx * dx + dy * dy || 1); }, tIn = (ty, t) => (ty === 'seg' ? t > -0.002 && t < 1.002 : ty === 'ray' ? t > -0.002 : true);
 const aIn = (C, x, y) => { if (!C.arc) return true; const s = Math.sign(C.arc.g), m = (((Math.atan2(y - C.ci[1], x - C.ci[0]) - C.arc.t0) * s) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI); return m <= Math.abs(C.arc.g) + 0.003 || m > 2 * Math.PI - 0.003; };
@@ -1382,7 +1411,7 @@ function iStepL(k, drag) {
   if (sh === 'perp' || sh === 'para') { if (!S) { const e = edge(true); return e ? next({ e: e.p, f: e.f }) : true; } const q = iPtOf(s, N); return done({ ...b, k: 'line', p: [], fx: { t: sh, a: [S.f, q] } }); }
   if (sh === 'abis') { const A = iAngR(x, y); return A ? done({ ...b, k: 'ray', p: [], fx: { t: 'ab', a: A.a, s: A.s } }) : no('請點在兩條線的夾角裡面'); }
   if (sh === 'tang') {
-    const C = !S && iCvR(x, y, 130).find(c => (c.o.k === 'circ' || c.o.k === 'uc' || (c.o.k === 'fn' && c.o.f === 'k'))); if (!S) return C ? next({ o: C.o, f: C.f }) : no('請點在圓上'); const c = rCv(S.f).ci, D = iHyp(c[0], c[1], ...s); if (D < c[2] - 75) return no('點在圓內，沒有切線');
+    const C = !S && iCvR(x, y, 130).find(c => (c.o.k === 'circ' || c.o.k === 'uc' || (c.o.k === 'apo' && rCv(c.f).ci) || (c.o.k === 'fn' && c.o.f === 'k'))); if (!S) return C ? next({ o: C.o, f: C.f }) : no('請點在圓上'); const c = rCv(S.f).ci; if (!c) return no('這不是圓'); const D = iHyp(c[0], c[1], ...s); if (D < c[2] - 75) return no('點在圓內，沒有切線');
     if (Math.abs(D - c[2]) <= 75) { const e = iCarr(...s, null, 14); let q = e && e.f; if (!q) { const o = { k: 'pt', t: '', c: ISET.c, w: 1, ps: ISET.ps, pf: ISET.pf, p: [...s, s[0] + 75, s[1] - 75], uid: iId(), fx: { t: 'on', a: [S.f], s: Math.atan2(c[1] - s[1], s[0] - c[0]) } }; N.push(o); q = { r: o.uid, v: 0 }; } return done({ ...b, k: 'line', p: [], fx: { t: 'tp', a: [S.f, q] } }); }
     const q = iPtOf(s, N); return done([1, -1].map(i => ({ ...b, k: 'ray', p: [], fx: { t: 'to', a: [S.f, q], i } })));
   }
@@ -1422,15 +1451,15 @@ function IGEO4(o, L, G) {
 }
 function iFnX(o, G, L, A, f, X) { // 特殊點、交點、範圍端點、數值表
   const P = x => [A.ox + x * A.kx, A.oy - f(x) * A.u], lo = A.nx0 * A.tk / A.kx, hi = A.nx1 * A.tk / A.kx, vis = p => p[1] >= A.y0 && p[1] <= A.y1, lab = (p, up, c) => { G.q.push([...p, 24, c]); const s = iCoT(...p), w = s.length * 34, x = p[0] + 34; let y = p[1] + (up ? -34 : Math.abs(p[1] - A.oy) < 20 ? 166 : 84); for (let k = 0; k < 6 && LB.some(b => x < b[0] + b[2] && b[0] < x + w && Math.abs(y - b[1]) < 70); k++) y += up ? -72 : 72; LB.push([x, y, w]); G.t.push([x, y, s, 66, 'left', c]); }, LB = [];
-  if (o.dm && o.f !== 'k') o.dm.forEach((x, i) => { const p = P(x); if (isFinite(p[1]) && vis(p)) G.q.push(o.dl ? [...p, 26, undefined, o.dl[i] ? 1 : 0] : [...p, 26]); });
-  if (o.sp1 && o.f !== 'k') {
+  if (o.dm && !fNo(o)) o.dm.forEach((x, i) => { const p = P(x); if (isFinite(p[1]) && vis(p)) G.q.push(o.dl ? [...p, 26, undefined, o.dl[i] ? 1 : 0] : [...p, 26]); });
+  if (o.sp1 && !fNo(o)) {
     if (o.f === 'v' && o.v.a) { const x = A.ox + o.v.h * A.kx, y = A.oy - o.v.k * A.u; if (o.v.h && x > A.x0 && x < A.x1) G.l.push({ p: [x, A.y0, x, A.y1], w: 9, d: 1 }); if (o.v.k && y > A.y0 && y < A.y1) G.l.push({ p: [A.x0, y, A.x1, y], w: 9, d: 1 }); }
     const N = 1200, h = (hi - lo) / N, S = [], put = (x, up) => { const p = P(x); if (isFinite(p[1]) && vis(p) && !S.some(q => iHyp(...q[0], ...p) < 12) && S.length < 14) S.push([p, up]); };
     for (let i = 1; i < N; i++) { const x = lo + (i + 0.31) * h, a = f(x - h), b = f(x), c = f(x + h); if (!(isFinite(a) && isFinite(b) && isFinite(c))) continue; const s = b > a && b >= c ? 1 : b < a && b <= c ? -1 : 0; if (!s || Math.abs(b) > 1e4) continue; let p = x - h, q = x + h; for (let k = 0; k < 70; k++) { const m1 = p + (q - p) / 3, m2 = q - (q - p) / 3; if (s * f(m1) > s * f(m2)) q = m2; else p = m1; } let m = (p + q) / 2; [Math.round(m * 12) / 12, Math.round(m / Math.PI * 24) / 24 * Math.PI].forEach(t => { if (Math.abs(t - m) < 1e-4) m = t; }); if (Math.abs(f(m) - b) < 3 * Math.max(Math.abs(b - a), Math.abs(b - c)) + 1e-9) put(m, s > 0); }
     iRoots(f, lo, hi).forEach(x => put(x, false)); if (0 >= lo && 0 <= hi) put(0, true); S.forEach(([p, up]) => lab(p, up));
   }
   if (o.ix) { const me = rCv({ r: iUid(o) }), HV = L.filter(h => h.k === 'hp' && h.vt && !h.hid && h.cs.some(c => c.ref === o.uid)).flatMap(h => iGeo(h).q) /* 不等式區域已標的頂點不重複寫 */; L.forEach(q => { if (q !== o && q.k === 'fn' && q.ax === o.ax) { const c = rCv({ r: iUid(q) }); if (me && c) iMeet(me, c).filter(Boolean).slice(0, 8).forEach(p => { if (!HV.some(v => iHyp(v[0], v[1], p[0], p[1]) < 8)) lab(p, true, IC[0]); }); } }); }
-  if (o.tb1 && o.f !== 'k') { // 數值表：範圍和幾行，間距自動算
+  if (o.tb1 && !fNo(o)) { // 數值表：範圍和幾行，間距自動算
     const T = axTbl(o, X), n = T.x.length, d0 = (o.lo && o.lo.tb) || [0, 0], x0 = d0[0] + (A.x0 - 620 >= (tHalf() ? HBX : 0) + 20 ? A.x0 - 600 : Math.min(VU() - 560, A.x1 + 90)), H = iHgt() - 90, fq = T.s.some(t => String(t).includes('/')) || T.x.some(x => String(nice(f(x))).includes('/')) /* 有分數：格子高一點、字小一點 */, row = Math.min(fq ? 140 : 118, Math.max(1200, H) / (n + 1)), y0 = d0[1] + Math.max(30, Math.min(A.y0 + 40, H - row * (n + 1))), W = 520, z = Math.min(74, row * (fq ? 0.56 : 0.66)), dy = fq ? row / 2 + z * 0.34 : row * 0.71, mid = x0 + W * 0.46;
     for (let i = 0; i <= n + 1; i++) G.l.push({ p: [x0, y0 + i * row, x0 + W, y0 + i * row], w: 7, id: 'tbf' }); [x0, mid, x0 + W].forEach(x => G.l.push({ p: [x, y0, x, y0 + (n + 1) * row], w: 7, id: 'tbf' })); const F = o.uid && L.some(t => t.cfp === o.uid) ? 'g(x)' : o.cfp ? 'f(x)' : 'y'; G.t.push([(x0 + mid) / 2, y0 + dy, axName(X, 0), z * 1.1, 'center'], [(mid + x0 + W) / 2, y0 + dy, F, z * 1.1, 'center']); G.lb.push({ id: 'tb', t: [mid, y0 + dy, '', row * 0.7, 'center'] }); // 拖表頭移動
     G.t.slice(-2).forEach(t => { t.nd = 1; }); for (let i = 0; i < n; i++) { const x = T.x[i], y = f(x), Y = y0 + (i + 1) * row + dy; G.t.push([(x0 + mid) / 2, Y, T.s[i], z, 'center'], [(mid + x0 + W) / 2, Y, isFinite(y) ? nice(y) : '—', z, 'center']); G.t.slice(-2).forEach(t => { t.nd = 1; }); if (isFinite(y) && P(x)[1] >= A.oy - A.ny1 * A.tk - 41 && P(x)[1] <= A.oy - A.ny0 * A.tk + 41 && x >= lo - 1e-9 && x <= hi + 1e-9) G.q.push([...P(x), 22]); }
@@ -1497,14 +1526,14 @@ function gGroup(A, tol) { // 差不多大的分成一組；回傳每個的組別
 }
 const isPoly = o => POLYK[o.k] || (o.k === 'ext' && 0);
 function iDeco(o, L, G) {
-  if (o.fx && (o.fx.t === 'perp' || o.fx.t === 'pbis') && o.rt) { const e = rEd(o.fx.a[0]), v = e && iInf(e, o.p); if (v) { const [a, b] = uDir(e), [c, d] = uDir(o.p), u = 80 * mkF(o); gAdd(G, [v[0] + u * a, v[1] + u * b, v[0] + u * (a + c), v[1] + u * (b + d), v[0] + u * c, v[1] + u * d], { w: 10, nk: 1 }); } }
+  if (o.fx && (o.fx.t === 'perp' || o.fx.t === 'pbis') && o.rt) { const e = rEd(o.fx.a[0]), v = e && iInf(e, o.p); if (v) { const [a, b] = uDir(e), [c, d] = uDir(o.p), u = 80; gAdd(G, [v[0] + u * a, v[1] + u * b, v[0] + u * (a + c), v[1] + u * (b + d), v[0] + u * c, v[1] + u * d], { w: 10, nk: 1 }); } }
   if (!isPoly(o) || !G.l[0]) return; const p = G.l[0].p, n = p.length / 2 - 1; if (n < 3 || n > 40) return;
   const V = Array.from({ length: n }, (_, i) => [p[2 * i], p[2 * i + 1]]); if (o.k !== 'star') G.nv = V.map((p, i) => ({ p, d: VNM[i] || '' })); const S = i => V[(i + n) % n], len = V.map((v, i) => iHyp(...v, ...S(i + 1))), ar = V.reduce((s, v, i) => s + v[0] * S(i + 1)[1] - S(i + 1)[0] * v[1], 0) < 0 ? -1 : 1;
   const ang = V.map((v, i) => { const a = S(i - 1), b = S(i + 1), t0 = Math.atan2(b[1] - v[1], b[0] - v[0]); let g = (Math.atan2(a[1] - v[1], a[0] - v[0]) - t0) * ar; g = ((g % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI); return { t0, g, m: t0 + ar * g / 2, r: Math.min(len[i], len[(i + n - 1) % n]) }; });
   const isR = i => Math.abs(ang[i].g - Math.PI / 2) < 0.012, et = o.et || {}, am = o.va || {}; // et、va：自己加的記號
   if (o.em || Object.keys(et).length) { const Q = o.em ? gGroup(len, (a, b) => Math.abs(a - b) < 0.012 * Math.max(a, b)) : []; V.forEach((v, i) => { const k = et[i] !== undefined ? et[i] : Q[i] || 0, w = S(i + 1), dx = (w[0] - v[0]) / len[i], dy = (w[1] - v[1]) / len[i]; for (let j = 0; j < k; j++) { const m = (j - (k - 1) / 2) * 36 * Math.max(0.75, mkF(o)), x = (v[0] + w[0]) / 2 + dx * m, y = (v[1] + w[1]) / 2 + dy * m; const h = 42 * mkF(o); gAdd(G, [x - dy * h, y + dx * h, x + dy * h, y - dx * h], { w: 11, nk: 1 }); } }); }
   if (o.am || Object.keys(am).length) { const Q = o.am ? gGroup(ang.map((a, i) => (o.rt && isR(i) ? -i - 9 : a.g)), (a, b) => Math.abs(a - b) < 0.018) : []; ang.forEach((a, i) => { const k = am[i] !== undefined ? am[i] : Q[i] || 0; for (let j = 0; j < k; j++) { const r = Math.min(a.r * 0.45, Math.min(130, a.r * 0.28) * mkF(o)) + j * 24 * Math.max(0.75, mkF(o)); gAdd(G, iArc(...V[i], r, r, a.t0, a.t0 + ar * a.g, 24), { w: 10, nk: 1 }); } }); }
-  if (o.rt) ang.forEach((a, i) => { if (!isR(i)) return; const u = Math.min(a.r * 0.45, Math.min(85, a.r * 0.25) * mkF(o)), c = a.t0, d = a.t0 + ar * a.g, v = V[i]; gAdd(G, [v[0] + u * Math.cos(c), v[1] + u * Math.sin(c), v[0] + u * (Math.cos(c) + Math.cos(d)), v[1] + u * (Math.sin(c) + Math.sin(d)), v[0] + u * Math.cos(d), v[1] + u * Math.sin(d)], { w: 10, nk: 1 }); });
+  if (o.rt) ang.forEach((a, i) => { if (!isR(i)) return; const u = Math.min(a.r * 0.45, Math.min(85, a.r * 0.25)), c = a.t0, d = a.t0 + ar * a.g, v = V[i]; gAdd(G, [v[0] + u * Math.cos(c), v[1] + u * Math.sin(c), v[0] + u * (Math.cos(c) + Math.cos(d)), v[1] + u * (Math.sin(c) + Math.sin(d)), v[0] + u * Math.cos(d), v[1] + u * Math.sin(d)], { w: 10, nk: 1 }); });
   if (o.lb && o.k !== 'star') ang.forEach((a, i) => { const v = V[i]; gTxt(G, v[0] - 88 * Math.cos(a.m), v[1] - 84 * Math.sin(a.m) + 32, vNm(o, i), 96); });
 }
 /* ---------- 選圖形的一部分 ---------- */
@@ -1688,9 +1717,9 @@ function IGEO5(o, L, G) {
       for (let i = 0; i < n; i++) { const t = a + i * s, at = (v, u) => Q.push(x + v * Math.cos(t + u * s), y + v * Math.sin(t + u * s)); at(q, -hr); for (let j = 0; j <= 4; j++) at(r, -ht + ht * j / 2); at(q, hr); for (let j = 1; j < 5; j++) at(q, hr + (1 - 2 * hr) * j / 5); }
       const h = q * o.ho / 100, H = o.ho ? iArc(x, y, h, h, 0, P2, 64) : null; gAdd(G, [...Q, Q[0], Q[1]], { one: 1, hole: H }); if (H) gAdd(G, H, {}); } if (o.ce) G.q.push([x, y, 18]); return true;
   }
-  if (o.k === 'an') { const [A, B, C] = iSubP(o), r = iHyp(x, y, z, w), a = Math.atan2(w - y, z - x), g = o.g * DEG, k = Math.min(180, 0.3 * r) * (o.sz === undefined ? 4 : o.sz) / 4; gAdd(G, [...B, ...A, ...C], {}); if (o.fl) gAdd(G, [x, y, ...iArc(x, y, k * 1.6, k * 1.6, a, a - g, 40), x, y], { f: 2, w: 0.01 }); if (!o.nr && Math.abs(o.g - 90) < 1e-6) { const u = 25 + 15 * (o.sz === undefined ? 4 : o.sz), b = a - g; gAdd(G, [x + u * Math.cos(a), y + u * Math.sin(a), x + u * (Math.cos(a) + Math.cos(b)), y + u * (Math.sin(a) + Math.sin(b)), x + u * Math.cos(b), y + u * Math.sin(b)], { w: 10, nk: 1 }); } else gAdd(G, iArc(x, y, k, k, a, a - g, 40), { w: 10, nk: 1 }); if (!o.na) { const R = k + 105 + Math.max(0, 60 - 80 * g); gTxt(G, x + R * Math.cos(a - g / 2), y + R * Math.sin(a - g / 2) + 28, decT(rd2(o.g)) + '°', 84); } G.q.push([x, y, 18]); return true; }
+  if (o.k === 'an') { const [A, B, C] = iSubP(o), r = iHyp(x, y, z, w), a = Math.atan2(w - y, z - x), g = o.g * DEG, k = Math.min(180, 0.3 * r) * (o.sz === undefined ? 4 : o.sz) / 4; gAdd(G, [...B, ...A, ...C], {}); if (o.fl) gAdd(G, [x, y, ...iArc(x, y, k * 1.6, k * 1.6, a, a - g, 40), x, y], { f: 2, w: 0.01 }); if (!o.nr && Math.abs(o.g - 90) < 1e-6) { const u = 85, b = a - g; gAdd(G, [x + u * Math.cos(a), y + u * Math.sin(a), x + u * (Math.cos(a) + Math.cos(b)), y + u * (Math.sin(a) + Math.sin(b)), x + u * Math.cos(b), y + u * Math.sin(b)], { w: 10, nk: 1 }); } else gAdd(G, iArc(x, y, k, k, a, a - g, 40), { w: 10, nk: 1 }); if (!o.na) { const R = k + 105 + Math.max(0, 60 - 80 * g); gTxt(G, x + R * Math.cos(a - g / 2), y + R * Math.sin(a - g / 2) + 28, decT(rd2(o.g)) + '°', 84); } G.q.push([x, y, 18]); return true; }
   if (o.k === 'ac') { const C = rCv({ r: o.ref }); if (C && C.ci) { gAdd(G, iArc(C.ci[0], C.ci[1], C.ci[2], C.ci[2], -o.a0 * DEG, -o.a1 * DEG, 96), {}); if (!o.ne) iSubP(o).forEach(q => G.q.push([...q, 22])); } return true; }
-  if (o.k === 'rgt') { const R = rgtOf(o); if (R) { const [v, a, b] = R, k = 24 + 15 * (o.sz === undefined ? 4 : o.sz); gAdd(G, [v[0] + k * a[0], v[1] + k * a[1], v[0] + k * (a[0] + b[0]), v[1] + k * (a[1] + b[1]), v[0] + k * b[0], v[1] + k * b[1]], { one: 1 }); } return true; }
+  if (o.k === 'rgt') { const R = rgtOf(o); if (R) { const [v, a, b] = R, k = 84; gAdd(G, [v[0] + k * a[0], v[1] + k * a[1], v[0] + k * (a[0] + b[0]), v[1] + k * (a[1] + b[1]), v[0] + k * b[0], v[1] + k * b[1]], { one: 1 }); } return true; }
   if (o.k === 'dv') { const Q = iSubP(o), e = rEd(o.a[0]); if (!e) return true; if (o.tk) { lnDvDraw(G, o, e.slice(0, 2), e.slice(2, 4)); return true; } const i = Math.min(o.i || 0, o.n - 1); Q.forEach((q, j) => { if (o.i && o.oo && j !== i - 1) return; G.q.push([...q, j === i - 1 ? 32 : 22, j === i - 1 ? IC[2] : undefined]); }); if (i && o.ra && (o.cln || o.rf || o.br)) { lnDvRatio(G, o, e.slice(0, 2), e.slice(2, 4)); return true; } if (i && o.ra) { let [ux, uy] = uDir(e); if (ux < 0 || (ux === 0 && uy < 0)) { ux = -ux; uy = -uy; } const g = (a, b) => { let c = Math.abs(a), d = Math.abs(b); while (d) [c, d] = [d, c % d]; return c || 1; }, k = o.rd1 ? 1 : g(i, o.n - i), m = Q[i - 1], sd = lnDvDn(o, ux, uy) ? -1 : 1; [[e.slice(0, 2), m, i / k], [m, e.slice(2, 4), (o.n - i) / k]].forEach(([a, b, s]) => gTxt(G, (a[0] + b[0]) / 2 + uy * 78 * sd, (a[1] + b[1]) / 2 - ux * 78 * sd + 28, String(s), 92, 'center', IC[2])); } return true; }
   return false;
 }
@@ -1752,38 +1781,38 @@ function cfPair(o, L = iL()) { if (!o || o.k !== 'fn') return null; const f = o.
 const cfZ = (f, g, op) => iL().find(q => q.k === 'fn' && q.f === 'z' && q.op === op && q.r1 === f.uid && q.r2 === g.uid);
 function ifnLb(o, L) { // 圖上的式子：在合成的一組裡寫 f(x)＝、g(x)＝；有不等式時換成不等號
   let s = ifnEq(o); const q = iqOf(o, L); if (q) { const t = ['', '>', '≥', '<', '≤'][q], i = o.f === 'k' ? s.lastIndexOf(' = ') : s.indexOf(' = '); return s.slice(0, i) + ' ' + t + ' ' + s.slice(i + 3); }
-  if (o.f !== 'z' && o.uid) { const n = o.cfp && L.some(t => t.uid === o.cfp) ? 'f' : L.some(t => t.cfp === o.uid) ? 'g' : ''; if (n) s = s.replace(/^y/, n + '(x)'); } return s;
+  if (o.f !== 'z' && o.uid) { const n = o.cfp && L.some(t => t.uid === o.cfp) ? 'f' : L.some(t => t.cfp === o.uid) ? 'g' : ''; if (n) s = (o.f === 'l' && o.lf && !fNo(o) ? lnEq({ v: lnV(o, '') }) : s).replace(/^y/, n + '(x)'); } return s;
 }
-function cfAdd(f, g, op) { const o = { k: 'fn', f: 'z', op, r1: iUid(f), r2: iUid(g), ax: f.ax, v: {}, c: CFC[op], w: 1, sw: Math.max(18, ISET.dw), d: 0, m: 0, p: [0, 0] }; iL().push(o); return o; }
+function cfAdd(f, g, op) { const o = { k: 'fn', f: 'z', op, r1: iUid(f), r2: iUid(g), ax: f.ax, v: {}, c: CFC[op], w: 1, sw: Math.max(10.5, ISET.dw), d: 0, m: 0, p: [0, 0] }; iL().push(o); return o; }
 function cfTg(f, g, op) { // 顯示或隱藏其中一個；至少留一個
   const A = [f, g].filter(q => !q.off).length + Object.keys(CFN).filter(k => cfZ(f, g, k)).length, z = CFN[op] ? cfZ(f, g, op) : null, on = op === 'f' ? !f.off : op === 'g' ? !g.off : !!z; if (on && A < 2) { toast('至少要留一個'); return; }
   if (op === 'f' || op === 'g') { const q = op === 'f' ? f : g; if (q.off) delete q.off; else q.off = 1; } else if (z) iKill(new Set([z])); else cfAdd(f, g, op);
   const s = INK.sel; if (!iL().includes(s) || s.off) INK.sel = [f, g].find(q => !q.off) || iL().find(q => q.f === 'z' && q.r1 === f.uid && q.r2 === g.uid);
 }
 function cfMk(f, g) { f.cfp = iUid(g); iUid(f); const o = cfZ(f, g, 'fg') || cfAdd(f, g, 'fg'); iDone(); ISET.op = 1; isetSave(); INK.sel = o; tTool('sel'); iPick(o); }
-const cfAll = () => iL().filter(q => q.k === 'fn' && q.f !== 'k' && !q.off);
+const cfAll = () => iL().filter(q => q.k === 'fn' && !fNo(q) && !q.off);
 function cfNew() { // 畫面上不到兩個函數：自動補上
   const have = cfAll()[0]; if (!have) { iFnNew('q'); INK.sel.uid = iId(); } const f = have || INK.sel; if (have) INK.sel = have; iFnNew('l'); const g = INK.sel; g.v.b = 1; iUid(g); cfMk(f, g);
 }
 function iStepC(k) {
-  if (iSh() !== 'cf') return false; const F = iPickAt(...k.q, q => q.k === 'fn' && q.f !== 'k', 130), S = INK.step, no = t => { toast(t); inkPaint(); return true; }; if (!F) return no('請點在函數圖形上'); if (!S) { INK.step = { o: F }; inkPaint(); tFoot(); return true; }
+  if (iSh() !== 'cf') return false; const F = iPickAt(...k.q, q => q.k === 'fn' && !fNo(q), 130), S = INK.step, no = t => { toast(t); inkPaint(); return true; }; if (!F) return no('請點在函數圖形上'); if (!S) { INK.step = { o: F }; inkPaint(); tFoot(); return true; }
   if (F === S.o) return no('請點另一個函數'); if (F.ax !== S.o.ax) return no('兩個函數要在同一個坐標軸裡'); if ((S.o.cfp && S.o.cfp !== F.uid) || F.cfp === S.o.uid) { const p = cfPair(S.o); if (p && p.includes(F)) { INK.step = null; iTune(S.o); return true; } } INK.step = null; iPush(); cfMk(S.o, F); return true;
 }
 
 /* ---------- 不等式區域：直線和函數都能用，同一區只留重疊部分。c.s 直線的一側；c.u 函數的上（1）下（-1），圓的外（1）內（-1）；c.st 邊界不算 ---------- */
 const iCurved = (c, L) => { const o = iRef(L, c.ref); return !!o && o.k === 'fn' && (o.f !== 'l' || !!o.dm); };
 const iqCs = (o, L) => { if (!o.uid) return null; for (const h of L) if (h.k === 'hp') { const c = h.cs.find(q => q.ref === o.uid); if (c) return { h, c }; } return null; };
-const iqOf = (o, L) => { const q = iqCs(o, L); if (!q) return 0; const u = q.c.u === undefined ? -q.c.s : q.c.u; return u > 0 ? (q.c.st ? 1 : 2) : q.c.st ? 3 : 4; };
+const iqOf = (o, L) => { const q = iqCs(o, L); if (!q) return 0; const u = (q.c.u === undefined ? -q.c.s : q.c.u) * lnSg(o); return u > 0 ? (q.c.st ? 1 : 2) : q.c.st ? 3 : 4; };
 function iqSet(o, v) {
   const L = iL(), q = iqCs(o, L), ref = iUid(o); if (!v) { if (q) { q.h.cs = q.h.cs.filter(c => c !== q.c); if (!q.h.cs.length) iKill(new Set([q.h])); } return; }
-  const n = { ref, u: v < 3 ? 1 : -1, ...(v % 2 ? { st: 1 } : {}) }; if (q) { q.h.cs[q.h.cs.indexOf(q.c)] = n; return; } let h = L.slice().reverse().find(t => t.k === 'hp' && t.ax === o.ax); if (!h) { h = { k: 'hp', c: o.c, w: 1, cs: [], p: [], ax: o.ax }; L.unshift(h); } h.cs.push(n);
+  const n = { ref, u: (v < 3 ? 1 : -1) * lnSg(o), ...(v % 2 ? { st: 1 } : {}) }; if (q) { q.h.cs[q.h.cs.indexOf(q.c)] = n; return; } let h = L.slice().reverse().find(t => t.k === 'hp' && t.ax === o.ax); if (!h) { h = { k: 'hp', c: o.c, w: 1, cs: [], p: [], ax: o.ax }; L.unshift(h); } h.cs.push(n);
 }
-function iUp(o, L, x, y) { const X = L.find(q => q.k === 'ax' && q.id === o.ax); if (!X) return 0; const A = iAx(X); if (o.f === 'k') { const a = (x - A.ox) / A.kx - o.v.h, b = (A.oy - y) / A.u - o.v.k; return Math.hypot(a, b) < o.v.r ? -1 : 1; } const v = ifnF(o)((x - A.ox) / A.kx); return isFinite(v) ? (y < A.oy - v * A.u ? 1 : -1) : 0; }
+function iUp(o, L, x, y) { const X = L.find(q => q.k === 'ax' && q.id === o.ax); if (!X) return 0; const A = iAx(X); if (fnVx(o) !== null) return x > A.ox + fnVx(o) * A.kx ? 1 : -1; if (o.f === 'k') { const a = (x - A.ox) / A.kx - o.v.h, b = (A.oy - y) / A.u - o.v.k; return Math.hypot(a, b) < o.v.r ? -1 : 1; } if (o.f === 'm') return im28Up(o, A, x, y); const v = ifnF(o)((x - A.ox) / A.kx); return isFinite(v) ? (y < A.oy - v * A.u ? 1 : -1) : 0; }
 function iReg(o, L, G, A, B) { // 一直行一直行算出 y 的範圍，再連成區域
   const Q = o.cs.map(c => {
     const q = iRef(L, c.ref); if (!q) return null; if (q.k !== 'fn' || !iCurved(c, L)) { const l = iLnOf(c, L), s = c.s === undefined ? -c.u : c.s, dx = l && l[2] - l[0]; if (!l) return null; if (Math.abs(dx) < 1e-6) { const k = -Math.sign(l[3] - l[1]) * s; return { x: [l[0]], f: x => (Math.sign(x - l[0]) === k ? [[B[1], B[3]]] : []) }; } return { x: [], f: x => { const y = l[1] + (x - l[0]) * (l[3] - l[1]) / dx; return s * Math.sign(dx) > 0 ? [[y, B[3]]] : [[B[1], y]]; } }; }
-    const u = c.u === undefined ? -c.s : c.u; if (q.f === 'k') { const cx = A.ox + q.v.h * A.kx, cy = A.oy - q.v.k * A.u, rx = q.v.r * A.kx, ry = q.v.r * A.u; return { x: [cx - rx, cx + rx], f: x => { const t = 1 - ((x - cx) / rx) ** 2; if (t < 0) return u > 0 ? [[B[1], B[3]]] : []; const h = ry * Math.sqrt(t); return u > 0 ? [[B[1], cy - h], [cy + h, B[3]]] : [[cy - h, cy + h]]; } }; }
-    const f = ifnF(q); return { x: [...(q.dm || []), ...(q.v.h !== undefined ? [q.v.h] : []), 0].map(v => A.ox + v * A.kx), f: x => { const v = f((x - A.ox) / A.kx); if (!isFinite(v)) return []; const y = A.oy - v * A.u; return u > 0 ? [[B[1], y]] : [[y, B[3]]]; } };
+    const u = c.u === undefined ? -c.s : c.u; if (fnVx(q) !== null) { const x0 = A.ox + fnVx(q) * A.kx; return { x: [x0], f: x => ((x - x0) * u >= 0 ? [[B[1], B[3]]] : []) }; } if (q.f === 'k') { const cx = A.ox + q.v.h * A.kx, cy = A.oy - q.v.k * A.u, rx = q.v.r * A.kx, ry = q.v.r * A.u; return { x: [cx - rx, cx + rx], f: x => { const t = 1 - ((x - cx) / rx) ** 2; if (t < 0) return u > 0 ? [[B[1], B[3]]] : []; const h = ry * Math.sqrt(t); return u > 0 ? [[B[1], cy - h], [cy + h, B[3]]] : [[cy - h, cy + h]]; } }; }
+    if (q.f === 'm') return im28Reg(q, A, B, u); const f = ifnF(q); return { x: [...(q.dm || []), ...(q.v.h !== undefined ? [q.v.h] : []), 0].map(v => A.ox + v * A.kx), f: x => { const v = f((x - A.ox) / A.kx); if (!isFinite(v)) return []; const y = A.oy - v * A.u; return u > 0 ? [[B[1], y]] : [[y, B[3]]]; } };
   }).filter(Boolean), V = [], ins = (x, y) => Q.every(q => { const p = 2.5; return [x - p, x, x + p].some(t => q.f(t).some(([a, b]) => y > a - p * 3 && y < b + p * 3)); });
   o.cs.forEach((a, i) => o.cs.slice(i + 1).forEach(b => { const M = rCv({ r: a.ref, ...(a.e ? { e: a.e } : {}) }), N = rCv({ r: b.ref, ...(b.e ? { e: b.e } : {}) }); if (M && N) iMeet(M, N).filter(Boolean).forEach(p => { if (p[0] >= B[0] && p[0] <= B[2] && p[1] >= B[1] - 1 && p[1] <= B[3] + 1) V.push(p); }); }));
   const X = [], st = 5; for (let x = B[0]; x < B[2]; x += st) X.push(x); X.push(B[2]); [...Q.flatMap(q => q.x), ...V.map(p => p[0])].forEach(x => { [-0.02, 0, 0.02].forEach(e => { if (x + e > B[0] && x + e < B[2]) X.push(x + e); }); }); X.sort((a, b) => a - b);
@@ -1865,7 +1894,7 @@ function mnDraw() {
   const o = INK.sel, M = T.pan === 'ms' && INK.ms; let e = $('tv').querySelector('.tvmn'); if (!(M || (T.pan === 'sel' && o)) || T.tb) { if (e) e.hidden = true; return; } if (!e) { e = document.createElement('div'); e.className = 'tvmn'; $('tv').querySelector('.tvb').appendChild(e); }
   let r = '', b = ''; const dot = c => ipB('mn', 'c', `<i style="--k:${IC[c] || IC[0]}"${c === 20 ? ' class="wh"' : ''}></i>`, INK.sub === 'c', ' class="mdt" aria-label="顏色" title="顏色"');
   if (M) r = `<em>選了 ${M.length} 個</em>${ipB('mc', 0, mIc('copy'), undefined, ' aria-label="複製" title="複製"')}${ipB('md', 0, mIc('del'), undefined, ' aria-label="刪除" title="刪除"')}`;
-  else if (INK.prt) { const L = prtOpts(o, INK.prt), v = /^v\d+$/.test(INK.prt), c = L.cur || {}, noD = v || (L.l && L.l.f && L.l.w === undefined); r = `<em class="iph">${v ? '這個頂點' : isRa() ? '直角記號' : '這條線'}</em>${v ? '' : styBtn(o, INK.sub === 'd' && !isRa(), { c: c.c === undefined ? o.c : c.c, sw: c.sw || (L.l && L.l.w) || o.sw, d: c.d === undefined ? (L.l && L.l.d) || o.d || 0 : c.d })}${ipB('px', 0, '整個圖')}`; if (v || INK.sub === 'd' || isRa()) b = (v ? nmPanel(o, Number(INK.prt.slice(1))) || '' : '') + L.filter(d => d.k !== 'pn').map(d => optH(o, d)).join('') + (noD || isRa() ? '' : ipDash(c.d === undefined ? L.l.d || o.d || 0 : c.d)) + (v ? '' : ipPal('c', c.c === undefined ? o.c : c.c)); }
+  else if (INK.prt) { const L = prtOpts(o, INK.prt), v = /^v\d+$/.test(INK.prt), c = L.cur || {}, noD = v || (L.l && L.l.f && L.l.w === undefined); r = `<em class="iph">${v ? '此頂點' : isRa() ? '直角記號' : '此線'}</em>${v ? '' : styBtn(o, INK.sub === 'd' && !isRa(), { c: c.c === undefined ? o.c : c.c, sw: c.sw || (L.l && L.l.w) || o.sw, d: c.d === undefined ? (L.l && L.l.d) || o.d || 0 : c.d })}${ipB('px', 0, '整個圖')}`; if (v || INK.sub === 'd' || isRa()) b = (v ? nmPanel(o, Number(INK.prt.slice(1))) || '' : '') + L.filter(d => d.k !== 'pn').map(d => optH(o, d)).join('') + (noD || isRa() ? '' : ipDash(c.d === undefined ? L.l.d || o.d || 0 : c.d)) + (v ? '' : ipPal('c', c.c === undefined ? o.c : c.c)); }
   else {
     const col = !/^(p|h|grid|pie|cp)$/.test(o.k), ps = o.k === 'pt', wd = !NCOL.test(o.k) && !ps, ds = !NOD.test(o.k) && !NCOL.test(o.k) && !/^(h|sq)$/.test(o.k), nm = optNm(o), st = optSet3(o), sl = !!nmSlots(o);
     r = o.lk ? `<em>已鎖定</em>${mBt('lk', '解開', undefined, 'ul')}` : `${o.k === 'eq' ? eqEditBtn() : ''}${col && !wd && !ps ? dot(o.c) : ''}${wd || ps ? styBtn(o, INK.sub === 'd') : ''}${nm.length || sl ? ipB('mn', 'n', vqNm(), INK.sub === 'n', ' aria-label="名稱" title="名稱"') : ''}${vqBtn(o)}${nmHasV(o) ? ipB('nmv', 0, nmIc, !!o.lb, ' aria-label="頂點" title="頂點"') : ''}${st.length ? ipB('op', 0, mIc('set'), !!ISET.op, ' aria-label="設定" title="設定"') : ''}<s></s>${LINKED[o.k] ? '' : mBt('lk', '鎖定', undefined, 'lk')}${LINKED[o.k] ? '' : mBt('copy', '複製')}${mBt('del', '刪除')}`;
@@ -1875,7 +1904,7 @@ function mnDraw() {
 }
 function mnPos(e) { /* 放在圖的上面，放不下就放下面，不蓋住選單；拖過就照拖的位置，換選別的才回自動位置 */
   menuGrip(e); boxHook(e); boxSet(e); const R = $('tv').querySelector('.tvb').getBoundingClientRect(), u = R.width / (VU() / 100), H = R.height / u, m = e.querySelector('.mnb'), r = e.getBoundingClientRect(), w = r.width / u, h = r.height / u, PS = [...$('tv').querySelectorAll('.tvo.sd:not([hidden])')], FS = [], b = (INK.ms ? msBox() : iBox(INK.sel)).map(v => v / 100);
-  let L = tHalf() ? HBX / 100 + 0.3 : 0.3, M = 47.7, Tp = 0.3, B = H - 0.3;
+  let L = tHalf() ? HBX / 100 + 0.3 : 0.3, M = VU() / 100 - 0.3, Tp = 0.3, B = H - 0.3;
   for (const P of PS) { const q = P.getBoundingClientRect(), x0 = (q.left - R.left) / u, y0 = (q.top - R.top) / u, x1 = x0 + q.width / u, y1 = y0 + q.height / u, d = P.dataset.dk; if (d === 'l') L = Math.max(L, x1 + 0.3); else if (d === 'r') M = Math.min(M, x0 - 0.3); else if (d === 't') Tp = Math.max(Tp, y1 + 0.3); else if (d === 'b') B = Math.min(B, y0 - 0.3); else FS.push([x0, y0, x1, y1]); }
   const D = INK.mnp && INK.mnp.o === (INK.ms || INK.sel) ? INK.mnp : null; let x, y, up = true;
   if (D) { x = menuClamp(D.x, 0, Math.max(0, 48 - w)); y = menuClamp(D.y, 0, Math.max(0, H - h)); up = y + h / 2 < (b[1] + b[3]) / 2; }
@@ -1899,7 +1928,7 @@ const menuOri = () => (window.innerHeight > window.innerWidth ? 'v' : 'h');
 function menuDock() { const q = menuOri(); return ISET.mnD[q] || (q === 'v' ? 'b' : (tHalf() ? ISET.side === 0 : ISET.side !== 0) ? 'r' : 'l'); }
 const menuU = () => $('tv').querySelector('.tvb').getBoundingClientRect().width / (VU() / 100), menuClamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const menuKind = m => (m.classList.contains('tvtb') ? 'tb' : m.classList.contains('tvd') ? 'dw' : m.classList.contains('sd') ? 'sd' : 'sm');
-const menuFl = k => (ISET.mnF[menuOri()] || {})[k], menuFlSet = (k, p) => { const q = menuOri(); (ISET.mnF[q] = ISET.mnF[q] || {})[k] = p; };
+const menuFl = k => (ISET.mnF[menuOri()] || {})[k], menuFlSet = (k, p) => { const q = menuOri(); (ISET.mnF[q] = ISET.mnF[q] || {})[k] = col18Dy(k, p); };
 function menuGrip(m) { menuMath(m); if (!m.querySelector(':scope > .mngp')) m.insertAdjacentHTML('afterbegin', '<span class="mngp" aria-label="拖曳移動" title="拖曳移動"><i></i></span>'); }
 function menuFloat(m, p) { /* p＝{x,y,ax,ay}：離左或右、上或下多少 rem */
   const s = m.style; s.left = s.right = s.top = s.bottom = 'auto'; const u = menuU(), R = $('tv').querySelector('.tvb').getBoundingClientRect(), z = boxS(m), w = m.offsetWidth * z / u, h = m.offsetHeight * z / u;
@@ -2421,7 +2450,7 @@ STEPX.dv = (k, drag) => {
     INK.step = null; const a = drag && nlSnapN(nl, k.s[0]), c = drag && nlSnapN(nl, k.o.p[2]); if (drag && nlEQ(a, c)) return no('請拖長一點');
     iPush(); if (drag) nl.ne = { on: 1, a, b: c, n: 3, s: [], tk: 1, i: 0, ra: 1, cln: 1, up: (nl.iv || []).length ? 0 : 1 }; else lnNeNew(nl); iDone(); nlSt(nl).tab = 3; iTune(nl); return true;
   }
-  const put = d => { INK.step = null; const o = { k: 'dv', a: [d], n: 3, i: 0, ra: 1, cln: 1, tk: 1, ps: 4, c: b.c, w: 1, sw: b.sw, rup: 1, p: [] }; iL().push(o); iDone(); iTune(o); };
+  const put = d => { INK.step = null; const o = { k: 'dv', a: [d], n: 3, i: 0, ra: 1, cln: 1, tk: 1, ps: SIZ_P, c: b.c, w: 1, sw: b.sw, rup: 1, p: [] }; iL().push(o); iDone(); iTune(o); };
   const make = (s, q) => { const g = iShape(s, q, 'seg'); if (iHyp(...g.p) < 60) return no('太短了'); iPush(); iBind(g); iL().push(g); put({ r: iUid(g) }); };
   if (!S) {
     let e = lnEdAt(x, y, 80);
@@ -4513,7 +4542,7 @@ OPTX.push((o, L, { n, t, tx }) => {
 });
 /* ===== 第五輪：net5（立體的展開圖） ===== */
 /* 物件 k:'net'：ref＝立體的 uid、p＝外框、un 展開程度 0～100、tn 第幾種展開、na 轉角（度）、sdm 尺寸 0 無 1 代號 2 數字、fs 1＝摺線用實線 */
-const netCyl = o => o.k === 'cyl' || (o.k === 'cone'), netOK = o => !!(o && (PH3[o.k] || o.k === 'ext' || netCyl(o)));
+const netCyl = o => o.k === 'cyl' || (o.k === 'cone'), netOK = o => !!(o && (PH3[o.k] || o.k === 'ext' || netCyl(o) || o.k === 'dul'));
 ISN.net = '展開圖';
 const netDim = o => (typeof solDim === 'function' ? solDim(o) : null) || null;
 const netNum = v => String(Math.round(v * 100) / 100).replace('-', '−');
@@ -4550,6 +4579,7 @@ function netOver(A, B, eps) { // A、B＝{tri:[三角形…], bb}
 
 /* ---------- 立體 → {V, F（從外面看逆時針）, type} ---------- */
 function netPoly(o) {
+  if (o._pl) return { ...o._pl };
   if (o.k === 'ext') {
     const p = o.p, B0 = []; for (let i = 2; i < p.length; i += 2) B0.push([p[i], p[i + 1]]); const n = B0.length, c = [0, 1].map(j => B0.reduce((s, q) => s + q[j], 0) / n), v = [p[0] - c[0], p[1] - c[1]], per = Q => Q.reduce((s, q, i) => s + Math.hypot(Q[(i + 1) % n][0] - q[0], Q[(i + 1) % n][1] - q[1]), 0), D = netDim(o), real = !!(D && D.B && D.B.length === n), Q = real ? D.B : B0, h = real ? D.h : Math.hypot(...v) || 100, scale = real ? per(B0) / per(Q) : 1, m = [0, 1].map(j => Q.reduce((s, q) => s + q[j], 0) / n), py = o.t === 'py';
     const V = Q.map(q => [q[1] - m[1], q[0] - m[0], 0]); if (py) V.push([0, 0, h]); else for (let i = 0; i < n; i++) V.push([V[i][0], V[i][1], h]);
@@ -4715,9 +4745,9 @@ function netMap(o, bb) { const B = netBoxOf(o), k = Math.min(B.W / Math.max(1e-9
 function netDimText(G, at, away, s, size = 76) { const n = Math.hypot(...away) || 1; gTxt(G, at[0] + away[0] / n * 62, at[1] + away[1] / n * 56 + size * 0.34, s, size); }
 const netVal = (o, d) => (o.sdm === 2 ? (d.v === null || d.v === undefined ? d.s : Array.isArray(d.v) ? netNum(d.v[0]) + d.v[1] : netNum(d.v)) : d.s);
 GEOX.net = (o, G, L) => {
-  const src = L.find(q => q.uid === o.ref); if (!netOK(src)) return;
+  const src = polSrc(L.find(q => q.uid === o.ref), o.nd); if (!netOK(src)) return;
   if (netCyl(src)) return netDrawRound(o, G, src);
-  const R = netOf(src, o.tn || 0); if (!R) return; const { S, N } = R, { V, F } = S, T = N.T, t = Math.max(0, Math.min(100, o.un === undefined ? 100 : o.un)) / 100;
+  const R = polNet(src, o) || netOf(src, o.tn || 0); if (!R) return; const { S, N } = R, { V, F } = S, T = N.T, t0 = Math.max(0, Math.min(100, o.un === undefined ? 100 : o.un)) / 100, t = src._pl && !t0 ? 1e-4 : t0;
   const M1 = netFold(S, T, 1), flat = F.map((f, i) => f.map(a => { const p = netAp(M1[i], V[a]); return [v3.d(p, N.right), v3.d(p, N.down)]; })), bb = netBB(flat.flat()), m = netMap(o, bb);
   const edge = (i, j) => { const f = F[i], a = f[j], b = f[(j + 1) % f.length], h = S.adj[i].find(q => (q.a === a && q.b === b)); return { a, b, fold: h && ((T.par[i] === h.f && !(T.off && T.off[i])) || (T.par[h.f] === i && !(T.off && T.off[h.f]))), g: h && h.f }; };
   const line = (p, id, fold) => G.l.push(fold ? (o.fs ? { p, id, w: undefined } : { p, id, d: 1 }) : { p, id });
@@ -4752,7 +4782,7 @@ function netNames(o, G, src, F, P) {
     if (!iv.length) return; iv.sort((a, b) => a[0] - b[0]); const gaps = []; iv.forEach((v, i) => { const e = v[0] + v[1], nx = i + 1 < iv.length ? iv[i + 1][0] : iv[0][0] + TAU; gaps.push([nx - e, e]); }); gaps.sort((a, b) => b[0] - a[0]);
     let at = null;
     for (const [w, st] of gaps) { if (w < 0.05) break; const a = st + w / 2, d = Math.max(size * 0.72, Math.min(size * 1.7, size * 0.4 / Math.sin(Math.min(w, Math.PI) / 2))), px = x + d * Math.cos(a), py = y + d * Math.sin(a); if (!inside(px, py)) { at = [px, py]; break; } if (!at) at = [px, py]; }
-    if (!at) at = [x + 30, y - 30]; gTxt(G, at[0], at[1] + size * 0.34, vNm(src, s.a), size);
+    if (!at) at = [x + 30, y - 30]; gTxt(G, at[0], at[1] + size * 0.34, src._nm ? src._nm(s.a) : vNm(src, s.a), size);
   });
 }
 /* 尺寸：標在外框的邊上 */
@@ -4815,9 +4845,9 @@ function netTurn(o, h, q) {
 const netSvg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${d}</svg>`;
 const NETIC = netSvg('<path d="M9 2.500h6v6h6v6h-6v7H9v-7H3v-6h6z"/><path d="M9 8.500h6v6H9z" stroke-dasharray="2 2.200"/>'), NETIC2 = netSvg('<path d="M4.500 11a7.500 7.500 0 0 1 13-4.500L20 9M20 3.500V9h-5.500M19.500 13a7.500 7.500 0 0 1-13 4.500L4 15M4 20.500V15h5.500"/>');
 OPTX.push((o, L, { n, t, c, b }) => {
-  if (netOK(o)) { b('net', '展開圖', () => netToggle(o), { ic: NETIC, on: netsOf(o).length > 0 }); return; }
-  if (o.k !== 'net') return; const src = iL().find(q => q.uid === o.ref); if (!netOK(src)) return;
-  if (!netCyl(src)) { n('un', '展開', 0, 100, 5, { df: 100, u: '%', lim: [0, 100] }); b('tn', '換一種展開', () => { const R = netOf(src, (o.tn || 0) + 1); o.tn = R ? ((o.tn || 0) + 1) % R.count : 0; }, { ic: NETIC2 }); t('fs', '摺線虛線', { g: () => !o.fs, s: () => { o.fs = o.fs ? 0 : 1; }, ic: netSvg('<path d="M3 12h18" stroke-dasharray="4 3.500"/>') }); }
+  if (netOK(o) && !polIs(o)) { b('net', '展開圖', () => netToggle(o), { ic: NETIC, on: netsOf(o).length > 0 }); return; }
+  if (o.k !== 'net') return; const src = polSrc(iL().find(q => q.uid === o.ref), o.nd); if (!netOK(src)) return;
+  if (!netCyl(src)) { n('un', '展開', 0, 100, 5, { df: 100, u: '%', lim: [0, 100] }); if (polIs(src)) polPick(o, src, c); else b('tn', '換一種展開', () => { const R = netOf(src, (o.tn || 0) + 1); o.tn = R ? ((o.tn || 0) + 1) % R.count : 0; }, { ic: NETIC2 }); t('fs', '摺線虛線', { g: () => !o.fs, s: () => { o.fs = o.fs ? 0 : 1; }, ic: netSvg('<path d="M3 12h18" stroke-dasharray="4 3.500"/>') }); }
   t('fl', '塗色', { ic: netSvg('<path d="M5 5h14v14H5z" fill="currentColor" fill-opacity="0.35"/>') }); c('sdm', '尺寸', [[0, '無'], [1, 'a'], [2, '12']]);
 });
 /* ===== 第五輪：reg5 迴歸直線 rgl =====
@@ -5118,8 +5148,12 @@ OPTX.push((o, L, { n, t, T1, tx, b }) => {
 /* ===== 選項列（opt3.js）：每種圖形的選項都列在 iOpts；y＝n 滑桿、t 開關、c 選一個、x 文字、b 按鈕、h 說明 =====
    m＝收在「更多」；滑桿的名稱或數字點下去可以直接輸入，也能改最小、最大、間距（記在 ISET.rg） */
 const ipB = (k, v, n, on, x = '') => `<button type="button" data-t="ip" data-k="${k}" data-v="${v}"${on === undefined ? '' : ` aria-pressed="${!!on}"`}${x}>${n}</button>`;
-const ifnHtml = s => esc(s).replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>').replace(/_\{([^}]*)\}/g, '<sub>$1</sub>').replace(/(^|[^A-Za-z<\/&;])([xy])(?![A-Za-z])/g, '$1<i>$2</i>');
-const cfR = (o, c) => (/[son]/.test(o.f) && c === 'b' ? [0.5, 5] : o.f === 'k' && c === 'r' ? [0.5, 5] : /[so]/.test(o.f) && c === 'c' ? [-8, 8] : [-5, 5]);
+const ifnHtml = s => { // 和圖上的式子同一套排版（直式分數、根號、斜體），選到時不會變粗
+  const Z = 100, B = nmLay(String(s), Z), u = Math.max(B.up, 72) + 6, d = Math.max(B.dn, 22) + 6, w = B.w + 6, r = v => Math.round(v * 10) / 10;
+  const P = B.ops.map(o => (o.s ? `<text style='font:${o.f.replace(/"/g, '&quot;')}' transform="translate(${r(o.x + 3)} ${r(o.y + u)})${o.sy && o.sy !== 1 ? ` scale(1 ${r(o.sy * 10) / 10})` : ''}">${esc(o.s)}</text>` : o.p ? `<polyline points="${o.p.map((v, i) => r(v + (i % 2 ? o.y + u : o.x + 3))).join(' ')}" fill="none" stroke="currentColor" stroke-width="${r(o.lw || 5)}"/>` : '')).join('');
+  return `<svg class="fnx" viewBox="0 0 ${r(w)} ${r(u + d)}" style="width:${r(w) / 100}em;height:${r(u + d) / 100}em;vertical-align:${-r(d) / 100}em" fill="currentColor" aria-hidden="true">${P}</svg>`;
+};
+const cfR = (o, c) => (/[son]/.test(o.f) && c === 'b' ? [0.5, 5] : o.f === 'k' && c === 'r' ? [0.5, 5] : /[so]/.test(o.f) && c === 'c' ? [-8, 8] : o.lf === 'g' && c === 'c' ? [-10, 10] : [-5, 5]);
 const rd4 = v => Math.round(v * 1e4) / 1e4, numT = v => decT(rd4(v)), iIsG = o => o.t === 'g' && o.k === 'mz';
 function parseN(s) { s = String(s).trim().replace(/[−－–]/g, '-').replace(/[°%,\s]/g, ''); const m = /^(-?)(\d*\.?\d*)(π|pi)?(?:\/(\d+\.?\d*))?$/i.exec(s); if (!m || (!m[2] && !m[3])) return NaN; return (m[1] ? -1 : 1) * (m[2] ? Number(m[2]) : 1) * (m[3] ? Math.PI : 1) / (m[4] ? Number(m[4]) : 1); }
 const ROTP = (o, n) => n('rot', '旋轉', -180, 180, 1, { u: '°', wr: 1, g: () => rd2(-Math.atan2(o.p[3] - o.p[1], o.p[2] - o.p[0]) / DEG), s: v => { const r = iHyp(...o.p); if (o.b) delete o.b[2]; o.p[2] = o.p[0] + r * Math.cos(v * DEG); o.p[3] = o.p[1] - r * Math.sin(v * DEG); } }); // 有中心和一個控制點的圖
@@ -5131,7 +5165,7 @@ function iOpts(o) {
   if (LINES[k] || k === 'circ') { tx('lab', '名稱', { ...NZ, g: () => o.lab || '', s: v => { o.lab = v; } }); if (k === 'vec') t('va', '名稱上加箭頭', { ...NZ, g: () => o.va !== 0, s: () => { o.va = o.va === 0 ? 1 : 0; } }); }
   if (k === 'vec' && !o.fx) t('co', '顯示坐標', { s: () => { o.co = o.co ? 0 : 1; if (o.co) { delete o.ln; if (o.b) { delete o.b[2]; if (!Object.keys(o.b).length) delete o.b; } } } });
   if (k === 'mz' && o.t[0] === 'g') { n('sz', '記號大小', 1, 10, 1, { sp: 1, df: 4, lim: [1, 10] }); if (o.t !== 'g') b('rv', '換邊', () => { o.rv = o.rv ? 0 : 1; }); }
-  if (k === 'pt') { tx('t', '名稱', { ...NZ, g: () => o.t || '', s: v => { o.t = v; } }); if (iAxAt(o.p[0], o.p[1])) t('co', '坐標'); t('tr', '留下軌跡', { s: () => { if (o.tr) delete o.tr; else o.tr = [Math.round(o.p[0]), Math.round(o.p[1])]; } }); if (o.fx && o.fx.t === 'on') h(playB(o, 'on')); }
+  if (k === 'pt') { tx('t', '名稱', { ...NZ, g: () => o.t || '', s: v => { o.t = v; } }); if (iAxAt(o.p[0], o.p[1])) t('co', '坐標'); t('tr', '軌跡', { s: () => { if (o.tr) delete o.tr; else o.tr = [Math.round(o.p[0]), Math.round(o.p[1])]; } }); if (o.fx && o.fx.t === 'on') h(playB(o, 'on')); }
   if (LINES[k] && !o.fx && (k === 'seg' || (k === 'vec' && !o.co))) { const m = mUnit(o.p[0], o.p[1]); n('len', '長度', 0.5, 20, 0.5, { sty: 1, na: 1, g: () => rd2(Math.hypot((o.p[2] - o.p[0]) / m.kx, (o.p[3] - o.p[1]) / m.ky)), s: v => { if (!(v > 0)) return; const u = Math.hypot((o.p[2] - o.p[0]) / m.kx, (o.p[3] - o.p[1]) / m.ky) || 1; if (o.b) delete o.b[2]; o.p[2] = o.p[0] + (o.p[2] - o.p[0]) * v / u; o.p[3] = o.p[1] + (o.p[3] - o.p[1]) * v / u; } }); }
   if (o.fx && (o.fx.t === 'perp' || o.fx.t === 'pbis')) t('rt', '直角記號');
   if (k === 'circ' || k === 'ac') { const g = i => (o['a' + i] === undefined ? [0, 360][i] : o['a' + i]), D = { it: 1, u: '°', lim: [-360, 720] }, fixA = () => { o.a0 = g(0); o.a1 = g(1); };
@@ -5189,10 +5223,10 @@ function iOpts(o) {
   if (k === 'ar') { c('rm', '', [[0, '塗色'], [1, '長條']]); if (o.rm) { n('n', '長條數量', 1, 40, 1, { sp: 1, it: 1, lim: [1, 200],  }); c('m', '高度取左、中、右', [[0, '左端'], [2, '中點'], [1, '右端']]); } n('a', '從', -5, 5, 0.5, {}); n('b', '到', -5, 5, 0.5, {  }); }
   if (k === 'tg') { t('sc', '改成割線'); n('x', '切點 <i>x</i>', -5, 5, 0.5, { s: v => { if (!(o.sc && Math.abs(v - o.x1) < 1e-6)) o.x = v; } }); if (o.sc) n('x1', '另一點 <i>x</i>', -5, 5, 0.5, { s: v => { if (Math.abs(v - o.x) > 1e-6) o.x1 = v; } }); } if (k === 'hp') t('vt', '頂點坐標');
   if (k === 'fn') {
-    const X = iL().find(q => q.id === o.ax), pi = X && X.pi; h(`<span class="ipg ipe">${ifnHtml(ifnLb(o, iL()))}</span>`); Object.keys(o.v).forEach(q => { if (q === 'n') { c('vn', '底數', [5, 0, 2, 3, 6].map(i => [i, IB[i][1]]), { g: () => (o.bt && ibP(o.bt) ? -1 : o.v.n), s: v => { o.v.n = v; delete o.bt; } }); tx('bt', '其他底數', { g: () => o.bt || (/^[14]$/.test(o.v.n) ? IB[o.v.n][1] : ''), s: v => { if (!v.trim()) { delete o.bt; return true; } if (!ibP(v)) return false; o.bt = v; return true; }, er: '底要是正整數或分數，而且不能是 1，例如 5、2/3', ph: '例如 5、2/3' }); return; } const ph = q === 'c' && /[so]/.test(o.f), [lo, hi] = cfR(o, q); n(q, `<i>${q}</i>`, lo, hi, ph ? 1 : 0.5, { g: () => o.v[q], s: v => { o.v[q] = (/[son]/.test(o.f) && q === 'b') || (o.f === 'k' && q === 'r') ? Math.max(0.05, v) : v; }, f: v => (ph ? piT(Rt(Math.round(v * 20), 80)) : numT(v)), eq: 1, ...(ph ? { out: v => piT(Rt(Math.round(v * 20), 80)), inn: v => v / (Math.PI / 4) } : {}) }); });
-    const pr = cfPair(o); if (pr) { const [f, g] = pr; h(`<em class="ihd">顯示</em>`); [['f', 'f(x)'], ['g', 'g(x)'], ...Object.entries(CFN)].forEach(([q, nm]) => t('cf_' + q, nm, { g: () => (q === 'f' ? !f.off : q === 'g' ? !g.off : !!cfZ(f, g, q)), s: () => cfTg(f, g, q) })); h('<s class="ibr"></s>'); if (o !== f && !f.off) b('cfe0', '調整f(x)', () => 'cfe'); if (o !== g && !g.off) b('cfe1', '調整g(x)', () => 'cfe'); if (o.f !== 'z') c('fk', '換別的函數', Object.entries(IFN).filter(q => q[0] !== 'k').map(([q, v]) => [q, v[0]]), { g: () => o.f, s: q => { o.f = q; o.v = { ...IFN[q][1] }; delete o.bt; delete o.dm; delete o.tq; } }); }
+    const X = iL().find(q => q.id === o.ax), pi = X && X.pi; h(`<span class="ipg ipe">${ifnHtml(ifnLb(o, iL()))}</span>`); if (o.f === 'l') c('lf', '', LNF, { g: () => o.lf || '', s: v => lnTo(o, v) }); Object.keys(o.v).forEach(q => { if (q === 'n') { c('vn', '底數', [5, 0, 2, 3, 6].map(i => [i, IB[i][1]]), { g: () => (o.bt && ibP(o.bt) ? -1 : o.v.n), s: v => { o.v.n = v; delete o.bt; } }); tx('bt', '其他底數', { g: () => o.bt || (/^[14]$/.test(o.v.n) ? IB[o.v.n][1] : ''), s: v => { if (!v.trim()) { delete o.bt; return true; } if (!ibP(v)) return false; o.bt = v; return true; }, er: '底要是正整數或分數，而且不能是 1，例如 5、2/3', ph: '例如 5、2/3' }); return; } const ph = q === 'c' && /[so]/.test(o.f), [lo, hi] = cfR(o, q); n(q, lnKey(o, q), lo, hi, ph ? 1 : 0.5, { g: () => o.v[q], s: v => { if (o.f === 'l') { lnPut(o, q, v); return; } o.v[q] = (/[son]/.test(o.f) && q === 'b') || (o.f === 'k' && q === 'r') ? Math.max(0.05, v) : v; }, f: v => (ph ? piT(Rt(Math.round(v * 20), 80)) : numT(v)), eq: 1, ...(ph ? { out: v => piT(Rt(Math.round(v * 20), 80)), inn: v => v / (Math.PI / 4) } : {}) }); });
+    const pr = cfPair(o); if (pr) { const [f, g] = pr; h(`<em class="ihd">顯示</em>`); [['f', 'f(x)'], ['g', 'g(x)'], ...Object.entries(CFN)].forEach(([q, nm]) => t('cf_' + q, nm, { g: () => (q === 'f' ? !f.off : q === 'g' ? !g.off : !!cfZ(f, g, q)), s: () => cfTg(f, g, q) })); h('<s class="ibr"></s>'); if (o !== f && !f.off) b('cfe0', '調整f(x)', () => 'cfe'); if (o !== g && !g.off) b('cfe1', '調整g(x)', () => 'cfe'); if (o.f !== 'z') c('fk', '換別的函數', Object.entries(IFN).filter(q => q[0] !== 'k').map(([q, v]) => [q, v[0]]), { g: () => o.f, s: q => { o.f = q; o.v = { ...IFN[q][1] }; delete o.lf; delete o.bt; delete o.dm; delete o.tq; } }); }
     if (o.f !== 'z' || !iqOf(o, iL()) || 1) c('iq', '不等式', [[0, '＝'], [1, '＞'], [2, '≥'], [3, '＜'], [4, '≤']], { g: () => iqOf(o, iL()), s: v => iqSet(o, v) }); if (iqOf(o, iL())) b('hps', '區域顏色', () => 'hps');
-    if (o.f !== 'k') t('sp1', '特徵點'); t('ix', '交點'); if (o.f !== 'k') { const ot = iL().filter(q => q !== o && q.k === 'fn' && q.ax === o.ax && q.f !== 'k' && !q.off); t('inv', '反函數', M); c('slo', '解的 x 範圍', [[0, '不標'], [1, '＞'], [2, '≥'], [3, '＜'], [4, '≤']], M); if (o.slo) c('slg', '函數比較', [['', '0'], ...ot.slice(0, 5).map(q => [iUid(q), ifnHtml(ifnLb(q, iL()).replace(/^y [=<>≤≥] /, '').replace(/^([fg]\(x\)) = .*/, '$1'))])], { ...M, g: () => o.slg || '', s: v => { if (v) o.slg = v; else delete o.slg; } }); t('tb1', '數值表'); const s = X ? iAx(X).tk / iAx(X).kx : 1; t('dm', 'x 範圍', { s: () => { if (o.dm) delete o.dm; else o.dm = [-2 * s, 2 * s]; } }); if (o.dm) [0, 1].forEach(i => n('dm' + i, ['從', '到'][i], -6 * s, 6 * s, s / 2, { g: () => o.dm[i], s: v => { if (i ? v > o.dm[0] + 1e-9 : v < o.dm[1] - 1e-9) o.dm[i] = v; }, f: v => nice(v, pi),  })); }
+    if (o.f !== 'k') t('sp1', '特徵點'); t('ix', '交點'); if (o.f !== 'k') { const ot = iL().filter(q => q !== o && q.k === 'fn' && q.ax === o.ax && !fNo(q) && !q.off); t('inv', '反函數', M); c('slo', '解的 x 範圍', [[0, '不標'], [1, '＞'], [2, '≥'], [3, '＜'], [4, '≤']], M); if (o.slo) c('slg', '函數比較', [['', '0'], ...ot.slice(0, 5).map(q => [iUid(q), ifnHtml(ifnLb(q, iL()).replace(/^y [=<>≤≥] /, '').replace(/^([fg]\(x\)) = .*/, '$1'))])], { ...M, g: () => o.slg || '', s: v => { if (v) o.slg = v; else delete o.slg; } }); t('tb1', '數值表'); const s = X ? iAx(X).tk / iAx(X).kx : 1; t('dm', 'x 範圍', { s: () => { if (o.dm) delete o.dm; else o.dm = [-2 * s, 2 * s]; } }); if (o.dm) [0, 1].forEach(i => n('dm' + i, ['從', '到'][i], -6 * s, 6 * s, s / 2, { g: () => o.dm[i], s: v => { if (i ? v > o.dm[0] + 1e-9 : v < o.dm[1] - 1e-9) o.dm[i] = v; }, f: v => nice(v, pi),  })); }
   }
   if (FILLK[k] || o.cl || k === 'cv' && o.cl || (k === 'tf' && o.fl !== undefined) || /^(hp|ar|an|norm|bar|hist|pie)$/.test(k)) { const no = /^(hp|ar|norm|bar|hist|pie)$/.test(k), df = k === 'sect' || no ? 1 : 0; c('fl', '', [...(no ? [] : [[0, '不塗']]), [1, '塗滿'], [2, '斜線']], { g: () => (o.fl === undefined ? df : o.fl) }); }
   if (iGeo(o).q.length && !/^(cyl|cone)$/.test(k)) { const x = k === 'pt' ? {} : M; n('ps', '點大小', 1, 10, 1, { na: 1, df: k === 'pt' ? 5 : 4, lim: [1, 10], ...x }); c('pf', '', PSH.filter(q => q[0] !== 2), x); }
@@ -5201,7 +5235,7 @@ function iOpts(o) {
 const DSH = ['實線', '虛線', '點線', '點虛線'].map((n, i) => [i, `<svg viewBox="0 0 32 8" aria-label="${n}"><path d="M3 4H29" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"${['', ' stroke-dasharray="6 5"', ' stroke-dasharray="0 5"', ' stroke-dasharray="7 5 0 5"'][i]}/></svg>`, 'idl']);
 const PSH = ['圓點', '空心圓點', '菱形點', '三角形點', '叉狀點'].map((n, i) => [i, `<svg viewBox="0 0 20 20" aria-label="${n}">${['<circle cx="10" cy="10" r="6" fill="currentColor"/>', '<circle cx="10" cy="10" r="5" fill="none" stroke="currentColor" stroke-width="2.600"/>', '<path d="M10 2.500L17.500 10L10 17.500L2.500 10z" fill="currentColor"/>', '<path d="M10 2.500L17.500 16H2.500z" fill="currentColor"/>', '<path d="M4.500 4.500L15.500 15.500M15.500 4.500L4.500 15.500" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'][i]}</svg>`, 'ish']);
 function prtOpts(o, id) { // 只改選到的那一條邊或頂點
-  if (o.k === 'vo' && /^ra(\.|$)/.test(id)) { const S = [{ y: 'n', k: 'ras', n: '記號大小', na: 1, lo: 1, hi: 10, st: 1, lim: [1, 10], g: () => o.ra || 4, s: v => { o.ra = v; } }, { y: 'b', k: 'raw', n: '換一個角', s: () => { o.rs = o.rs ? 0 : 1; } }, { y: 'b', k: 'rad', n: '刪除記號', s: () => { o.ra = 0; INK.prt = null; } }]; S.cur = (o.ls && o.ls.ra) || {}; S.l = {}; S.put = (k, v) => { o.ls = { ...(o.ls || {}), ra: { ...((o.ls || {}).ra || {}), [k]: v } }; }; return S; }
+  if (o.k === 'vo' && /^ra(\.|$)/.test(id)) { const S = [{ y: 'b', k: 'raw', n: '換一個角', s: () => { o.rs = o.rs ? 0 : 1; } }, { y: 'b', k: 'rad', n: '刪除記號', s: () => { o.ra = 0; INK.prt = null; } }]; S.cur = (o.ls && o.ls.ra) || {}; S.l = {}; S.put = (k, v) => { o.ls = { ...(o.ls || {}), ra: { ...((o.ls || {}).ra || {}), [k]: v } }; }; return S; }
   const L = [], S = () => (o.ls = { ...(o.ls || {}) }), put = (k, v) => { const s = S(); s[id] = { ...(s[id] || {}), [k]: v }; }, v = /^v(\d+)$/.exec(id); if (v) { const i = Number(v[1]); L.push({ y: 'x', k: 'pn', n: '名稱', g: () => (o.lb ? vNm(o, i) : ''), s: q => { const old = o.nm || []; if (!o.lb) { o.nm = Array.from({ length: i + 1 }, () => ''); const n = iVx(o).length; for (let j = 0; j < n; j++) o.nm[j] = ''; } else { o.nm = Array.from({ length: iVx(o).length }, (_, j) => (old[j] !== undefined ? old[j] : VNM[j])); } o.lb = 1; o.nm[i] = q; } }, { y: 'c', k: 'pv', n: '等角記號', a: [[0, '無'], [1, '1 條'], [2, '2 條'], [3, '3 條']], g: () => (o.va && o.va[i]) || 0, s: q => { o.va = { ...(o.va || {}), [i]: q }; if (!q && !o.am) delete o.va[i]; } }); return L; }
   const cur = (o.ls && o.ls[id]) || {}, l = iGeo(o).l.find((q, i) => lId(q, i) === id.split('.')[0]) || {}; L.push({ y: 'n', k: 'psw', n: '粗細', na: 1, lo: 1, hi: 10, st: 1, lim: [1, 10], g: () => lvOf(SWN, (o.ls && o.ls[id] && o.ls[id].sw) || l.w || o.sw || 18), s: q => put('sw', lvTo(SWN, q)) }); L.cur = cur; L.put = put; L.l = l;
   if (/^0\.\d+$/.test(id) && isPoly(o)) { const i = Number(id.slice(2)); L.push({ y: 'c', k: 'pe', n: '等長記號', a: [[0, '無'], [1, '1 條'], [2, '2 條'], [3, '3 條']], g: () => (o.et && o.et[i]) || 0, s: q => { o.et = { ...(o.et || {}), [i]: q }; if (!q && !o.em) delete o.et[i]; } }); } return L;
@@ -5210,7 +5244,7 @@ function prtOpts(o, id) { // 只改選到的那一條邊或頂點
 const curOpts = () => { const o = INK.sel; return o ? (INK.prt && T.pan === 'sel' ? prtOpts(o, INK.prt) : iOpts(o)) : []; };
 const optKey = (o, d) => (d.set || !o ? 'set' : o.k + (o.f && o.k === 'fn' ? o.f : '')) + '.' + d.k + (d.rk === undefined ? '' : ':' + d.rk);
 function optR(o, d) { const r = !d.fx && ISET.rg[optKey(o, d)]; const R = r || [d.lo, d.hi, d.st]; return d.it ? [R[0], R[1], Math.max(1, Math.round(R[2]))] : R; }
-const optT = d => { const v = d.g(); return d.f ? d.f(v) : numT(v) + (d.u || ''); };
+const optT = d => { const v = d.g(); return txtOpt(d, v, d.f ? d.f(v) : numT(v) + (d.u || '')); };
 const lgT = d => (String(optT(d)).length > 6 ? ' class="lg"' : '');
 const playB = (o, c) => { const on = !!(INK.pl && INK.pl.o === o && INK.pl.c === c), t = c === 'on'; return ipB('pl', c, `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${on ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M8 5l11 7-11 7z'}"/></svg>${t ? `<span>${on ? '暫停' : '播放'}</span>` : ''}`, on, ` class="ply" aria-label="${on ? '暫停' : '播放'}"`); };
 function optH(o, d) {
@@ -5245,7 +5279,7 @@ const penSeg = () => `<span class="ipg isg">${[['pen', '筆'], ['hi', '螢光'],
 const XIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg>';
 const sdR = () => menuDock() === 'r';
 const sdHd = t => `<div class="sdh"><b>${t}</b>${ipB('shut', 0, XIC, undefined, ' class="isd" aria-label="關閉" title="關閉"')}</div>`;
-const iName = o => (o.k === 'fn' ? { f: 'f(x)', g: 'g(x)' }[(q => q && (q[0] === o ? 'f' : q[1] === o ? 'g' : ''))(cfPair(o))] || (o.f === 'z' ? '合成與四則' : (IFN[o.f] || ['函數'])[0] + (/[qtl]/.test(o.f) ? '函數' : '')) : o.k === 'sq' ? { pt: '空間中的點', v: '空間向量', pl: '空間平面', x: '向量外積' }[o.t] : { hp: '不等式區域', tg: '切線', ar: '曲線下面積', mz: { l: '長度', r: '半徑', a: '弧長', s: '面積', k: '斜率', v: '體積' }[o.t] || '角度', tf: ISN[o.t], vo: ISN[o.t], p: '手寫字', h: '螢光筆', poly: o.p.length === 6 ? '三角形' : '多邊形' }[o.k] || ISN[o.k] || '設定');
+const iName = o => (o.k === 'fn' ? { f: 'f(x)', g: 'g(x)' }[(q => q && (q[0] === o ? 'f' : q[1] === o ? 'g' : ''))(cfPair(o))] || (o.f === 'z' ? '合成與四則' : (IFN[o.f] || ['函數'])[0] + (/[qtw]/.test(o.f) ? '函數' : '')) : o.k === 'sq' ? { pt: '空間中的點', v: '空間向量', pl: '空間平面', x: '向量外積' }[o.t] : { hp: '不等式區域', tg: '切線', ar: '曲線下面積', mz: { l: '長度', r: '半徑', a: '弧長', s: '面積', k: '斜率', v: '體積' }[o.t] || '角度', tf: ISN[o.t], vo: ISN[o.t], p: '手寫字', h: '螢光筆', poly: o.p.length === 6 ? '三角形' : '多邊形' }[o.k] || ISN[o.k] || '設定');
 function iHintX() { // 畫圖工具的小提示和小選項；選單收起後放在左下角
   const k = ISET.sh, sg = (q, A) => `<span class="ipg isg">${A.map((a, i) => ipB(q, i, a, (ISET[q] || 0) === i)).join('')}</span>`; if (k === 'circ') return ['', sg('cm', ['拖出半徑', '過三點'])]; if (/^(pt|mid|pon|int)$/.test(k)) return ['', ipB('lt', ISET.lt ? 0 : 1, '自動取名', !ISET.lt)]; if (k === 'ineq') return ['', ipB('nh', 1, '另一區域', !!INK.newHp)]; if (LINES[k]) return ['拖出或點兩端', '']; return ['', ''];
 }
@@ -5293,16 +5327,17 @@ app.addEventListener('change', e => {
   if (!T || !INK) return; if (e.target.closest('[data-rg], [data-ox]')) { INK.rg = 0; const bx = e.target.closest('[data-ox].bad'); if (bx) { const d = curOpts().find(q => q.k === bx.dataset.ox); if (d && d.er) toast(d.er); } const n = e.target.closest('[data-rg^="o:"]'); if (n) tPanel(); else tFoot(); return; }
 });
 /* ---------- 統計圖的表格 ---------- */
+const tbH = o => o.k === 'hist' || o.k === 'cuf';
 function tbOpen(o) { if (!o.rows && CHD[o.k]) o.rows = CHD[o.k].map(r => r.slice()); T.tb = o; T.tbp = 0; tbDraw(); tPanel(); }
 function tbClose() { const e = $('tv').querySelector('.tvtb'); if (e) e.remove(); T.tb = null; }
 function tbDraw(f) {
   if (T.tb.k === 'rgl') return rglTbDraw(f);
-  const o = T.tb; let e = $('tv').querySelector('.tvtb'); if (!e) { e = document.createElement('div'); e.className = 'tvtb'; $('tv').querySelector('.tvb').appendChild(e); } const H = o.k === 'hist', left = (o.p[0] + o.p[2]) / 2 > 2500, I = (r, c, v, x = '') => `<input type="text" data-tb="${r},${c}" value="${esc(String(v)).replace(/"/g, '&quot;')}"${x} autocomplete="off">`, num = ' inputmode="decimal" class="n"', hd = H ? ['從', '到', '次數'] : ['名稱', '數字']; e.classList.toggle('r', !left); const sc = (e.querySelector('.tbw') || {}).scrollTop || 0;
-  e.innerHTML = `<div class="tbh"><b>${ISN[o.k]}的資料</b>${ipBt('x', '完成')}</div><div class="tbs"><label>標題${I('tt', 0, o.tt || '')}</label>${o.k === 'pie' ? '' : `<label>橫軸${I('xn', 0, o.xn || '')}</label><label>縱軸${I('yn', 0, o.yn || '')}</label>`}</div><div class="tbw"><table class="${H ? 'h' : 'c'}"><thead><tr>${hd.map(h => `<th>${h}</th>`).join('')}<th></th></tr></thead><tbody>${o.rows.map((r, i) => `<tr>${r.map((v, c) => `<td>${I(i, c, H || c ? numT(v) : v, H || c ? num : '')}</td>`).join('')}<td>${ipBt('d' + i, '✕', ' aria-label="刪掉這一列"')}</td></tr>`).join('')}</tbody></table></div><div>${ipBt('a', '＋ 加一列')}</div><small>可整塊貼上</small>`; menuApply(e); e.querySelector('.tbw').scrollTop = sc; if (f) { const q = e.querySelector(`[data-tb="${f}"]`); if (q) { q.focus(); q.select(); } }
+  const o = T.tb; let e = $('tv').querySelector('.tvtb'); if (!e) { e = document.createElement('div'); e.className = 'tvtb'; $('tv').querySelector('.tvb').appendChild(e); } const H = tbH(o), S = /^(bxp|dtp)$/.test(o.k), left = (o.p[0] + o.p[2]) / 2 > 2500, I = (r, c, v, x = '') => `<input type="text" data-tb="${r},${c}" value="${esc(String(v)).replace(/"/g, '&quot;')}"${x} autocomplete="off">`, num = ' inputmode="decimal" class="n"', hd = H ? ['從', '到', '次數'] : S ? ['名稱', '資料（用逗號或空白分開）'] : ['名稱', '數字']; e.classList.toggle('r', !left); const sc = (e.querySelector('.tbw') || {}).scrollTop || 0;
+  e.innerHTML = `<div class="tbh"><b>${ISN[o.k]}的資料</b>${ipBt('x', '完成')}</div><div class="tbs"><label>標題${I('tt', 0, o.tt || '')}</label>${o.k === 'pie' ? '' : `<label>橫軸${I('xn', 0, o.xn || '')}</label><label>縱軸${I('yn', 0, o.yn || '')}</label>`}</div><div class="tbw"><table class="${H ? 'h' : 'c'}"><thead><tr>${hd.map(h => `<th>${h}</th>`).join('')}<th></th></tr></thead><tbody>${o.rows.map((r, i) => `<tr>${r.map((v, c) => `<td>${I(i, c, H || (c && !S) ? numT(v) : v, H || (c && !S) ? num : S && c ? ' class="wd"' : '')}</td>`).join('')}<td>${ipBt('d' + i, '✕', ' aria-label="刪掉這一列"')}</td></tr>`).join('')}</tbody></table></div><div>${ipBt('a', '＋ 加一列')}</div><small>可整塊貼上</small>`; menuApply(e); e.querySelector('.tbw').scrollTop = sc; if (f) { const q = e.querySelector(`[data-tb="${f}"]`); if (q) { q.focus(); q.select(); } }
 }
 const ipBt = (k, n, x = '') => `<button type="button" data-t="tbb" data-k="${k}"${x}>${n}</button>`, tbRe = () => { iStale(); inkDirty(); inkPaint(); };
-function tbAct(k) { const o = T.tb; if (!o) return; if (o.k === 'rgl') return rglTbAct(k); if (k === 'x') { tbClose(); tPanel(); return; } iPush(); if (k === 'a') { const r = o.rows[o.rows.length - 1]; if (o.rows.length >= 30) { toast('最多 30 列'); return; } o.rows.push(o.k === 'hist' ? (r ? [r[1], 2 * r[1] - r[0], 0] : [0, 10, 0]) : ['', 0]); tbDraw(`${o.rows.length - 1},${o.k === 'hist' ? 2 : 0}`); } else { if (o.rows.length < 2) { toast('至少要留一列'); return; } o.rows.splice(Number(k.slice(1)), 1); tbDraw(); } tbRe(); }
-function tbPut(r, c, s) { const o = T.tb; if (o.k === 'rgl') return rglTbPut(r, c, s); if (isNaN(Number(r))) { o[r] = s; return true; } while (o.rows.length <= r && o.rows.length < 30) o.rows.push(o.k === 'hist' ? [0, 0, 0] : ['', 0]); if (!o.rows[r] || c >= o.rows[r].length) return true; if (o.k === 'hist' || Number(c) === 1) { const v = parseN(s); if (!isFinite(v)) return false; o.rows[r][c] = v; } else o.rows[r][c] = s; return true; }
+function tbAct(k) { const o = T.tb; if (!o) return; if (o.k === 'rgl') return rglTbAct(k); if (k === 'x') { tbClose(); tPanel(); return; } iPush(); if (k === 'a') { const r = o.rows[o.rows.length - 1]; if (o.rows.length >= 30) { toast('最多 30 列'); return; } o.rows.push(tbH(o) ? (r ? [r[1], 2 * r[1] - r[0], 0] : [0, 10, 0]) : /^(bxp|dtp)$/.test(o.k) ? ['第 ' + (o.rows.length + 1) + ' 組', ''] : ['', 0]); tbDraw(`${o.rows.length - 1},${tbH(o) ? 2 : 0}`); } else { if (o.rows.length < 2) { toast('至少要留一列'); return; } o.rows.splice(Number(k.slice(1)), 1); tbDraw(); } tbRe(); }
+function tbPut(r, c, s) { const o = T.tb; if (o.k === 'rgl') return rglTbPut(r, c, s); if (isNaN(Number(r))) { o[r] = s; return true; } while (o.rows.length <= r && o.rows.length < 30) o.rows.push(tbH(o) ? [0, 0, 0] : ['', 0]); if (!o.rows[r] || c >= o.rows[r].length) return true; if (tbH(o) || (Number(c) === 1 && !/^(bxp|dtp)$/.test(o.k))) { const v = parseN(s); if (!isFinite(v)) return false; o.rows[r][c] = v; } else o.rows[r][c] = s; return true; }
 app.addEventListener('input', e => { const x = e.target.closest('[data-tb]'); if (!x || !T || !T.tb) return; if (!T.tbp) { iPush(); T.tbp = 1; } const [r, c] = x.dataset.tb.split(','), ok = tbPut(r, c, x.value); x.classList.toggle('bad', !ok && x.value.trim() !== ''); if (ok) tbRe(); });
 app.addEventListener('paste', e => { const x = e.target.closest('[data-tb]'); if (!x || !T || !T.tb) return; const s = (e.clipboardData || { getData: () => '' }).getData('text'); if (!/[\t\n]/.test(s.trim())) return; const [r, c] = x.dataset.tb.split(','); if (isNaN(Number(r))) return; e.preventDefault(); iPush(); s.trim().split(/\r?\n/).forEach((l, i) => l.split('\t').forEach((v, j) => tbPut(Number(r) + i, Number(c) + j, v.trim()))); tbDraw(); tbRe(); });
 /* ===== 第六輪：ctl6 滑桿、加減、輸入格 ===== */
@@ -5549,7 +5584,7 @@ function boxFit(e) {
       G.push([c, B, w, sq, ok ? N : null]); const k = sq ? n : n === 1 ? 1 : w > 6 * u ? 1 : w * 3 + gap * 2 <= 11 * u && (n === 3 || n >= 5) ? 3 : 2; need(ok ? one : k * w + (k - 1) * gap); return;
     }
     if (c.matches('.pv')) { need(11.5 * u); return; }
-    if (c.matches('.irg')) { const a = c.querySelector('.ivn'), l = c.classList.contains('lng'), nw = parseFloat(c.style.getPropertyValue('--nw')) || 1.5; need(l ? Math.max(txt(a), 6.2 * u + nw * u) : txt(a) + ((c.classList.contains('na') ? 4.8 : 6.4) + nw) * u); return; }
+    if (c.matches('.irg')) { const a = c.querySelector('.ivn'), l = c.classList.contains('lng'), nw = parseFloat(c.style.getPropertyValue('--nw')) || 1.5; need(txt(a) + SLI_SMIN * SLI_CELL * u + (SLI_CELL + 0.6) * u); return; }
     if (c.matches('.ipr')) { need(Math.max(txt(c.querySelector('.prn')) + 2.2 * u, 8.4 * u)); return; } if (c.matches('.isp')) { const a = c.querySelector('.ivn'); need((c.classList.contains('lng') ? 0 : txt(a) + 0.3 * u) + 3.3 * u + Math.max(1.35 * u, txt(c.querySelector('.ivv')) + 0.3 * u)); return; }
     if (c.matches('.irq')) { const o = c.style.width; c.style.width = 'max-content'; need(c.offsetWidth); c.style.width = o; return; }
     if (c.tagName === 'BUTTON') need(txt(c) + 0.7 * u + layBox(c, u));
@@ -5701,10 +5736,10 @@ PAL.lc.D = [30, c8('#ff8c00', '亮橘色'), 21, 31, c8('#00ced1', '亮青色'), 
 { const A = PAL.c.D; ICA.splice(0, 5, A[2], A[1], A[3], A[4], A[5]); } /* 函數和新圖形輪流用：藍、紅、綠、橘、紫 */
 if (ISET.sig8 !== 2) { const old = ISET.sig8 === 1, keep = (v, D) => (old && D.includes(v) ? v : D[0]); ISET.sig8 = 2; ['c', 'hc', 'lc'].forEach(q => { ISET[PAL[q].k] = PAL[q].D.slice(); ISET[PAL[q].k + 'M'] = PAL[q].M.slice(); }); ISET.c = keep(ISET.c, PAL.c.D); ISET.pnc = keep(ISET.pnc, PAL.c.D); ISET.hc = keep(ISET.hc, PAL.hc.D); ISET.lc = keep(ISET.lc, PAL.lc.D); if (!ISET.v8) { ISET.v8 = 1; ISET.ersw = HWN[5]; ISET.erm = 0; } isetSave(); }
 /* 畫圖選單的分類：依內容八類（0＝分隔） */
-ITAB.splice(0, ITAB.length, ...[['點線向量', 'pt seg line ray vec 0 va vs vp 0 pon int eq'], ['平面圖形', 'tri par4 poly reg star gear 0 circ sect'], ['幾何作圖', 'mid dv pbis perp para abis tang 0 an rgt'], ['變換測量', 'tr ro mi ps sc 0 mL mA mS mV mK'], ['坐標函數', 'nl ax fn cf ineq tan area 0 uc pbl ell hyp'], ['空間坐標', 'sp xpr pln pl2 pl3 con earth'], ['立體圖形', 'tet cube oct dod ico ppd prm pyd ext 0 cyl cone sph'], ['統計機率', 'tree venn norm 0 bar hist pie lnc rgl']].map(([n, s]) => [n, s.split(' ').map(k => (k === '0' ? 0 : k))]));
-ISET.tb = Math.max(0, ITAB.findIndex(t => t[1].includes(ISET.sh)));
+ITAB.splice(0, ITAB.length, ...[['點線向量', 'pt seg line ray vec 0 va vs vp 0 pon int eq'], ['平面圖形', 'tri par4 poly reg star gear 0 circ sect'], ['幾何作圖', 'mid dv pbis perp para abis tang 0 an rgt'], ['變換測量', 'tr ro mi ps sc 0 mL mA mS mV mK'], ['方程函數', 'nl fn cf tan area 0 uc pbl ell hyp'], ['空間坐標', 'sp xpr pln pl2 pl3 con earth'], ['立體圖形', 'tet cube oct dod ico ppd prm pyd ext 0 cyl cone sph'], ['統計機率', 'tree venn norm 0 bar hist pie lnc rgl']].map(([n, s]) => [n, s.split(' ').map(k => (k === '0' ? 0 : k))]));
+if (/^(ax|ineq)$/.test(ISET.sh)) ISET.sh = 'fn'; ISET.tb = Math.max(0, ITAB.findIndex(t => t[1].includes(ISET.sh)));
 /* 功能名稱：使用者會逐一改；改了就寫在這裡（代號: '新名稱'），只影響選單、下方工具列和提示 */
-const MNM = {}, fnNm = k => MNM[k] || ISN[k];
+ISN.fn = '函數畫圖'; const MNM = {}, fnNm = k => MNM[k] || ISN[k];
 
 /* ---------- 平面圖形：右側的旋轉圖標，拖著轉，每 1 度一格，顯示轉了幾度（逆時針為正） ---------- */
 const ROT8 = { seg: 1, line: 1, ray: 1, vec: 1, poly: 1, par4: 1, cv: 1, pl: 1, reg: 1, star: 1, gear: 1, an: 1, sect: 1, pbl: 1, ell: 1, hyp: 1 }, rot8 = o => !o.lk && !o.fx && !o.er && !!(ROT8[o.k] || (o.k === 'circ' && cArc(o)));
@@ -5742,12 +5777,12 @@ const cutP8 = () => `<div><span class="ipg isg cu8">${['方塊區域', '任意�
 /* ---------- 說明文字：滑鼠停一會用瀏覽器的提示；手指或觸控筆按住半秒顯示，放開不算點 ---------- */
 const TIPS = Object.fromEntries(`操作=點投影片上的按鈕和答案，不會畫到東西|畫圖=打開畫圖選單|選取=點圖形來移動、放大或設定；拖一個框可以選很多個|白板=打開或關上白板|放大圖=把投影片上的圖放大|縮回=把圖縮回原來的大小|＋ 加一頁=加一頁新的白板|空白=白板不要格線|半邊=左邊投影片，右邊白板|整頁=整個畫面都是白板|下一步=顯示下一步的內容|上一步=回到上一步
 筆=一般的筆|螢光=半透明的筆，用來畫重點|雷射=畫完很快就消失，不會留在畫面上|局部擦除=只擦掉碰到的地方|整筆擦除=碰到就擦掉整筆|方塊區域=拖一個方框，框到的變成一張圖片|任意形狀=圈出一塊範圍，圈到的變成一張圖片
-顯示坐標=在終點旁標出向量的坐標|留下軌跡=移動時留下走過的路線|標軸名=顯示或隱藏坐標軸的名稱|加函數=在這個坐標軸加一個函數|x 軸用 π=x 軸的刻度改用 π 表示|刻度線=顯示或隱藏刻度線|數字=顯示或隱藏刻度的數字
+顯示坐標=在終點旁標出向量的坐標|軌跡=移動時留下走過的路線|標軸名=顯示或隱藏坐標軸的名稱|加函數=在這個坐標軸加一個函數|x 軸用 π=x 軸的刻度改用 π 表示|刻度線=顯示或隱藏刻度線|數字=顯示或隱藏刻度的數字
 外心=三邊中垂線的交點|內心=三個內角平分線的交點|重心=三條中線的交點|垂心=三條高的交點|旁心=一個內角與另兩個外角的平分線交點|改為弓形=扇形去掉三角形，只留弓形|外接圓=通過所有頂點的圓|內切圓=和每一邊都相切的圓
 填表格=打開表格輸入資料|數據表格=打開表格輸入資料|用手加點=在圖上點一下就加一筆資料|自己找直線=自己拖一條直線，和迴歸直線比較|過平均數兩線=畫出通過兩個平均數的鉛直線與水平線|鉛直坐標差=畫出每個點到直線的鉛直距離
 展開圖=把表面攤平成展開圖|切掉頂部=變成錐台|截平面=加一個平面去切|畫大圓=點地球上兩點，畫出通過它們的大圓|改成割線=再加一點，畫通過兩點的直線|反函數=畫出反函數的圖形|特徵點=標出頂點、交點等特別的點|數值表=列出 x 與函數值的表格|頂點坐標=標出區域各頂點的坐標|調整f(x)=改 f(x) 的係數|調整g(x)=改 g(x) 的係數|改為上下型=開口改成上下|整個圖=回到設定整個圖形`.split(/[|\n]/).map(s => { const i = s.indexOf('='); return [s.slice(0, i), s.slice(i + 1)]; }));
 const TIPM = Object.fromEntries(String.raw`\times=乘|\div=除|\pm=正負|\mp=負正|\cdot=乘點、內積|\circ=合成函數的圈|\ne=不等於|\approx=大約等於|\equiv=恆等、同餘|\le=小於或等於|\ge=大於或等於|\ll=遠小於|\gg=遠大於|\propto=成正比|\sim=相似|\cong=全等|\mid=整除、集合的條件|\perp=垂直|\parallel=平行|\not\equiv=不同餘|\nmid=不整除|\nparallel=不平行|\not\perp=不垂直|\notin=不屬於|\nsubseteq=不包含於|\nsupseteq=不包含|\nexists=不存在|\nRightarrow=不能推得|\nLeftrightarrow=不等價|\in=屬於|\ni=包含元素|\subset=真包含於|\supset=真包含|\subseteq=包含於|\supseteq=包含|\not\subset=不包含於|\cup=聯集|\cap=交集|\setminus=差集|\varnothing=空集合|\mathbb{N}=自然數|\mathbb{Z}=整數|\mathbb{Q}=有理數|\mathbb{R}=實數|\mathbb{C}=複數|\forall=對於所有|\exists=存在|\neg=非|\land=且|\lor=或|\therefore=所以|\because=因為|\Rightarrow=推得（若 p 則 q）|\Leftarrow=反向推得|\Leftrightarrow=若且唯若|\mapsto=對應到|\angle=角|\measuredangle=角的度量|\triangle=三角形|\text{▱}=平行四邊形|\square=正方形|^\circ=度|\infty=無限大|\cdots=置中刪節號|\ldots=靠下刪節號|\vdots=直的刪節號|\ddots=斜的刪節號|\frac{#}{#}=直式分數|#/#=橫式分數|#\frac{#}{#}=帶分數|\frac{#}{#+\frac{#}{#}}=連分數|\sqrt{#}=根號|\sqrt[#«3»]{#}=立方根|\sqrt[#]{#}=n 次方根|#^{#}=上標、次方|#_{#}=下標|#_{#}^{#}=上標和下標|{}^{#}#=左上標|{}_{#}#=左下標|\overset{\rightharpoonup}{#}=向量`.split('|').filter(Boolean).map(s => { const i = s.lastIndexOf('='); return [s.slice(0, i), s.slice(i + 1)]; }));
-const TIPF = { pt: '點一下放一個點', seg: '拖出或點兩端', line: '拖出或點線上兩點', ray: '從起點拖出，或點起點再點另一點', vec: '從起點拖到終點，或點兩點', nl: '拖出數線，或點一下放好', tri: '依序點三個頂點', poly: '依序點頂點，最後點回起點', circ: '拖出半徑，或點圓心再點圓上一點', fn: '選一種函數，沒有坐標軸會自動加一個' };
+const TIPF = { pt: '點一下放一個點', seg: '拖出或點兩端', line: '拖出或點線上兩點', ray: '從起點拖出，或點起點再點另一點', vec: '從起點拖到終點，或點兩點', nl: '拖出數線，或點一下放好', tri: '依序點三個頂點', poly: '依序點頂點，最後點回起點', circ: '拖出半徑，或點圓心再點圓上一點', fn: '點一下或拖出坐標軸，再從功能表選函數' };
 function tipOf(b) { // ''：沒有說明，照平常點
   if (b.dataset.tip0 === undefined) b.dataset.tip0 = b.title || ''; if (b.dataset.tip0) return b.dataset.tip0;
   const k = b.dataset.k, v = b.dataset.v, al = (b.getAttribute('aria-label') || (b.querySelector('svg[aria-label]') ? b.querySelector('svg[aria-label]').getAttribute('aria-label') : '')).trim(), tx = b.innerText.trim().replace(/\s+/g, ' '), plain = b.closest('.eqw') && [...(al || tx)].length < 2; /* 字母、數字、符號鍵：按久也照樣輸入 */
@@ -5843,7 +5878,7 @@ const vtNo = o => (o && o.vd && INK.prt && /^v\d+$/.test(INK.prt) ? Number(INK.p
     f0.apply(this, arguments);
     const o = INK.sel, i = vtNo(o), e = $('tv').querySelector('.tvmn'); if (i < 0 || !e || e.hidden || INK.ms || T.pan !== 'sel') return;
     const L = prtOpts(o, INK.prt), st = INK.sub === 'd', c = vtCol(o, i), opt = k => L.filter(d => k.test(d.k)).map(d => optH(o, d)).join('');
-    const r = `<em class="iph">${LINES[o.k] ? '這個端點' : '這個頂點'}</em>${styBtn({ k: 'pt', c, pf: vtSt(o, i).pf ?? o.vpf ?? 0 }, st)}${ipB('del', 0, mIc('del'), undefined, ' aria-label="刪除" title="刪除"')}${ipB('px', 0, '整個圖')}`;
+    const r = `<em class="iph">${LINES[o.k] ? '此端點' : '此頂點'}</em>${styBtn({ k: 'pt', c, pf: vtSt(o, i).pf ?? o.vpf ?? 0 }, st)}${ipB('del', 0, mIc('del'), undefined, ' aria-label="刪除" title="刪除"')}${ipB('px', 0, '整個圖')}`;
     const b = st ? opt(/^vp[sf]$/) + ipPal('c', c) : vtPoly(o) ? (nmPanel(o, i) || '') + opt(/^pv$/) : '';
     const f = document.activeElement, fk = f && e.contains(f) && f.dataset.ox;
     e.innerHTML = `<div class="mnr">${r}</div>${b ? `<div class="mnb${st ? ' sty' : ''}">${b}</div>` : ''}`; boxGrid(e); ctlFit(); mnPos(e); sldAll(); iedPut();
@@ -6467,7 +6502,7 @@ const sldEqS0 = eqShow; eqShow = function () { sldEqS0.apply(this, arguments); i
 if (!ISET.dwD) { ISET.dwD = { ...ISET.mnD }; ISET.mnD = {}; if (ISET.dwo === undefined) ISET.dwo = 0; ['h', 'v'].forEach(q => { const F = ISET.mnF[q]; if (F && F.sd) { F.dw = F.sd; delete F.sd; } }); if (ISET.mnW) ISET.dwW = ISET.mnW; if (ISET.mnH) ISET.dwH = ISET.mnH; isetSave(); }
 const dwEl = () => $('tv') && $('tv').querySelector('.tvd'), dwVis = () => { const e = dwEl(); return e && !e.hidden ? e : null; };
 const menuRzOf = m => $('tv').querySelector(m.classList.contains('tvd') ? '.mnrz.dwz' : '.mnrz:not(.dwz)');
-const dwSide = () => ((tHalf() ? ISET.side === 0 : ISET.side !== 0) ? 'r' : 'l');
+const dwSide = () => (ISET.side !== 0 ? 'r' : 'l'); // 題庫：書寫區會讓位，開半頁白板時也不用換邊
 function dwDock() { const q = menuOri(); return ISET.dwD[q] || (q === 'v' ? 'b' : dwSide()); }
 { const f0 = menuDock; menuDock = function () { /* 圖形設定：畫圖選單開著又沒拖過，就停在另一側 */
   if (ISET.mnD[menuOri()] || !ISET.dwo) return f0(); const d = dwDock(), O = { l: 'r', r: 'l', t: 'b', b: 't' }; if (O[d]) return O[d];
@@ -6498,7 +6533,7 @@ function dwDraw() {
   if (!e) { e = document.createElement('div'); e.className = 'tvo tvd sd'; e.hidden = true; e0.after(e); }
   if (!ISET.dwo) { e.hidden = true; const z = menuRzOf(e); if (z) z.hidden = true; return; }
   const k = ISET.sh, on = T.tool === 'draw', tab = (ITAB[ISET.tb] || ITAB[0])[1], sc = e.scrollTop;
-  const h = `<div class="sdh"><b>畫圖</b>${ipB('dwx', 0, XIC, undefined, ' class="isd" aria-label="關閉" title="關閉"')}</div><div class="sdb"><div class="ipt">${ITAB.map((t, i) => ipB('tb', i, t[0], ISET.tb === i)).join('')}</div><div class="ips">${tab.filter(q => q && q !== 1).map(q => ipB('sh', q, `${iIcon(q)}<span>${fnNm(q)}</span>`, on && k === q, ' class="itl"')).join('')}${k === 'fn' && tab.includes('fn') ? `<div class="ifl"><em>選一種函數</em>${Object.entries(IFN).map(([v, q]) => ipB('fn', v, q[0])).join('')}</div>` : ''}</div></div>`;
+  const h = `<div class="sdh"><b>畫圖</b>${menDk()}${ipB('dwx', 0, XIC, undefined, ' class="isd menx" aria-label="關閉" title="關閉"')}</div><div class="sdb"><div class="ipt">${ITAB.map((t, i) => ipB('tb', i, t[0], ISET.tb === i)).join('')}</div><div class="ips">${tab.filter(q => q && q !== 1).map(q => ipB('sh', q, `${iIcon(q)}<span>${fnNm(q)}</span>`, on && k === q, ' class="itl"')).join('')}</div></div>`;
   e.className = 'tvo tvd sd'; e.hidden = false; e.innerHTML = h; menuApply(e); e.scrollTop = sc;
 }
 function dwOpen(v) { if (!T || !INK) return; ISET.dwo = v ? 1 : 0; if (!v && T.pan === 'draw') T.pan = ''; isetSave(); tPanel(); tFoot(); }
@@ -6517,7 +6552,8 @@ let dwCk = 0; /* 檢查頁：照它指定的 T.pan 開或收 */
 }; }
 { const f0 = ipAct; ipAct = function (k, v) {
   if (k === 'dwx') { dwOpen(false); return; }
-  if ((k === 'sh' || k === 'fn') && T.tool !== 'draw') tTool('draw'); /* 拿著筆、選取時直接點功能：換回畫圖 */
+  if (k === 'dwd') { ISET.dwD[menuOri()] = v; isetSave(); tPanel(); tFoot(); return; }
+  if (k === 'sh' && T.tool !== 'draw') tTool('draw'); /* 拿著筆、選取時直接點功能：換回畫圖 */
   return f0.call(this, k, v);
 }; }
 { const f0 = tFoot; tFoot = function () { f0.apply(this, arguments); const h = $('tv') && $('tv').querySelector('.tvhint'); if (h) { h.style.cssText = ''; dwMiss(h); } }; }
@@ -6608,14 +6644,14 @@ OPTX.push((o, L) => {
 { const f0 = tPanel; tPanel = function () { /* 坐標軸和點、向量、平面的功能表一樣寬、標題一樣 */
   f0.apply(this, arguments); const e = T && $('tv') && $('tv').querySelector('.tvo.sd:not(.tvd)'); if (!e || e.hidden || T.pan !== 'sel' || !spcFam(INK.sel) || INK.prt) return;
   const h = e.querySelector('.sdh b'); if (h) h.textContent = '空間坐標';
-  const dk = e.dataset.dk; if (dk === 't' || dk === 'b') return; const w = (ISET.mnW || 13.5) + 'rem'; if (e.style.width === w) return; e.style.width = w;
+  const dk = e.dataset.dk; if (dk === 't' || dk === 'b') return; const w = (ISET.mnW || sliW(INK.sel)) + 'rem'; if (e.style.width === w) return; e.style.width = w;
   const z = menuRzOf(e); if (z && dk !== 'f') menuRz(e, z); mnDraw();
 }; }
 /* ===== 第十一批：par10 數對編輯 y:'pv' ===== */
 /* { y:'pv', k, n:'標題', v:[{ g, s, n?:格名, l?:滑桿旁的字, a?:唸出的名稱, lo?, hi?, st?, lim?, par?:0 表示平行, er?:不接受時的話 }], lo, hi, st, lim, ends }；s 回傳 false＝不接受 */
 const pvPlain = s => String(s || '').replace(/<[^>]*>/g, ''), pvCn = (d, i) => d.v[i].n || 'xyz'[i], pvEx = v => Math.round(v * 1e10) / 1e10;
-const pvAll = () => curOpts().filter(q => q.y === 'pv');
-const pvStr = (c, v) => (c.par && !v ? '∥' : (c.txt && c.txt(v)) || ctlFmt(v).replace(/-/g, '−'));
+const pvAll = () => curOpts().filter(q => q.y === 'pv').map(txtPvMark);
+const pvStr = (c, v) => (c.par && !v ? '∥' : txtPvR(c, v, (c.txt && c.txt(v)) || ctlFmt(v).replace(/-/g, '−')));
 function pvHtml(c, v) { const s = pvStr(c, v), m = /^(−?)([^/∥]+)\/(\d+)$/.exec(s); return m ? `${m[1]}<span class="pvfr"><i>${m[2]}</i><i>${m[3]}</i></span>` : s; }
 const pvAria = (d, i) => d.v[i].a || `${pvPlain(d.n)}的 ${pvCn(d, i)} 坐標`;
 function pvNum(d, i) { /* 一格當成一條滑桿：拖動、改範圍和間距都沿用原本的 */
@@ -6744,12 +6780,12 @@ function xqDraw(o, G, F, it) {
   G.l.push(...G2.l.map(l => ({ ...l, xq: 1 }))); G.a.push(...G2.a); G.q.push(...G2.q); G.t.push(...G2.t); (G2.lb || []).forEach(e => { (G.lb = G.lb || []).push({ id: e.id + n, t: e.t }); });
 }
 { const f0 = IGEO; IGEO = function (o, L) {
-    const G = f0.apply(this, arguments); if (o.hid || !(o.ev || o.evn || o.xs)) return G; if (!xqSolid(o)) { const F = o.xs && xqFrame(o); if (F) o.xs.forEach(it => xqDraw(o, G, F, it)); return G; }
+    const G = f0.apply(this, arguments); if (o.hid || !(o.ev || o.evn || o.xs)) return G; if (!xqSolid(o)) { const F = Array.isArray(o.xs) && xqFrame(o); if (F) o.xs.forEach(it => xqDraw(o, G, F, it)); return G; }
     const F = xqFrame(o); if (!F) return G; const E = xqEdges(F), S = F.V.map(F.P), c = [0, 1].map(j => S.reduce((s, p) => s + p[j], 0) / S.length);
     Object.keys(o.ev || {}).forEach(k => {
       if (!E.has(k) || xqFixed(o, k)) return; const [i, j] = xqIJ(k), d = o.ev[k], A = S[d < 0 ? j : i], B = S[d < 0 ? i : j]; if (iHyp(...A, ...B) < 40) return;
       const id = o.k === 'ext' ? G.l.map(l => l.id).find(x => xqIdKey(o, x) === k) : xqIJ(k).join(), st = (o.ls && o.ls[id]) || {};
-      G.a.push([...B, Math.atan2(B[1] - A[1], B[0] - A[0]), Math.max(12, st.sw || o.sw || 18), st.c === undefined ? undefined : IC[st.c]]);
+      G.a.push([...B, Math.atan2(B[1] - A[1], B[0] - A[0]), Math.max(o.z5 ? 7 : 12, st.sw || o.sw || 18), st.c === undefined ? undefined : IC[st.c]]);
     });
     Object.keys(o.evn || {}).forEach(k => {
       const d = xqDir(o, k); if (!d || !E.has(k) || !o.evn[k] || (xqBase(o).includes(k) && o.vn)) return; const [i, j] = xqIJ(k), A = S[i], B = S[j], len = iHyp(...A, ...B); if (len < 60) return;
@@ -7028,8 +7064,8 @@ const tri10E = i => `<span class="t3e">E<sub>${i}</sub></span>`;
   const f0 = tPanel; tPanel = function () {
     const r = f0.apply(this, arguments), e = T && $('tv') && $('tv').querySelector('.tvo'); if (!e) return r;
     const o = INK && INK.sel, on = !!(e.classList.contains('sd') && !e.hidden && o && o.k === 'pl3' && T.pan === 'sel'); e.classList.toggle('t3p', on); if (!on) return r;
-    const b = e.querySelector('.sdh b'); if (b) b.textContent = '三平面相交成';
-    if (e.dataset.dk !== 't' && e.dataset.dk !== 'b') { const rem = parseFloat(getComputedStyle(document.documentElement).fontSize); const w = Math.round(Math.max(13 * menuU(), (ISET.mnW || 0) * rem)); e.style.width = w + 'px'; const sb = e.offsetWidth - e.clientWidth - 2; if (sb > 4) e.style.width = w + sb + 'px'; }
+    const b = e.querySelector('.sdh b'); if (b) b.textContent = ISN.pl3;
+    if (e.dataset.dk !== 't' && e.dataset.dk !== 'b') { const rem = parseFloat(getComputedStyle(document.documentElement).fontSize); const w = Math.round((ISET.mnW || sliW(o)) * rem); e.style.width = w + 'px'; const sb = e.offsetWidth - e.clientWidth - 2; if (sb > 4) e.style.width = w + sb + 'px'; }
     const z = e.dataset.dk && e.dataset.dk !== 'f' && menuRzOf(e); if (z) menuRz(e, z);
     e.querySelectorAll('.sdo > .irg').forEach(q => q.classList.remove('lng'));
     const v = e.querySelector('.sdo .ivn'); if (v) { /* 名稱欄固定用最長的那個名稱量（三種情況一樣） */
@@ -7067,7 +7103,7 @@ function tri10Lab(o, G, T3, q3, nm2) { /* nm2：兩平面相交的名稱（沒�
 }
 /* ===== 第十一批：wid10 功能表寬度與滑桿（通用規則） ===== */
 /* 寬度固定：右側功能表同一種圖形怎麼切換都同寬。WID_W 是個別要更寬的種類（rem） */
-const WID_DEF = 13, WID_W = {}, WID_MNI = 12.2, WID_S = new Map();
+const WID_DEF = 13, WID_W = {}, WID_MNI = 11, WID_S = new Map();
 /* 種類：同一種圖形每次都一樣（不看開關狀態） */
 const widKey = o => o.k + (o.t ? ':' + o.t : '') + (o.k === 'poly' ? (o.p.length === 6 ? ':3' : ':n') : '') + (o.k === 'pt' && o.fx ? ':' + o.fx.t : '') + (o.k === 'tf' ? '' : '');
 const widMax = (k, v) => { const w = Math.max(WID_S.get(k) || 0, v); WID_S.set(k, w); return w; }; /* 只會變寬、不會縮回去 */
@@ -7084,7 +7120,7 @@ const WID_SIDE = /^(tf:(ro|sc)|ell|hyp|pbl|tet|cube|oct|dod|ico|hist)$|^sq:pl|^(
   const f0 = boxFit; boxFit = function (e) {
     const o = INK && INK.sel; if (!e.matches('.sd') || e.matches('.tvd') || !o || T.pan !== 'sel') return f0(e);
     const k = widKey(o), mine = ISET.mnW, rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-    ISET.mnW = mine || WID_W[k] || (typeof spcFam === 'function' && spcFam(o) ? 13.5 : WID_DEF); try { f0(e); } finally { if (mine === undefined) delete ISET.mnW; else ISET.mnW = mine; }
+    ISET.mnW = mine || sliW(o); try { f0(e); } finally { if (mine === undefined) delete ISET.mnW; else ISET.mnW = mine; }
     if (e.classList.contains('fit') && e.style.width) e.style.width = widMax('sd:' + k + ':' + (mine || 0), parseFloat(e.style.width)) + 'px';
   };
 }
@@ -7140,7 +7176,7 @@ function skCat(el, o) {
   if (o) for (const p of [o.k + (o.t ? '.' + o.t : ''), o.k]) for (const q of ks) if (SKG[p + '/' + q]) return SKG[p + '/' + q];
   for (const q of ks) if (SKG[q]) return SKG[q];
   const rg = el.querySelector('[data-orng]'); if (rg) return /^(tvr|ter|dmr)/.test(rg.dataset.orng) ? 'mark' : 'val'; /* 數值表、定義域的範圍跟著開關走 */
-  if (el.matches('.ipe')) return 'top'; if (/^ed:/.test(k) && !/^ed:(ps|@|psw)/.test(k)) return 'val';
+  if (el.matches('.ipe, .fnpk, :has(> .fnpk)')) return 'top'; if (/^ed:/.test(k) && !/^ed:(ps|@|psw)/.test(k)) return 'val';
   if (/nltab|spcat|^ty$|^lx$|^pm$|^sm$/.test(k)) return 'top'; if (el.querySelector('input[type=range], .pvb') || el.matches('.irg, .pv, .pvs, .axr')) return /點大小|粗細/.test(el.textContent) ? 'sty' : 'val';
   if (el.querySelector('.idl, .ish, .ipd') || /^(ps|pf|sw|d|c|f)$/.test(k)) return 'sty'; if (/del|copy|flip|加入|刪除|反向/.test(k + el.textContent)) return 'act'; return 'mark';
 }
@@ -7154,9 +7190,9 @@ function skWrap(e, S, head) { const box = e.querySelector('.sdo'); S.forEach(s =
 /* 每個選項分到哪一區（代號 G）。鍵＝skKey(el)；「種類/鍵」「種類.t/鍵」優先；「xx:*」＝冒號後是序號或值 */
 { const put = (c, s) => s.split(' ').forEach(k => { SKG[k] = c; });
   /* top：切換模式、正在編輯哪一類 */
-  put('top', 'nltab ty lx bk vm spcat:* sm sm0 iq fk cfe0 rm sc mo px:* ext.pr/t ext.py/t sq.pl/pm');
+  put('top', 'lf fnpk nltab ty lx bk vm spcat:* sm sm0 iq fk cfe0 rm sc mo px:* ext.pr/t ext.py/t sq.pl/pm');
   /* val：大小、位置、角度、坐標、範圍、等份 */
-  put('val', 'u vn bt m ed:* ed:n ed:m ed:kk ed:rad ed:g ed:g1 ed:g2 ed:a12 ed:a23 ed:a13 ed:l1 ed:l2 ed:l3 ed:da ed:dh ed:dr ed:dp ed:tw ed:ta ed:rot ed:ho ed:a0 ed:a1 ed:lnq ed:nlgl ed:nlz ed:cwl ed:z ed:z2 ed:pk ed:a ed:b ed:c ed:d ed:h ed:k ed:r ed:x ed:x1 ed:f ed:al ed:th ed:pd ed:be ed:lon ed:lat ed:swa ed:sws ed:mu ed:sd ed:la ed:rb ed:hs ed:len nlea lnzero');
+  put('val', 'ed:x0 ed:y0 u vn bt m ed:* ed:n ed:m ed:kk ed:rad ed:g ed:g1 ed:g2 ed:a12 ed:a23 ed:a13 ed:l1 ed:l2 ed:l3 ed:da ed:dh ed:dr ed:dp ed:tw ed:ta ed:rot ed:ho ed:a0 ed:a1 ed:lnq ed:nlgl ed:nlz ed:cwl ed:z ed:z2 ed:pk ed:a ed:b ed:c ed:d ed:h ed:k ed:r ed:x ed:x1 ed:f ed:al ed:th ed:pd ed:be ed:lon ed:lat ed:swa ed:sws ed:mu ed:sd ed:la ed:rb ed:hs ed:len nlea lnzero');
   /* mark：標示、顯示或隱藏（跟著開關走的小設定也放這裡） */
   put('mark', 'lab spn t va co nc na ne ep nr ra rd1 oo ce oc ic dg rt em am tco tci tcg tch tce tcl tcc lb pn pv pe ma mh mr msl mt nx nt nb ng g pi fo nax tn nv0 ta ax cu xs nmt an nv nmk pl2:ry pl2:na pl2:nv2 pl2:na2 pl2:flip spl sne lO lR lA smv scn vc vn ang cf_f slo slg sp1 ix tb1 dm inv rgle:dmr ed:dm0 ed:dm1 vt tr vh vf vd gp gx ga nl mer par eq pm gr ed:gs pt pc l3 md dc tbl fp gd z0 res own ln rga rvf qm qc e0 e1 e2 bx sP sN cs ed:sz ed:ras rgl/ed:dp nltks0 nlnu1 nlnu0 nladdt lndall lndone nlup3 lnzi lnoo dvtk dvud mn:n nmv:* nmp:* nmi:* nmlen:* nmo:* nm2:* ins:* anm ant nmx');
   /* sty：顏色、粗細、線條、塗色、點 */
@@ -7267,7 +7303,7 @@ document.head.appendChild(Object.assign(document.createElement('style'), { textC
 /* 量出來的字直接拖，不放控制點（分數會被點蓋住） */
 { const f0 = iHand5; iHand5 = function (o) { return o && o.k === 'mz' ? [] : f0.apply(this, arguments); }; }
 /* 項目列放在那一區最上面 */
-{ const f0 = skWrap; skWrap = function (e, S) { S.forEach(s => { const i = s.els.findIndex(q => q.matches && q.matches('.lsrow, :has(.lsrow)')); if (s.c === 'top' && i > 0 && INK.sel && INK.sel.k === 'fn') s.els.unshift(...s.els.splice(i, 1)); }); return f0.apply(this, arguments); }; }
+{ const f0 = skWrap; skWrap = function (e, S) { S.forEach(s => { const i = s.els.findIndex(q => q.matches && q.matches('.lsrow, :has(.lsrow)')); if (s.c === 'top' && i > 0 && INK.sel && INK.sel.k === 'fn') s.els.unshift(...s.els.splice(i, 1)); const j = s.els.findIndex(q => q.matches && q.matches('.fnpk, :has(.fnpk)')), r = s.els.findIndex(q => q.matches && q.matches('.lsrow, :has(.lsrow)')); if (j >= 0 && r >= 0 && j !== r + 1) { const [p] = s.els.splice(j, 1); s.els.splice(s.els.findIndex(q => q.matches && q.matches('.lsrow, :has(.lsrow)')) + 1, 0, p); } }); return f0.apply(this, arguments); }; }
 /* ===== 第十二批：axs11 坐標軸的範圍和刻度（三格一排、共用滑桿） ===== */
 /* 一排：最小 ≤ x ≤ 最大　刻度；三格沿用數對 y:'pv' 的格子和共用滑桿（par10） */
 const axsFit = (v, a, b) => Math.max(a, Math.min(b, v)), axsBig = [-1e6, 1e6];
@@ -7408,7 +7444,7 @@ function crdOpen(b, key) {
 { const f0 = iedPut; iedPut = function () {
   f0.apply(this, arguments); if (!INK || !INK.ed || !INK.ed.includes('~')) return; const e = $('tv').querySelector('.ied'), b = [...$('tv').querySelectorAll(`.pvc[data-pv="${INK.ed}"]`)].find(q => q.offsetWidth); if (!e || !b) return;
   const row = b.closest('.ipg'); if (row.offsetParent === e.offsetParent) e.style.top = row.offsetTop + row.offsetHeight + 2 + 'px';
-  const j = INK.ed.lastIndexOf('~'), d = pvAll().find(q => q.k === INK.ed.slice(0, j)), c = d && d.v[INK.ed.slice(j + 1)], s = c && c.txt && c.txt(c.g()), x = e.querySelector('[data-oe=v]'); if (s && x && document.activeElement !== x) x.value = s;
+  const j = INK.ed.lastIndexOf('~'), d = pvAll().find(q => q.k === INK.ed.slice(0, j)), c = d && d.v[INK.ed.slice(j + 1)], s = c && c.txt && c.txt(c.g()) && pvStr(c, c.g()), x = e.querySelector('[data-oe=v]'); if (s && x && document.activeElement !== x) x.value = s;
 }; }
 app.addEventListener('change', e => { const x = e.target.closest && e.target.closest('[data-oe="v"]'); if (x && INK && INK.ed && INK.ed.includes('~')) crdTyped = x.value; }, true);
 onWin.addEventListener('change', () => { crdTyped = null; });
@@ -7548,7 +7584,7 @@ function spLabels(o, G) {
       if (gap * 4 >= score) break;
       for (let a = 0; a < 24; a++) {
         const c = Math.cos(a * Math.PI / 12), s = Math.sin(a * Math.PI / 12), cx = q.x + c * gap + Math.max(-1, Math.min(1, c * 1.5)) * w / 2, cy = q.y + s * gap + Math.max(-1, Math.min(1, s * 1.5)) * h / 2, b = [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2], bb = [b[0] - 9, b[1] - 9, b[2] + 9, b[3] + 9];
-        let v = gap * 4 + (1 - (c * ux + s * uy)) * 110; if (b[0] < 8 || b[1] < 8 || b[2] > 4792 || b[3] > H - 8) v += 20000; if (edge && inPoly(ring, cx, cy)) v += 260; if (v >= score) continue;
+        let v = gap * 4 + (1 - (c * ux + s * uy)) * 110; if (b[0] < 8 || b[1] < 8 || b[2] > (VU() - 8) || b[3] > H - 8) v += 20000; if (edge && inPoly(ring, cx, cy)) v += 260; if (v >= score) continue;
         for (const e of B) if (spHit(b, e)) v += 4000; for (const e of S) { if (v >= score) break; if (spCross(e, bb)) v += 1200; }
         if (v < score) { score = v; best = [cx, cy - h / 2 + up, b]; }
       }
@@ -7801,7 +7837,7 @@ function meaDraw(o, G, L) {
     if (o.t === 'k') { const dx = (b[0] - a[0]) / m.kx, dy = -(b[1] - a[1]) / m.ky, u = uDir(e); const c = iHyp(...e) > 5200 ? [a[0] + 250 * u[0], a[1] + 250 * u[1]] : [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; side([c[0] - u[0] * 60, c[1] - u[1] * 60], [c[0] + u[0] * 60, c[1] + u[1] * 60], Math.abs(dx) < 1e-9 ? '斜率不存在' : '斜率 ' + meaTx(dy / dx)); }
     else side(a, b, meaTx(meaLen2(a, b)), f.e !== undefined && q.k !== 'an' ? (c => [c.x, c.y])(meaCen(iVx(q).flat())) : null); }
   else if (o.t === 'r' && f.m) { const R = meaRound(q), y = q.k === 'sph' ? R && R.cy : R && (f.m === 'r2' ? R.yt : R.yb); if (!R) return; const r = f.m === 'r2' ? R.R2 : R.R; dash([R.cx, y], [R.cx + r, y]); G.q.push([R.cx, y, 14]); s = meaTx(meaDim(q, f.m)); A = [R.cx + r * 0.52, y - 22]; }
-  else if (o.t === 'r' || o.t === 'a') { const C = f.sa ? { ci: [q.p[0], q.p[1], iHyp(...q.p)] } : rCv(f), m = C && meaRound0(q, C); if (!m) return;
+  else if (o.t === 'r' || o.t === 'a') { const C = f.sa ? { ci: [q.p[0], q.p[1], iHyp(...q.p)] } : rCv(f), m = C && C.ci && meaRound0(q, C); if (!m) return;
     if (o.t === 'r') { dash(C.ci.slice(0, 2), [C.ci[0] + C.ci[2], C.ci[1]]); s = meaTx(m.r); A = [C.ci[0] + C.ci[2] * 0.52, C.ci[1] - 22]; }
     else { const g = f.sa ? { t0: Math.atan2(q.p[3] - q.p[1], q.p[2] - q.p[0]), g: -q.g * DEG } : C.arc; if (!g) return; const t = g.t0 + g.g / 2; s = meaTx(Math.abs(g.g) * m.r, true); const T = nmTW(s, 82), R = C.ci[2] + 50 + Math.abs(Math.cos(t)) * T.w / 2 + Math.abs(Math.sin(t)) * (T.up + T.dn) / 2; A = [C.ci[0] + R * Math.cos(t), C.ci[1] + R * Math.sin(t) + 28]; } }
   else if (o.t === 's') {
@@ -7840,7 +7876,7 @@ function meaCands(x, y, sh) { /* 這個位置可以量什麼：[距離, 種類, 
     else if (k === 'pt') pnt(o.p.slice(0, 2), { r: id(), v: 0 }, 75);
     else if (k === 'sect') { const G = iGeo(o), [O, a, b] = G.nv.map(t => t.p), R = iHyp(...o.p), t = Math.atan2(o.p[3] - o.p[1], o.p[2] - o.p[0]), m = ((t - Math.atan2(y - O[1], x - O[0])) / DEG % 360 + 360) % 360;
       put(iSegD(x, y, ...O, ...a), 'l', { r: id(), se: 0 }); if (!o.ch) put(iSegD(x, y, ...O, ...b), 'l', { r: id(), se: 1 }); if (m <= o.g) put(Math.abs(iHyp(x, y, ...O) - R), 'a', { r: id(), sa: 1 }); }
-    else if (/^(circ|uc|arc|ac)$/.test(k)) { const c = rCv({ r: id() }); if (!c || !c.ci) return; if (c.arc) put(iDist(o, x, y), 'a', { r: id() }); else { put(Math.abs(iHyp(x, y, c.ci[0], c.ci[1]) - c.ci[2]), 'r', { r: id() }); const d = iHyp(x, y, c.ci[0], c.ci[1]); if (d < 60) C.push({ d: d - 2000, t: 'r', f: { r: id() } }); } }
+    else if (/^(circ|uc|arc|ac|apo)$/.test(k)) { const c = rCv({ r: id() }); if (!c || !c.ci) return; if (c.arc) put(iDist(o, x, y), 'a', { r: id() }); else { put(Math.abs(iHyp(x, y, c.ci[0], c.ci[1]) - c.ci[2]), 'r', { r: id() }); const d = iHyp(x, y, c.ci[0], c.ci[1]); if (d < 60) C.push({ d: d - 2000, t: 'r', f: { r: id() } }); } }
     else if (k === 'cyl' || k === 'cone') { const R = meaRound(o); if (!R) return; const ring = (cy, r) => meaPolyD(x, y, iArc(R.cx, cy, r, r * R.s, 0, 2 * Math.PI, 48));
       put(ring(R.yb, R.R), 'r', { r: id(), m: 'r' }, 80); if (R.R2) put(ring(R.yt, R.R2), 'r', { r: id(), m: k === 'cyl' ? 'r' : 'r2' }, 80); [-1, 1].forEach(e => put(iSegD(x, y, R.cx + e * R.R, R.yb, R.cx + e * R.R2, R.yt), 'l', { r: id(), m: k === 'cyl' ? 'h' : 'l' }, 80)); put(iSegD(x, y, R.cx, R.yb, R.cx, R.yt), 'l', { r: id(), m: 'h' }, 90); }
     else if (k === 'sph') { const R = meaRound(o); if (!R) return; const d = iHyp(x, y, R.cx, R.cy); put(Math.min(d, Math.abs(d - R.R)), 'r', { r: id(), m: 'r' }); }
@@ -7929,7 +7965,7 @@ function styOver(o, q) {
   const wipe = (M, keep) => { if (!M) return; Object.keys(M).forEach(k => { if (M[k]) { delete M[k][q]; if (!keep && !Object.keys(M[k]).length) delete M[k]; } }); };
   if (o.ls) { wipe(o.ls); if (!Object.keys(o.ls).length) delete o.ls; }
   if (o.vs) { wipe(o.vs); if (!Object.keys(o.vs).length) delete o.vs; }
-  wipe(o.sv, 1); if (o.k !== 'sq' && o.xs) o.xs.forEach(it => delete it[q]);
+  wipe(o.sv, 1); if (o.k !== 'sq' && Array.isArray(o.xs)) o.xs.forEach(it => delete it[q]);
   iStale();
 }
 const styDone = () => { iDone(); tPanel(); };
@@ -8051,7 +8087,7 @@ const styShapes = o => { const cur = (iGeo(o).q.length ? o.pf : o.vpf) || 0; ret
 }
 /* ===== 第十二批：mrk11 記號一組（直角、等長、等角）＋記號大小；線段向量三格 =====
    o.mks：記號大小 1～10（沒有＝4，外觀和以前一樣） */
-function mkF(o) { return o && o.mks !== undefined ? (o.mks + 2) / 6 : 1; }
+function mkF(o) { /* 直角記號大小固定，外積也是；mks 只剩等長、等角和平面法向量用 */ return o && o.k !== 'ppd' && !(o.k === 'sq' && o.t === 'x') && o.mks !== undefined ? (o.mks + 2) / 6 : 1; }
 function mkHas(o) { /* 這個多邊形現在有沒有直角、等長邊、等角 */
   const l = iGeo(o).l[0], p = l && l.p, n = p ? p.length / 2 - 1 : 0, R = { rt: false, em: false, am: false }; if (n < 3 || n > 40) return R;
   const S = i => { const j = (i + n) % n; return [p[2 * j], p[2 * j + 1]]; }, I = Array.from({ length: n }, (_, i) => i), len = I.map(i => iHyp(...S(i), ...S(i + 1))), ar = I.reduce((s, i) => s + S(i)[0] * S(i + 1)[1] - S(i + 1)[0] * S(i)[1], 0) < 0 ? -1 : 1;
@@ -8074,15 +8110,14 @@ function mkGroup(L, keys, after) {
     if (!L.some(d => d.k === 'rt') && (H.rt || o.rt)) { const i = L.findIndex(d => d.k === 'em'); if (i >= 0) L.splice(i, 0, { y: 't', k: 'rt', n: MK3.rt, g: () => !!o.rt, s: () => { o.rt = o.rt ? 0 : 1; } }); }
     if (k === 'star') ['em', 'am'].forEach(q => { if (!L.some(d => d.k === q) && (H[q] || o[q])) L.push({ y: 't', k: q, n: MK3[q], g: () => !!o[q], s: () => { o[q] = o[q] ? 0 : 1; } }); }); /* 星形以前沒有這兩顆 */
     if (!sm && k !== 'rhom' && k !== 'reg' && k !== 'star') ['em', 'am'].forEach(q => { const i = L.findIndex(d => d.k === q); if (i >= 0 && !H[q] && !o[q]) L.splice(i, 1); });
-    const some = x => Object.values(x || {}).some(Boolean), on = !!(o.rt || o.em || o.am || some(o.et) || some(o.va));
-    mkGroup(L, ['rt', 'em', 'am'], mkSize(o, on));
-  } else if (o.fx && (o.fx.t === 'perp' || o.fx.t === 'pbis')) mkGroup(L, ['rt'], mkSize(o, !!o.rt));
+    const some = x => Object.values(x || {}).some(Boolean), on = !!(o.em || o.am || some(o.et) || some(o.va)), has = L.some(d => d.y === 't' && (d.k === 'em' || d.k === 'am'));
+    mkGroup(L, ['rt', 'em', 'am'], has ? { ...mkSize(o, on), n: '等長等角大小' } : null);
+  } else if (o.fx && (o.fx.t === 'perp' || o.fx.t === 'pbis')) mkGroup(L, ['rt']);
   else if (k === 'an' || k === 'rgt' || (k === 'mz' && o.t && o.t[0] === 'g')) {
-    const i = L.findIndex(d => d.k === 'sz'); if (i < 0) return L; const d = L.splice(i, 1)[0]; delete d.sp; d.na = 1; d.low = 1;
+    const i = L.findIndex(d => d.k === 'sz'); if (i < 0) return L; const d = L.splice(i, 1)[0]; if (k === 'rgt') { mkGroup(L, ['nr']); return L; } if (k === 'an' && o.g === 90 && !o.nr) d.dis = 1; delete d.sp; d.na = 1; d.low = 1;
     if (!mkGroup(L, ['nr'], d)) L.splice(i, 0, d);
-  } else if (k === 'sq' && o.t === 'x') mkGroup(L, ['ra'], mkSize(o, o.ra !== 0));
-  else if (k === 'ppd' && o.xp) mkGroup(L, ['xr'], mkSize(o, o.xr !== 0));
-  else if (k === 'vo' && o.t === 'vp') { const d = { y: 't', k: 'vra', n: MK3.rt, g: () => !!o.ra, s: () => { if (o.ra) { o.mks = o.ra; o.ra = 0; } else { o.ra = o.mks || 4; delete o.mks; } } }; L.push(d); mkGroup(L, ['vra'], { ...mkSize(o, !!o.ra), g: () => o.ra || o.mks || 4, s: v => { if (o.ra) o.ra = v; } }); }
+  } else if (k === 'sq' && o.t === 'x') mkGroup(L, ['ra']);
+  else if (k === 'ppd' && o.xp) mkGroup(L, ['xr']);
   return L;
 }; }
 { const f0 = optH; optH = function (o, d) {
@@ -8092,7 +8127,6 @@ function mkGroup(L, keys, after) {
 /* 外積向量：直角記號的大小 */
 { const f0 = prtOpts; prtOpts = function (o, id) {
   const L = f0.apply(this, arguments);
-  if (o.xs && /^x\d+$/.test(id)) { const it = o.xs.find(q => q.n === Number(id.slice(1))); if (it) L.push({ ...mkSize(it, it.ra !== 0) }); }
   return L;
 }; }
 /* 三格切換時小工具列不挪位置；圖一動或換選別的就回到自動位置 */
@@ -8272,13 +8306,13 @@ function numUndo(fn) {
 const numShow = (d, q) => (d.out ? String(d.out(q)) : ctlFmt(q).replace(/-/g, '−'));
 function numSlider(key) {
   const o = INK.sel, d = findD(key); if (!d) return null; const [lo, hi, st] = optR(o, d), j = key.lastIndexOf('~');
-  const range = (i, q) => ({ t: numShow(d, q), s: text => {
+  const range = (i, q) => ({ t: i === 2 ? numShow(d, q) : txtR(numShow(d, q), q, st, true), s: text => {
     let v = numRead(text); if (!isFinite(v)) return; if (d.inn && i < 2) v = d.inn(v); const R = optR(o, findD(key) || d).slice();
     if (d.pr && !(v >= 1 && Math.abs(v - Math.round(v)) < 1e-9)) { toast('請輸入正整數'); return; }
     R[i] = v; if (R[0] >= R[1] || !(R[2] > 0)) { toast('最大要比最小大，間隔要大於 0'); return; } if (d.lim) { R[0] = Math.max(d.lim[0], R[0]); R[1] = Math.min(d.lim[1], R[1]); }
     ISET.rg[optKey(o, d)] = R; isetSave(); if (d.pr) { const g = d.g(), w = Math.max(R[0], Math.min(R[1], g)); if (w !== g) numUndo(() => { d.s(w); }); }
   } });
-  const value = { t: d.pv ? String(d.f(d.g())) : numShow(d, d.g()), s: text => {
+  const value = { t: d.pv ? String(d.f(d.g())) : txtR(d.out || d.f ? numShow(d, d.g()) : numT(d.g()).replace(/-/g, '−'), d.g(), st), s: text => {
     if (d.pv) { const q = pvAll().find(q => q.k === key.slice(0, j)); if (q) pvPut(o, q, Number(key.slice(j + 1)), text); return; }
     let v = numRead(text); if (!isFinite(v)) return; const x = findD(key); if (!x) return; if (x.inn) v = x.inn(v);
     if (x.set) optSet(x, v); else numUndo(() => { if (x.it) v = Math.round(v); if (x.lim) v = Math.max(x.lim[0], Math.min(x.lim[1], v)); return x.s(v); });
@@ -8289,7 +8323,7 @@ function numSlider(key) {
 }
 function numRange(key) { /* 範圍列的一格 */
   const [k, i] = key.slice(3).split('|'), d = ctlFindRg(k), o = INK.sel; if (!d || !o) return null; const f = d.f || ctlFmt, G = () => (i === '2' ? d.st.g() : d.g()[i]);
-  return { n: numPlain(d.n || 'x') + ' ' + ['最小', '最大', '間隔'][i], f: { v: { t: ctlPlain(f(G())), s: text => {
+  return { n: numPlain(d.n || 'x') + ' ' + ['最小', '最大', '間隔'][i], f: { v: { t: ctlPlain(txtR(f(G()), G(), i === '2' || !d.st ? (i === '2' ? G() : 1) : d.st.g())), s: text => {
     if (!String(text).trim() && o.k === 'rgl') { const ax = k[0] === 'x' ? 0 : 1; numUndo(() => { if (i === '2') delete o[k[0] + 'st']; else { const q = (rglUser(o, ax) || [null, null]).slice(); q[Number(i)] = null; rglMig(o); if (q[0] === null && q[1] === null) delete o[ax ? 'yr' : 'xr']; else o[ax ? 'yr' : 'xr'] = q; delete o.hold; } }); return; }
     const v = numRead(text); if (!isFinite(v)) return; const x = ctlFindRg(k), g = x.g(), a = i === '0' ? v : g[0], b = i === '1' ? v : g[1];
     if (i === '2' && !(v > 0)) { toast('間隔要大於 0'); return; } if (i !== '2' && !(a < b)) { toast('最小要比最大小'); return; }
@@ -8298,9 +8332,9 @@ function numRange(key) { /* 範圍列的一格 */
 }
 function numSpeed(key) { /* 播放速度 */
   const k = key.slice(4), o = INK.sel; if (!o) return null;
-  return { n: '速度', f: { v: { t: numT(numGet(o, k)[1]).replace(/-/g, '−'), s: text => { let v = numRead(text); if (!isFinite(v)) return; v = Math.max(-5, Math.min(5, v)); numUndo(() => numPut(o, k, 1, v)); } } } };
+  return { n: '速度', f: { v: { t: txtSpd(numGet(o, k)[1]), s: text => { let v = numRead(text); if (!isFinite(v)) return; v = Math.max(-5, Math.min(5, v)); numUndo(() => numPut(o, k, 1, v)); } } } };
 }
-const numSpec = key => { if (!INK || !key) return null; for (const f of NUMSRC) { const s = f(key); if (s) return s; } return key.startsWith('rg:') ? numRange(key) : key.startsWith('spd:') ? numSpeed(key) : numSlider(key); };
+const numSpec = key => txtSpec(numSpec0(key)), numSpec0 = key => { if (!INK || !key) return null; for (const f of NUMSRC) { const s = f(key); if (s) return s; } return key.startsWith('rg:') ? numRange(key) : key.startsWith('spd:') ? numSpeed(key) : numSlider(key); };
 /* ---------- 開、關、位置 ---------- */
 let numPT = matchMedia('(pointer: fine)').matches ? 'mouse' : 'touch', numDown = false, numDrag = null, numLater = false; var numKeep = null;
 function numHad() { const a = document.activeElement; return a && a.closest && a.closest('.ied') && a.dataset.oe ? { k: a.dataset.oe, key: a.closest('.ied').dataset.key, v: a.value, was: a.dataset.was, a: a.selectionStart, b: a.selectionEnd } : null; } /* 重建前記住游標在框裡哪一格 */
@@ -8348,9 +8382,10 @@ app.addEventListener('click', e => { const b = e.target.closest && e.target.clos
 /* 範圍列的格子改成按鈕，點了開同一個框 */
 ctlRg = function (o, d) {
   const [a, b] = d.g(), f = d.f || ctlFmt, le = d.le ? d.le.g() : null, nm = ctlPlain(d.n || 'x'), key = i => `rg:${d.k}|${i}`;
+  const stv = d.st ? d.st.g() : 1, R = (q, s) => txtR(f(q), q, s);
   const I = (i, v, na) => `<button type="button" class="itx s nrg" data-num="${key(i)}" data-orng="${d.k}|${i}" aria-pressed="${INK.ed === key(i)}" aria-label="${na}">${v}</button>`;
   const L = i => (le ? ipB('rgle', d.k + '|' + i, le[i] ? '&lt;' : '≤', undefined, ` class="rle" aria-label="${le[i] ? '不含端點' : '含端點'}"`) : '<span class="rle">≤</span>');
-  return `<span class="ipg irq">${I(0, f(a), nm + ' 最小')}${L(0)}<span class="rqv">${d.n || '<i>x</i>'}</span>${L(1)}${I(1, f(b), nm + ' 最大')}${d.st ? `<span class="rqs"><em>間隔：</em>${I(2, f(d.st.g()), '間隔')}</span>` : ''}</span>`;
+  return `<span class="ipg irq">${I(0, R(a, stv), nm + ' 最小')}${L(0)}<span class="rqv">${d.n || '<i>x</i>'}</span>${L(1)}${I(1, R(b, stv), nm + ' 最大')}${d.st ? `<span class="rqs"><em>間隔：</em>${I(2, R(stv, stv), '間隔')}</span>` : ''}</span>`;
 };
 /* ---------- 角度：間隔 1°，拖到特別角附近自動吸住 ---------- */
 const numDeg = d => !!d && (d.u === '°' || d.k === 'lon' || d.k === 'lat');
@@ -8372,7 +8407,7 @@ function numBtn(k, name) {
 function numMoveRow(o) { /* 線上的點：「移動」和循環、來回、播放鈕一排；速度和別的滑桿一樣一排 */
   const k = 'on', on = numOn(k), [m, s] = numGet(o, k), key = 'spd:' + k;
   const mode = on ? `<span class="isg nsm">${['循環', '來回'].map((n, i) => ipB('npm', i + '|' + k, n, m === i, ` title="${['一直往同一個方向跑', '跑到底再折返'][i]}"`)).join('')}</span>` : '';
-  const speed = on ? `<span class="ipg irg na nspd"><em class="ivn">速度</em><input type="range" data-nsp="${k}" min="-5" max="5" step="0.5" value="${s}" aria-label="速度"><button type="button" class="ivv nsv" data-num="${key}" aria-pressed="${INK.ed === key}" aria-label="速度">${numT(s).replace(/-/g, '−')}</button></span>` : '';
+  const speed = on ? `<span class="ipg irg na nspd"><em class="ivn">速度</em><input type="range" data-nsp="${k}" min="-5" max="5" step="0.5" value="${s}" aria-label="速度"><button type="button" class="ivv nsv" data-num="${key}" aria-pressed="${INK.ed === key}" aria-label="速度">${txtSpd(s)}</button></span>` : '';
   return `<span class="ipg nrun"><span class="nhd"><em class="ivn">移動</em>${numBtn(k, '')}${mode}</span>${speed}</span>`;
 }
 { const f0 = optH; optH = function (o, d) { return f0.call(this, o, d.y === 'n' ? { ...d, na: 1, sp: 0, pr: 0 } : d); }; } /* 滑桿沒有左右箭頭，也沒有播放鈕（只有線上的點有） */
@@ -8426,7 +8461,7 @@ iPlay = function (o, c) { if (o === INK.sel) numPlay(c); };
 }; }
 app.addEventListener('input', e => {
   const r = e.target.closest && e.target.closest('[data-nsp]'); if (!r || !T || !INK || !INK.sel) return; if (!INK.rg) { iPush(); INK.rg = 1; } const v = Number(r.value); numPut(INK.sel, r.dataset.nsp, 1, v); inkDirty();
-  const b = r.parentNode.querySelector('.nsv'); if (b) b.textContent = numT(v).replace(/-/g, '−');
+  const b = r.parentNode.querySelector('.nsv'); if (b) b.textContent = txtSpd(v);
 });
 app.addEventListener('change', e => { if (e.target.closest && e.target.closest('[data-nsp]') && INK) INK.rg = 0; });
 /* ---------- 同一個功能表裡的滑桿左右端對齊；---------- */
@@ -8478,7 +8513,7 @@ function lsDesc(o) {
   }
   if (o.k === 'ax' || o.k === 'fn') {
     const A = lsAx(o); if (!A) return null; const Q = iL().filter(q => q.k === 'fn' && q.ax === A.id && !q.off);
-    return { h: '函數', w: 1, it: Q.map((q, i) => ({ h: ifnHtml(ifnLb(q, iL()).replace(/^y = /, '').replace(/^([fg]\(x\)) = .*/, '$1')), al: '函數 ' + (i + 1) })), cur: Q.indexOf(o), pick: i => iPick(Q[i] === o ? A : Q[i]), add: () => lsTool('fn'), addName: '新增函數',
+    return { h: '函數', w: 1, it: Q.map((q, i) => ({ h: q.f === 'w' ? '分段' : ifnHtml((q.tf8 ? ifnLb(q, iL()).replace(/，f\(x\) = .*/, '') : ifnLb(q, iL())).replace(/^y = /, '').replace(/^([fg]\(x\)) = .*/, '$1')), al: '函數 ' + (i + 1) })), cur: Q.indexOf(o), pick: i => iPick(Q[i] === o ? A : Q[i]), add: () => { INK.fnp = INK.fnp ? 0 : 1; tPanel(); }, addName: '新增函數',
       del: () => { if (o.lk) return; const i = Q.indexOf(o), next = Q[i + 1] || Q[i - 1]; iDel(); iPick(next && iL().includes(next) ? next : A); } };
   }
   if (o.k === 'nl') {
@@ -8513,7 +8548,7 @@ OPTX.push((o, L) => {
     else { drop(/^(nladd\d|nli\d+|nlix)$/); if (q) L.splice(1, 0, { y: 'h', k: 'lsty', n: '', h: `<span class="ipg isg">${nlIVI.map(([ic, nm], ty) => ipB('lsty', ty, ic, q.t === ty, ` title="${nm}" aria-label="${nm}"`)).join('')}</span>` }); }
     L.splice(1, 0, row()); return;
   }
-  drop(/^addfn$/); L.push(row());
+  drop(/^addfn$/); L.push(row()); if (INK.fnp || !D.it.length) L.push({ y: 'h', k: 'fnpk', n: '', h: `<span class="fnpk">${Object.entries(IFN).map(([v, q]) => ipB('fn', v, q[0])).join('')}</span>` });
 });
 { const f0 = ipAct; ipAct = function (k, v) {
   if (/^ls(p|add|del|ty)$/.test(k)) {
@@ -8733,7 +8768,7 @@ function numApply(x) {
   toast = m => { msg = m; }; try { f.s(t); } finally { toast = say; }
   if (snap() === was) {
     if (msg) { numBad(x, msg); x.select(); return false; }
-    const S2 = !blank && numSpec(key), g = S2 && S2.f[k]; if (g && Math.abs(parseN(g.t) - parseN(t)) > 1e-9) { numBad(x, '不能用這個數'); x.select(); return false; }
+    const S2 = !blank && numSpec(key), g = S2 && S2.f[k]; if (g && Math.abs(parseN(g.t) - parseN(t)) > 1e-9 && !txtSame(g.t, t)) { numBad(x, '不能用這個數'); x.select(); return false; }
   }
   x.dataset.was = x.value; if (msg) toast(msg); return true;
 }
@@ -8758,7 +8793,7 @@ onWin.addEventListener('pointercancel', () => { numPend = null; }, true);
   if (x && first === undefined && KBD.want()) { x.dataset.was = x.value; KBD.arm(x); x.focus({ preventScroll: true }); KBD.open(x); x.select(); }
   return r;
 }; }
-app.addEventListener('click', e => { if (KBD.el && numKb(e.target)) e.target.select(); });
+app.addEventListener('click', e => { if (KBD.el && KBD.last !== 'mouse' && numKb(e.target)) e.target.select(); });
 app.addEventListener('focusin', e => { const x = e.target; if (numKb(x) && KBD.want()) { x.numNeg = false; x.select(); } });
 { const n0 = KBD.neg; KBD.neg = function () { /* 一打開就按 ±，再打數字＝負數 */
   const i = KBD.inp; if (!numKb(i)) return n0.apply(this, arguments); const all = numAllSel(i) && !!i.value;
@@ -9231,8 +9266,8 @@ function fulFn(o, L, base) { /* 函數：區域顏色、函數比較、數值表
   const pr = cfPair(o);
   if (pr) { const [f, g] = pr, miss = [['cfe0', f, '調整f(x)'], ['cfe1', g, '調整g(x)']].filter(([k, q]) => q !== o && q.off && at(k) < 0); miss.forEach(([k, q, n]) => { const i = [k === 'cfe0' ? 'cfe1' : '', 'fk', 'iq'].map(at).find(j => j >= 0); if (i !== undefined) L.splice(i, 0, { y: 'b', k, n, s: () => {}, dis: 1 }); }); }
   if (!iqOf(o, iL())) after('iq', { y: 'b', k: 'hps', n: '區域顏色', s: () => {}, dis: 1 });
-  if (o.f === 'k') return;
-  if (!o.slo) { const ot = iL().filter(q => q !== o && q.k === 'fn' && q.ax === o.ax && q.f !== 'k' && !q.off); after('slo', { y: 'c', k: 'slg', n: '函數比較', m: 1, a: [['', '0'], ...ot.slice(0, 5).map(q => [iUid(q), ifnHtml(ifnLb(q, iL()).replace(/^y [=<>≤≥] /, '').replace(/^([fg]\(x\)) = .*/, '$1'))])], g: () => o.slg || '', s: () => {}, dis: 1 }); }
+  if (o.f === 'k' || o.f === 'm') return;
+  if (!o.slo) { const ot = iL().filter(q => q !== o && q.k === 'fn' && q.ax === o.ax && !fNo(q) && !q.off); after('slo', { y: 'c', k: 'slg', n: '函數比較', m: 1, a: [['', '0'], ...ot.slice(0, 5).map(q => [iUid(q), ifnHtml(ifnLb(q, iL()).replace(/^y [=<>≤≥] /, '').replace(/^([fg]\(x\)) = .*/, '$1'))])], g: () => o.slg || '', s: () => {}, dis: 1 }); }
   if (!o.tb1) fulAdd(L, base({ ...o, tb1: 1 }), /^(tvr|ter)$/);
   if (!o.dm) { const X = iL().find(q => q.id === o.ax), u = X ? iAx(X).tk / iAx(X).kx : 1, P = fulPi(o); fulAdd(L, base({ ...o, dm: P ? [-Math.PI, Math.PI] : [-2 * u, 2 * u] }), /^dmr$|^dm[01]$/); }
 }
@@ -9698,7 +9733,5132 @@ DEF.pln = { ...DEF.pln, mks: 2 }; DEF.pl2.mks = 2;
   L[j] = { y: 'h', k: 'sP', n: p.n, h: `<span class="ipg isg nrm2">${b('sP', '點坐標', !!o.sP)}${b('sN', '法向量', !!o.sN)}</span>`, g: p.g, s: p.s };
   return L;
 }; }
+/* ===== 第十八批：siz18 ===== */
+/* 點大小、線條粗細只換「顯示的級數」1～5（預設 3）：存的欄位和畫法不變。表裡是各級對應的舊級數 */
+/* 第十九批：使用者 12/28 21:56 指定實際大小（畫面寬 1280 時）：線 0.9、1.4、1.9、2.3、2.8 px；點直徑 3、4.5、6、7.5、9 px。畫布寬 VU()，1 px＝3.75 單位 */
+const sizLw = [0.9, 1.4, 1.9, 2.3, 2.8].map(v => v * 3.75), sizPr = [3, 4.5, 6, 7.5, 9].map(v => v * 3.75 / 2);
+const sizEx = (A, v) => { SIZX = 1; try { return lvOf(A, v); } finally { SIZX = 0; } };
+const sizPT = sizPr.map(v => sizEx(PSN, v)), sizLN = sizLw.map(v => sizEx(SWN, v)), SIZ_P = sizPT[2];
+const sizKey = /^(ps|vps|psw|xsw|@(sw|hsw|lw|allps|hz|dw|ps|msps|mssw))$/, sizPoint = /^(ps|vps|@(allps|hz|ps|msps))$/;
+function sizLv(T, v) { let i = 0; T.forEach((t, j) => { if (Math.abs(t - v) < Math.abs(T[i] - v)) i = j; }); return i + 1; }
+/* 新畫的圖記 z5：1，沒有自己存大小的點也用新的預設；舊圖沒有 z5，照原來的畫法。已經是新尺寸的半徑不再縮 */
+const sizR = r => sizPr.some(v => Math.abs(v - r) < 0.2) ? r : Math.min(sizPr[4], r * sizPr[2] / PSN[3]);
+const sizIs = o => sizLw.some(v => Math.abs(v - o.sw) < 0.3) || sizPT.some(v => Math.abs(v - o.ps) < 0.02);
+let sizOld = new WeakSet();
+{ const f0 = iPush; iPush = function () { sizOld = new WeakSet(iL()); return f0.apply(this, arguments); }; }
+const sizNew = L => L.forEach(o => { if (o.z5 === undefined && !sizOld.has(o) && o.k !== 'p' && o.k !== 'h' && sizIs(o)) o.z5 = 1; });
+{ const f0 = iDone; iDone = function () { sizNew(iL()); return f0.apply(this, arguments); }; }
+/* 坐標軸、數線、圖表的 lw 是倍數（18＝原寬），換算成同樣的實際粗細 */
+const sizLW = o => sizLw.map(v => sizEx(SWN, 18 * v / ((o && o.sw) || 17)));
+if (!ISET.v19) { ISET.v19 = 1; ISET.dw = sizLw[2]; ISET.ps = SIZ_P; isetSave(); }
+/* 筆、螢光筆、橡皮擦維持 1～10：它們的面板，以及選到的手寫筆畫 */
+function sizSkip(k) {
+  const o = INK && INK.sel, hand = q => q.k === 'p' || q.k === 'h';
+  if (k === '@sw' || k === '@hsw') return !(o && T && T.pan === 'sel') || hand(o);
+  if (k === '@mssw') { const L = mulSel().filter(mulHas.sw); return L.length > 0 && L.every(hand); }
+  return false;
+}
+function sizD(d) {
+  if (!d || d.siz || d.y !== 'n' || d.lo !== 1 || d.hi !== 10 || !sizKey.test(d.k) || sizSkip(d.k)) return d;
+  const o = (T && T.pan === 'sel' && INK.sel) || mulSel()[0], lw = d.k === '@lw', pt = sizPoint.test(d.k), A = pt ? sizPT : lw ? sizLW(o) : sizLN, g = d.g, s = d.s;
+  const rd = () => { SIZX = 1; try { return g(); } finally { SIZX = 0; } };
+  return { ...d, siz: 1, hi: 5, st: 1, it: 1, fx: 1, lim: [1, 5], g: () => { const v = rd(); return pt && v === 4 && o && o.z5 ? 3 : sizLv(A, v); },
+    s: v => { [...(INK.sel ? [INK.sel] : []), ...mulSel()].forEach(q => { if (q.z5 === undefined) q.z5 = 0; }); s(A[Math.max(1, Math.min(5, Math.round(v))) - 1]); } };
+}
+const sizAll = L => { if (L) L.forEach((d, i) => { L[i] = sizD(d); }); return L; };
+{ const f0 = iOpts; iOpts = function () { return sizAll(f0.apply(this, arguments)); }; }
+{ const f0 = prtOpts; prtOpts = function () { return sizAll(f0.apply(this, arguments)); }; }
+{ const f0 = setD; setD = function () { return sizD(f0.apply(this, arguments)); }; }
+{ const f0 = optH; optH = function (o, d) { return f0.call(this, o, sizD(d)); }; }
+/* ===== 第十八批 col18：還原六色文字鈕、圓形與備選方框同欄、樣式框不移動 ===== */
+document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `
+#tv#tv#tv .icd.icd, #tv#tv#tv .icg.icg { display: grid; grid-template-columns: repeat(6, minmax(1.5rem, 1fr)); column-gap: 0.2rem; justify-content: stretch; justify-items: center; align-items: center; box-sizing: border-box; flex: 0 0 100%; width: 100%; max-width: 16rem; min-width: 0; grid-column: 1 / -1; margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; border-left: 0; border-right: 0; }
+#tv#tv .icd.icd s { display: none; }
+#tv .ipg:has(> .icd) { display: flex; flex-wrap: wrap; flex: 1 1 100%; width: 100%; grid-column: 1 / -1; }
+#tv#tv#tv button.col18pr { flex: 0 0 100%; width: 100%; max-width: 16rem; grid-column: 1 / -1; margin-left: 0; margin-right: 0; }
+` }));
+{ const f0 = ipPal; ipPal = function (k, cur) {
+  return f0(k, cur).replace(/<button[^>]*data-k="pr"[\s\S]*?<\/button>/, () => ipB('pr', k, '還原六色', undefined, ' class="col18pr"'));
+}; }
+/* 暫時補上備選色和還原鈕（量展開後的高度），回傳要移掉的節點 */
+function col18Full(icd) {
+  const d = icd.querySelector('button').dataset.k, t = document.createElement('template'), keep = INK.pp; INK.pp = { k: d, s: 0 }; t.innerHTML = ipPal(d, palCur(d)); INK.pp = keep;
+  const add = []; let g = icd.parentNode.querySelector(':scope > .icg');
+  if (!g) { g = t.content.querySelector('.icg'); icd.after(g); add.push(g); }
+  if (!icd.parentNode.querySelector(':scope > [data-k="pr"]')) { g.insertAdjacentHTML('afterend', ipB('pr', d, '還原六色', undefined, ' class="col18pr"')); add.push(g.nextElementSibling); }
+  return add;
+}
+let col18P = null;
+const col18Key = e => { const o = INK.ms || INK.sel, m = e.querySelector('.mnb'); if (!o || !m || !m.querySelector('.icd') || e.hidden) return null; const R = $('tv').querySelector('.tvb').getBoundingClientRect(); return { o, s: JSON.stringify([INK.sub, INK.prt, T.pan, [].concat(o).map(q => [q.p, q.r]), INK.mnp && [INK.mnp.x, INK.mnp.y], Math.round(R.width), Math.round(R.height), boxS(e)]) }; };
+const col18Same = k => !!(k && col18P && col18P.o === k.o && col18P.s === k.s);
+function col18Apply(e) {
+  const P = col18P, m = e.querySelector('.mnb'), s = m.style; e.style.left = P.x; e.style.top = P.y;
+  s.top = s.bottom = s.maxHeight = s.minHeight = s.overflow = s.alignContent = ''; s.left = P.ml; s[P.ab ? 'bottom' : 'top'] = P.top || 'calc(100% + 0.3rem)';
+  if (P.max) s.maxHeight = P.max; if (P.min) { s.minHeight = P.min; s.alignContent = 'flex-start'; s.boxSizing = 'border-box'; if (getComputedStyle(m).display === 'grid') s.gridAutoRows = 'max-content'; }
+  if (P.max && m.scrollHeight > m.clientHeight + 1) { s.overflow = 'auto'; s.flexWrap = 'wrap'; }
+}
+{ const f0 = mnPos; mnPos = function (e) {
+  f0.apply(this, arguments); if (col18Same(col18Key(e))) col18Apply(e);
+}; }
+/* 打開時用「備選色和還原鈕都出現」的高度決定放哪邊，之後不再動 */
+function col18Fix(e, raw) {
+  const k = col18Key(e); if (!k) { col18P = null; return; } if (col18Same(k)) { col18Apply(e); return; } col18P = null;
+  const m = e.querySelector('.mnb'), add = col18Full(m.querySelector('.icd'));
+  m.style.display = 'none'; raw(e); m.style.display = '';
+  const R = $('tv').querySelector('.tvb').getBoundingClientRect(), u = R.width / (VU() / 100), H = R.height / u, r = e.getBoundingClientRect(), h = r.height / u, w = r.width / u, z = boxS(e);
+  let x = parseFloat(e.style.left), y = parseFloat(e.style.top), L = tHalf() ? HBX / 100 + 0.3 : 0.3, M = VU() / 100 - 0.3, Tp = 0.3, B = H - 0.3;
+  for (const P of $('tv').querySelectorAll('.tvo.sd:not([hidden])')) { const q = P.getBoundingClientRect(), d = P.dataset.dk; if (d === 'l') L = Math.max(L, (q.right - R.left) / u + 0.3); else if (d === 'r') M = Math.min(M, (q.left - R.left) / u - 0.3); else if (d === 't') Tp = Math.max(Tp, (q.bottom - R.top) / u + 0.3); else if (d === 'b') B = Math.min(B, (q.top - R.top) / u - 0.3); }
+  const s = m.style; s.top = s.bottom = s.maxHeight = s.minHeight = s.overflow = ''; s.top = '0';
+  const q = m.getBoundingClientRect(), need = q.height / u + 0.35, mw = q.width / u;
+  add.forEach(a => a.remove());
+  const b = (INK.ms ? msBox() : iBox(INK.sel)).map(v => v / 100), D = INK.mnp && INK.mnp.o === k.o;
+  const bx = Math.max(Math.min(L, Math.max(0.3, M - mw)), Math.min(x - 0.05, M - mw)), hitX = bx < b[2] && bx + mw > b[0];
+  const up = () => y - need >= Tp, dn = () => y + h + need <= B, free = ab => !hitX || (ab ? y <= b[1] + 0.1 || y - need >= b[3] : y + h >= b[3] - 0.1 || y + h + need <= b[1]);
+  const over = y + h / 2 < (b[1] + b[3]) / 2; let ab = over, max = 0;
+  const fit = v => v ? up() : dn(), lim = () => { ab = y - Tp > B - y - h; max = (ab ? y - Tp : B - y - h) - 0.35; };
+  /* 旁邊：工具列左右，上緣固定往下長 */
+  const sy = Math.max(Tp, Math.min(y, B - need + 0.35)), hit = sx => sx < b[2] && sx + mw > b[0] && sy < b[3] && sy + need > b[1];
+  const sides = need - 0.35 <= B - Tp ? [x + w + 0.3, x - mw - 0.3].filter(sx => sx >= L && sx + mw <= M) : [], clear1 = sides.find(sx => !hit(sx));
+  let side = null;
+  if (fit(over)) ab = over;
+  else if (fit(!over) && free(!over)) ab = !over;
+  else if (clear1 !== undefined) side = clear1;
+  else if (fit(!over)) ab = !over;
+  else if (sides.length) side = sides[0];
+  else if (!D && need - 0.35 <= B - Tp && w + mw + 0.3 <= M - L) { /* 打開時工具列讓出旁邊的位置 */
+    const C = [[Math.min(x, M - w - mw - 0.3), 1], [Math.max(x, L + mw + 0.3), -1]].map(([nx, d]) => [nx, d > 0 ? nx + w + 0.3 : nx - mw - 0.3]).filter(([nx, sx]) => nx >= L - 0.01 && nx + w <= M + 0.01 && sx >= L - 0.01 && sx + mw <= M + 0.01).sort((p, q) => hit(p[1]) - hit(q[1]) || Math.abs(p[0] - x) - Math.abs(q[0] - x));
+    if (C.length) { [x, side] = C[0]; } else { y = Math.max(Tp, B - h - need); ab = false; } }
+  else if (!D && h + need <= B - Tp) { y = Math.max(Tp, B - h - need); ab = false; }
+  else { if (!D) y = Math.max(Tp, Math.min(y, B - h)); lim(); }
+  if (side !== null) { col18P = { o: k.o, s: k.s, x: x.toFixed(2) + 'rem', y: y.toFixed(2) + 'rem', ml: ((side - x) / z).toFixed(2) + 'rem', top: ((sy - y) / z).toFixed(2) + 'rem', ab: false, max: '', min: '' }; col18Apply(e); return; }
+  const hBox = (max || need - 0.35) / z;
+  col18P = { o: k.o, s: k.s, x: x.toFixed(2) + 'rem', y: y.toFixed(2) + 'rem', ml: ((bx - x) / z).toFixed(2) + 'rem', ab, max: ab || max ? hBox.toFixed(2) + 'rem' : '', min: ab ? hBox.toFixed(2) + 'rem' : '' };
+  col18Apply(e);
+}
+{ const raw = mnPos; const fix = () => { const e = T && INK && $('tv') && $('tv').querySelector('.tvmn'); if (e) col18Fix(e, raw); };
+  const f0 = mnDraw; mnDraw = function () { const r = f0.apply(this, arguments); fix(); return r; };
+}
+/* 筆、螢光筆、雷射筆的面板靠下時，先墊高到備選色展開也不必往上移 */
+let col18Up = 0;
+{ const f0 = tPanel; tPanel = function () {
+  const r = f0.apply(this, arguments), e = T && $('tv') && $('tv').querySelector('.tvo'); if (!e) return r;
+  e.style.marginBottom = ''; col18Up = 0; const icd = !e.hidden && /^(pen|hi|las)$/.test(T.pan) && e.querySelector('.icd'); if (!icd || (menuFl(menuKind(e)) || {}).ay === 't') return r;
+  const add = col18Full(icd);
+  const h1 = e.getBoundingClientRect().height; add.forEach(a => a.remove()); col18Up = Math.max(0, h1 - e.getBoundingClientRect().height); e.style.marginBottom = col18Up + 'px'; return r;
+}; }
+/* 拖過面板後記的是底邊位置，扣掉墊高的部分 */
+function col18Dy(k, v) { const e = T && $('tv') && $('tv').querySelector('.tvo'); return col18Up && e && v && v.ay === 'b' && k === menuKind(e) ? { ...v, y: rd2(Math.max(0, v.y - col18Up / menuU())) } : v; }
+/* ===== 第十八批：txt18 功能表的數值最多 1 位小數（只改顯示，不改物件和圖上的字） ===== */
+const txtTyped = new WeakMap(), txtRgTyped = new Set(); /* 自己打的小數（不存檔）：物件 → 數；改過的最小、最大另外記 */
+function txtDig(st) { /* 要留幾位：間隔小於 0.1 才照間隔 */
+  st = Math.abs(Number(st)); if (!(st > 0 && st < 0.1)) return 1; const d = Math.min(4, Math.ceil(-Math.log10(st) - 1e-9)), q = st * 10 ** d; return d < 4 && Math.abs(q - Math.round(q)) > 1e-6 && Math.abs(q * 10 - Math.round(q * 10)) < 1e-6 ? d + 1 : d;
+}
+function txtKept(v, rg) {
+  const o = INK && INK.sel, hit = t => Math.abs(v - t) < 1e-6 || Math.abs(v - Math.round(t * 100) / 100) < 1e-9;
+  return [...((o && txtTyped.get(o)) || []), ...(rg ? txtRgTyped : [])].some(hit) || !!(o && o.cq && Object.values(o.cq).some(e => e && hit(e[1])));
+}
+function txtR(s, v, st, rg) { /* 把字裡的小數縮短；分數、根號、π 不動 */
+  s = String(s); if (typeof v === 'number' && txtKept(v, rg)) return s; const k = 10 ** txtDig(st);
+  return s.replace(/(<[^>]*>)|(\d+\.\d+)/g, (m, tag, n) => (tag ? m : String(Math.round(Number(n) * k + 1e-7) / k))).replace(/^[−-](?=0(?![\d.\/]))/, '');
+}
+const txtOpt = (d, v, s) => txtR(s, v, INK && INK.sel ? optR(INK.sel, d)[2] : d.st);
+const txtSpd = v => txtR(numT(v).replace(/-/g, '−'), v, 0.5);
+const txtPvR = (c, v, s) => txtR(s, v, c.txn && INK && INK.sel ? optR(INK.sel, c.txn)[2] : c.st || 0.5);
+function txtPvMark(d) { d.v.forEach((c, i) => { c.txn = pvNum(d, i); }); return d; }
+function txtNote(field, text) {
+  const t = String(text).trim(); if (field === 'st' || !INK || !/^[+−-]?(\d+\.?\d*|\.\d+)\s*[°%]?$/.test(t)) return; const v = parseN(t); if (!isFinite(v)) return;
+  if (field !== 'v') { txtRgTyped.add(v); return; } const o = INK.sel; if (!o) return; if (!txtTyped.has(o)) txtTyped.set(o, new Set()); txtTyped.get(o).add(v);
+}
+function txtSpec(S) { if (S) Object.entries(S.f).forEach(([k, f]) => { const s0 = f.s; f.s = text => { txtNote(k, text); return s0(text); }; }); return S; }
+const txtSame = (shown, typed) => Math.abs(parseN(shown) - Math.round(parseN(typed) * 10) / 10) < 1e-9;
+{ const f0 = pvRow; pvRow = function (o, d, sel) { txtPvMark(d); return f0.apply(this, arguments); }; }
+/* ===== 第十八批：sli18 ===== */
+/* 滑桿最短 --smin＝2.5 格（只在這裡定義）；功能框能縮窄就縮窄。
+   SLI_MIN：框的最小寬（rem），四格輸入框（4×--cell＋間距）放得下。SLI_W：按鈕排需要更寬的圖形。 */
+const SLI_SMIN = 2.5, SLI_CELL = 2.1 * 1.12, SLI_MIN = 11.4, SLI_W = { sp: 12.8, 'sq:pt': 12.8, 'sq:v': 12.8, 'sq:pl': 12.8, pl3: 14, fn: 13, cf: 13, norm: 12.5 };
+function sliW(o) { return (o && SLI_W[widKey(o)]) || SLI_MIN; }
+{ const s = document.createElement('style'); s.textContent = `#tv, #tv :is(.tvo, .tvmn, .mnb) { --smin: calc(${SLI_SMIN} * var(--cell)); }`; document.head.appendChild(s); }
+const sliRem = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
+/* 這個框裡的滑桿比最短長度短多少（版面 px） */
+function sliShort(box) {
+  let need = 0;
+  box.querySelectorAll('.ipg.irg > input[type=range]').forEach(x => {
+    if (!x.offsetWidth || (box.matches('.tvmn') && x.closest('.mnb'))) return; const c = parseFloat(getComputedStyle(x).getPropertyValue('--cell')), rem = sliRem(), v = getComputedStyle(x).getPropertyValue('--cell');
+    need = Math.max(need, SLI_SMIN * (/rem/.test(v) && !/calc/.test(v) ? c * rem : SLI_CELL * rem) - x.offsetWidth);
+  });
+  return need > 1 ? Math.ceil(need) : 0;
+}
+/* 樣式框：最小寬，名稱較長時剛好放得下最短滑桿 */
+function sliStyleBox(tv) {
+  const b = tv.querySelector('.tvmn:not([hidden]) .mnb'); if (!b || !b.offsetWidth) return false;
+  const rem = sliRem(), was = b.style.width; b.style.width = SLI_MIN + 'rem';
+  sldAlign(); const d = sliShort(b); if (d > 0) b.style.width = `calc(${SLI_MIN}rem + ${d}px)`;
+  return b.style.width !== was;
+}
+/* 側邊功能表：還有滑桿太短就加寬到剛好（同一種圖形記住最寬的，切換分頁、開關不變） */
+function sliSide(tv) {
+  const e = tv.querySelector('.tvo.sd:not(.tvd)'), o = INK.sel; if (!e || e.hidden || !o || T.pan !== 'sel' || ISET.mnW) return false;
+  if (e.dataset.dk === 't' || e.dataset.dk === 'b' || !e.style.width) return false;
+  const k = 'sli:' + widKey(o), w = parseFloat(e.style.width), d = sliShort(e), to = widMax(k, d > 0 ? w + d : w);
+  if (to <= w + 0.5) return false; e.style.width = to + 'px'; return true;
+}
+/* 小工具列裡的滑桿（沒有跟著按鈕列撐到夠寬時）：展開區加寬，同一種圖形記住 */
+function sliMini(tv) {
+  const m = tv.querySelector('.tvmn:not([hidden])'), o = INK.sel; if (!m || !o) return false;
+  sldAlign(); /* 先對齊名稱欄再量，不然會量到還沒排好的長度 */ const d = sliShort(m); if (!d) return false; const t = m.querySelector('.mni') || m; t.style.boxSizing = 'border-box'; t.style.width = widMax('slm:' + widKey(o), t.offsetWidth + d) + 'px'; return true;
+}
+function sliFit() {
+  const tv = $('tv'); if (!tv || !T || !INK) return;
+  const a = sliSide(tv), e = tv.querySelector('.tvo.sd:not(.tvd)');
+  if (a) { const z = e.dataset.dk && e.dataset.dk !== 'f' && menuRzOf(e); if (z) menuRz(e, z); }
+  const c = sliMini(tv), b = sliStyleBox(tv);
+  if (a || b || c) { celFit(); sldAlign(); const m = tv.querySelector('.tvmn'); if (m && !m.hidden) { mnPos(m); iedPut(); } }
+}
+queueMicrotask(() => queueMicrotask(() => {
+  const f0 = tPanel; tPanel = function () { const r = f0.apply(this, arguments); sliFit(); return r; };
+  const f1 = mnDraw; mnDraw = function () { const r = f1.apply(this, arguments); sliFit(); return r; };
+}));
+/* 小工具列有坐標格時，原本固定 13rem；改成最小寬，按鈕列需要更寬時才由按鈕列撐開 */
+{ const s = document.createElement('style'); s.textContent = `html body #tv .tvmn .mni:has(.pv), html body #tv .tvmn:has(.mni [data-v="co"]) .mni { width: ${SLI_MIN}rem; min-width: 100%; } html body #tv .tvmn:has(.vq3):has(.mni) .mni.mni { width: 12.2rem; min-width: 0; } html body #tv .tvmn:has(.vq3):has(.mni) > .mnr.mtl { width: 0; min-width: 100%; }`; document.head.appendChild(s); }
+/* ===== 第十八批：ied18 輸入框四格同排、滑鼠點數字格也出現螢幕鍵盤 ===== */
+{
+  const iedNum = i => { if (!i || !i.matches || KBD.phone()) return false; const t = KBD.type(i); return t === 'num' || (t === 'ans' && !!i.closest('.eqbg')); };
+  /* 只有數字格：arm、open 期間當作螢幕鍵盤開關打開；改名、中文、搜尋照舊 */
+  const force = f => function (i) { if (!iedNum(i)) return f.apply(this, arguments); const on = KBD.on; KBD.on = 1; try { return f.apply(this, arguments); } finally { KBD.on = on; } };
+  KBD.arm = force(KBD.arm); KBD.open = force(KBD.open);
+  onWin.addEventListener('focusin', e => { const i = e.target; if (!iedNum(i)) return; KBD.arm(i); KBD.open(i); requestAnimationFrame(() => { if (KBD.inp === i) KBD.pos(); }); });
+  /* 位置：輸入框（展開框）正下方、左緣對齊；放不下放上方；都不行放旁邊。不蓋住正在改的那一排。資料表、短除法照原本放在整張表旁邊 */
+  const pos0 = KBD.pos;
+  KBD.pos = function () {
+    const e = KBD.el, i = KBD.inp; if (!e || !iedNum(i) || i.closest('.tvtb, .eqbg')) return pos0.apply(this, arguments);
+    const box = i.closest('.ied') || i, a = box.getBoundingClientRect(), R = [a];
+    if (box !== i) {
+      const key = box.dataset.key, A = numAnchors(key), cell = A.find(q => (INK.edAt === 'cell') === q.classList.contains('pvc')) || A[0];
+      if (cell) R.push((cell.closest('.ipg') || cell).getBoundingClientRect());
+      if (key.includes('~')) box.parentNode.querySelectorAll('.pvs').forEach(q => { if (q.offsetWidth) R.push(q.getBoundingClientRect()); });
+    }
+    const l = Math.min(...R.map(r => r.left)), r = Math.max(...R.map(r => r.right)), t = Math.min(...R.map(r => r.top)), b = Math.max(...R.map(r => r.bottom));
+    const W = e.offsetWidth, H = e.offsetHeight, w = innerWidth, h = innerHeight, m = 6, X = v => Math.max(m, Math.min(w - W - m, v)), Y = v => Math.max(m, Math.min(h - H - m, v));
+    let x = X(a.left), y;
+    if (b + m + H <= h - 2) y = b + m;
+    else if (t - m - H >= 2) y = t - m - H;
+    else { y = Y((t + b - H) / 2); if (r + m + W <= w) x = r + m; else if (l - m - W >= 0) x = l - m - W; else return pos0.apply(this, arguments); }
+    e.style.left = x + 'px'; e.style.top = y + 'px';
+  };
+  /* 數值、最小、最大、間隔同一排、等寬；放不下一起縮 */
+  const s = document.createElement('style'); s.textContent = `
+html body #tv#tv .ied.ied { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: end; min-width: 0; }
+html body #tv#tv .ied.ied > label { grid-column: auto; grid-row: 1; flex-direction: column; align-items: stretch; min-width: 0; }
+html body #tv#tv .ied.ied > label > input.itx.s { flex: none; align-self: stretch; width: 100%; min-width: 0; max-width: none; }
+html body #tv#tv .ied.ied > label { padding: 0; margin: 0; gap: 0; }
+html body #tv#tv .ied.ied > label > input.itx.s { height: 1.7rem !important; min-height: 0 !important; box-sizing: border-box; font-size: 1em; font-weight: 400; }
+html body #tv#tv .ied.ied > label > em { line-height: 1.3; }
+`; document.head.appendChild(s);
+}
+/* ===== 第二十批：men20 主功能區「戊 書籤」、標題 20 px、點大小與粗細只能拖滑桿 ===== */
+/* 三直排各八格：左邊八大類，右邊兩直排功能；24 格一樣大，撐滿整個高度。只用在停靠左右；上下停靠（直拿）維持橫排，只換風格 */
+const MEN_W = 7.875; /* rem，畫面寬 1280 時 210 px；固定，不能調整大小 */
+{ const f0 = menuDocked; menuDocked = function (m) { if (!m.classList.contains('tvd')) return f0.apply(this, arguments);
+  delete ISET.dwW; delete ISET.dwH; const r = f0.apply(this, arguments); if (/^[lr]$/.test(m.dataset.dk)) m.style.width = `max(${MEN_W}rem, 176px)`; dwmFit(m); return r;
+}; }
+{ const f0 = boxSync; boxSync = function () { const r = f0.apply(this, arguments), e = dwEl(); if (e && e._bh) { e._bh.remove(); e._bh = null; } return r; }; }
+/* 第二十一批：停靠位置只用標題右邊的四個圖示換；沒有拖曳條、調整大小把手、關閉鍵（再按一次「畫圖」收起） */
+{ const f0 = dwDock; dwDock = function () { const q = menuOri(); if (ISET.dwD[q] === 'f') delete ISET.dwD[q]; return f0.apply(this, arguments); }; }
+{ const f0 = menuGrip; menuGrip = function (m) { if (m.classList.contains('tvd')) { menuMath(m); return; } return f0.apply(this, arguments); }; }
+{ const f0 = menuRz; menuRz = function (m, z) { if (m.classList.contains('tvd')) { if (z) z.hidden = true; return; } return f0.apply(this, arguments); }; }
+{ const f0 = boxHook; boxHook = function (m) { if (m.classList.contains('tvd')) { m._zs = 1; return; } return f0.apply(this, arguments); }; }
+function menDk() {
+  const d = dwDock(), R = { t: '<rect x="3" y="4" width="18" height="5" fill="currentColor"/>', b: '<rect x="3" y="15" width="18" height="5" fill="currentColor"/>', l: '<rect x="3" y="4" width="6" height="16" fill="currentColor"/>', r: '<rect x="15" y="4" width="6" height="16" fill="currentColor"/>' };
+  return `<span class="mendk" role="group" aria-label="固定位置">${[['t', '上'], ['b', '下'], ['l', '左'], ['r', '右']].map(([k, n]) => ipB('dwd', k, `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" fill="none" stroke="currentColor" stroke-width="1.8"/>${R[k]}</svg>`, d === k, ` aria-label="固定在${n}" title="固定在${n}"`)).join('')}</span>`;
+}
+{ const f0 = dwmFit; dwmFit = function (m) { /* 不再依寬度變三、四欄 */
+  f0.apply(this, arguments); if (!m.classList.contains('tvd')) return; const flat = m.dataset.dk === 't' || m.dataset.dk === 'b';
+  m.classList.remove('dwc3', 'dwc4'); m.classList.toggle('dwc2', !flat); m.classList.toggle('men', !flat); m.classList.toggle('menh', flat);
+  if (!flat) m.querySelectorAll('.ipt > button > wbr').forEach(w => w.replaceWith(document.createElement('br')));
+}; }
+/* 點大小、線條粗細（1～5 那種）：名稱和數字都不是按鈕，不開輸入框 */
+{ const f0 = optH; optH = function (o, d) {
+  const h = f0.apply(this, arguments), q = sizD(d); if (!q || !q.siz) return h;
+  const t = document.createElement('template'); t.innerHTML = h;
+  t.content.querySelectorAll('button[data-k="ed"]').forEach(b => { const s = document.createElement(b.classList.contains('ivn') ? 'em' : 'span'); s.className = b.className; s.innerHTML = b.innerHTML; b.replaceWith(s); });
+  return t.innerHTML;
+}; }
+{ const s = document.createElement('style'), E = 'html[data-sk] body #tv#tv', M = E + ' .tvd.men:not([hidden])'; s.textContent = `
+${E} .tvo > .sdh b { font-size: 0.75rem; line-height: 1.35; letter-spacing: 0.06em; }
+${M} { display: flex; flex-direction: column; overflow: hidden auto; padding: 0; }
+${M} > .sdh { flex: none; margin: 0; padding: 0 0 0 0.25rem; min-height: 0; gap: 0.12rem; }
+${E} .tvd .mendk { display: flex; flex: 1 1 auto; justify-content: flex-start; margin-left: 0; min-width: 0; }
+${E} .tvd > .sdh b { flex: none; }
+${E} .tvd > .sdh .menx { flex: none; width: 1.15rem; min-width: 0; height: 1.28rem; min-height: 0; padding: 0; margin: 0; display: flex; align-items: center; justify-content: center; }
+${E} .tvd > .sdh .menx svg { width: 0.8rem; height: 0.8rem; }
+${E} .tvd .mendk button { width: 0.96rem; min-width: 0; height: 1.28rem; min-height: 0; padding: 0; margin: 0; border: 0; border-radius: 0; background: transparent; color: #6b7682; display: flex; align-items: center; justify-content: center; box-shadow: none; }
+${E} .tvd .mendk button[aria-pressed="true"] { color: var(--accent); }
+${E} .tvd .mendk svg { width: 0.8rem; height: 0.8rem; }
+${E} .tvd.menh > .sdh { padding: 0 0.2rem; }
+${M} > .sdb { flex: 1 1 0; min-height: calc(8 * 40px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 0; margin: 4px 0 0; padding: 0; background: #e9edf2; }
+${M} :is(.ipt, .ips) { display: grid; grid-template-rows: repeat(8, minmax(0, 1fr)); gap: 0; margin: 0; padding: 0; border: 0; width: auto; height: 100%; min-height: 0; overflow: hidden; align-content: stretch; }
+${M} .ipt { grid-template-columns: minmax(0, 1fr); }
+${M} .ips { grid-template-columns: repeat(2, minmax(0, 1fr)); background: #fff; }
+${M} .ipt button { height: auto; min-height: 0 !important; aspect-ratio: auto; margin: 0; padding: 0; border: 0; border-bottom: 1px solid #cfd6de; border-radius: 0; background: transparent; color: #3f4a57; font-size: max(0.65rem, 13px); line-height: 1.25; white-space: normal; box-shadow: none; outline-offset: -3px; }
+${M} .ipt button[aria-pressed="true"] { background: #fff; color: var(--accent); border-left: 5px solid var(--accent); padding-right: 5px; }
+${M} .itl { height: auto; min-height: 0 !important; aspect-ratio: auto; margin: 0; padding: 0 1px; border: 0; border-radius: 0; background: #fff; gap: 0.06rem; font-size: max(0.4875rem, 11px); line-height: 1.12; box-shadow: none; outline-offset: -3px; }
+${M} .itl > svg { flex: 0 1 auto; min-height: 0; width: auto; height: min(1.05rem, 42%); }
+${E} .tvd:is(.men, .menh) .itl[aria-pressed="true"] { background: var(--accent); color: #fff; }
+${E} .tvd.menh .ipt { background: #e9edf2; }
+${E} .tvd.menh .ipt button[aria-pressed="true"] { background: #fff; color: var(--accent); border-top: 4px solid var(--accent); }
+${E} .tvd.menh .itl:not([aria-pressed="true"]) { background: #fff; }
+`; document.head.appendChild(s); }
+/* ===== 第二十二批：tls22 筆、螢光筆、橡皮擦、剪貼的功能框固定在按鈕正上方；數值直接在數字鍵盤打 ===== */
+if (!ISET.v22) { ISET.v22 = 1; ISET.erm = 1; if (ISET.mnF) ['h', 'v'].forEach(q => { if (ISET.mnF[q]) delete ISET.mnF[q].sm; }); isetSave(); } /* 橡皮擦預設整筆 */
+const tlsSm = m => !!(m && m.matches && m.matches('.tvo.sm'));
+{ const f0 = menuGrip; menuGrip = function (m) { if (tlsSm(m)) { menuMath(m); return; } return f0.apply(this, arguments); }; }
+{ const f0 = boxHook; boxHook = function (m) { if (tlsSm(m)) { m._zs = 1; return; } return f0.apply(this, arguments); }; }
+{ const f0 = boxSync; boxSync = function () { const r = f0.apply(this, arguments), tv = $('tv'); if (tv) tv.querySelectorAll('.tvo.sm').forEach(e => { if (e._bh) { e._bh.remove(); e._bh = null; } }); return r; }; }
+function tlsBtn() { const f = $('tv').querySelector('.tvf'), p = T.pan; if (!f) return null; return [...f.querySelectorAll(p === 'cut' ? '[data-clip]' : p === 'era' ? '[data-t="tool"][data-k="era"]' : '[data-t="tool"]:is([data-k="pen"], [data-k="hi"], [data-k="las"])')].find(b => b.getClientRects().length) || null; }
+function tlsPut() {
+  const tv = $('tv'), e = tv && tv.querySelector('.tvo.sm'); if (!e || e.hidden) return; e.dataset.tl = T.pan;
+  e.querySelectorAll('button[data-k="ed"]').forEach(b => { const s = document.createElement(b.classList.contains('ivn') ? 'em' : 'span'); s.className = b.className; s.style.cssText = b.style.cssText; s.innerHTML = b.innerHTML; b.replaceWith(s); }); /* 粗細只能拖滑桿 */
+  const b = tlsBtn(); if (!b) return; const s = e.style, R = tv.querySelector('.tvb').getBoundingClientRect(), q = b.getBoundingClientRect(), w = e.offsetWidth;
+  s.margin = '0'; s.transform = 'none'; s.right = s.top = 'auto'; s.bottom = '4px'; s.left = Math.max(4, Math.min(R.width - w - 4, q.left + q.width / 2 - R.left - w / 2)) + 'px'; dwMiss(e);
+}
+{ const f0 = tPanel; tPanel = function () { const r = f0.apply(this, arguments); if (T && INK) tlsPut(); return r; }; }
+{ const f0 = tFoot; tFoot = function () { const r = f0.apply(this, arguments); if (T && INK) tlsPut(); return r; }; }
+onWin.addEventListener('resize', () => { if (T && INK) requestAnimationFrame(tlsPut); });
+/* 數值那一格不顯示（輸入仍由它接收）：直接看數字鍵盤最上面；只剩數值時整個框不顯示。手機沒有數字鍵盤，照舊 */
+{ const f0 = numIed; numIed = function () {
+  const r = f0.apply(this, arguments); if (KBD.phone()) return r;
+  document.querySelectorAll('.ied.num').forEach(e => { const n = e.querySelectorAll(':scope > label').length; e.classList.toggle('nov', n > 1); e.classList.toggle('novo', n === 1); }); return r;
+}; }
+{ const s = document.createElement('style'), E = 'html[data-sk] body #tv#tv', M = E + ' .tvo.sm[data-tl]'; s.textContent = `
+${M} { --cell: 1.15rem; width: max(7rem, 168px); min-width: 0; padding: 0.22rem 0.3rem; z-index: 8; }
+${M}:is([data-tl="pen"], [data-tl="hi"], [data-tl="las"]) { width: max(8.5rem, 204px); }
+${M}[data-tl="cut"] { width: max-content; }
+${M} .isg button { padding-left: 0.1rem; padding-right: 0.1rem; min-width: 0; }
+${M} .bxq { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)) !important; grid-auto-flow: column; }
+${M} span.ivv { border-bottom: 0; }
+${M}.tvo :is(.icd, .icg) { display: grid !important; grid-template-columns: repeat(6, minmax(0, 1fr)) !important; justify-items: center; width: 100%; min-width: 0; padding: 0; margin: 0; column-gap: 2px; box-sizing: border-box; }
+${M}.tvo .icd button.idt { width: min(max(1.05rem, 25px), 100%) !important; height: auto !important; min-width: 0 !important; min-height: 0 !important; aspect-ratio: 1; margin: 0; }
+${M}.tvo .icg button:not([data-k="pr"]) { width: 100% !important; min-width: 0 !important; margin: 0; }
+${M}.tvo .icg button[data-k="pr"] { grid-column: 1 / -1; width: 100%; }
+${M} > div:has(> .icg), ${M} > div:has(.icg) { display: flex; flex-direction: column-reverse; gap: 0.15rem; }
+${E} .ied.num.nov > label.n-v { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+${E} .ied.num.novo { height: 0; min-height: 0; padding: 0; margin: 0; border: 0; overflow: hidden; opacity: 0; pointer-events: none; box-shadow: none; }
+`; document.head.appendChild(s); }
+/* ===== 第二十四批：lib24 七個新工具的共用部分：註冊、式子計算與輸入鍵盤、播放 ===== */
+/* 代號：lpr 線性規劃、pcv 參數方程曲線、mtx 矩陣變換、apo 阿波羅尼斯圓、srf 曲面、rvs 旋轉體、dul 對偶多面體 */
+{
+  const add = (n, L) => { const t = ITAB.find(q => q[0] === n); L.forEach(k => { if (t && !t[1].includes(k)) t[1].push(k); }); };
+  add('幾何作圖', ['apo']); add('變換測量', ['mtx']); add('方程函數', ['lpr', 'pcv']); add('空間坐標', ['srf']); add('立體圖形', ['rvs', 'dul']);
+  Object.assign(ISN, { lpr: '線性規劃', pcv: '參數方程', mtx: '矩陣變換', apo: '阿波羅尼斯圓', srf: '曲面', rvs: '旋轉體', dul: '對偶多面體' });
+  Object.assign(LAYBR, { 阿波羅尼斯圓: '阿波羅<wbr>尼斯圓', 對偶多面體: '對偶<wbr>多面體' });
+  /* 預設欄位：各模組可以再 Object.assign(DEF.代號, {...}) */
+  ['lpr', 'pcv', 'mtx', 'srf', 'rvs', 'dul'].forEach(k => { DEF[k] = DEF[k] || {}; }); ['srf', 'rvs', 'dul'].forEach(k => { ROT[k] = 1; });
+  Object.assign(PSZ, { lpr: [1900, 1600], pcv: [1800, 1500], mtx: [1800, 1500], srf: [1700, 1500], rvs: [1700, 1400], dul: [1300, 1300] });
+  Object.assign(ICD, { lpr: ['M4 2V18H26M6 4L22 18M4 8L24 12', [], '', 'M4 18V8L11.800 9.560L19.700 16L22 18z'], pcv: ['M1 17Q3 4 10 4T19 17Q21 4 27 4M1 17H27'], mtx: ['M5 17H14L20 5H11zM5 17L14 17'], apo: ['M23 10a7 7 0 1 1-14 0a7 7 0 1 1 14 0M3 10H13', [3, 10, 13, 10]], srf: ['M2 13Q8 2 14 9T26 6M6 18Q12 8 18 14T27 12M2 13L6 18M10 7L13 12M18 9L21 14M26 6L27 12'], rvs: ['M5 10a2.200 6 0 1 0 4.400 0a2.200 6 0 1 0-4.400 0M7.200 4Q14 8 22 2M7.200 16Q14 12 22 18M22 2a3 8 0 0 1 0 16'], dul: ['M14 1.500L24 6V14.500L14 19L4 14.500V6zM4 6L14 10L24 6M14 10V19M14 4L9 11L14 15.500L19 11z'] });
+}
+/* ---------- 式子：字串 → 函式（自己解析，不用 eval） ----------
+   exC('2t-sin(t)', 't') → f(t) 或 null（寫錯）。exC('x^2-y^2', 'xy') → f(x, y)。
+   可用 + - * / ^ ( ) | | 、省略乘號、π e、sin cos tan asin acos atan ln log exp sqrt(√) abs。三角函數用弧度；sin 2t ＝ sin(2t) */
+const EXF = { asin: Math.asin, acos: Math.acos, atan: Math.atan, sqrt: Math.sqrt, sin: Math.sin, cos: Math.cos, tan: Math.tan, exp: Math.exp, abs: Math.abs, log: Math.log10, ln: Math.log };
+const exMemo = new Map();
+function exC(src, vars) {
+  const key = vars + '|' + src; if (exMemo.has(key)) return exMemo.get(key); let r = null; try { r = exParse(String(src), vars); } catch (e) { r = null; } if (exMemo.size > 400) exMemo.clear(); exMemo.set(key, r); return r;
+}
+function exParse(src, vars) {
+  const s = src.replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/[×·]/g, '*').replace(/÷/g, '/').replace(/√/g, 'sqrt').replace(/π/g, 'P'), T = []; let i = 0;
+  while (i < s.length) {
+    const r = s.slice(i), n = /^(\d+\.?\d*|\.\d+)/.exec(r), f = Object.keys(EXF).find(q => r.startsWith(q)); if (n) { T.push({ n: Number(n[0]) }); i += n[0].length; } else if (f) { T.push({ f }); i += f.length; }
+    else if (r[0] === 'P') { T.push({ n: Math.PI }); i++; } else if (vars.includes(r[0])) { T.push({ v: vars.indexOf(r[0]) }); i++; } else if (r[0] === 'e') { T.push({ n: Math.E }); i++; } else if ('+-*/^()|'.includes(r[0])) { T.push({ o: r[0] }); i++; } else throw 0;
+  }
+  let p = 0, bar = 0; const is = o => T[p] && T[p].o === o, eat = o => { if (!is(o)) throw 0; p++; };
+  const start = () => { const t = T[p]; return !!t && (t.n !== undefined || t.v !== undefined || !!t.f || t.o === '(' || (t.o === '|' && !bar)); };
+  const sum = () => { let a = term(); while (is('+') || is('-')) { const o = T[p++].o, x = a, y = term(); a = o === '+' ? v => x(v) + y(v) : v => x(v) - y(v); } return a; };
+  const term = () => { let a = un(); for (;;) { if (is('*')) { p++; const x = a, y = un(); a = v => x(v) * y(v); } else if (is('/')) { p++; const x = a, y = un(); a = v => x(v) / y(v); } else if (start()) { const x = a, y = pow(); a = v => x(v) * y(v); } else return a; } };
+  const un = () => { if (is('-')) { p++; const x = un(); return v => -x(v); } if (is('+')) { p++; return un(); } return pow(); };
+  const pow = () => { const x = atom(); if (is('^')) { p++; const y = un(); return v => { const a = x(v), b = y(v); if (a < 0 && b !== Math.round(b)) { const q = 1 / b; return Math.abs(q - Math.round(q)) < 1e-9 && Math.round(q) % 2 ? -Math.pow(-a, b) : NaN; } return Math.pow(a, b); }; } return x; };
+  const atom = () => {
+    const t = T[p++]; if (!t) throw 0; if (t.n !== undefined) return () => t.n; if (t.v !== undefined) return v => v[t.v];
+    if (t.f) { const g = EXF[t.f]; let k = 0; if (is('^')) { p++; const q = T[p++]; if (!q || q.n === undefined) throw 0; k = q.n; } let a; if (is('(')) { p++; const b0 = bar; bar = 0; a = sum(); bar = b0; eat(')'); } else { a = pow(); while (T[p] && (T[p].n !== undefined || T[p].v !== undefined)) { const x = a, y = pow(); a = v => x(v) * y(v); } } return k ? v => Math.pow(g(a(v)), k) : v => g(a(v)); }
+    if (t.o === '(') { const b0 = bar; bar = 0; const a = sum(); bar = b0; eat(')'); return a; } if (t.o === '|') { bar++; const a = sum(); eat('|'); bar--; return v => Math.abs(a(v)); } throw 0;
+  };
+  const f = sum(); if (p !== T.length) throw 0; return (...v) => f(v);
+}
+/* 顯示：exTxt 給畫布（G.t、gLb）用的字串；exHtml 給功能表用 */
+const exTxt = s => String(s).replace(/-/g, '−').replace(/\*/g, '').replace(/sqrt/g, '√').replace(/\^\(([^()]*)\)/g, '^{$1}');
+const exHtml = s => esc(String(s)).replace(/\^\(([^()]*)\)/g, '<sup>$1</sup>').replace(/\^(\d+\.?\d*|[a-zπ])/g, '<sup>$1</sup>').replace(/sqrt/g, '√').replace(/\*/g, '·').replace(/-/g, '−').replace(/(asin|acos|atan|sin|cos|tan|exp|abs|log|ln|sup)|([xytnabuv])/g, (m, f, v) => (f ? f : `<i class="mv">${v}</i>`));
+/* 功能表的一排：L.push(exRow(o, 'xt', 'x(t)', 't'))，式子存在 o.xt。cb(o) 是改完後要做的事 */
+const exCb = new Map();
+function exRow(o, k, label, vars, cb) { exCb.set(k, { vars, label, cb }); return { y: 'h', k: 'ex' + k, h: `<span class="ipg exrow"><em>${exHtml(label)} ＝</em>${ipB('ex24', k, exHtml(o[k] || '?'), undefined, ' class="exb" aria-label="改式子" title="改式子"')}</span>` }; }
+let exP = null; /* 開著的輸入鍵盤 */
+const EXK = v => [['7', '8', '9', '(', ')', 'del'], ['4', '5', '6', '+', '-', '^'], ['1', '2', '3', '*', '/', '|'], ['0', '.', 'π', 'e', ...(v.length > 1 ? [...v] : [v, 'clr'])], ['sin(', 'cos(', 'tan(', 'sqrt(', 'ln(', 'exp(']];
+const EXN = { del: '⌫', clr: '清除', '-': '−', '*': '×', '/': '÷', '^': '次方', '|': '| |', 'sqrt(': '√', 'sin(': 'sin', 'cos(': 'cos', 'tan(': 'tan', 'ln(': 'ln', 'exp(': 'e^' };
+function exClose(ok) {
+  const P = exP; if (!P) return; if (ok) { if (P.vars === 'θ') P.s = P.s.replace(/sqrt|atan|tan|t/g, m => (m === 't' ? 'θ' : m)); /* 實體鍵盤打 t 就當 θ */ if (!exC(P.s, P.vars)) { P.e.querySelector('.exm').textContent = '式子還沒寫對'; return; } if (P.s !== P.o[P.k]) { iPush(); P.o[P.k] = P.s; if (P.cb) P.cb(P.o); iStale(); iDone(); } }
+  exP = null; P.e.remove(); if (T && INK) tPanel();
+}
+function exDraw() { const P = exP, d = P.e.querySelector('.exd'); d.innerHTML = `<em>${exHtml(P.label)} ＝</em><span>${exHtml(P.s) || '&nbsp;'}</span><b class="exc"></b>`; P.e.querySelector('.exm').textContent = ''; d.scrollLeft = 1e4; }
+function exType(c) { const P = exP; if (!P) return; if (P.first && c !== 'del') { if (!/^[-+*/^]$/.test(c)) P.s = ''; } P.first = 0; if (c === 'clr') P.s = ''; else if (c === 'del') P.s = P.s.replace(/(asin\(|acos\(|atan\(|sin\(|cos\(|tan\(|sqrt\(|ln\(|log\(|exp\(|abs\(|.)$/, ''); else if (P.s.length < 60) P.s += c; exDraw(); }
+function exOpen(o, k) {
+  if (exP) exClose(false); const c = exCb.get(k); if (!c) return; const e = document.createElement('div'); e.className = 'kbd ex24'; e.innerHTML = `<div class="exd"></div><div class="exm" role="status"></div>${EXK(c.vars).map(r => `<div class="kr" style="--n:6">${r.map(q => `<button type="button" data-ex="${q}" aria-label="${EXN[q] || q}">${/^[xytnabuv]$/.test(q) ? `<i class="kit">${q}</i>` : EXN[q] || q}</button>`).join('')}</div>`).join('')}<div class="kr" style="--n:2"><button type="button" data-ex="no">取消</button><button type="button" class="ok" data-ex="ok">完成</button></div>`;
+  (H ? H.el : document.body).appendChild(e); exP = { e, o, k, s: String(o[k] || ''), vars: c.vars, label: c.label, cb: c.cb, first: 1 }; exDraw(); const b = $('tv').querySelector(`[data-k="ex24"][data-v="${k}"]`), q = b ? b.getBoundingClientRect() : { left: innerWidth / 2, right: innerWidth / 2, bottom: innerHeight / 2, top: innerHeight / 2 }, W = e.offsetWidth, H = e.offsetHeight;
+  e.style.left = Math.max(6, Math.min(innerWidth - W - 6, q.right - W)) + 'px'; e.style.top = (q.bottom + 6 + H < innerHeight ? q.bottom + 6 : Math.max(6, q.top - H - 6 > 6 ? q.top - H - 6 : innerHeight - H - 6)) + 'px';
+}
+onWin.addEventListener('pointerdown', e => { if (!exP) return; const b = e.target.closest && e.target.closest('.ex24 [data-ex]'); if (b) { e.preventDefault(); e.stopPropagation(); const c = b.dataset.ex; if (c === 'ok') exClose(true); else if (c === 'no') exClose(false); else exType(c); return; } if (exP.e.contains(e.target)) { e.preventDefault(); e.stopPropagation(); return; } exClose(false); }, true);
+['click', 'mousedown', 'mouseup'].forEach(t => onWin.addEventListener(t, e => { if (e.target.closest && e.target.closest('.ex24')) { e.preventDefault(); e.stopPropagation(); } }, true));
+onWin.addEventListener('keydown', e => { if (!exP || e.ctrlKey || e.metaKey) return; const k = e.key; e.stopImmediatePropagation(); if (k === 'Enter') exClose(true); else if (k === 'Escape') exClose(false); else if (k === 'Backspace') exType('del'); else if (/^[0-9.+\-*/^()|a-z]$/i.test(k)) exType(k.toLowerCase()); else return; e.preventDefault(); }, true);
+{ const f0 = ipAct; ipAct = function (k, v) { if (k === 'ex24') { if (INK.sel) exOpen(INK.sel, v); return; } if (k === 'pl24') { const c = plC.get(v); if (INK.sel && c) plGo(INK.sel, v, c); return; } return f0.call(this, k, v); }; }
+/* ---------- 播放：只給參數方程曲線、旋轉體 ----------
+   L.push(plRow('t0', { lo, hi, sec: 8, loop: 1 }))：一排播放鈕，跑 o.t0；loop 1 循環、0 跑到底停。lo、hi 可以是函式；step 1 表示一格一格跳（整數） */
+const plC = new Map(); let plR = null;
+const plV = v => (typeof v === 'function' ? v() : v);
+function plRow(k, c) { plC.set(k, c); const on = !!(plR && plR.k === k && plR.o === INK.sel); return { y: 'h', k: 'pl' + k, h: `<span class="ipg plrow">${ipB('pl24', k, `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${on ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M8 5l11 7-11 7z'}"/></svg><span>${on ? '暫停' : '播放'}</span>`, on, ' class="plb"')}</span>` }; }
+function plStop() { if (!plR) return; cancelAnimationFrame(plR.r); plR = null; if (T && INK) { iStale(); inkPaint(); tPanel(); } }
+function plGo(o, k, c) {
+  if (plR) { const same = plR.o === o && plR.k === k; plStop(); if (same) return; } const lo = plV(c.lo), hi = plV(c.hi); if (!(hi > lo)) return; iPush(); let v = o[k] === undefined ? lo : o[k]; if (!c.loop && v >= hi - (hi - lo) * 1e-3) v = lo; let t0 = 0; const me = INK;
+  const step = t => { if (!plR || !T || INK !== me || INK.sel !== o || !iL().includes(o)) { plStop(); return; } if (t0) v += (hi - lo) * Math.min(0.1, (t - t0) / 1000) / (c.sec || 8); t0 = t; let end = false; if (v >= hi) { if (c.loop) v = lo + (v - hi) % (hi - lo); else { v = hi; end = true; } } o[k] = c.step && !end ? lo + Math.floor((v - lo) / c.step + 1e-9) * c.step : v; iStale(); inkPaint(); optShow(k); if (end) { plStop(); inkDirty(); return; } plR.r = requestAnimationFrame(step); };
+  plR = { o, k, r: 0 }; plR.r = requestAnimationFrame(step); tPanel();
+}
+{ const s = document.createElement('style'); s.textContent = `
+html body .kbd.ex24.ex24 { width: calc(var(--k) * 7.4); z-index: 10000; } .ex24 .exd { display: flex; align-items: center; gap: 0.3em; min-height: calc(var(--k) * 0.95); padding: 0 0.5em; border: 1px solid #c9d1da; border-radius: 6px; font: calc(var(--k) * 0.46)/1.2 KaTeX_Main, "Noto Serif TC", serif; white-space: nowrap; overflow: hidden; } .ex24 .exd em { font-style: normal; color: #556372; } .ex24 .exd i, .exrow i { font-family: KaTeX_Math, serif; font-style: italic; } .ex24 .exc { width: 2px; height: 1.1em; background: #1f4fc4; }
+.ex24 .exm { color: #b3261e; font: 14px/1.3 "Noto Sans TC", sans-serif; min-height: 1.3em; } .ex24 [data-ex$="("], .ex24 [data-ex="clr"], .ex24 [data-ex="no"], .ex24 [data-ex="^"] { font-size: calc(var(--k) * 0.32); }
+html[data-sk] body #tv .exrow { display: flex; width: 100%; align-items: center; gap: 0.3rem; } html[data-sk] body #tv .exrow em { flex: none; } html[data-sk] body #tv .exb { flex: 1 1 0; min-width: 0; text-align: right; padding: 0 0.3rem; border: 0; border-bottom: 1.5px solid var(--ek); border-radius: 0; background: transparent; font-family: KaTeX_Main, "Noto Serif TC", serif; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+html[data-sk] body #tv .plrow { display: flex; width: 100%; } html[data-sk] body #tv .plb { flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.3rem; } html[data-sk] body #tv .plb svg { width: 0.8rem; height: 0.8rem; }
+`; document.head.appendChild(s); }
+/* ===== 第二十四批：lpr24 線性規劃 ===== */
+/* 欄位：lq 不等式 [[a,b,c,ge]]（ax+by≤c，ge＝1 是 ≥）、li 正在改第幾條、lob 目標係數 [a,b]、lkv 虛線的 k、lxr/lyr 坐標範圍、ltk 刻度、
+   lmx/lmn 最大最小值（0 關）、lgd 格子點、lnl 不標式子、lnv 不標坐標（1） */
+/* --- 數學：整數齊次坐標 [X,Y,D]（D>0），全部用 BigInt 精確計算 --- */
+const lprDEF = { lq: [[1, 0, 0, 1], [0, 1, 0, 1], [1, 2, 8, 0], [3, 1, 9, 0]], lob: [3, 2], lxr: [-1, 9], lyr: [-1, 7], ltk: 1 };
+const lprF = (o, k) => (o[k] === undefined ? lprDEF[k] : o[k]);
+function lprRat(v) { if (Number.isInteger(v)) return [BigInt(v), 1n]; let x = Math.abs(v), p0 = 0, q0 = 1, p = 1, q = 0; for (let i = 0; i < 40; i++) { const a = Math.floor(x), p2 = a * p + p0, q2 = a * q + q0; if (q2 > 1e7) break; p0 = p; q0 = q; p = p2; q = q2; if (Math.abs(p / q - Math.abs(v)) <= 1e-9 * Math.max(1, Math.abs(v))) break; x = 1 / (x - a); if (!isFinite(x)) break; } return [BigInt(v < 0 ? -p : p), BigInt(q || 1)]; }
+const lprAbs = a => (a < 0n ? -a : a), lprGcd = (a, b) => { a = lprAbs(a); b = lprAbs(b); while (b) [a, b] = [b, a % b]; return a; };
+function lprInts(vals) { const R = vals.map(lprRat); let m = 1n; R.forEach(([, d]) => { m = m / lprGcd(m, d) * d; }); return { v: R.map(([n, d]) => n * (m / d)), m }; }
+function lprNorm(X, Y, D) { if (D < 0n) { X = -X; Y = -Y; D = -D; } const g = lprGcd(lprGcd(X, Y), D) || 1n; return [X / g, Y / g, D / g]; }
+const lprSame = (p, q) => p[0] === q[0] && p[1] === q[1] && p[2] === q[2];
+function lprClip(P, [A, B, C]) { const out = [], f = p => A * p[0] + B * p[1] - C * p[2], push = p => { if (!out.length || !lprSame(out[out.length - 1], p)) out.push(p); };
+  for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length], a = f(p), b = f(q); if (a <= 0n) push(p); if ((a < 0n && b > 0n) || (a > 0n && b < 0n)) push(lprNorm(p[0] * b - q[0] * a, p[1] * b - q[1] * a, p[2] * b - q[2] * a)); }
+  if (out.length > 1 && lprSame(out[0], out[out.length - 1])) out.pop(); return out; }
+const lprBox = (x0, x1, y0, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([x, y]) => { const q = lprInts([x, y]); return lprNorm(q.v[0], q.v[1], q.m); });
+const lprNum = p => [Number(p[0]) / Number(p[2]), Number(p[1]) / Number(p[2])];
+function lprStr(n, d) { if (d < 0n) { n = -n; d = -d; } const g = lprGcd(n, d) || 1n; n /= g; d /= g; const s = n < 0n ? '−' : '', a = lprAbs(n); if (d === 1n) return s + a; if (d > 1000n || a > 1000000n) return s + String(Math.round(Number(a) / Number(d) * 100) / 100); return `${s}${a}/${d}`; }
+const lprPt = p => `(${lprStr(p[0], p[2])}, ${lprStr(p[1], p[2])})`;
+const lprHs = o => lprF(o, 'lq').map(([a, b, c, ge]) => { const q = lprInts([a, b, c]).v; return ge ? q.map(v => -v) : q; });
+const lprMemo = new Map();
+function lprSolve(o) {
+  const key = JSON.stringify([lprF(o, 'lq'), lprF(o, 'lob'), lprF(o, 'lxr'), lprF(o, 'lyr'), !!o.lgd]); let S = lprMemo.get(key); if (S) return S;
+  const H = lprHs(o), M = 10n ** 15n, clipAll = P => H.reduce((q, h) => (q.length ? lprClip(q, h) : q), P), [x0, x1] = lprF(o, 'lxr'), [y0, y1] = lprF(o, 'lyr');
+  const R = clipAll([[-M, -M, 1n], [M, -M, 1n], [M, M, 1n], [-M, M, 1n]]), win = clipAll(lprBox(x0, x1, y0, y1));
+  const onBox = p => lprAbs(p[0]) === M * p[2] || lprAbs(p[1]) === M * p[2];
+  const tight = p => { const N = H.filter(h => (h[0] || h[1]) && h[0] * p[0] + h[1] * p[1] === h[2] * p[2]); return N.some((h, i) => N.slice(i + 1).some(g => h[0] * g[1] !== h[1] * g[0])); };
+  const V = []; R.forEach(p => { if (!onBox(p) && tight(p) && !V.some(q => lprSame(p, q))) V.push(p); });
+  /* 遠方方向：齊次部分在 [−1,1]² 裡的多邊形 */
+  let cone = lprBox(-1, 1, -1, 1); H.forEach(([A, B]) => { if (cone.length) cone = lprClip(cone, [A, B, 0n]); });
+  const ob = lprInts(lprF(o, 'lob')), oa = ob.v[0], ow = ob.v[1], os = ob.m, val = p => [oa * p[0] + ow * p[1], os * p[2]], cmp = (a, b) => { const d = a[0] * b[1] - b[0] * a[1]; return d > 0n ? 1 : d < 0n ? -1 : 0; };
+  S = { H, R, win, V, empty: !R.length, cone, oa, ow, os };
+  const unb = s => cone.some(p => BigInt(s) * (oa * p[0] + ow * p[1]) > 0n);
+  const best = s => { if (!R.length) return { none: 1 }; if (unb(s)) return { inf: 1 }; let v = null; R.forEach(p => { const w = val(p); if (!v || cmp(w, v) * s > 0) v = w; });
+    const at = []; R.forEach(p => { if (!cmp(val(p), v) && !at.some(q => lprSame(p, q))) at.push(p); }); const fin = at.filter(p => V.some(q => lprSame(p, q))), far = at.length - at.filter(p => !onBox(p)).length;
+    let kind; if (!oa && !ow) kind = R.length === 1 && fin.length === 1 ? 'pt' : V.length === 2 && at.length === 2 && !far ? 'edge' : 'all'; else kind = at.length === 1 && fin.length === 1 ? 'pt' : !far ? 'edge' : fin.length ? 'ray' : 'line';
+    return { v, val: Number(v[0]) / Number(v[1]), str: lprStr(v[0], v[1]), kind, pts: fin }; };
+  S.max = best(1); S.min = best(-1); if (o.lgd) { S.lat = lprLat(S, o); S.max = lprIbest(S, o, 1); S.min = lprIbest(S, o, -1); }
+  if (lprMemo.size > 60) lprMemo.clear(); lprMemo.set(key, S); return S;
+}
+/* 第 x 行的整數 y 範圍（H 是整數係數） */
+function lprCol(N, x) { let lo = -Infinity, hi = Infinity; for (const [A, B, C] of N) { const r = C - A * x; if (B > 0) hi = Math.min(hi, Math.floor(r / B)); else if (B < 0) lo = Math.max(lo, Math.ceil(r / B)); else if (r < 0) return null; } return lo <= hi ? [lo, hi] : null; }
+const lprHn = S => S.H.map(h => h.map(Number));
+function lprLat(S, o) { const P = [], [x0, x1] = lprF(o, 'lxr'), [y0, y1] = lprF(o, 'lyr'), N = lprHn(S); if (S.empty) return P;
+  for (let x = Math.ceil(x0); x <= x1 && P.length <= 1500; x++) { const q = lprCol(N, x); if (!q) continue; for (let y = Math.max(q[0], Math.ceil(y0)); y <= Math.min(q[1], y1) && P.length <= 1500; y++) P.push([x, y]); } return P; }
+function lprIbest(S, o, s) {
+  if (S.empty) return { none: 1 }; const N = lprHn(S), [x0, x1] = lprF(o, 'lxr'), [y0, y1] = lprF(o, 'lyr'), oa = Number(S.oa), ow = Number(S.ow), os = Number(S.os);
+  const xs = S.V.map(p => lprNum(p)[0]), east = S.cone.some(p => p[0] > 0n), west = S.cone.some(p => p[0] < 0n);
+  let a = Math.min(x0, ...xs, ...(xs.length ? [] : [-500])), b = Math.max(x1, ...xs, ...(xs.length ? [] : [500])); if (west) a -= 1500; if (east) b += 1500; a = Math.ceil(Math.max(a, -20000)); b = Math.floor(Math.min(b, a + 40000, 20000));
+  let v = null, pts = [], many = 0; const unb = (s === 1 ? S.max : S.min).inf; let any = 0;
+  for (let x = a; x <= b; x++) {
+    const q = lprCol(N, x); if (!q) continue; any = 1; if (unb) break;
+    let [lo, hi] = q, y = ow * s > 0 ? hi : ow * s < 0 ? lo : Math.max(lo, Math.min(hi, Math.ceil(y0))); if (!isFinite(y)) y = 0; const w = oa * x + ow * y;
+    if (v === null || (w - v) * s > 0) { v = w; pts = []; many = 0; } if (w === v) { if (pts.length < 200) pts.push([x, y]); if (!ow && hi > lo) { many = 1; const u = Math.max(lo, Math.ceil(y0)), t = Math.min(hi, Math.floor(y1)); for (let z = u; z <= t && pts.length < 200; z++) if (z !== y) pts.push([x, z]); } }
+  }
+  if (!any) return { nolat: 1 }; if (unb) return { inf: 1 };
+  const V = lprStr(BigInt(v), S.os); return { val: v / os, str: V, kind: pts.length === 1 && !many ? 'pt' : 'many', pts: pts.map(([x, y]) => [BigInt(x), BigInt(y), 1n]), int: 1 };
+}
+/* --- 文字 --- */
+function lprC(v) { const [n, d] = lprRat(v), s = String(Math.round(Math.abs(v) * 1e4) / 1e4); return Math.abs(v * 1e4 - Math.round(v * 1e4)) < 1e-6 ? (v < 0 ? '−' : '') + s : lprStr(n, d); }
+function lprExpr(a, b) { let s = ''; [[a, 'x'], [b, 'y']].forEach(([k, v]) => { if (!k) return; const m = Math.abs(k), c = m === 1 ? '' : lprC(m); s += (s ? (k < 0 ? ' − ' : ' + ') : k < 0 ? '−' : '') + c + v; }); return s || '0'; }
+const lprIneq = ([a, b, c, ge], op) => `${lprExpr(a, b)} ${op || (ge ? '≥' : '≤')} ${lprC(c)}`;
+const lprHtml = s => s.replace(/(\d+)\/(\d+)/g, '<sup>$1</sup>⁄<sub>$2</sub>').replace(/[xy]/g, '<i class="mv">$&</i>');
+const lprCOL = [1, 3, 4, 5, 7, 8];
+/* --- 版面 --- */
+function lprLay(o) {
+  const [a, b, c, d] = o.p, [x0, x1] = lprF(o, 'lxr'), [y0, y1] = lprF(o, 'lyr'), W = Math.abs(c - a), H = Math.abs(d - b), u = Math.max(0.01, Math.min((W - 140) / (x1 - x0), (H - 140) / (y1 - y0)));
+  const L = (a + c) / 2 - (u * (x1 - x0) + 140) / 2, T0 = (b + d) / 2 - (u * (y1 - y0) + 140) / 2, ox = L + 50 - x0 * u, oy = T0 + 90 + y1 * u, X = x => ox + x * u, Y = y => oy - y * u;
+  let st = lprF(o, 'ltk'); const span = Math.max(x1 - x0, y1 - y0); while (span / st > 60 || st * u < 24) st *= span / st > 60 || st * u < 24 ? 2 : 1;
+  return { u, st, ox, oy, X, Y, x0, x1, y0, y1, box: [X(x0) - 50, Y(y1) - 90, X(x1) + 90, Y(y0) + 50] };
+}
+/* 直線 a x + b y = k 在視窗裡的一段（數學坐標） */
+function lprSeg(a, b, k, V) { const P = [], { x0, x1, y0, y1 } = V, e = 1e-9 * (1 + Math.abs(x1 - x0));
+  if (b) [x0, x1].forEach(x => { const y = (k - a * x) / b; if (y >= y0 - e && y <= y1 + e) P.push([x, y]); }); if (a) [y0, y1].forEach(y => { const x = (k - b * y) / a; if (x >= x0 - e && x <= x1 + e) P.push([x, y]); });
+  let best = null, m = e; P.forEach((p, i) => P.slice(i + 1).forEach(q => { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d > m) { m = d; best = p[0] < q[0] || (p[0] === q[0] && p[1] < q[1]) ? [p, q] : [q, p]; } })); return best; }
+const lprKr = (o, V) => { const [a, b] = lprF(o, 'lob'), K = [[V.x0, V.y0], [V.x1, V.y0], [V.x0, V.y1], [V.x1, V.y1]].map(([x, y]) => a * x + b * y); return [Math.min(...K), Math.max(...K)]; };
+function lprK(o, S, V) { let k = o.lkv; const [lo, hi] = lprKr(o, V); if (k === undefined) { const M = S.max, m = S.min; k = M.val !== undefined && m.val !== undefined ? (M.val + m.val) / 2 : M.val !== undefined ? M.val / 2 : m.val !== undefined ? m.val + (hi - m.val) / 4 : (lo + hi) / 4; k = Math.round(k * 2) / 2; } return Math.max(lo, Math.min(hi, k)); }
+const lprKs = (S, k) => { for (const q of [S.max, S.min]) if (q.val !== undefined && Math.abs(q.val - k) < 1e-9) return q.str; return lprC(Math.round(k * 100) / 100); };
+/* 放字：找不壓線、不壓字的位置 */
+const lprHit = (s, r) => { const [ax, ay, bx, by] = s; let t0 = 0, t1 = 1; const dx = bx - ax, dy = by - ay; for (const [p, q] of [[-dx, ax - r[0]], [dx, r[2] - ax], [-dy, ay - r[1]], [dy, r[3] - ay]]) { if (!p) { if (q < 0) return false; } else { const t = q / p; if (p < 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t); } } return t0 <= t1; };
+const lprSize = (s, k) => { const r = nmRect([0, 0, s, k, 'center']); return { w: r[2], h: r[3], dx: r[0] + r[2] / 2, dy: r[1] + r[3] / 2 }; };
+function lprCost(E, r) { let c = 0; E.segs.forEach(s => { if (lprHit(s, r)) c += s[4] || 10; }); E.boxes.forEach(b => { const w = Math.min(r[2], b[2]) - Math.max(r[0], b[0]), h = Math.min(r[3], b[3]) - Math.max(r[1], b[1]); if (w > 0 && h > 0) c += 20 + w * h / 400; }); const B = E.box; c += (Math.max(0, B[0] - r[0]) + Math.max(0, r[2] - B[2]) + Math.max(0, B[1] - r[1]) + Math.max(0, r[3] - B[3])) / 3; return c; }
+function lprPlace(E, G, o, id, s, k, col, C) { /* C：[中心x, 中心y, 加分] */
+  const q = lprSize(s, k); let best = null, m = Infinity; for (const [x, y, pen, wx, wy] of C) { const cx = x + (wx || 0) * q.w / 2, cy = y + (wy || 0) * q.h / 2, r = [cx - q.w / 2 - 6, cy - q.h / 2 - 6, cx + q.w / 2 + 6, cy + q.h / 2 + 6], c = lprCost(E, r) + (pen || 0); if (c < m) { m = c; best = [cx, cy, r]; } if (!c) break; }
+  if (!best) return; E.boxes.push(best[2]); gLb(G, o, id, best[0] - q.dx, best[1] - q.dy, s, k, 'center', col);
+}
+GEOX.lpr = (o, G) => {
+  const V = lprLay(o), S = lprSolve(o), { X, Y, x0, x1, y0, y1 } = V, Q = lprF(o, 'lq'), [oa, ob] = lprF(o, 'lob'), W = o.sw || 9, sp = p => { const q = lprNum(p); return [X(q[0]), Y(q[1])]; }, inW = p => { const [x, y] = lprNum(p); return x >= x0 - 1e-9 && x <= x1 + 1e-9 && y >= y0 - 1e-9 && y <= y1 + 1e-9; };
+  const E = { segs: [], boxes: [], box: V.box }, line = (id, a, b, e) => G.l.push({ id, p: [X(a[0]), Y(a[1]), X(b[0]), Y(b[1])], ...e }), seg = (a, b, w) => E.segs.push([X(a[0]), Y(a[1]), X(b[0]), Y(b[1]), w]);
+  /* 可行解區域 */
+  const poly = S.win.flatMap(sp), P = S.win.map(lprNum); let area = 0; P.forEach((p, i) => { const q = P[(i + 1) % P.length]; area += p[0] * q[1] - q[0] * p[1]; });
+  const flat = Math.abs(area) < 1e-9;
+  if (P.length > 2 && !flat) G.l.push({ id: 'reg', p: [...poly, poly[0], poly[1]], f: 2, w: 0.01, c: IC[11], nk: 1 });
+  /* 坐標軸（和函數畫圖同一套） */
+  const A = IGEO0({ k: 'ax', p: [...V.box, V.ox, V.oy], cw: V.u * V.st, sx: V.st, sy: V.st }, []); A.l.forEach((l, i) => G.l.push({ ...l, id: 'ax' + i })); G.a.push(...A.a); A.t.forEach(t => { t.nd = 1; G.t.push(t); const r = nmRect(t); E.boxes.push([r[0], r[1], r[0] + r[2], r[1] + r[3]]); });
+  if (x0 < 0 && x1 > 0) seg([0, y0], [0, y1], 8); if (y0 < 0 && y1 > 0) seg([x0, 0], [x1, 0], 8);
+  if (P.length && flat) { let a = P[0], b = P[0], m = 0; P.forEach(p => P.forEach(q => { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d > m) { m = d; a = p; b = q; } })); if (m > 1e-9) line('reg', a, b, { c: IC[11], w: W * 2, kw: 1, nk: 1 }); else G.q.push([X(a[0]), Y(a[1]), 30, IC[11], 0, 1]); }
+  /* 邊界線 */
+  const LS = []; Q.forEach(([a, b, c], i) => { if (!a && !b) return; const s = lprSeg(a, b, c, V); if (!s) return; const col = IC[lprCOL[i % 6]]; line('c' + i, s[0], s[1], { c: col, w: W * 0.75, kw: 1 }); seg(s[0], s[1]); const same = LS.some(q => Math.abs(q.a * b - q.b * a) < 1e-9 && Math.abs(q.a * c - q.c * a) < 1e-9 && Math.abs(q.b * c - q.c * b) < 1e-9); LS.push({ a, b, c, s, col, i, same }); });
+  /* 最大、最小值 */
+  const want = [['max', 'lmx', '最大值', IC[2], 1], ['min', 'lmn', '最小值', IC[10], -1]].filter(([, k]) => o[k] === undefined || o[k]);
+  want.forEach(([q, , , col], n) => { const B = S[q]; if (B.val === undefined || B.kind === 'all') return;
+    if ((B.kind === 'edge' || B.kind === 'ray' || B.kind === 'line') && !flat) { const on = []; const [vn, vd] = B.v, f = p => (S.oa * p[0] + S.ow * p[1]) * vd - vn * S.os * p[2]; S.win.forEach(p => { if (f(p) === 0n) on.push(lprNum(p)); }); if (on.length > 1) { on.sort((a, b) => a[0] - b[0] || a[1] - b[1]); line('best' + n, on[0], on[on.length - 1], { c: col, w: W * 1.25, kw: 1 }); } }
+    B.pts.filter(inW).slice(0, 60).forEach(p => G.q.push([...sp(p), B.int ? 32 : 40, col, 1, 1])); });
+  /* 格子點 */
+  if (o.lgd && S.lat && S.lat.length <= 1500) { const r = Math.max(9, Math.min(17, V.u * 0.1)); S.lat.forEach(([x, y]) => { if (!want.some(([q]) => S[q].pts && S[q].pts.some(p => p[0] === BigInt(x) && p[1] === BigInt(y)))) G.q.push([X(x), Y(y), r, IC[0], 0, 1]); }); want.forEach(([q, , , col]) => (S[q].pts || []).filter(inW).slice(0, 60).forEach(p => G.q.push([...sp(p), 17, col, 0, 1]))); }
+  /* 頂點 */
+  const VP = S.V.filter(inW); VP.forEach(p => { const [x, y] = sp(p); G.q.push([x, y, sizPr[2]]); E.boxes.push([x - 22, y - 22, x + 22, y + 22]); });
+  /* 目標函數的虛線（放字時不避它，拖動時其他字才不會跳） */
+  let ks = null, kk = 0; if (oa || ob) { kk = lprK(o, S, V); ks = lprSeg(oa, ob, kk, V); if (!ks) { const [lo, hi] = lprKr(o, V); kk = Math.abs(kk - lo) < Math.abs(kk - hi) ? lo + (hi - lo) * 1e-6 : hi - (hi - lo) * 1e-6; ks = lprSeg(oa, ob, kk, V); } if (ks) line('obj', ks[0], ks[1], { c: IC[2], d: 1, w: W * 0.9, kw: 1 }); }
+  /* 頂點坐標 */
+  if (!o.lnv && VP.length <= 10) { const C = VP.map(sp), gx = C.reduce((s, p) => s + p[0], 0) / (C.length || 1), gy = C.reduce((s, p) => s + p[1], 0) / (C.length || 1); VP.forEach((p, i) => { const [x, y] = C[i], a0 = Math.hypot(x - gx, y - gy) < 1 ? -Math.PI / 4 : Math.atan2(y - gy, x - gx), L = [];
+    [20, 55, 110].forEach((g, j) => [0, 1, -1, 2, -2, 3, -3, 4].forEach(t => { const a = (Math.round(a0 / (Math.PI / 4)) + t) * Math.PI / 4, cx = Math.round(Math.cos(a)), cy = Math.round(Math.sin(a)); L.push([x + cx * g, y + cy * g, Math.abs(t) * 1.5 + j * 4, cx, cy]); }));
+    lprPlace(E, G, o, 'v' + i, lprPt(p), 72, undefined, L); }); }
+  /* 邊界線的式子 */
+  if (!o.lnl) LS.forEach(({ a, b, c, s, col, i, same }) => { if (same || (!c && (!a || !b))) return; const p = [X(s[0][0]), Y(s[0][1])], q = [X(s[1][0]), Y(s[1][1])], len = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; let nx = -(q[1] - p[1]) / len, ny = (q[0] - p[0]) / len; if (nx < 0) { nx = -nx; ny = -ny; } const C = [];
+    const up = p[1] < q[1] ? 0 : 1; [0.08, 0.2, 0.92, 0.35, 0.8, 0.5, 0.65].forEach((t, j) => { const u = up ? 1 - t : t, x = p[0] + (q[0] - p[0]) * u, y = p[1] + (q[1] - p[1]) * u; [1, -1].forEach((h, m) => C.push([x + h * nx * 14, y + h * ny * 14, j + m * 0.5, h * Math.sign(Math.round(nx * 3)), h * Math.sign(Math.round(ny * 3))])); });
+    lprPlace(E, G, o, 'e' + i, lprIneq([a, b, c], '='), 66, col, C); });
+  /* 結果 */
+  const txt = [[`k = ${lprExpr(oa, ob)}`, undefined]]; if (S.empty) txt.push(['沒有解', IC[2]]); else if (o.lgd && want.length && want.every(([q]) => S[q].nolat)) txt.push(['沒有格子點', IC[2]]);
+  else want.forEach(([q, , nm, col]) => { const B = S[q]; if (B.nolat) return txt.push(['沒有格子點', col]); if (B.inf) return txt.push(['沒有' + nm, col]);
+    let at = ''; if (B.int) at = B.pts.length <= 2 && B.kind === 'pt' ? '　' + B.pts.map(lprPt).join('、') : B.pts.length <= 3 ? '　' + B.pts.map(lprPt).join('、') : '（多個格子點）';
+    else at = B.kind === 'pt' ? '　' + lprPt(B.pts[0]) : { edge: '（整條邊）', ray: '（整條射線）', line: '（整條直線）', all: '（整個區域）' }[B.kind]; txt.push([`${nm} ${B.str}${at}`, col]); });
+  { const sz = txt.map(([s]) => lprSize(s, 72)), w = Math.max(...sz.map(q => q.w)), hs = sz.map(q => Math.max(84, q.h + 12)), h = hs.reduce((s, v) => s + v, 0), B = V.box, xr = B[2] - w - 10, xl = B[0] + 10, yt = B[1] + 10, yb = B[3] - h - 10;
+    let best = null, m = Infinity; [[xr, yt, 0], [xr, (yt + yb) / 2, 2], [(xl + xr) / 2 + 120, yt, 3], [xl + V.u * 0.4, yt, 4], [xr, yb, 5], [xl, yb, 8], [B[2] + 30, yt + 80, 14]].forEach(([x, y, pen]) => { const r = [x - 10, y, x + w + 10, y + h], c = lprCost(E, r) + pen - (x > B[2] ? (x + w + 10 - B[2]) / 3 : 0); if (c < m) { m = c; best = [x, y]; } });
+    let y = best[1]; txt.forEach(([s, col], i) => { gLb(G, o, 'r' + i, best[0] + sz[i].w / 2 - sz[i].dx, y + hs[i] / 2 - sz[i].dy, s, 72, 'center', col); E.boxes.push([best[0], y, best[0] + sz[i].w, y + hs[i]]); y += hs[i]; }); }
+  if (ks) { const p = [X(ks[0][0]), Y(ks[0][1])], q = [X(ks[1][0]), Y(ks[1][1])], C = []; [0.94, 0.06, 0.82, 0.18, 0.7, 0.3].forEach((t, j) => { const x = p[0] + (q[0] - p[0]) * t, y = p[1] + (q[1] - p[1]) * t; C.push([x + 14, y, j, 1, -1], [x - 14, y, j + 0.5, -1, 1], [x + 14, y, j + 1, 1, 1], [x - 14, y, j + 1.5, -1, -1]); }); lprPlace(E, G, o, 'k', `k = ${lprKs(S, kk)}`, 72, IC[2], C); }
+};
+/* --- 拖虛線 --- */
+function lprHandK(o) { const l = iGeo(o).l.find(q => q.id === 'obj'); return l ? [(l.p[0] + l.p[2]) / 2, (l.p[1] + l.p[3]) / 2, 'k'] : null; }
+{ const f0 = iHand5; iHand5 = function (o) { if (o.k !== 'lpr') return f0.apply(this, arguments); const b = iBox(o), h = lprHandK(o); return [[b[2] + 60, b[3] + 60, 's'], ...(h ? [h] : [])]; }; }
+function lprDrag(o, q) {
+  const V = lprLay(o), S = lprSolve(o), [a, b] = lprF(o, 'lob'), n = Math.hypot(a, b); if (!n) return; const k = a * (q[0] - V.ox) / V.u + b * (V.oy - q[1]) / V.u, [lo, hi] = lprKr(o, V);
+  let v = Math.round(k * 10) / 10; if (Math.abs(k - Math.round(k)) / n * V.u < 14) v = Math.round(k);
+  let m = 45; [S.max, S.min].forEach(B => { if (B.val === undefined) return; const d = Math.abs(k - B.val) / n * V.u; if (d < m) { m = d; v = B.val; } });
+  o.lkv = Math.max(lo, Math.min(hi, v));
+}
+{ const f0 = iTurn3; iTurn3 = function (o, h, q) { if (o.k === 'lpr' && h === 'k') { lprDrag(o, q); return true; } return f0.apply(this, arguments); }; }
+{ const f0 = namHit; namHit = function (q, sel) {
+  const r = f0.apply(this, arguments); if (r) return r; const L = iL().slice().reverse(); if (sel && L.includes(sel)) L.unshift(sel);
+  for (const o of L) { if (o.k !== 'lpr' || o.lk || o.hid) continue; if (o === sel && iHandA(o).some(h => h[2] === 's' && iHyp(h[0], h[1], ...q) < 60)) return null; const l = iGeo(o).l.find(t => t.id === 'obj'); if (l && iSegD(...q, ...l.p) < 50) return { o, h: 'k' }; }
+  return null;
+}; }
+{ const f0 = iDist; iDist = function (o, x, y, ed) { const d = f0.apply(this, arguments); if (o.k !== 'lpr' || ed || !T || T.tool !== 'sel') return d; const b = lprLay(o).box; return x > b[0] && x < b[2] && y > b[1] && y < b[3] ? Math.min(d, 40) : d; }; }
+/* --- 功能表 --- */
+{ const f0 = boxInline; boxInline = function (o) { return o && o.k === 'lpr' ? null : f0.apply(this, arguments); }; }
+SLI_W.lpr = 13.5;
+const lprRe = () => { iStale(); iDone(); tPanel(); inkPaint(); };
+const lprLi = o => Math.max(0, Math.min(lprF(o, 'lq').length - 1, o.li || 0));
+const lprNEW = [[1, 0, 4, 0], [0, 1, 3, 0], [1, 1, 4, 0], [1, -1, 2, 0], [1, 1, 1, 1], [1, -2, 2, 0], [2, 1, 6, 0]];
+{ const f0 = lsDesc; lsDesc = function (o) {
+  if (!o || o.k !== 'lpr' || o.lk) return f0.apply(this, arguments); const Q = lprF(o, 'lq');
+  return { w: 1, it: Q.map((q, i) => ({ h: `<span style="color:${IC[lprCOL[i % 6]]}">${lprHtml(lprIneq(q))}</span>`, al: lprIneq(q) })), cur: Q.length ? lprLi(o) : -1, addName: '新增不等式',
+    pick: i => { o.li = i; tPanel(); inkPaint(); },
+    add: () => { if (Q.length >= 6) { toast('最多 6 條'); return; } const has = t => Q.some(q => String(q) === String(t)); iPush(); o.lq = [...Q, (lprNEW.find(t => !has(t)) || lprNEW[0]).slice()]; o.li = Q.length; lprRe(); },
+    del: () => { iPush(); const i = lprLi(o); o.lq = Q.filter((_, j) => j !== i); o.li = Math.max(0, i - 1); lprRe(); } };
+}; }
+const lprIc = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+OPTX.push((o, L, api) => {
+  if (o.k !== 'lpr') return; const { n, t, T1, c, h } = api, keep = L.filter(d => d.k === 'ps' || d.k === 'pf'); L.length = 0;
+  const D = lsDesc(o), Q = lprF(o, 'lq'), i = lprLi(o), head = (k, s) => L.push({ y: 'h', k, h: `<em class="ihd lprhd">${s}</em>` });
+  L.push({ y: 'h', k: 'lsrow', n: '', h: lsHtml(D) });
+  if (Q.length) {
+    const put = (j, v) => { o.lq = lprF(o, 'lq').map((q, m) => (m === i ? q.map((w, p) => (p === j ? v : w)) : q.slice())); };
+    ['a', 'b', 'c'].forEach((nm, j) => n('lq' + nm, `<i>${nm}</i>`, j < 2 ? -10 : -20, j < 2 ? 10 : 30, 1, { g: () => lprF(o, 'lq')[i][j], s: v => put(j, v), lim: [-999, 999] }));
+    c('lge', '', [[0, '小於等於'], [1, '大於等於']], { ic: { 0: lprIc('M18 4L6 9.500L18 15M6 20H18'), 1: lprIc('M6 4L18 9.500L6 15M6 20H18') }, g: () => lprF(o, 'lq')[i][3] ? 1 : 0, s: v => put(3, v) });
+  }
+  const ob = lprF(o, 'lob'), V = lprLay(o), [lo, hi] = lprKr(o, V);
+  head('lprh1', `目標 ${lprHtml('k = ' + lprExpr(ob[0], ob[1]))}`);
+  ['a', 'b'].forEach((nm, j) => n('lo' + nm, `<i>${nm}</i>`, -10, 10, 1, { g: () => lprF(o, 'lob')[j], s: v => { const q = lprF(o, 'lob').slice(); q[j] = v; o.lob = q; }, lim: [-999, 999] }));
+  if (ob[0] || ob[1]) n('lkv', '<i>k</i>', Math.floor(lo), Math.ceil(hi), 0.5, { rk: lo + ',' + hi, g: () => Math.round(lprK(o, lprSolve(o), lprLay(o)) * 100) / 100, s: v => { const S = lprSolve(o); for (const B of [S.max, S.min]) if (B.val !== undefined && Math.abs(B.val - v) < 0.25) v = B.val; o.lkv = v; }, lim: [-1e6, 1e6] });
+  T1('lmx', '最大值'); T1('lmn', '最小值'); t('lgd', '格子點'); t('lnl', '邊界式子', { g: () => !o.lnl }); t('lnv', '頂點坐標', { g: () => !o.lnv });
+  head('lprh2', '坐標範圍');
+  [['lxr', 'x'], ['lyr', 'y']].forEach(([k, v]) => [0, 1].forEach(j => n(k + j, `<i>${v}</i> ${j ? '最大' : '最小'}`, j ? 1 : -20, j ? 20 : 0, 1, { g: () => lprF(o, k)[j], s: w => { const r = lprF(o, k).slice(); r[j] = w; if (r[1] - r[0] >= 1) o[k] = r; }, lim: [-200, 200] })));
+  n('ltk', '刻度', 1, 10, 1, { g: () => lprF(o, 'ltk'), lim: [0.1, 100] });
+  L.push(...keep);
+});
+Object.assign(SKG, { 'lpr/lge': 'val', 'lpr/ed:lqa': 'val' });
+/* k 在標示開關前面：最大值那幾個開關歸「標示」，其餘滑桿在「數值」 */
+['lmx', 'lmn', 'lgd', 'lnl', 'lnv'].forEach(k => { SKG['lpr/' + k] = 'mark'; });
+document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '#tv .tvo .lprhd { flex: 0 0 100%; width: 100%; grid-column: 1 / -1; } #tv .lsrow sup, #tv .lsrow sub { font-size: 0.7em; }' }));
+/* ===== 第二十四批：pcv24 參數方程曲線（o.k='pcv'）。ta、tb、t0 以 π 為單位 ===== */
+const pcvF = v => String(+(+v).toFixed(4)), pcvK = v => (Math.abs(v - 1) < 1e-9 ? '' : pcvF(v)), pcvG = (a, b) => (b ? pcvG(b, a % b) : a);
+function pcvPi(v) {
+  if (Math.abs(v) < 1e-9) return '0';
+  for (const d of [1, 2, 3, 4, 6, 12]) { const n = Math.round(v * d); if (Math.abs(v * d - n) < 1e-6) return (n < 0 ? '−' : '') + (Math.abs(n) === 1 ? '' : Math.abs(n)) + 'π' + (d > 1 ? '/' + d : ''); }
+  return String(Math.round(v * 100) / 100).replace('-', '−') + 'π';
+}
+const pcvArg = (p, q) => { const g = pcvG(p, q) || 1; p /= g; q /= g; return (p === 1 ? '' : p) + 't' + (q === 1 ? '' : '/' + q); };
+/* 產生圓：R 固定圓半徑、r 滾動圓半徑、d 筆到圓心、in 1 內滾 */
+const pcvEpi = (R, r) => t => [(R + r) * Math.cos(t) - r * Math.cos((R + r) / r * t), (R + r) * Math.sin(t) - r * Math.sin((R + r) / r * t)];
+const pcvHyp = (R, r, d) => t => [(R - r) * Math.cos(t) + d * Math.cos((R - r) / r * t), (R - r) * Math.sin(t) - d * Math.sin((R - r) / r * t)];
+/* q：[名稱, 最小, 最大, 間隔, 預設]；tb：一個週期（π 的倍數） */
+const PCV = {
+  circ: { n: '圓', q: [['r', 0.5, 10, 0.5, 3]], f: ([r]) => t => [r * Math.cos(t), r * Math.sin(t)], s: ([r]) => [`${pcvK(r)}cos(t)`, `${pcvK(r)}sin(t)`] },
+  ell: { n: '橢圓', q: [['a', 0.5, 10, 0.5, 4], ['b', 0.5, 10, 0.5, 2]], f: ([a, b]) => t => [a * Math.cos(t), b * Math.sin(t)], s: ([a, b]) => [`${pcvK(a)}cos(t)`, `${pcvK(b)}sin(t)`] },
+  cyc: { n: '擺線', tb: 4, q: [['r', 0.5, 5, 0.5, 1]], f: ([r]) => t => [r * (t - Math.sin(t)), r * (1 - Math.cos(t))], s: ([r]) => (r === 1 ? ['t-sin(t)', '1-cos(t)'] : [`${pcvF(r)}(t-sin(t))`, `${pcvF(r)}(1-cos(t))`]), roll: ([r]) => ({ line: 1, r, d: r }) },
+  card: { n: '心臟線', q: [['a', 0.5, 5, 0.5, 1]], f: ([a]) => pcvEpi(a, a), s: ([a]) => [`${pcvF(2 * a)}cos(t)-${pcvK(a)}cos(2t)`, `${pcvF(2 * a)}sin(t)-${pcvK(a)}sin(2t)`], roll: ([a]) => ({ R: a, r: a, d: a }) },
+  ast: { n: '星形線', q: [['a', 0.5, 10, 0.5, 3]], f: ([a]) => t => [a * Math.cos(t) ** 3, a * Math.sin(t) ** 3], s: ([a]) => [`${pcvK(a)}cos(t)^3`, `${pcvK(a)}sin(t)^3`], roll: ([a]) => ({ R: a, r: a / 4, d: a / 4, in: 1 }) },
+  lis: { n: '李薩如', q: [['a', 1, 9, 1, 3], ['b', 1, 9, 1, 2], ['相位', 0, 2, 1 / 12, 0.5]], f: ([a, b, p]) => t => [3 * Math.sin(a * t + p * Math.PI), 3 * Math.sin(b * t)], s: ([a, b, p]) => [`3sin(${pcvK(a)}t${Math.abs(p) < 1e-9 ? '' : (p < 0 ? '-' : '+') + pcvPi(Math.abs(p))})`, `3sin(${pcvK(b)}t)`] },
+  spi: { n: '螺線', tb: 6, q: [['a', 0.1, 3, 0.1, 0.5]], f: ([a]) => t => [a * t * Math.cos(t), a * t * Math.sin(t)], s: ([a]) => [`${pcvK(a)}t cos(t)`, `${pcvK(a)}t sin(t)`] },
+  rose: { n: '玫瑰線', q: [['n', 1, 8, 1, 3], ['a', 0.5, 10, 0.5, 3]], f: ([n, a]) => t => [a * Math.cos(n * t) * Math.cos(t), a * Math.cos(n * t) * Math.sin(t)], s: ([n, a]) => [`${pcvK(a)}cos(${pcvK(n)}t)cos(t)`, `${pcvK(a)}cos(${pcvK(n)}t)sin(t)`] },
+  hypo: { n: '內擺線', q: [['尖數', 3, 10, 1, 3], ['r', 0.5, 3, 0.5, 1]], f: ([n, r]) => pcvHyp(n * r, r, r), s: ([n, r]) => [`${pcvK((n - 1) * r)}cos(t)+${pcvK(r)}cos(${pcvK(n - 1)}t)`, `${pcvK((n - 1) * r)}sin(t)-${pcvK(r)}sin(${pcvK(n - 1)}t)`], roll: ([n, r]) => ({ R: n * r, r, d: r, in: 1 }) },
+  epi: { n: '外擺線', tb: ([k]) => (Math.abs(k - Math.round(k)) < 1e-9 ? 2 : 4), q: [['R：r', 0.5, 8, 0.5, 3], ['r', 0.5, 3, 0.5, 1]], f: ([k, r]) => pcvEpi(k * r, r), s: ([k, r]) => { const a = pcvArg(Math.round((k + 1) * 2), 2); return [`${pcvF((k + 1) * r)}cos(t)-${pcvK(r)}cos(${a})`, `${pcvF((k + 1) * r)}sin(t)-${pcvK(r)}sin(${a})`]; }, roll: ([k, r]) => ({ R: k * r, r, d: r }) },
+  spiro: { n: '萬花尺', tb: ([R, r]) => 2 * r / pcvG(R, r), q: [['R', 2, 12, 1, 5], ['r', 1, 11, 1, 3], ['d', 0.5, 12, 0.5, 2]], f: ([R, r, d]) => pcvHyp(R, r, d), s: ([R, r, d]) => { const a = pcvArg(R - r, r); return [`${pcvK(R - r)}cos(t)+${pcvK(d)}cos(${a})`, `${pcvK(R - r)}sin(t)-${pcvK(d)}sin(${a})`]; }, roll: ([R, r, d]) => ({ R, r, d, in: 1 }) },
+  hyp: { n: '雙曲線', q: [['a', 0.5, 5, 0.5, 1], ['b', 0.5, 5, 0.5, 1]], f: ([a, b]) => t => [a / Math.cos(t), b * Math.tan(t)], s: ([a, b]) => [`${pcvF(a)}/cos(t)`, `${pcvK(b)}tan(t)`], box: ([a, b]) => [-4 * a, 4 * a, -4 * b, 4 * b] },
+  fly: { n: '蝴蝶', tb: 12, q: [['b', 0, 4, 0.5, 2], ['n', 1, 8, 1, 4]], f: ([b, n]) => t => { const m = Math.exp(Math.cos(t)) - b * Math.cos(n * t) - Math.sin(t / 12) ** 5; return [Math.sin(t) * m, Math.cos(t) * m]; }, s: ([b, n]) => ['sin', 'cos'].map(h => `${h}(t)(exp(cos(t))-${pcvK(b)}cos(${pcvK(n)}t)-sin(t/12)^5)`).map(s => (b === 0 ? s.replace(/-cos\([^()]*\)/, '').replace(/-0cos\([^()]*\)/, '') : s)) },
+  usr: { n: '自訂', q: [] }
+};
+const pcvQ = o => (PCV[o.cv] || PCV.usr).q.map((d, i) => { let v = o['q' + (i + 1)]; if (!Number.isFinite(v)) v = d[4]; v = Math.max(d[1], Math.min(d[2], v)); if (d[3] === 1) v = Math.round(v); if (o.cv === 'spiro' && i === 1) v = Math.min(v, Math.max(1, Math.round(o.q1 || 5) - 1)); if (o.cv === 'epi' && !i) v = Math.round(v * 2) / 2; return v; });
+function pcvFn(o) {
+  const c = PCV[o.cv]; if (c && c.f) return c.f(pcvQ(o));
+  const x = exC(o.xt || '', 't'), y = exC(o.yt || '', 't'); return x && y ? t => [x(t), y(t)] : () => [NaN, NaN];
+}
+function pcvT(o) { let a = Number.isFinite(o.ta) ? o.ta : 0, b = Number.isFinite(o.tb) ? o.tb : 2; a = Math.max(-100, Math.min(100, a)); b = Math.max(a + 1 / 12, Math.min(a + 60, b)); return [a, b]; }
+const pcvT0 = o => { const [a, b] = pcvT(o); return Math.max(a, Math.min(b, Number.isFinite(o.t0) ? o.t0 : a)); };
+const pcvRoll = o => (o.rc && PCV[o.cv] && PCV[o.cv].roll ? PCV[o.cv].roll(pcvQ(o)) : null);
+/* 自動範圍 [x0,x1,y0,y1]（數學坐標） */
+const pcvMemo = new Map(), pcvCache = (k, f) => { let v = pcvMemo.get(k); if (!v) { if (pcvMemo.size > 24) pcvMemo.clear(); pcvMemo.set(k, v = f()); } return v; };
+const pcvKey = o => [o.cv, o.q1, o.q2, o.q3, o.cv === 'usr' ? o.xt + '|' + o.yt : '', pcvT(o)].join();
+function pcvAuto(o) {
+  const c = PCV[o.cv], roll = pcvRoll(o), B = pcvCache('A' + pcvKey(o) + (roll ? 1 : 0), () => {
+    if (c && c.box) return c.box(pcvQ(o));
+    const f = pcvFn(o), [a, b] = pcvT(o), X = [], Y = [], N = 2880; for (let i = 0; i <= N; i++) { const [x, y] = f((a + (b - a) * i / N) * Math.PI); if (Math.abs(x) < 1e7 && Math.abs(y) < 1e7) { X.push(x); Y.push(y); } }
+    if (!X.length) return [-5, 5, -5, 5];
+    const rg = V => { V.sort((p, q) => p - q); const n = V.length - 1, lo = V[0], hi = V[n], p = V[Math.round(n * 0.08)], q = V[Math.round(n * 0.92)]; return q > p && hi - lo > 6 * (q - p) ? [Math.max(lo, p - (q - p)), Math.min(hi, q + (q - p))] : [lo, hi]; };
+    const R = [...rg(X), ...rg(Y)];
+    if (roll) { const add = (x0, x1, y0, y1) => { R[0] = Math.min(R[0], x0); R[1] = Math.max(R[1], x1); R[2] = Math.min(R[2], y0); R[3] = Math.max(R[3], y1); };
+      if (roll.line) add(roll.r * (a * Math.PI - 1), roll.r * (b * Math.PI + 1), 0, 2 * roll.r);
+      else { const m = roll.in ? Math.max(roll.R, Math.abs(roll.R - roll.r) + roll.d) : roll.R + 2 * roll.r; add(-m, m, -m, m); } }
+    return R;
+  });
+  return B;
+}
+/* 版面：框、式子列、坐標換算（x、y 同比例） */
+function pcvView(o) {
+  const [ax, ay, bx, by] = o.p, x0 = Math.min(ax, bx), x1 = Math.max(Math.max(ax, bx), x0 + 300), y0 = Math.min(ay, by), y1 = Math.max(Math.max(ay, by), y0 + 300);
+  let eq = null, band = 0;
+  if (!o.ne) { const s = ['x＝' + exTxt(o.xt || ''), 'y＝' + exTxt(o.yt || '')], w = s.map(t => nmTW(t, 80).w), one = w[0] + w[1] + 130 <= x1 - x0, k = Math.min(1, (x1 - x0 - 40) / (one ? w[0] + w[1] + 90 : Math.max(...w))), z = Math.max(40, Math.round(80 * k)); band = Math.min((y1 - y0) * 0.35, one ? 170 : 290); eq = { s, z, one, w: w.map(v => v * z / 80) }; }
+  const top = y0 + band, W = x1 - x0, H = y1 - top; let R;
+  if (o.rm) { const a = Number.isFinite(o.mx0) ? o.mx0 : -5, b = Number.isFinite(o.mx1) ? o.mx1 : 5, c = Number.isFinite(o.my0) ? o.my0 : -5, d = Number.isFinite(o.my1) ? o.my1 : 5; R = [a, Math.max(b, a + 0.5), c, Math.max(d, c + 0.5)]; } else R = pcvAuto(o);
+  let dx = R[1] - R[0], dy = R[3] - R[2]; const m = Math.max(dx, dy) || 2; dx = Math.max(dx, m * 0.05); dy = Math.max(dy, m * 0.05); const pad = o.rm ? 0 : 1;
+  const u = Math.max(1e-6, Math.min(Math.max(W - 180 * pad, W * 0.6) / dx, Math.max(H - 200 * pad, H * 0.6) / dy)), cx = (x0 + x1) / 2, cy = (top + y1) / 2, xc = (R[0] + R[1]) / 2, yc = (R[2] + R[3]) / 2;
+  return { x0, x1, y0, y1, top, u, eq, X: x => cx + (x - xc) * u, Y: y => cy - (y - yc) * u, lo: [xc - W / 2 / u, yc - H / 2 / u], hi: [xc + W / 2 / u, yc + H / 2 / u] };
+}
+/* 取樣（畫布坐標）：彎的地方細分到 0.3 px 內，尖點保持尖；算不出值或跳太遠就斷開；超出框就裁掉。回傳 [[t0,x0,y0,t1,x1,y1]…] 分段 */
+function pcvClip(V, x0, y0, x1, y1) {
+  let a = 0, b = 1; const dx = x1 - x0, dy = y1 - y0, P = [-dx, dx, -dy, dy], Q = [x0 - V.x0, V.x1 - x0, y0 - V.top, V.y1 - y0];
+  for (let i = 0; i < 4; i++) { if (!P[i]) { if (Q[i] < -0.01) return null; } else { const r = Q[i] / P[i]; if (P[i] < 0) { if (r > a) a = r; } else if (r < b) b = r; if (a > b) return null; } }
+  return [a, b];
+}
+function pcvSample(f, a, b, V) {
+  const S = [], jump = Math.min(V.x1 - V.x0, V.y1 - V.top) / 12; let cur = null, n = 0;
+  const at = t => { const [x, y] = f(t); const X = V.X(x), Y = V.Y(y); return Math.abs(X) < 1e12 && Math.abs(Y) < 1e12 ? [t, X, Y] : [t, NaN, NaN]; };
+  const emit = (p, q) => {
+    const c = pcvClip(V, p[1], p[2], q[1], q[2]); if (!c) { cur = null; return; }
+    const L = k => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k, p[2] + (q[2] - p[2]) * k];
+    if (!cur || c[0] > 0) S.push(cur = [c[0] > 0 ? L(c[0]) : p]); cur.push(c[1] < 1 ? L(c[1]) : q); if (c[1] < 1) cur = null;
+  };
+  const side = (p, q) => (p[1] < V.x0 && q[1] < V.x0) || (p[1] > V.x1 && q[1] > V.x1) || (p[2] < V.top && q[2] < V.top) || (p[2] > V.y1 && q[2] > V.y1);
+  const seg = (p, q, d) => {
+    const fp = p[1] === p[1], fq = q[1] === q[1];
+    if (d < 12 && n < 40000) {
+      const m = at((p[0] + q[0]) / 2), k = at(p[0] + (q[0] - p[0]) * 0.382); n += 2;
+      const fm = m[1] === m[1], off = (s, r) => Math.hypot(s[1] - p[1] - (q[1] - p[1]) * r, s[2] - p[2] - (q[2] - p[2]) * r);
+      let more = !(fp && fq && fm && k[1] === k[1]); if (!more) more = !(side(p, q) && side(p, m)) && (off(m, 0.5) > 1.2 || off(k, 0.382) > 1.2 || Math.hypot(q[1] - p[1], q[2] - p[2]) > jump);
+      if (more && (fp || fq || fm || d < 3)) { seg(p, m, d + 1); seg(m, q, d + 1); return; }
+      if (!fp || !fq) { cur = null; return; }
+    }
+    if (!fp || !fq || Math.hypot(q[1] - p[1], q[2] - p[2]) > jump) { cur = null; return; }
+    emit(p, q);
+  };
+  const N = Math.min(6000, Math.max(120, Math.round((b - a) * 96))); let p = at(a * Math.PI);
+  for (let i = 1; i <= N; i++) { const q = at((i === N ? b : a + (b - a) * i / N) * Math.PI); seg(p, q, 0); p = q; }
+  return S;
+}
+const pcvPath = (o, V) => pcvCache('S' + pcvKey(o) + '|' + [V.x0, V.x1, V.top, V.y1, V.u, V.X(0), V.Y(0)].join(), () => { const [a, b] = pcvT(o); return pcvSample(pcvFn(o), a, b, V); });
+const pcvNum = v => String(Math.round(v * 100) / 100 || 0).replace('-', '−');
+const pcvStep = (u, min) => { if (!(u > 0 && u < 1e12)) return 1e12; for (let e = Math.pow(10, Math.floor(Math.log10(min / u)) - 1); ; e *= 10) for (const m of [1, 2, 5]) if (m * e * u >= min) return m * e; };
+GEOX.pcv = (o, G, L) => {
+  const V = pcvView(o), f = pcvFn(o), [ta, tb] = pcvT(o), t0 = pcvT0(o) * Math.PI, P0 = sizPr[2];
+  const line = (p, x = {}) => G.l.push({ p, ...x });
+  const clipL = (pts, x) => { let cur = null; for (let i = 2; i < pts.length; i += 2) { const a = pts[i - 2], b = pts[i - 1], c = pts[i], d = pts[i + 1], k = pcvClip(V, a, b, c, d); if (!k) { cur = null; continue; } if (!cur || k[0] > 0) { cur = [a + (c - a) * k[0], b + (d - b) * k[0]]; line(cur, x); } cur.push(a + (c - a) * k[1], b + (d - b) * k[1]); if (k[1] < 1) cur = null; } };
+  const inV = (x, y) => x >= V.x0 - 1 && x <= V.x1 + 1 && y >= V.top - 1 && y <= V.y1 + 1;
+  const ax = { w: 9, kw: 1, nk: 1, c: IC[0] }, roll = pcvRoll(o);
+  if (roll && roll.line) clipL([V.x0, V.Y(0), V.x1, V.Y(0)], { id: 'fc', w: 22, kw: 1, c: '#aab4bf', nk: 1 });
+  /* 坐標軸：0 不在範圍裡就貼邊 */
+  const ox = Math.max(V.x0 + 130, Math.min(V.x1 - 60, V.X(0))), oy = Math.max(V.top + 60, Math.min(V.y1 - 110, V.Y(0))), zx = Math.abs(ox - V.X(0)) < 1, zy = Math.abs(oy - V.Y(0)) < 1;
+  line([V.x0, oy, V.x1, oy], { ...ax, id: 'ax' }); line([ox, V.y1, ox, V.top], { ...ax, id: 'ay' }); G.a.push([V.x1, oy, 0, 9, IC[0]], [ox, V.top, -Math.PI / 2, 9, IC[0]]);
+  let sx = pcvStep(V.u, 190); const sy = pcvStep(V.u, 150); while (nmTW(pcvNum(Math.max(Math.abs(V.lo[0]), Math.abs(V.hi[0]))), 72).w + 30 > sx * V.u) sx = pcvStep(V.u, sx * V.u * 1.5);
+  for (let i = Math.ceil(V.lo[0] / sx); i * sx <= V.hi[0]; i++) { const x = V.X(i * sx); if (!i || x < V.x0 + 40 || x > V.x1 - 110 || Math.abs(x - ox) < 40) continue; line([x, oy - 16, x, oy + 16], { ...ax, w: 7, id: 'tk' }); G.t.push([x, oy + 82, pcvNum(i * sx), 72, 'center']); }
+  for (let i = Math.ceil(-(V.y1 - V.Y(0)) / V.u / sy); i * sy <= (V.Y(0) - V.top) / V.u; i++) { const y = V.Y(i * sy); if (!i || y < V.top + 100 || y > V.y1 - 30 || Math.abs(y - oy) < 40) continue; line([ox - 16, y, ox + 16, y], { ...ax, w: 7, id: 'tk' }); G.t.push([ox - 28, y + 25, pcvNum(i * sy), 72, 'right']); }
+  G.t.push([V.x1 - 8, oy - 34, 'x', 90, 'right'], [ox + 36, V.top + 62, 'y', 90, 'left']); if (zx && zy) G.t.push([ox - 24, oy + 82, 'O', 76, 'right']);
+  /* 曲線 */
+  const S = pcvPath(o, V);
+  S.forEach(s => {
+    if (!o.rt) { const p = []; for (const q of s) p.push(q[1], q[2]); line(p, { id: 'c' }); return; }
+    const A = [], B = []; let prev = null;
+    for (const q of s) { if (q[0] <= t0) A.push(q[1], q[2]); else { if (prev && prev[0] <= t0) { const k = (t0 - prev[0]) / (q[0] - prev[0]), x = prev[1] + (q[1] - prev[1]) * k, y = prev[2] + (q[2] - prev[2]) * k; A.push(x, y); B.push(x, y); } B.push(q[1], q[2]); } prev = q; }
+    if (A.length > 3) line(A, { id: 'c' }); if (B.length > 3) line(B, { id: 'f', d: 1, c: '#9aa5b1', w: 8, kw: 1 });
+  });
+  const m = f(t0), px = V.X(m[0]), py = V.Y(m[1]), has = Number.isFinite(px) && Number.isFinite(py);
+  if (roll) {
+    const r = roll.r, ang = roll.line ? 0 : t0, cm = roll.line ? r * t0 : roll.in ? roll.R - r : roll.R + r;
+    const C = roll.line ? [V.X(cm), V.Y(r)] : [V.X(cm * Math.cos(ang)), V.Y(cm * Math.sin(ang))], K = roll.line ? [V.X(cm), V.Y(0)] : [V.X(roll.R * Math.cos(ang)), V.Y(roll.R * Math.sin(ang))];
+    const circ = (c, rr, x) => { const q = []; for (let i = 0; i <= 120; i++) q.push(c[0] + rr * Math.cos(i * Math.PI / 60), c[1] + rr * Math.sin(i * Math.PI / 60)); clipL(q, x); };
+    if (!roll.line) circ([V.X(0), V.Y(0)], roll.R * V.u, { id: 'fc', w: 10, kw: 1, c: '#6b7785' });
+    circ(C, r * V.u, { id: 'rc', w: 10, kw: 1, c: IC[4] });
+    if (has) clipL([C[0], C[1], px, py], { id: 'rr', w: 10, kw: 1, c: IC[4] });
+    if (inV(...C)) G.q.push([C[0], C[1], P0 * 0.75, IC[4], 0, 1]); if (inV(...K)) G.q.push([K[0], K[1], P0 * 0.75, '#6b7785', 0, 1]);
+  }
+  if (has && inV(px, py)) {
+    if (o.tg) {
+      const h = 1e-6, dif = (a, b) => { const p = f(a), q = f(b); return [(q[0] - p[0]) / (b - a), (p[1] - q[1]) / (b - a)]; }, v = dif(t0 - h, t0 + h), l = Math.hypot(...v);
+      if (l > 1e-3 && Number.isFinite(l)) { const n = Math.min(420, (V.x1 - V.x0) / 4), ex = px + v[0] / l * n, ey = py + v[1] / l * n, k = pcvClip(V, px, py, ex, ey), e = k ? k[1] : 0; if (e > 0.1) { const qx = px + (ex - px) * e, qy = py + (ey - py) * e; line([px, py, qx, qy], { id: 'tg', w: 10, kw: 1, c: IC[3] }); G.a.push([qx, qy, Math.atan2(v[1], v[0]), 10, IC[3]]); } }
+    }
+    G.q.push([px, py, P0, IC[2], 0]);
+    const s = o.cd ? `(${pcvNum(m[0])}, ${pcvNum(m[1])})` : '', w = s ? nmTW(s, 80).w : 0, right = px + 40 + w < V.x1, up = py - 130 > V.top;
+    gLb(G, o, 'P', right ? px + 40 : px - 40, up ? py - 40 : py + 110, 'P' + s, 80, right ? 'left' : 'right', IC[2]);
+  }
+  if (V.eq) { const { s, z, one, w } = V.eq, y = V.y0 + z + 20; if (one) { gLb(G, o, 'ex', V.x0 + 20, y, s[0], z, 'left'); gLb(G, o, 'ey', V.x0 + 20 + w[0] + 90, y, s[1], z, 'left'); } else { gLb(G, o, 'ex', V.x0 + 20, y, s[0], z, 'left'); gLb(G, o, 'ey', V.x0 + 20, y + z * 1.5, s[1], z, 'left'); } }
+};
+/* ---------- 選項 ---------- */
+function pcvSync(o) {
+  const c = PCV[o.cv]; if (!c || !c.s) return; const q = pcvQ(o); [o.xt, o.yt] = c.s(q);
+  if (!o.tm) { o.ta = 0; o.tb = typeof c.tb === 'function' ? c.tb(q) : c.tb || 2; o.t0 = pcvT0(o); }
+}
+function pcvPick(o, k) {
+  o.cv = k; if (k === 'usr') return; const c = PCV[k]; [1, 2, 3].forEach(i => delete o['q' + i]); c.q.forEach((d, i) => { o['q' + (i + 1)] = d[4]; }); delete o.tm; delete o.rm; delete o.lo; o.t0 = 0.75; pcvSync(o);
+}
+Object.assign(DEF.pcv, { cv: 'cyc', q1: 1, xt: 't-sin(t)', yt: '1-cos(t)', ta: 0, tb: 4, t0: 0.75, rc: 1 });
+const pcvUsr = o => { o.cv = 'usr'; [1, 2, 3].forEach(i => delete o['q' + i]); };
+OPTX.push((o, L, api) => {
+  if (o.k !== 'pcv') return; L.length = 0; const c = PCV[o.cv] || PCV.usr, q = pcvQ(o);
+  api.c('cv', '', Object.keys(PCV).map(k => [k, PCV[k].n]), { g: () => o.cv, s: v => pcvPick(o, v) });
+  L.push({ y: 'h', k: 'pcvex', h: `<span class="pcvex">${exRow(o, 'xt', 'x(t)', 't', pcvUsr).h}${exRow(o, 'yt', 'y(t)', 't', pcvUsr).h}</span>` });
+  c.q.forEach(([nm, lo, hi, st], i) => {
+    const k = 'q' + (i + 1), ph = o.cv === 'lis' && i === 2; if (o.cv === 'spiro' && i === 1) hi = Math.max(1, Math.min(hi, q[0] - 1));
+    api.n(k, nm, lo, hi, st, { g: () => pcvQ(o)[i], lim: [lo, hi], s: v => { o[k] = v; pcvSync(o); }, ...(ph ? { f: pcvPi, u: '' } : o.cv === 'rose' && !i ? { f: v => v + '（' + (v % 2 ? v : 2 * v) + '瓣）' } : {}) });
+  });
+  api.c('tp', 't 範圍', [[2, '0～2π'], [4, '0～4π'], [6, '0～6π'], [12, '0～12π']], { g: () => (o.ta === 0 ? o.tb : ''), s: v => { o.ta = 0; o.tb = v; o.tm = 1; o.t0 = pcvT0(o); } });
+  api.n('ta', '從', -12, 12, 0.25, { g: () => pcvT(o)[0], f: pcvPi, s: v => { o.ta = v; o.tm = 1; if (!(o.tb > v)) o.tb = v + 2; o.t0 = pcvT0(o); } });
+  api.n('tb', '到', -12, 24, 0.25, { g: () => pcvT(o)[1], f: pcvPi, s: v => { o.tb = v; o.tm = 1; if (!(o.ta < v)) o.ta = v - 2; o.t0 = pcvT0(o); } });
+  const [a, b] = pcvT(o);
+  api.n('t0', 't', a, b, 0.01, { g: () => pcvT0(o), f: pcvPi, lim: [a, b] });
+  L.push(plRow('t0', { lo: () => pcvT(o)[0], hi: () => pcvT(o)[1], sec: Math.min(30, Math.max(6, (b - a) * 2.5)), loop: 1 }));
+  api.t('rt', '路線'); api.t('tg', '切線方向'); api.t('cd', '坐標'); if (c.roll) api.t('rc', '產生圓');
+  api.N1('ne', '式子');
+  api.t('rm', '自訂範圍', { s: () => { if (o.rm) delete o.rm; else { const V = pcvView(o), r = v => Math.round(v * 2) / 2; o.mx0 = r(V.lo[0]); o.mx1 = r(V.hi[0]); o.my0 = r(V.lo[1]); o.my1 = r(V.hi[1]); o.rm = 1; } } });
+  if (o.rm) [['mx0', 'x 最小'], ['mx1', 'x 最大'], ['my0', 'y 最小'], ['my1', 'y 最大']].forEach(([k, n]) => api.n(k, n, -30, 30, 0.5));
+});
+Object.assign(SKG, { 'pcv/cv': 'top', 'pcv/ex24:*': 'top', 'pcv/tp': 'val', 'pcv/pl24:*': 'val', 'pcv/rt': 'mark', 'pcv/tg': 'mark', 'pcv/cd': 'mark', 'pcv/rc': 'mark', 'pcv/ne': 'mark', 'pcv/rm': 'mark' });
+/* 右側功能表：選到就打開，換到別種圖還原 */
+{ const f0 = boxInline; boxInline = function (o) { return o && o.k === 'pcv' ? null : f0(o); }; }
+{ const f0 = iPick; iPick = function (o) { if (o && o.k === 'pcv' && !o.lk) { if (!ISET.op) { ISET.op = 1; INK.pcvOp = 1; isetSave(); } } else if (INK.pcvOp) { if (!o || o.k !== 'pcv') { ISET.op = 0; INK.pcvOp = 0; isetSave(); } } return f0.apply(this, arguments); }; }
+document.head.appendChild(Object.assign(document.createElement('style'), { textContent: 'html[data-sk] body #tv .pcvex { display: flex; flex-direction: column; gap: 0.2rem; width: 100%; min-width: 0; }' }));
+/* ===== 第二十四批：mtx 矩陣變換 =====
+   mA [a,b,c,d]、mxS 內建圖形、mxK 現成變換、mxTh 旋轉角、mxAn 鏡射角、mxSx mxSy 伸縮、mxH mxV 推移、mxT 變換程度 %、mxN 次數、mxR 範圍、mxBv mxGr mxDt mxOg mxVx 開關
+   選圖形：mxSrc 來源 uid、mxRef [原點x, 原點y, 單位x, 單位y]（畫布）或 mxAx（來源所在坐標軸 id）、mxSnap 來源的數學坐標（來源不在時用它畫） */
+Object.assign(DEF.mtx, { c: 2, mA: [1, 1, 0, 1], mxS: 'sq' });
+NOF.mtx = 1;
+const MXI = [1, 0, 0, 1], MXG = '#c9d0d8', MXB = '#8fc0f5';
+const mxMul = (a, b) => [a[0] * b[0] + a[1] * b[2], a[0] * b[1] + a[1] * b[3], a[2] * b[0] + a[3] * b[2], a[2] * b[1] + a[3] * b[3]];
+const mxClean = v => (Math.abs(v - Math.round(v * 2) / 2) < 1e-10 ? Math.round(v * 2) / 2 + 0 : v);
+const mxPow = (A, n) => { let M = MXI; for (let i = 0; i < n; i++) M = mxMul(A, M); return M.map(mxClean); };
+const mxDet = M => M[0] * M[3] - M[1] * M[2];
+const mxApp = (M, p) => [M[0] * p[0] + M[1] * p[1], M[2] * p[0] + M[3] * p[1]];
+const mxRot = d => { const t = d * Math.PI / 180, c = mxClean(Math.cos(t)), s = mxClean(Math.sin(t)); return [c, mxClean(-s), s, c]; };
+/* 整數、分數、根號，寫不出來就兩位小數 */
+function mxStr(v) {
+  if (Math.abs(v) < 1e-9) return '0'; const s = v < 0 ? '−' : '', a = Math.abs(v);
+  for (const k of [1, 2, 3, 5, 6, 7]) for (let q = 1; q <= 12; q++) { const p = a * q / Math.sqrt(k), n = Math.round(p); if (n >= 1 && n <= (k > 1 ? 24 : 999 * q) && Math.abs(p - n) < 1e-9 * Math.max(1, p)) return s + (k > 1 ? (n > 1 ? n : '') + '√' + k : n) + (q > 1 ? '/' + q : ''); }
+  const r = Math.round(a * 100) / 100; return r ? s + r : '0';
+}
+/* 變到一部分 f：旋轉（含旋轉加放大）真的轉，其他 I+(A−I)f */
+function mxPart(A, f) {
+  if (f >= 1) return A; if (f <= 0) return MXI; const [a, b, c, d] = A, r = Math.hypot(a, c);
+  if (r > 1e-9 && Math.abs(a - d) < 1e-9 && Math.abs(b + c) < 1e-9) { const k = 1 + (r - 1) * f; return mxRot(Math.atan2(c, a) * 180 / Math.PI * f).map(v => v * k); }
+  return A.map((v, i) => MXI[i] + (v - MXI[i]) * f);
+}
+/* 現在畫的矩陣：第幾次做到哪裡 */
+function mxNow(o) {
+  const n = o.mxN || 1, s = (o.mxT === undefined ? 100 : o.mxT) / 100, u = s * n; if (s >= 1) return mxPow(o.mA, n);
+  if (o.mxK === 'rot') return mxRot((o.mxTh === undefined ? 60 : o.mxTh) * u);
+  const k = Math.min(n - 1, Math.floor(u + 1e-9)); return mxMul(mxPart(o.mA, Math.max(0, u - k)), mxPow(o.mA, k)).map(mxClean);
+}
+const MXDF = { mxTh: 60, mxAn: 45, mxSx: 2, mxSy: 1, mxH: 1, mxV: 1 }, mxGet = (o, k) => (o[k] === undefined ? MXDF[k] : o[k]);
+function mxPreset(o) {
+  const g = k => mxGet(o, k), K = o.mxK; if (K === 'rot') o.mA = mxRot(g('mxTh')); else if (K === 'mir') { const R = mxRot(2 * g('mxAn')); o.mA = [R[0], R[2], R[2], mxClean(-R[0])]; }
+  else if (K === 'sc') o.mA = [g('mxSx'), 0, 0, g('mxSy')]; else if (K === 'hx') o.mA = [1, g('mxH'), 0, 1]; else if (K === 'hy') o.mA = [1, 0, g('mxV'), 1];
+}
+const mxLoop = (n, r = 1) => Array.from({ length: n + 1 }, (_, i) => [r * Math.cos(2 * Math.PI * i / n), r * Math.sin(2 * Math.PI * i / n)]);
+const MXSH = { sq: [[0, 0], [1, 0], [1, 1], [0, 1]], tri: [[0, 0], [2, 0], [0, 1]], F: [[0, 0], [0.4, 0], [0.4, 0.8], [1, 0.8], [1, 1.2], [0.4, 1.2], [0.4, 1.6], [1.3, 1.6], [1.3, 2], [0, 2]] };
+function mxBuilt(k) { if (k === 'cir') return { l: [mxLoop(120).flat()], q: [], v: [] }; const P = MXSH[k] || MXSH.sq; return { l: [[...P, P[0]].flat()], q: [], v: P }; }
+/* ---------- 選到的圖形 → 數學坐標 ---------- */
+const mxSrcOf = (o, L) => (o.mxSrc ? L.find(q => q.uid === o.mxSrc) : null);
+function mxFrame(o, L) { if (o.mxAx) { const X = L.find(q => q.id === o.mxAx); if (X) { const A = iAx(X); return [A.ox, A.oy, A.kx, A.u]; } } return o.mxRef || null; }
+function mxRaw(q) { /* 畫布坐標的線和點 */
+  if (q.k === 'circ' && !cArc(q)) { const [x, y, z, w] = q.p, r = iHyp(x, y, z, w); return { l: [mxLoop(160, r).flatMap(p => [x + p[0], y - p[1]])], q: q.nc ? [] : [[x, y]] }; }
+  const G = iGeo(q); return { l: G.l.filter(l => l.p.length >= 4 && !(l.w !== undefined && l.w < 1)).map(l => l.p), q: G.q.map(t => [t[0], t[1]]) };
+}
+function mxTake(q, F) {
+  const R = mxRaw(q), r3 = v => Math.round(v * 1000) / 1000, P = (x, y) => [r3((x - F[0]) / F[2]), r3((F[1] - y) / F[3])], l = R.l.map(p => { const out = []; for (let i = 0; i < p.length; i += 2) out.push(...P(p[i], p[i + 1])); return out; }), dots = R.q.map(t => P(...t)), V = [];
+  const add = p => { if (!V.some(v => Math.hypot(v[0] - p[0], v[1] - p[1]) < 0.02)) V.push(p); };
+  if (q.k === 'pt') dots.slice(0, 1).forEach(add); else if (!/^(circ|fn|h|p)$/.test(q.k)) l.forEach(p => { if (p.length <= 26) for (let i = 0; i < p.length; i += 2) add([p[i], p[i + 1]]); });
+  return { l, q: dots, v: V.length <= 12 ? V : [] };
+}
+function mxData(o, L) { if (!o.mxSrc) return mxBuilt(o.mxS); const q = mxSrcOf(o, L), F = mxFrame(o, L); if (q && F && !q.hid) { const D = mxTake(q, F); if (D.l.length || D.q.length) return D; } return o.mxSnap || { l: [], q: [], v: [] }; }
+{ const f0 = iSync; iSync = function () {
+  f0.apply(this, arguments); const L = INK && INK.d[tKey()]; if (!L) return;
+  L.forEach(o => { if (o.k !== 'mtx' || !o.mxSrc) return; const q = mxSrcOf(o, L), F = mxFrame(o, L); if (!q || !F || q.hid) return; IGC.delete(q); const D = mxTake(q, F); if (D.l.length || D.q.length) o.mxSnap = D; });
+}; }
+/* 複製：來源一起複製就改連新的那一份；沒一起複製就照舊跟著原圖 */
+{ const f0 = iDup; iDup = function (M) { const N = f0.apply(this, arguments); N.forEach(n => { if (n.k !== 'mtx' || !n.mxSrc) return; const j = M.findIndex(q => q.uid === n.mxSrc); if (j >= 0 && N[j]) n.mxSrc = N[j].uid; }); return N; }; }
+/* 平面和來源一起搬：換算的原點跟著搬 */
+{ const f0 = iMoveAll; iMoveAll = function (M, dx, dy) { const S = [...M]; const r = f0.apply(this, arguments); S.forEach(o => { if (o.k === 'mtx' && o.mxRef && o.mxSrc && S.some(q => q.uid === o.mxSrc)) o.mxRef = [o.mxRef[0] + dx, o.mxRef[1] + dy, o.mxRef[2], o.mxRef[3]]; }); return r; }; }
+const mxBox = o => { const [a, b, c, d] = o.p; return [Math.min(a, c), Math.min(b, d), Math.max(a, c), Math.max(b, d)]; };
+function mxPlane(o) { const [x0, y0, x1, y1] = mxBox(o), R = o.mxR || 3, u = Math.max(1, Math.min(x1 - x0, y1 - y0)) / (2 * R); return { x0, y0, x1, y1, R, u, ox: (x0 + x1) / 2, oy: (y0 + y1) / 2 }; }
+/* 選好一個圖 */
+function mxUse(o, q) {
+  const L = iL(), R = mxRaw(q), pts = [...R.q]; R.l.forEach(p => { for (let i = 0; i < p.length; i += 2) pts.push([p[i], p[i + 1]]); }); if (!pts.length) return false;
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), bx = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], cx = (bx[0] + bx[2]) / 2, cy = (bx[1] + bx[3]) / 2, P = mxPlane(o);
+  const over = bx[0] < P.x1 && bx[2] > P.x0 && bx[1] < P.y1 && bx[3] > P.y0, X = (q.ax && L.find(a => a.id === q.ax && a.k === 'ax')) || (!over && iAxAt(cx, cy));
+  delete o.mxAx; delete o.mxRef; if (!q.uid) iUid(q); o.mxSrc = q.uid;
+  if (X) o.mxAx = X.id || (X.id = iId()); else if (over) o.mxRef = [P.ox, P.oy, P.u, P.u]; else o.mxRef = [cx, cy, P.u, P.u]; /* 畫在旁邊、不在任何坐標上：中心放到原點 */
+  o.mxSnap = mxTake(q, mxFrame(o, L));
+  if (q.c === o.c) o.c = q.c === 2 ? 1 : 2;
+  const M = mxPow(o.mA, o.mxN || 1), w = P.x1 - P.x0, h = P.y1 - P.y0, m = Math.min(w, h); let need = 0;
+  o.mxSnap.l.forEach(p => { for (let i = 0; i < p.length; i += 2) [[p[i], p[i + 1]], mxApp(M, [p[i], p[i + 1]])].forEach(([a, b]) => { need = Math.max(need, Math.abs(a) * m / w, Math.abs(b) * m / h); }); });
+  if (q.k !== 'fn' && q.k !== 'line' && q.k !== 'ray' && need > P.R) o.mxR = Math.min(12, Math.ceil(need + 0.2));
+  return true;
+}
+let mxWait = null; /* 等著點圖的那一個平面 */
+const mxCan = q => !q.hid && !/^(ax|grid|nl|sp|mtx|eq|cp)$/.test(q.k) && !TBL[q.k];
+onWin.addEventListener('pointerdown', e => {
+  if (!mxWait) return; if (!T || !INK || INK.sel !== mxWait || !iL().includes(mxWait)) { mxWait = null; return; } if (!e.target || e.target.id !== 'ink' || (e.pointerType === 'mouse' && e.button)) return;
+  e.preventDefault(); e.stopImmediatePropagation(); const r = e.target.getBoundingClientRect(), x = (e.clientX - r.left) * VU() / r.width, y = (e.clientY - r.top) * VU() / r.width, o = mxWait, q = iPickAt(x, y, t => t !== o && mxCan(t));
+  if (!q) { toast('請點一個畫好的圖'); return; } mxWait = null; iPush(); if (!mxUse(o, q)) toast('這個圖不能變換'); iStale(); iDone(); tPanel(); inkPaint();
+}, true);
+/* ---------- 畫 ---------- */
+function mxClipSeg(a, b, B) { let t0 = 0, t1 = 1; const d = [b[0] - a[0], b[1] - a[1]]; for (let i = 0; i < 2; i++) { const lo = B[i] - a[i], hi = B[i + 2] - a[i]; if (Math.abs(d[i]) < 1e-12) { if (lo > 1e-6 || hi < -1e-6) return null; continue; } let u = lo / d[i], v = hi / d[i]; if (u > v) [u, v] = [v, u]; t0 = Math.max(t0, u); t1 = Math.min(t1, v); if (t0 > t1) return null; } return [t0 <= 0 ? a : [a[0] + d[0] * t0, a[1] + d[1] * t0], t1 >= 1 ? b : [a[0] + d[0] * t1, a[1] + d[1] * t1]]; }
+function mxClipLine(P, B) { const out = []; let run = null; for (let i = 1; i < P.length; i++) { const c = mxClipSeg(P[i - 1], P[i], B); if (!c) { run = null; continue; } if (run && c[0] === P[i - 1]) run.push(...c[1]); else out.push(run = [...c[0], ...c[1]]); if (c[1] !== P[i]) run = null; } return out; }
+function mxClipPoly(P, B) { let Q = P; for (let k = 0; k < 4 && Q.length; k++) { const i = k % 2, hi = k > 1, lim = B[k], ins = p => (hi ? p[i] <= lim : p[i] >= lim), R = []; Q.forEach((p, j) => { const q = Q[(j + Q.length - 1) % Q.length]; if (ins(p) !== ins(q)) { const t = (lim - q[i]) / (p[i] - q[i]); R.push([q[0] + (p[0] - q[0]) * t, q[1] + (p[1] - q[1]) * t]); } if (ins(p)) R.push(p); }); Q = R; } return Q; }
+GEOX.mtx = (o, G, L) => {
+  const P = mxPlane(o), { x0, y0, x1, y1, u, ox, oy } = P, B = [x0, y0, x1, y1], X = p => [ox + p[0] * u, oy - p[1] * u], M = mxNow(o), A = o.mA, n = o.mxN || 1;
+  const line = (pts, id, e) => mxClipLine(pts, B).forEach((p, i) => G.l.push(Object.assign({ p, id: id + (i ? '_' + i : '') }, e))), inB = p => p[0] >= x0 - 1 && p[0] <= x1 + 1 && p[1] >= y0 - 1 && p[1] <= y1 + 1;
+  const xm = (x1 - x0) / 2 / u, ym = (y1 - y0) / 2 / u;
+  if (o.mxGr === undefined || o.mxGr) {
+    for (let i = -Math.floor(xm); i <= Math.floor(xm); i++) line([X([i, -ym]), X([i, ym])], 'gx' + i, { w: 5, c: MXG, nk: 1 });
+    for (let j = -Math.floor(ym); j <= Math.floor(ym); j++) line([X([-xm, j]), X([xm, j])], 'gy' + j, { w: 5, c: MXG, nk: 1 });
+    /* 變換後的方格：x＝i、y＝j 的像 */
+    const det = mxDet(M), far = 2 * Math.hypot(xm, ym) + 2;
+    [0, 1].forEach(k => {
+      const d = [M[1 - k], M[3 - k]], step = [M[k], M[2 + k]], dl = Math.hypot(...d), sl = Math.hypot(...step); if (dl < 1e-9) return;
+      const nrm = [-d[1] / dl, d[0] / dl], gap = Math.abs(step[0] * nrm[0] + step[1] * nrm[1]);
+      if (gap < 1e-6) { line([X([-d[0] / dl * far, -d[1] / dl * far]), X([d[0] / dl * far, d[1] / dl * far])], 'tl' + k, { w: 7, c: MXB, nk: 1 }); return; }
+      const every = Math.max(1, Math.ceil(28 / (gap * u))), N = Math.min(60, Math.ceil((Math.abs(nrm[0]) * xm + Math.abs(nrm[1]) * ym) / (gap * every)));
+      for (let i = -N; i <= N; i++) { const c = [step[0] * i * every, step[1] * i * every], t = -(c[0] * d[0] + c[1] * d[1]) / (dl * dl), m = [c[0] + d[0] * t, c[1] + d[1] * t]; line([X([m[0] - d[0] / dl * far, m[1] - d[1] / dl * far]), X([m[0] + d[0] / dl * far, m[1] + d[1] / dl * far])], 't' + k + i, { w: 6, c: MXB, nk: 1 }); }
+    });
+  }
+  /* 坐標軸和刻度 */
+  line([[x0, oy], [x1, oy]], 'axx', { w: 9, c: IC[0], nk: 1 }); line([[ox, y1], [ox, y0]], 'axy', { w: 9, c: IC[0], nk: 1 }); G.a.push([x1, oy, 0, 9, IC[0]], [ox, y0, -Math.PI / 2, 9, IC[0]]);
+  const sk = u < 90 ? 5 : u < 150 ? 2 : 1;
+  for (let i = -Math.floor(xm - 0.3); i <= xm - 0.3; i++) if (i && i % sk === 0) { line([[ox + i * u, oy - 14], [ox + i * u, oy + 14]], 'kx' + i, { w: 7, c: IC[0], nk: 1 }); G.t.push([ox + i * u, oy + 82, numT(i).replace('-', '−'), 72, 'center', IC[0]]); }
+  for (let j = -Math.floor(ym - 0.3); j <= ym - 0.3; j++) if (j && j % sk === 0) { line([[ox - 14, oy - j * u], [ox + 14, oy - j * u]], 'ky' + j, { w: 7, c: IC[0], nk: 1 }); G.t.push([ox - 30, oy - j * u + 24, numT(j).replace('-', '−'), 72, 'right', IC[0]]); }
+  G.t.push([ox - 30, oy + 82, 'O', 72, 'right', IC[0]], [x1 - 30, oy - 40, 'x', 80, 'right', IC[0]], [ox + 36, y0 + 60, 'y', 80, 'left', IC[0]]);
+  /* 原圖（灰虛線）和像 */
+  const D = mxData(o, L), col = IC[o.c] || IC[2], closed = p => p.length >= 8 && Math.hypot(p[0] - p[p.length - 2], p[1] - p[p.length - 1]) < 0.01, pair = (p, T) => { const out = []; for (let i = 0; i < p.length; i += 2) out.push(X(T([p[i], p[i + 1]]))); return out; };
+  const same = p => p, img = p => mxApp(M, p);
+  if (o.mxOg === undefined || o.mxOg) { D.l.forEach((p, i) => line(pair(p, same), 'o' + i, { w: 8, c: '#77838f', d: 1, nk: 1 })); D.q.forEach(q => { const t = X(q); if (inB(t)) G.q.push([...t, 16, '#77838f']); }); }
+  D.l.forEach((p, i) => {
+    const s = pair(p, img); if (closed(p)) { const f = mxClipPoly(s.slice(0, -1), B); if (f.length > 2) G.l.push({ p: [...f, f[0]].flat(), id: 'f' + i, f: 2, c: col, w: 0.5, nk: 1 }); }
+    line(s, 's' + i, { c: col });
+    if (s.every(q => Math.hypot(q[0] - s[0][0], q[1] - s[0][1]) < 2) && inB(s[0])) G.q.push([...s[0], 24, col]);
+  });
+  D.q.forEach(q => { const t = X(img(q)); if (inB(t)) G.q.push([...t, 22, col]); });
+  /* 字：放在框裡面 */
+  const lb = (id, x, y, s, k, al, c) => { const w = nmTW(s, k).w, a = al === 'left' ? 0 : al === 'right' ? w : w / 2; gLb(G, o, id, Math.max(x0 + a + 10, Math.min(x1 - w + a - 10, x)), Math.max(y0 + k, Math.min(y1 - 20, y)), s, k, al, c); };
+  const basis = o.mxBv === undefined || o.mxBv, tips = [[M[0], M[2]], [M[1], M[3]]];
+  if (basis) tips.forEach((v, i) => {
+    const c = IC[i ? 4 : 3], t = X(v), len = Math.hypot(v[0], v[1]); if (len > 1e-6) { line([[ox, oy], t], 'e' + i, { w: 10.5, c, nk: 1 }); if (inB(t)) G.a.push([...t, Math.atan2(t[1] - oy, t[0] - ox), 10.5, c]); } else G.q.push([ox, oy, 24, c]);
+    const d = len > 1e-6 ? [v[0] / len, -v[1] / len] : [i ? -1 : 1, -1], other = tips[1 - i], side = (-d[1] * other[0] - d[0] * other[1]) > 0 ? -1 : 1, q = [t[0] + d[0] * 40 - d[1] * 50 * side, t[1] + d[1] * 40 + d[0] * 50 * side];
+    lb('b' + i, q[0], q[1] + 30, `(${mxStr(v[0])}, ${mxStr(v[1])})`, 76, q[0] > t[0] + 10 ? 'left' : q[0] < t[0] - 10 ? 'right' : 'center', c);
+  });
+  if (o.mxVx) {
+    const V = D.v.map(p => mxApp(M, p)), g = V.reduce((a, p) => [a[0] + p[0] / V.length, a[1] + p[1] / V.length], [0, 0]), done = [];
+    V.forEach((v, i) => {
+      const t = X(v); if (!inB(t) || done.some(q => Math.hypot(q[0] - t[0], q[1] - t[1]) < 4) || (basis && tips.some(e => Math.hypot(e[0] - v[0], e[1] - v[1]) < 1e-6))) return; done.push(t); G.q.push([...t, 18, col]);
+      let dx = v[0] - g[0], dy = g[1] - v[1]; const h = Math.hypot(dx, dy); if (h < 1e-6) { dx = 1; dy = -1; } else { dx /= h; dy /= h; }
+      lb('v' + i, t[0] + dx * 46, t[1] + dy * 62 + 26, `(${mxStr(v[0])}, ${mxStr(v[1])})`, 70, dx > 0.35 ? 'left' : dx < -0.35 ? 'right' : 'center', col);
+    });
+  }
+  if (o.mxDt === undefined || o.mxDt) {
+    const An = mxPow(A, n), d = mxClean(mxDet(An)), flat = Math.abs(d) < 1e-9;
+    lb('d0', x0 + 40, y0 + 110, `det A${n > 1 ? '^{' + n + '}' : ''} = ${mxStr(flat ? 0 : d)}`, 84, 'left', IC[0]);
+    lb('d1', x0 + 40, y0 + 225, flat ? (An.every(v => Math.abs(v) < 1e-9) ? '壓成一點' : '壓成一條線') : `面積 ×${mxStr(Math.abs(d))}${d < 0 ? '，翻面' : ''}`, 80, 'left', IC[0]);
+  }
+};
+/* ---------- 功能表 ---------- */
+{ const f0 = boxInline; boxInline = function (o) { return o && o.k === 'mtx' ? null : f0.apply(this, arguments); }; }
+Object.assign(SKG, { 'mtx/mxgrid': 'top', 'mtx/mxK': 'top', 'mtx/mxS': 'top', 'mtx/mxPk': 'top', 'mtx/mxBv': 'mark', 'mtx/mxGr': 'mark', 'mtx/mxDt': 'mark', 'mtx/mxVx': 'mark', 'mtx/mxOg': 'mark' });
+['mxTh', 'mxAn', 'mxSx', 'mxSy', 'mxH', 'mxV', 'mxT', 'mxN', 'mxR'].forEach(k => { SKG['mtx/ed:' + k] = 'val'; });
+OPTX.push((o, L, api) => {
+  if (o.k !== 'mtx') return; const { n, t, T1, c, b } = api, own = [], from = L.length;
+  L.push({ y: 'pv', k: 'mxA', n: 'A', lo: -3, hi: 3, st: 0.5, lim: [-20, 20], v: [0, 1, 2, 3].map(i => ({ l: 'abcd'[i], n: 'abcd'[i], a: `矩陣第 ${i < 2 ? 1 : 2} 列第 ${i % 2 + 1} 行`, g: () => o.mA[i], s: w => { const a = o.mA.slice(); a[i] = w; o.mA = a; delete o.mxK; }, txt: v => mxStr(v) })) });
+  c('mxK', '', [['rot', '旋轉'], ['mir', '鏡射'], ['sc', '伸縮'], ['hx', '水平推移'], ['hy', '鉛直推移']], { g: () => o.mxK || '', s: v => { o.mxK = v; mxPreset(o); } });
+  const P = (k, nm, lo, hi, st, x) => n(k, nm, lo, hi, st, { g: () => mxGet(o, k), s: v => { o[k] = v; mxPreset(o); }, ...x });
+  if (o.mxK === 'rot') P('mxTh', 'θ', -180, 180, 15, { u: '°', lim: [-360, 360] }); if (o.mxK === 'mir') P('mxAn', '對稱軸角度', 0, 180, 15, { u: '°', lim: [-360, 360] });
+  if (o.mxK === 'sc') { P('mxSx', '水平倍數', -3, 3, 0.5, { lim: [-20, 20] }); P('mxSy', '鉛直倍數', -3, 3, 0.5, { lim: [-20, 20] }); }
+  if (o.mxK === 'hx') P('mxH', '水平推移量', -3, 3, 0.5, { lim: [-20, 20] }); if (o.mxK === 'hy') P('mxV', '鉛直推移量', -3, 3, 0.5, { lim: [-20, 20] });
+  c('mxS', '', [['sq', '正方形'], ['tri', '三角形'], ['F', 'F'], ['cir', '圓']], { g: () => (o.mxSrc ? '' : o.mxS), s: v => { o.mxS = v; delete o.mxSrc; delete o.mxSnap; delete o.mxRef; delete o.mxAx; } });
+  b('mxPk', mxWait === o ? '點一個圖…' : '選圖形', () => { mxWait = mxWait === o ? null : o; setTimeout(tPanel, 0); });
+  n('mxT', '變換程度', 0, 100, 5, { u: '%', df: 100, lim: [0, 100] });
+  n('mxN', 'A 的 n 次', 1, 6, 1, { it: 1, df: 1, lim: [1, 6] });
+  n('mxR', '坐標範圍', 2, 10, 0.5, { df: 2.5, lim: [1, 20] });
+  T1('mxBv', '基底向量'); T1('mxGr', '方格'); T1('mxDt', '行列式'); t('mxVx', '頂點坐標'); T1('mxOg', '原圖');
+  L.unshift(...L.splice(from));
+});
+{ const f0 = optH; optH = function (o, d) {
+  if (d.y !== 'pv' || d.k !== 'mxA') return f0.apply(this, arguments); const L = pvAll(); if (!L.some(q => q.k === d.k)) L.push(d); const sel = pvSel(o, L).c;
+  return `<span class="ipg mxm" data-v="mxgrid"><span class="mxrow"><em>A =</em><span class="mxg">${d.v.map((c, i) => { const k = d.k + '~' + i; return `<button type="button" class="pvc${k === sel ? ' on' : ''}" data-pv="${k}" aria-pressed="${k === sel}" aria-label="${c.a}">${pvHtml(c, c.g())}</button>`; }).join('')}</span></span>${pvBar(o, L)}</span>`;
+}; }
+{ const f0 = pvPut; pvPut = function (o, d, i, text) { /* 矩陣格可打分數、根號 */
+  if (d.k !== 'mxA') return f0.apply(this, arguments); const f = exC(String(text).trim(), ''), v = f ? f() : NaN;
+  if (!isFinite(v)) { toast('請輸入數字，例如 2、1/2、√3/2'); return; } if (Math.abs(v) > 20) { toast('可以輸入 −20 到 20'); return; } if (Math.abs(v - o.mA[i]) < 1e-12) return;
+  iPush(); d.v[i].s(mxClean(v)); iStale(); inkDirty(); inkPaint(); tPanel();
+}; }
+{ const s = document.createElement('style'); s.textContent = `
+html body #tv .ipg.mxm.mxm { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; align-content: center; align-self: center; height: auto; gap: 0.3rem 1rem; width: 100%; flex: 1 1 100%; margin: 0; padding: 0; border: 0; background: none; }
+html body #tv .mxm .pvs { flex: 1 1 13rem; min-width: 0; margin: 0; } html body #tv .mxm .mxrow { flex: none; display: flex; align-items: center; justify-content: center; gap: 0.35rem; } html body #tv .mxm .mxrow em { font: italic 1.05rem KaTeX_Math, serif; white-space: nowrap; }
+html body #tv .mxm .mxg { display: grid; grid-template-columns: 3.1rem 3.1rem; gap: 0.2rem; padding: 0.15rem 0.45rem; position: relative; }
+html body #tv .mxm .mxg::before, html body #tv .mxm .mxg::after { content: ''; position: absolute; top: 0; bottom: 0; width: 0.32rem; border: 1.6px solid currentColor; } html body #tv .mxm .mxg::before { left: 0; border-right: 0; } html body #tv .mxm .mxg::after { right: 0; border-left: 0; }
+html body #tv .mxm .mxg .pvc { width: 100%; min-width: 0; min-height: 1.75rem; margin: 0; padding: 0; }
+`; document.head.appendChild(s); }
+/* 選到就打開右側功能表；換到別的圖就還原 */
+{ const f0 = ipAct; ipAct = function (k) { if (k === 'op' || k === 'shut') INK.mxOp = 0; return f0.apply(this, arguments); }; }
+{ const f0 = iPick; iPick = function (o) { if (o !== mxWait) mxWait = null; if (o && o.k === 'mtx' && !o.lk) { if (!ISET.op) { ISET.op = 1; INK.mxOp = 1; isetSave(); } } else if (INK.mxOp) { ISET.op = 0; INK.mxOp = 0; isetSave(); } return f0.apply(this, arguments); }; }
+/* ===== 第二十四批：apo24 阿波羅尼斯圓 =====
+   o.p＝[Ax,Ay,Bx,By]（A、B 可黏住別的點 o.b）；rm：rn 比值；th P 的位置（180°−∠APB 有向角，0＝內分點、180＝外分點）
+   開關：cd 內外分點、ctr 圓心、bis 角平分線、noLen、noRt、noNm、fam 一組圓。名稱 nm[0..5]＝A B P C D O */
+Object.assign(DEF, { apo: { rm: 2, rn: 1, th: 125 } });
+PTK.apo = 1; STEP.apo = ['點 A（或從 A 拖到 B）', '點 B'];
+const APO_MIN = 150, APO_FAM = [[1, 3], [1, 2], [2, 3], [1, 1], [3, 2], [2, 1], [3, 1]];
+const apoH = () => { const c = typeof $ === 'function' && $('ink'); return c && c.width ? VU() * c.height / c.width : 2300; };
+const apoR = o => { const m = o.rm > 0 ? o.rm : 2, n = o.rn > 0 ? o.rn : 1; return m / n; };
+function apoBase(o) { /* 單位坐標（畫布 ÷ 一單位長）：A、B、u 沿 AB、v 朝上 */
+  const p = o.p, U = mUnit((p[0] + p[2]) / 2, (p[1] + p[3]) / 2), A = [p[0] / U.kx, p[1] / U.ky], B = [p[2] / U.kx, p[3] / U.ky], d = Math.hypot(B[0] - A[0], B[1] - A[1]);
+  if (!(d > 0) || Math.hypot(p[2] - p[0], p[3] - p[1]) < 30) return null; const u = [(B[0] - A[0]) / d, (B[1] - A[1]) / d], v = [u[1], -u[0]], at = (a, b) => [A[0] + u[0] * a + v[0] * b, A[1] + u[1] * a + v[1] * b];
+  return { A, B, d, u, v, at, U, C: q => [q[0] * U.kx, q[1] * U.ky] };
+}
+function apoLoc(o, k = apoR(o), Q = apoBase(o)) { /* 軌跡：圓 {O, r, c, d} 或直線 {ln:1} */
+  if (!Q) return null; if (Math.abs(k - 1) < 1e-6) return { ln: 1, c: Q.at(Q.d / 2, 0) };
+  const x = k * k * Q.d / (k * k - 1); return { O: Q.at(x, 0), r: k * Q.d / Math.abs(k * k - 1), c: Q.at(Q.d * k / (k + 1), 0), d: Q.at(Q.d * k / (k - 1), 0) };
+}
+function apoPat(Q, k, th) { /* ∠APB＝180°−th 的那一點：z＝d·w/(w−1)，w＝k·e^(−iσ) */
+  const t = ((th % 360) + 360) % 360, s = (180 - t) * DEG, a = k * Math.cos(s), b = -k * Math.sin(s), n = (a - 1) * (a - 1) + b * b; if (n < 1e-12) return null;
+  return Q.at(Q.d * (a * (a - 1) + b * b) / n, Q.d * (b * (a - 1) - a * b) / n);
+}
+function apoP(o, Q) { /* 畫面上的 P：跑出畫面時往內分點收 */
+  const k = apoR(o), H = apoH(), ok = q => { if (!q) return false; const [x, y] = Q.C(q); return x > 60 && x < (VU() - 60) && y > 60 && y < H - 60; }; let t = (((o.th === undefined ? 125 : o.th) % 360) + 360) % 360, q = apoPat(Q, k, t);
+  for (let i = 0; i < 360 && !ok(q) && t > 0 && t < 360; i++) { t += t <= 180 ? -0.5 : 0.5; q = apoPat(Q, k, t); }
+  return q || apoPat(Q, k, 0);
+}
+function apoClip(a, b, H) { /* 線段只留畫面裡的部分（畫布坐標） */
+  let t0 = 0, t1 = 1; const dx = b[0] - a[0], dy = b[1] - a[1];
+  for (const [p, q] of [[-dx, a[0]], [dx, VU() - a[0]], [-dy, a[1]], [dy, H - a[1]]]) { if (!p) { if (q < 0) return null; continue; } const t = q / p; if (p < 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t); }
+  return t0 < t1 ? [a[0] + dx * t0, a[1] + dy * t0, a[0] + dx * t1, a[1] + dy * t1] : null;
+}
+function apoCirc(Q, O, r, H) { /* 圓在畫面裡的弧（圓很大也只取看得到的） */
+  const W = VU() / Q.U.kx, h = H / Q.U.ky, T = 2 * Math.PI, A = [], inside = t => { const x = O[0] + r * Math.cos(t), y = O[1] + r * Math.sin(t); return x >= -1e-6 && x <= W + 1e-6 && y >= -1e-6 && y <= h + 1e-6; };
+  [0, W].forEach(X => { const c = (X - O[0]) / r; if (Math.abs(c) <= 1) { const a = Math.acos(c); A.push(a, T - a); } });
+  [0, h].forEach(Y => { const s = (Y - O[1]) / r; if (Math.abs(s) <= 1) { const a = Math.asin(s); A.push((a + T) % T, Math.PI - a); } });
+  A.sort((a, b) => a - b); const S = A.length ? A.map((a, i) => [a, i + 1 < A.length ? A[i + 1] : A[0] + T]) : [[0, T]];
+  return S.filter(([a, b]) => b - a > 1e-12 && inside((a + b) / 2)).map(([a, b]) => { const n = Math.max(8, Math.min(160, Math.ceil((b - a) * r * Q.U.kx / 22))), p = []; for (let i = 0; i <= n; i++) { const t = a + (b - a) * i / n; p.push((O[0] + r * Math.cos(t)) * Q.U.kx, (O[1] + r * Math.sin(t)) * Q.U.ky); } return p; });
+}
+const apoNum = v => decT(Math.round(v * 100) / 100), apoRt = o => `PA：PB＝${apoNum(o.rm || 2)}：${apoNum(o.rn || 1)}`;
+function apoName(o, i) { const f = i < 2 && o.b && o.b[2 * i], t = f && iRef(iL(), f.r); if (t && t.k === 'pt' && t.t && !t.nh) return { s: t.t, own: 0 }; return { s: o.nm && o.nm[i] !== undefined && o.nm[i] !== null ? o.nm[i] : 'ABPCDO'[i], own: 1 }; }
+GEOX.apo = (o, G) => {
+  const Q = apoBase(o), H = apoH(), A = o.p.slice(0, 2), B = o.p.slice(2, 4), dot = (p, r, c) => G.q.push([p[0], p[1], r, c]), seen = p => p[0] > 0 && p[0] < VU() && p[1] > 0 && p[1] < H;
+  const lab = (i, p) => { const n = apoName(o, i); if (!o.noNm && n.own && n.s && seen(p)) gLb(G, o, 'n' + i, p[0], p[1] + 28, n.s, 84); };
+  if (!Q) { dot(A, 24); dot(B, 24); return; }
+  const k = apoR(o), L = apoLoc(o, k, Q), C = Q.C, P0 = apoP(o, Q), P = C(P0), e = k >= 1 ? 1 : -1;
+  const unit = (x, y) => { const n = Math.hypot(x, y) || 1; return [x / n, y / n]; }, u = unit(B[0] - A[0], B[1] - A[1]); let n = [-u[1], u[0]]; if (n[1] < 0 || (n[1] === 0 && n[0] < 0)) n = [u[1], -u[0]];
+  const off = (p, a, b) => [p[0] + u[0] * a + n[0] * b, p[1] + u[1] * a + n[1] * b], line = (a, b, x) => { const s = apoClip(a, b, H); if (s) G.l.push({ p: s, ...x }); };
+  const circ = (LL, x) => { if (LL.ln) { const m = C(LL.c), R = 12000; line([m[0] - n[0] * R, m[1] - n[1] * R], [m[0] + n[0] * R, m[1] + n[1] * R], x); } else apoCirc(Q, LL.O, LL.r, H).forEach(p => G.l.push({ p, sm: 0, one: 1, ...x })); };
+  if (o.fam) APO_FAM.forEach(([a, b], i) => {
+    const q = a / b; if (Math.abs(q - k) < 1e-6) return; const F = apoLoc(o, q, Q), x = { id: 'f' + i, c: IC[19], w: 7, nk: 1, one: 1 }; circ(F, x);
+    const t = F.ln ? off(C(F.c), 0, -Q.d * Q.U.kx * 0.95) : C([F.O[0], F.O[1] - F.r]); if (seen([t[0], t[1] - 60])) G.t.push([t[0], t[1] - 18, b === 1 ? String(a) : a + '/' + b, 72, 'center', IC[9]]);
+  });
+  circ(L, { id: 'c' });
+  const Cc = C(L.c), Dd = L.ln ? null : C(L.d), ends = o.cd || o.bis;
+  let lo = 0, hi = Q.d; if (ends && Dd) { const x = Q.d * k / (k - 1); lo = Math.min(lo, x); hi = Math.max(hi, x); }
+  line(C(Q.at(lo, 0)), C(Q.at(hi, 0)), { id: 'ab', d: 1, w: 7 });
+  const red = IC[2], grn = IC[3], PA = Math.hypot(P0[0] - Q.A[0], P0[1] - Q.A[1]), PB = Math.hypot(P0[0] - Q.B[0], P0[1] - Q.B[1]);
+  G.l.push({ p: [...A, ...P], id: 'pa', c: red }, { p: [...B, ...P], id: 'pb', c: grn });
+  if (o.bis) {
+    let w = [Cc[0] - P[0], Cc[1] - P[1]], far = Dd ? [Dd[0] - P[0], Dd[1] - P[1]] : null; const near = !(Math.hypot(...w) > 8), w1 = near ? (far && Math.hypot(...far) > 8 ? unit(-far[1], far[0]) : n) : unit(...w);
+    let w2 = [-w1[1], w1[0]]; const t = far && Math.hypot(...far) > 8 ? far : u; if (w2[0] * t[0] + w2[1] * t[1] < 0) w2 = [-w2[0], -w2[1]];
+    const R = Math.max(220, Math.hypot(B[0] - A[0], B[1] - A[1]) * 0.6), pur = IC[5], org = IC[4];
+    line(P, near ? [P[0] + w1[0] * R, P[1] + w1[1] * R] : Cc, { id: 'pc', c: pur, w: 9 });
+    if (Dd && Math.hypot(...far) > 8) line(P, Dd, { id: 'pd', c: org, w: 9 }); else line([P[0] - w2[0] * R, P[1] - w2[1] * R], [P[0] + w2[0] * R, P[1] + w2[1] * R], { id: 'pd', c: org, w: 9 });
+    const s = 58; G.l.push({ p: [P[0] + w1[0] * s, P[1] + w1[1] * s, P[0] + (w1[0] + w2[0]) * s, P[1] + (w1[1] + w2[1]) * s, P[0] + w2[0] * s, P[1] + w2[1] * s], id: 'rt', w: 7, nk: 1, one: 1 });
+  }
+  if (!o.noLen) { const g = [(A[0] + B[0] + P[0]) / 3, (A[1] + B[1] + P[1]) / 3]; [[A, PA, red, 'la'], [B, PB, grn, 'lb']].forEach(([E, v, c, id]) => { if (Math.hypot(E[0] - P[0], E[1] - P[1]) < 60) return; const s = meaTx(v), q = meaSide(E, P, s, g); gLb(G, o, id, q[0], q[1], s, 80, 'center', c); }); }
+  dot(A, 26); dot(B, 26);
+  if (ends) { dot(Cc, 22); lab(3, off(Cc, -48 * e, -74)); if (Dd && seen(Dd)) { dot(Dd, 22); lab(4, off(Dd, 48 * e, -74)); } }
+  if (o.ctr && !L.ln) { const O = C(L.O); if (seen(O)) { dot(O, 18); lab(5, off(O, 0, Math.hypot(O[0] - B[0], O[1] - B[1]) < 100 || Math.hypot(O[0] - A[0], O[1] - A[1]) < 100 ? 170 : 80)); } }
+  G.q.push([P[0], P[1], 30, red]); lab(0, off(A, -10, 86)); lab(1, off(B, 10, 86));
+  { const m = L.ln ? unit(P[0] - Cc[0], P[1] - Cc[1]) : unit(P[0] - C(L.O)[0], P[1] - C(L.O)[1]), z = L.ln ? (P[0] >= Cc[0] - 1 ? [n[1] > 0 ? 1 : -1, 0] : [-1, 0]) : m; const g = o.bis ? 0.45 : 0, c = Math.cos(g), s = Math.sin(g); lab(2, [P[0] + (z[0] * c - z[1] * s) * 92, P[1] + (z[0] * s + z[1] * c) * 92]); }
+  if (!o.noRt) {
+    let x, y; const low = Math.max(A[1], B[1]) + 210, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    if (L.ln) { x = Cc[0]; y = low; } else { const O = C(L.O), ry = L.r * Q.U.ky; x = O[0]; y = O[1] + ry + 130; if (y > H - 40) y = O[1] - ry - 60; if (y < 100 || ry > 900) y = low; }
+    gLb(G, o, 'rt', clamp(x, 400, 4400), clamp(y, 100, H - 40), apoRt(o), 80);
+  }
+};
+/* ---------- 建立：點 A 再點 B，或直接拖過去 ---------- */
+{ const f0 = iShape; iShape = function (s, q, k = iSh()) { if (k !== 'apo') return f0.apply(this, arguments); const a = INK.step && INK.step.a ? INK.step.a[0] : s; return { k: 'seg', c: ISET.c, w: 1, sw: ISET.dw, d: 1, p: [...a, ...iSnap(...q)] }; }; }
+STEPX.apo = (k, drag) => {
+  const S = INK.step, A = S && S.a ? S.a[0] : k.s, B = drag ? k.o.p.slice(2, 4) : S ? iSnap(...k.q) : null;
+  if (!B) { INK.step = { a: [A] }; INK.snap = A; inkPaint(); tFoot(); return true; }
+  INK.snap = null; if (iHyp(...A, ...B) < APO_MIN) { toast('A、B 太近'); inkPaint(); return true; }
+  const o = { k: 'apo', ...iBase(), ...DEF.apo, p: [...A, ...B] }; [A, B].forEach((p, i) => { const c = iCarr(p[0], p[1], null, 14); if (c) (o.b = o.b || {})[2 * i] = c.f; });
+  INK.step = null; ISET.op = 1; iPush(); iL().push(o); iDone(); iStale(); iTune(o); return true;
+};
+/* ---------- 拖 A、B、P ---------- */
+{ const f0 = iHand5; iHand5 = function (o) { if (!o || o.k !== 'apo') return f0.apply(this, arguments); const Q = apoBase(o), H = [[o.p[0], o.p[1], 0], [o.p[2], o.p[3], 2]]; if (Q) H.push([...Q.C(apoP(o, Q)), 'P']); return H; }; }
+{ const f0 = iPutPt; iPutPt = function (o, h, s) {
+    if (o.k === 'apo') { const x = o.p[2 - h], y = o.p[3 - h], d = iHyp(x, y, ...s); if (d < APO_MIN) { const a = d > 0.5 ? Math.atan2(s[1] - y, s[0] - x) : Math.atan2(o.p[h + 1] - y, o.p[h] - x); s = [Math.round(x + APO_MIN * Math.cos(a)), Math.round(y + APO_MIN * Math.sin(a))]; } }
+    return f0.call(this, o, h, s);
+  };
+}
+function apoDrag(o, q) {
+  const Q = apoBase(o); if (!Q) return; const k = apoR(o), L = apoLoc(o, k, Q), m = [q[0] / Q.U.kx, q[1] / Q.U.ky]; let p;
+  if (L.ln) { const t = (m[0] - L.c[0]) * Q.v[0] + (m[1] - L.c[1]) * Q.v[1]; p = [L.c[0] + Q.v[0] * t, L.c[1] + Q.v[1] * t]; }
+  else { const a = Math.atan2(m[1] - L.O[1], m[0] - L.O[0]); p = [L.O[0] + L.r * Math.cos(a), L.O[1] + L.r * Math.sin(a)]; }
+  const x = (p[0] - Q.A[0]) * Q.u[0] + (p[1] - Q.A[1]) * Q.u[1], y = (p[0] - Q.A[0]) * Q.v[0] + (p[1] - Q.A[1]) * Q.v[1]; let s = (Math.atan2(y, x - Q.d) - Math.atan2(y, x)) / DEG; s = ((s + 540) % 360) - 180;
+  let th = (180 - s + 360) % 360; [L.c, L.d].forEach((e, i) => { if (e && Math.hypot(...Q.C(p).map((v, j) => v - Q.C(e)[j])) < 30) th = i * 180; }); o.th = Math.round(th * 100) / 100;
+}
+{ const f0 = iTurn3; iTurn3 = function (o, h, q) { if (o && o.k === 'apo' && h === 'P') { apoDrag(o, q); return true; } return f0.apply(this, arguments); }; }
+/* ---------- 給別的工具當圓（m＝n 時當直線）：交點、切線、線上的點、量半徑 ---------- */
+function apoCv(o) { const Q = apoBase(o), L = Q && apoLoc(o, apoR(o), Q); if (!L) return null; if (L.ln) { const m = Q.C(L.c), a = Q.C(Q.at(Q.d / 2, -Q.d / 2)), b = Q.C(Q.at(Q.d / 2, Q.d / 2)); return { ln: [...a, ...b], ty: 'line', m }; } return Math.abs(Q.U.kx - Q.U.ky) > 1e-6 ? null : { ci: [...Q.C(L.O), L.r * Q.U.kx] }; }
+{ const f0 = rCv; rCv = function (f) { const o = f && f.e === undefined && f.q === undefined && iRef(iL(), f.r); if (o && o.k === 'apo') return o.hid ? null : apoCv(o); return f0.apply(this, arguments); }; }
+{ const f0 = iCvR; iCvR = function (x, y, R = 110) {
+    const C = f0.apply(this, arguments); iL().forEach(o => { if (o.k !== 'apo' || o.hid) return; const c = apoCv(o); if (!c) return; const d = c.ci ? Math.abs(iHyp(x, y, c.ci[0], c.ci[1]) - c.ci[2]) : Math.abs((c.ln[2] - c.ln[0]) * (y - c.ln[1]) - (c.ln[3] - c.ln[1]) * (x - c.ln[0])) / (iHyp(...c.ln) || 1); if (d < R) C.push({ f: { r: iUid(o) }, o, d }); });
+    return C.sort((a, b) => a.d - b.d);
+  };
+}
+/* ---------- 功能表：和正四面體一樣放右側 ---------- */
+{ const f0 = boxInline; boxInline = function (o) { return o && o.k === 'apo' && !o.lk && !INK.prt ? null : f0.apply(this, arguments); }; }
+OPTX.push((o, L, api) => {
+  if (o.k !== 'apo') return; const { n, t, h } = api, sw = (k, nm) => t(k, nm, { g: () => !o[k], s: () => { if (o[k]) delete o[k]; else o[k] = 1; } });
+  h(`<em class="ihd apoRt">${apoRt(o)}</em>`);
+  [['rm', 'm'], ['rn', 'n']].forEach(([k, nm]) => n(k, nm, 1, 10, 0.5, { sp: 1, lim: [1, 10], df: DEF.apo[k] }));
+  n('th', 'P 位置', 0, 360, 1, { sp: 1, df: 125, lim: [0, 360] });
+  t('cd', '內外分點'); t('ctr', '圓心'); t('bis', '角平分線'); sw('noLen', '長度'); sw('noRt', '比值'); sw('noNm', '名稱'); t('fam', '一組圓');
+});
+Object.assign(SKG, { 'apo/apoRt': 'top', 'apo/ed:rm': 'val', 'apo/ed:rn': 'val', 'apo/ed:th': 'val', 'apo/cd': 'mark', 'apo/ctr': 'mark', 'apo/bis': 'mark', 'apo/noLen': 'mark', 'apo/noRt': 'mark', 'apo/noNm': 'mark', 'apo/fam': 'mark' });
+/* 比值變成 1（圓變直線）時，切線、半徑先藏起來 */
+['tp', 'to'].forEach(t => { const f0 = FX[t]; FX[t] = (o, a) => { const C = rCv(a[0]); return C && C.ci ? f0(o, a) : null; }; });
+/* ===== 第二十四批：srf24 曲面 z＝f(x, y)（o.k==='srf'） =====
+   欄位：sf 種類、sfx 式子、ca cb cc 係數、xa xb ya yb za zb 範圍、gn 格數、nf 不塗色、nq 不標式子、
+   pk z＝k 平面、zk k、pj 投影、cl 等高線、cn 條數、sx xv 截面 x＝a、sy yv 截面 y＝b、pt px py 點 P、srg 顯示範圍滑桿、r 視角。
+   網格（數學座標）依欄位快取，轉動只重新投影；畫法是高度場的精確由遠到近順序（不用排序深度）。 */
+const srfN = v => Math.round(v * 100) / 100;
+/* 係數項組成式子：[[係數, 代數部分], …] */
+function srfSum(T) {
+  let s = ''; T.forEach(([c, b]) => { c = srfN(c); if (!c) return; const a = Math.abs(c); s += (c < 0 ? '-' : s ? '+' : '') + (a === 1 && b ? '' : String(a)) + b; }); return s || '0';
+}
+/* [名稱, 係數 [名稱, 預設, 最小, 最大, 間隔]…, 式子] */
+const SRF = {
+  pln: ['平面', [['a', 0.5, -2, 2, 0.1], ['b', 0.3, -2, 2, 0.1], ['c', 0, -3, 3, 0.5]], (a, b, c) => srfSum([[a, 'x'], [b, 'y'], [c, '']])],
+  par: ['拋物面', [['a', 0.3, -1, 1, 0.05], ['c', -2, -3, 3, 0.5]], (a, c) => srfSum([[a, '(x^2+y^2)'], [c, '']])],
+  sad: ['馬鞍面', [['a', 0.3, -1, 1, 0.05]], a => srfSum([[a, '(x^2-y^2)']])],
+  hem: ['半球面', [['r', 2.8, 0.5, 5, 0.1]], r => `sqrt(${srfN(r * r)}-x^2-y^2)`],
+  cone: ['圓錐面', [['a', 1, -2, 2, 0.1], ['c', -2, -3, 3, 0.5]], (a, c) => srfSum([[a, 'sqrt(x^2+y^2)'], [c, '']])],
+  wave: ['波浪', [['a', 1, -3, 3, 0.1], ['b', 1.5, 0.5, 3, 0.1]], (a, b) => srfSum([[a, `sin(${b === 1 ? '' : srfN(b)}x)cos(${b === 1 ? '' : srfN(b)}y)`]])],
+  ripple: ['漣漪', [['a', 2.5, -3, 3, 0.1], ['b', 3, 1, 6, 0.5]], (a, b) => { const q = (b === 1 ? '' : srfN(b)) + 'sqrt(x^2+y^2)'; return a ? srfSum([[a, `sin(${q})`]]) + `/(${q})` : '0'; }],
+  bell: ['鐘形', [['a', 2.5, -3, 3, 0.1], ['b', 0.5, 0.1, 2, 0.1]], (a, b) => { const k = b === 1 ? '' : String(srfN(b)); return a ? srfSum([[a, `e^(-${k}x^2-${k}y^2)`]]) : '0'; }],
+  monkey: ['猴鞍面', [['a', 0.08, -0.3, 0.3, 0.01]], a => srfSum([[a, '(x^3-3xy^2)']])],
+  cyl: ['拋物柱面', [['a', 0.5, -1, 1, 0.05], ['c', -2, -3, 3, 0.5]], (a, c) => srfSum([[a, 'x^2'], [c, '']])],
+  usr: ['自訂', [], null]
+};
+const SRF_K = ['ca', 'cb', 'cc'];
+const srfForm = o => { const P = SRF[o.sf]; return P && P[2] ? P[2](...P[1].map((q, i) => (o[SRF_K[i]] === undefined ? q[1] : o[SRF_K[i]]))) : o.sfx; };
+function srfPick(o, v) { o.sf = v; SRF_K.forEach(k => delete o[k]); const P = SRF[v]; P[1].forEach((q, i) => { o[SRF_K[i]] = q[1]; }); if (P[2]) o.sfx = srfForm(o); }
+DEF.srf = { sf: 'sad', ca: 0.3, sfx: '0.3(x^2-y^2)', xa: -3, xb: 3, ya: -3, yb: 3, za: -3, zb: 3, gn: 22, c: 1, r: [35, 24] };
+const SRF_R = [35, 24];
 
+/* ---------- 函數值：沒定義是 NaN；可去的洞（sin r / r 的原點）用四周的值補 ---------- */
+function srfFun(src) {
+  const g = exC(src || '0', 'xy') || (() => NaN), raw = (x, y) => { const v = g(x, y); return Number.isFinite(v) ? v : NaN; };
+  return (x, y) => { const v = raw(x, y); if (v === v) return v; const e = 1e-5, a = raw(x + e, y), b = raw(x - e, y), c = raw(x, y + e), d = raw(x, y - e), m = (a + b + c + d) / 4; return Math.abs(a - m) + Math.abs(b - m) + Math.abs(c - m) + Math.abs(d - m) < 1e-2 ? m : NaN; };
+}
+const srfVC = new Map(), srfMC = new Map();
+function srfGrid(src, xa, xb, ya, yb, n) {
+  const key = [src, xa, xb, ya, yb, n].join('|'); let G = srfVC.get(key); if (G) return G;
+  const f = srfFun(src), X = [], Y = []; for (let i = 0; i <= n; i++) { X.push(i === n ? xb : xa + (xb - xa) * i / n); Y.push(i === n ? yb : ya + (yb - ya) * i / n); }
+  G = { f, X, Y, n, V: X.map(x => Y.map(y => f(x, y))) }; if (srfVC.size > 24) srfVC.clear(); srfVC.set(key, G); return G;
+}
+/* 一格在定義域裡的部分：多邊形頂點 [x, y, z, 這個頂點出發的邊的種類]；1 網格線、2 邊緣 */
+function srfCell(G, i, j) {
+  const C = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([a, b]) => [G.X[a], G.Y[b], G.V[a][b]]), ok = C.map(p => p[2] === p[2]), m = ok.filter(Boolean).length;
+  if (m === 4) return C.map(p => [...p, 1]); if (!m) return null;
+  const at = (a, b, t) => { const x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t; return [x, y, G.f(x, y)]; };
+  const edge = (a, b) => { let l = 0, h = 1; for (let k = 0; k < 24; k++) { const c = (l + h) / 2, q = at(a, b, c); if (q[2] === q[2]) l = c; else h = c; } return l; };
+  const R = [];
+  for (let k = 0; k < 4; k++) {
+    const a = C[k], b = C[(k + 1) % 4]; if (ok[k]) R.push([...a, 1]);
+    if (ok[k] && !ok[(k + 1) % 4]) { const t = edge(a, b); [0.6, 0.9].forEach(s => { const q = at(a, b, t * s); if (q[2] === q[2]) R.push([...q, 1]); }); R.push([...at(a, b, t), 2]); }
+    else if (!ok[k] && ok[(k + 1) % 4]) { const t = edge(b, a); R.push([...at(b, a, t), 1]); [0.9, 0.6].forEach(s => { const q = at(b, a, t * s); if (q[2] === q[2]) R.push([...q, 1]); }); }
+  }
+  /* 邊緣弧：在兩個邊界點中間，沿垂直方向找真正的邊界（半球的邊才會圓） */
+  for (let k = 0; k < R.length; k++) {
+    if (R[k][3] !== 2) continue; const a = R[k], b = R[(k + 1) % R.length], add = [];
+    [0.5].forEach(s => { const mx = a[0] + (b[0] - a[0]) * s, my = a[1] + (b[1] - a[1]) * s; let nx = b[1] - a[1], ny = a[0] - b[0]; const L = Math.hypot(nx, ny); if (L < 1e-9) return; nx /= L; ny /= L; const inside = G.f(mx, my) === G.f(mx, my), d = inside ? 1 : -1; let l = 0, h = L * 0.6; const test = t => { const v = G.f(mx + nx * d * t, my + ny * d * t); return (v === v) === inside; }; if (test(h)) return; for (let r = 0; r < 24; r++) { const c = (l + h) / 2; if (test(c)) l = c; else h = c; } const t = inside ? l : h, x = mx + nx * d * t, y = my + ny * d * t, z = G.f(x, y); if (z === z) add.push([x, y, z, 2]); });
+    R.splice(k + 1, 0, ...add); k += add.length;
+  }
+  return R.length > 2 ? R : null;
+}
+/* 多邊形切半：保留 s*(p[ax]−v) ≤ 0 的部分；切口那條邊的種類是 kind */
+function srfClip(P, ax, v, s, kind) {
+  const R = []; for (let k = 0; k < P.length; k++) {
+    const a = P[k], b = P[(k + 1) % P.length], A = s * (a[ax] - v), B = s * (b[ax] - v); if (A <= 0) R.push(a);
+    if ((A <= 0) !== (B <= 0)) { const t = A / (A - B), q = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, A <= 0 ? kind : a[3]]; q[ax] = v; R.push(q); }
+  }
+  return R.length > 2 ? R : null;
+}
+/* 多邊形上 p[ax]＝v 的截痕（以中心點分成小三角形，接得起來、沒有分歧） */
+function srfCut(P, c, ax, v, out) {
+  for (let k = 0; k < P.length; k++) {
+    const T = [P[k], P[(k + 1) % P.length], c], s = T.map(p => p[ax] >= v - 1e-9); if (s[0] === s[1] && s[1] === s[2]) continue; const q = [];
+    for (let i = 0; i < 3; i++) { const a = T[i], b = T[(i + 1) % 3]; if (s[i] !== s[(i + 1) % 3]) { const t = Math.max(0, Math.min(1, (v - a[ax]) / (b[ax] - a[ax]))); q.push([0, 1, 2].map(j => (j === ax ? v : a[j] + (b[j] - a[j]) * t))); } }
+    if (q.length === 2 && Math.hypot(q[0][0] - q[1][0], q[0][1] - q[1][1], q[0][2] - q[1][2]) > 1e-7) out.push(q);
+  }
+}
+const srfLv = (lo, hi, n) => Array.from({ length: n }, (_, i) => { const v = lo + (hi - lo) * (i + 1) / (n + 1); return Math.abs(v) < 1e-9 ? 0 : v; });
+function srfMesh(o, n) {
+  const A = srfArg(o), key = [o.sfx, A.xa, A.xb, A.ya, A.yb, A.za, A.zb, n, A.zk, A.xv, A.yv, A.cn].join('|'); let M = srfMC.get(key); if (M) return M;
+  const G = srfGrid(o.sfx, A.xa, A.xb, A.ya, A.yb, n), { za, zb } = A, cells = []; let lo = Infinity, hi = -Infinity;
+  G.V.forEach(c => c.forEach(v => { if (v === v) { lo = Math.min(lo, v); hi = Math.max(hi, v); } })); lo = Math.max(za, lo); hi = Math.min(zb, hi);
+  const levels = A.cn && hi > lo + 1e-9 ? srfLv(lo, hi, A.cn) : [];
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    let P = srfCell(G, i, j), C = null;
+    if (P) { const z = P.map(p => p[2]), mn = Math.min(...z), mx = Math.max(...z); if (mx - mn > 2 * (zb - za) && mx > zb && mn < za) P = null; else { if (mx > zb) P = srfClip(P, 2, zb, 1, 2); if (P && mn < za) P = srfClip(P, 2, za, -1, 2); } }
+    if (P) {
+      const m = P.reduce((s, p) => [s[0] + p[0] / P.length, s[1] + p[1] / P.length, s[2] + p[2] / P.length], [0, 0, 0]), fz = G.f(m[0], m[1]); const c = [m[0], m[1], fz === fz ? Math.max(za, Math.min(zb, fz)) : m[2]];
+      const d1 = v3.s(P[P.length >> 1], P[0]), d2 = v3.s(P[(3 * P.length) >> 2], P[P.length >> 2]); let N = v3.x(d1, d2); if (N[2] < 0) N = N.map(q => -q); const l = Math.hypot(...N);
+      C = { P, N: l > 1e-12 ? N.map(q => q / l) : [0, 0, 1], z: c[2], S: [] };
+      const cut = (ax, v, t) => { const q = []; srfCut(P, c, ax, v, q); q.forEach(s => C.S.push([t, s[0], s[1]])); };
+      levels.forEach(v => cut(2, v, 'c'));
+      if (A.zk !== null) { cut(2, A.zk, 'k'); C.lo = srfClip(P, 2, A.zk, 1, 0); C.hi = srfClip(P, 2, A.zk, -1, 0); }
+      if (A.xv !== null) cut(0, A.xv, 'x'); if (A.yv !== null) cut(1, A.yv, 'y');
+    }
+    cells.push(C);
+  }
+  M = { G, n, cells, levels }; if (srfMC.size > 12) srfMC.clear(); srfMC.set(key, M); return M;
+}
+function srfArg(o) {
+  const g = (k, d) => (Number.isFinite(o[k]) ? o[k] : d), xa = g('xa', -3), xb = Math.max(xa + 0.5, g('xb', 3)), ya = g('ya', -3), yb = Math.max(ya + 0.5, g('yb', 3)), za = g('za', -3), zb = Math.max(za + 0.5, g('zb', 3)), cl = (v, a, b) => Math.max(a, Math.min(b, v));
+  return { xa, xb, ya, yb, za, zb, gn: cl(Math.round(g('gn', 22)), 10, 40), zk: o.pk ? cl(g('zk', 1), za, zb) : null, xv: o.sx ? cl(g('xv', 1), xa, xb) : null, yv: o.sy ? cl(g('yv', 1), ya, yb) : null, cn: o.cl ? cl(Math.round(g('cn', 7)), 1, 20) : 0 };
+}
+/* ---------- 投影：大小照拖的框和預設視角決定，轉動時不變 ---------- */
+function srfView(o) {
+  const A = srfArg(o), [x, y, z, w] = o.p, W = Math.abs(z - x), H = Math.abs(w - y), R = o.r || Rv(o);
+  const axr = [[Math.min(A.xa, 0), Math.max(A.xb, 0)], [Math.min(A.ya, 0), Math.max(A.yb, 0)], [Math.min(A.za, 0), Math.max(A.zb, 0)]];
+  const E = []; for (let k = 0; k < 8; k++) E.push([k & 1 ? A.xb : A.xa, k & 2 ? A.yb : A.ya, k & 4 ? A.zb : A.za]); axr.forEach(([lo, hi], i) => [lo, hi + 0.6].forEach(m => E.push([0, 1, 2].map(j => (j === i ? m : 0)))));
+  const Q = E.map(v => iProj(v, SRF_R)), qx = Q.map(q => q[0]), qy = Q.map(q => q[1]), bw = Math.max(...qx) - Math.min(...qx), bh = Math.max(...qy) - Math.min(...qy), u = Math.max(20, Math.min((W - 160) / bw, (H - 260) / bh));
+  const C = [0, 1, 2].map(i => (Math.min(...E.map(v => v[i])) + Math.max(...E.map(v => v[i]))) / 2), a = R[0] * DEG, t = R[1] * DEG, ca = Math.cos(a), sa = Math.sin(a), ct = Math.cos(t), st = Math.sin(t), d = iProj(C, R), ox = (x + z) / 2 - u * d[0], oy = (y + w) / 2 + 50 - u * d[1];
+  return { A, axr, u, R, E, vw: iView(R), ca, sa, ct, st, ox, oy, P: v => [ox + u * (v[1] * ca - v[0] * sa), oy + u * ((v[0] * ca + v[1] * sa) * st - v[2] * ct)] };
+}
+/* 這一點有沒有被曲面擋住：往看的人走，和曲面高度差變號就是穿過曲面 */
+function srfHid(M, S, p) {
+  const { X, Y, V, n } = M.G, A = S.A, v = S.vw, dx = (A.xb - A.xa) / n, dy = (A.yb - A.ya) / n, step = Math.min(dx, dy) * 0.5; let prev = null;
+  for (let k = 1; k < 260; k++) {
+    const t = k * step, x = p[0] + v[0] * t, y = p[1] + v[1] * t, z = p[2] + v[2] * t; if ((v[0] > 0 && x > A.xb) || (v[0] < 0 && x < A.xa) || (v[1] > 0 && y > A.yb) || (v[1] < 0 && y < A.ya) || (v[2] > 0 && z > A.zb) || (v[2] < 0 && z < A.za)) break;
+    const i = Math.floor((x - A.xa) / dx), j = Math.floor((y - A.ya) / dy); if (i < 0 || j < 0 || i >= n || j >= n) { prev = null; continue; }
+    const a = (x - X[i]) / dx, b = (y - Y[j]) / dy, h = (V[i][j] * (1 - a) + V[i + 1][j] * a) * (1 - b) + (V[i][j + 1] * (1 - a) + V[i + 1][j + 1] * a) * b; if (h !== h) { prev = null; continue; }
+    const s = z - h; if (prev !== null && (s > 0) !== (prev > 0) && h >= A.za && h <= A.zb) return true; prev = s;
+  }
+  return false;
+}
+/* ---------- 線條、文字、控制點（軸、箭頭、點、名稱交給原本的畫法） ---------- */
+const srfTx = v => decT(srfN(v));
+const srfLab = o => {
+  const s = o.sfx || '0', q = s.replace(/sqrt\(([^()]*(\([^()]*\))*[^()]*)\)/g, '√($1)'); const e = /^(.*?)e\^\(([^()]*)\)$/.exec(q);
+  return 'z = ' + exTxt(e ? `${e[1]}e^{${e[2].replace(/\^2/g, '²')}}` : q);
+};
+let srfBusy = 0;
+GEOX.srf = (o, G, L) => {
+  const S = srfView(o), A = S.A, M = srfMesh(o, srfBusy ? Math.min(16, A.gn) : A.gn), P = S.P, ink = IC[0];
+  G.srf = { S, M };
+  /* 外框（不畫）：選取框、點到圖形用 */
+  const zs = M.cells.filter(c => c).flatMap(c => c.P.map(p => p[2])), z0 = zs.length ? Math.min(...zs) : 0, z1 = zs.length ? Math.max(...zs) : 0, B = []; for (let k = 0; k < 8; k++) B.push(P([k & 1 ? A.xb : A.xa, k & 2 ? A.yb : A.ya, k & 4 ? z1 : z0]));
+  const hull = srfHull(B); G.srf.hull = hull; G.l.push({ p: [...hull.flat(), ...hull[0]], w: 0.01, nk: 1, id: 'hull' });
+  [0, 1, 2].forEach(i => {
+    const e = m => [0, 1, 2].map(j => (j === i ? m : 0)), [lo, hi] = S.axr[i], end = hi + 0.6, a = P(e(lo)), b = P(e(end)), l = iHyp(...P(e(0)), ...P(e(hi + 0.6))) || 1, lf = iHyp(...a, ...b) || 1, dx = (b[0] - a[0]) / lf, dy = (b[1] - a[1]) / lf;
+    const N = Math.max(8, Math.ceil((end - lo) * 7)); let i0 = 0, h0 = null;
+    for (let k = 0; k <= N; k++) { const h = k < N ? srfHid(M, S, e(lo + (end - lo) * (k + 0.5) / N)) : null; if (h !== h0) { if (h0 !== null) G.l.push({ p: [...P(e(lo + (end - lo) * i0 / N)), ...P(e(lo + (end - lo) * k / N))], w: 11, c: ink, nk: 1, id: 'a' + i + '_' + i0, ...(h0 ? { hd: 1 } : {}) }); i0 = k; h0 = h; } }
+    if (lf < 60) return; G.a.push([...b, Math.atan2(dy, dx), 11, ink]); G.t.push([b[0] + dx * 70, b[1] + dy * 70 + 28, 'xyz'[i], 92, 'center', ink]);
+    const span = end - lo, gp = l / (hi + 0.6), st = span > 14 ? 5 : span > 9 ? 2 : 1, ev = gp * st > 100 ? 1 : Math.ceil(120 / (gp * st || 1));
+    for (let q = Math.ceil(lo / st - 1e-9); q <= hi / st + 1e-9; q++) if (q) { const m = q * st, T = P(e(m)); G.l.push({ p: [T[0] - dy * 15, T[1] + dx * 15, T[0] + dy * 15, T[1] - dx * 15], w: 8, c: ink, nk: 1, id: 't' + i + '_' + q }); if (q % ev === 0) { const s = Math.abs(dy) > 0.8 ? [-56, 26] : dx < 0 ? [-40, -34] : [8, 88]; G.t.push([T[0] + s[0], T[1] + s[1], decT(m), 74, 'center', ink]); } }
+  });
+  const O = P([0, 0, 0]); G.t.push([O[0] - 48, O[1] - 20, 'O', 70, 'center', ink]);
+  const lab = (id, at, s, c, size = 80, al = 'left') => gLb(G, o, id, at[0], at[1], s, size, al, c);
+  const right = z => [[A.xa, A.ya], [A.xa, A.yb], [A.xb, A.ya], [A.xb, A.yb]].map(q => P([...q, z])).reduce((m, p) => (p[0] > m[0] ? p : m));
+  if (A.zk !== null) { const p = right(A.zk); lab('k', [p[0] + 40, p[1] + 28], 'z = ' + srfTx(A.zk), IC[2]); }
+  if (A.xv !== null) { const p = P([A.xv, A.ya, A.za]); lab('x', [p[0], p[1] + 90], 'x = ' + srfTx(A.xv), IC[3], 80, 'center'); }
+  if (A.yv !== null) { const p = P([A.xb, A.yv, A.za]); lab('y', [p[0], p[1] + 90], 'y = ' + srfTx(A.yv), IC[5], 80, 'center'); }
+  if (o.pt) {
+    const x = Math.max(A.xa, Math.min(A.xb, Number.isFinite(o.px) ? o.px : 1)), y = Math.max(A.ya, Math.min(A.yb, Number.isFinite(o.py) ? o.py : 1)), z = M.G.f(x, y);
+    if (z === z && z >= A.za - 1e-9 && z <= A.zb + 1e-9) {
+      const q = P([x, y, z]); [[[x, y, z], [x, y, 0]], [[x, y, 0], [x, 0, 0]], [[x, y, 0], [0, y, 0]]].forEach(([a, b], k) => { const s = P(a), t = P(b); if (iHyp(...s, ...t) > 3) G.l.push({ p: [...s, ...t], d: 1, w: 8, c: ink, nk: 1, id: 'd' + k }); });
+      G.q.push([...q, SIZ_P, IC[2], 0]); G.srf.P = q; lab('P', [q[0] + 44, q[1] - 34], `P(${srfTx(x)}, ${srfTx(y)}, ${srfTx(z)})`, ink, 82);
+    }
+  }
+  if (!o.nq) { const top = Math.min(...S.E.map(v => P(v)[1])); lab('eq', [(o.p[0] + o.p[2]) / 2, Math.max(90, top - 40)], srfLab(o), ink, 86, 'center'); }
+};
+function srfHull(P) {
+  const s = P.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), half = L => { const h = []; L.forEach(p => { while (h.length > 1 && cr(h[h.length - 2], h[h.length - 1], p) <= 0) h.pop(); h.push(p); }); h.pop(); return h; };
+  return [...half(s), ...half(s.slice().reverse())];
+}
+/* ---------- 曲面本身 ---------- */
+const srfPal = new Map();
+function srfColors(hex) {
+  let c = srfPal.get(hex); if (c) return c; const b = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)), mix = (to, t) => 'rgb(' + b.map((v, i) => Math.round(v + (to[i] - v) * t)).join(',') + ')';
+  c = { top: Array.from({ length: 24 }, (_, i) => mix([255, 255, 255], 0.3 + 0.6 * i / 23)), bot: Array.from({ length: 24 }, (_, i) => mix([214, 218, 224], 0.35 + 0.55 * i / 23)), line: mix([0, 0, 0], 0.12), rim: mix([0, 0, 0], 0.4) }; srfPal.set(hex, c); return c;
+}
+function srfPaint(g, o, D) {
+  const { S, M } = D, { A, ca, sa, ct, st, u, ox, oy, vw } = S, n = M.n, col = srfColors(o.c ? IC[o.c] || IC[1] : IC[1]), base = o.sw || 9, lw = Math.max(3.5, Math.min(9, base * 0.45)), tw = Math.max(9, base * 1.5), below = S.R[1] < 0;
+  const px = p => ox + u * (p[1] * ca - p[0] * sa), py = p => oy + u * ((p[0] * ca + p[1] * sa) * st - p[2] * ct);
+  g.save(); g.lineJoin = 'round'; g.lineCap = 'round'; g.setLineDash([]);
+  const path = (P, close) => { g.beginPath(); P.forEach((p, i) => (i ? g.lineTo(px(p), py(p)) : g.moveTo(px(p), py(p)))); if (close) g.closePath(); };
+  const segs = (L, c, w) => { if (!L.length) return; g.strokeStyle = c; g.lineWidth = w; g.beginPath(); L.forEach(s => { g.moveTo(px(s[1]), py(s[1])); g.lineTo(px(s[2]), py(s[2])); }); g.stroke(); };
+  /* 底面：範圍框、等高線、截痕的投影 */
+  const floor = M.levels.length || (A.zk !== null && o.pj), dn = s => [s[0], [s[1][0], s[1][1], A.za], [s[2][0], s[2][1], A.za]];
+  let FC = [], FK = [];
+  if (floor) M.cells.forEach(c => { if (c) c.S.forEach(s => { if (s[0] === 'c') FC.push(dn(s)); else if (s[0] === 'k' && o.pj) FK.push(dn(s)); }); });
+  const drawFloor = () => { segs(FC, '#5a6a79', Math.max(5, base * 0.7)); segs(FK, IC[2], tw); };
+  if (floor) { g.strokeStyle = '#aab4bf'; g.lineWidth = 5; path([[A.xa, A.ya, A.za], [A.xb, A.ya, A.za], [A.xb, A.yb, A.za], [A.xa, A.yb, A.za]], 1); g.stroke(); if (!below) drawFloor(); }
+  /* 由遠到近：高度場照水平方向走訪就是正確的遮擋順序 */
+  const fi = vw[0] >= 0, fj = vw[1] >= 0, cellAt = (I, J) => (fi ? I : n - 1 - I) * n + (fj ? J : n - 1 - J), B = [];
+  for (let I = 0; I < n; I++) for (let J = 0; J < n; J++) { const c = M.cells[cellAt(I, J)]; if (!c || !c.S.length) continue; const k = Math.min(I + 1, n - 1) * n + Math.min(J + 1, n - 1); (B[k] = B[k] || []).push(...c.S); }
+  const light = [vw[0] * 0.5 - sa * -0.4, vw[1] * 0.5 + ca * -0.4, vw[2] * 0.5 + 0.75], ll = Math.hypot(...light);
+  const face = (P, fill) => {
+    path(P, 1); g.fillStyle = fill; g.fill();
+    for (let kind = 1; kind <= 2; kind++) { let any = 0; g.beginPath(); for (let k = 0; k < P.length; k++) if (P[k][3] === kind) { const a = P[k], b = P[(k + 1) % P.length]; g.moveTo(px(a), py(a)); g.lineTo(px(b), py(b)); any = 1; } if (any) { g.strokeStyle = kind === 1 ? col.line : col.rim; g.lineWidth = kind === 1 ? lw : lw * 1.5; g.stroke(); } }
+  };
+  const k = A.zk, X = M.G.X, Y = M.G.Y;
+  const plane = i => {
+    const a = Math.floor(i / n), b = i % n, q = [[X[a], Y[b], k], [X[a + 1], Y[b], k], [X[a + 1], Y[b + 1], k], [X[a], Y[b + 1], k]]; path(q, 1); g.fillStyle = 'rgba(233, 140, 30, 0.26)'; g.fill();
+    const E = []; if (b === 0) E.push(['', q[0], q[1]]); if (a === n - 1) E.push(['', q[1], q[2]]); if (b === n - 1) E.push(['', q[2], q[3]]); if (a === 0) E.push(['', q[3], q[0]]); segs(E, IC[4], 6);
+  };
+  for (let I = 0; I < n; I++) for (let J = 0; J < n; J++) {
+    const i = cellAt(I, J), c = M.cells[i]; let fill = '#fff';
+    if (c && !o.nf) { const d = v3.d(c.N, vw), s = d < 0 ? -1 : 1, lit = Math.max(0, (c.N[0] * light[0] + c.N[1] * light[1] + c.N[2] * light[2]) * s / ll), h = (c.z - A.za) / (A.zb - A.za), t = Math.max(0, Math.min(23, Math.round((0.55 * h + 0.6 * lit - 0.08) * 23))); fill = (d < 0 ? col.bot : col.top)[t]; }
+    if (k === null) { if (c) face(c.P, fill); } else { const first = c && (below ? c.hi : c.lo), last = c && (below ? c.lo : c.hi); if (first) face(first, fill); plane(i); if (last) face(last, fill); }
+    const q = B[I * n + J]; if (q) { segs(q.filter(s => s[0] === 'c'), '#22303f', Math.max(6, base * 0.75)); segs(q.filter(s => s[0] === 'k'), IC[2], tw); segs(q.filter(s => s[0] === 'x'), IC[3], tw); segs(q.filter(s => s[0] === 'y'), IC[5], tw); }
+  }
+  if (floor) { if (below) drawFloor(); else { g.save(); g.globalAlpha = 0.45; g.setLineDash([22, 30]); segs(FC, '#3d4a58', 5); segs(FK, IC[2], tw * 0.6); g.restore(); } }
+  const frame = (q, c) => { g.save(); g.strokeStyle = c; g.lineWidth = 6; g.setLineDash([26, 22]); path(q, 1); g.stroke(); g.restore(); };
+  if (A.xv !== null) frame([[A.xv, A.ya, A.za], [A.xv, A.yb, A.za], [A.xv, A.yb, A.zb], [A.xv, A.ya, A.zb]], IC[3]);
+  if (A.yv !== null) frame([[A.xa, A.yv, A.za], [A.xb, A.yv, A.za], [A.xb, A.yv, A.zb], [A.xa, A.yv, A.zb]], IC[5]);
+  g.restore();
+}
+{ const d0 = iDraw; iDraw = function (g, o, top) { if (o.k === 'srf' && !top) { const D = iGeo(o).srf; if (D) srfPaint(g, o, D); } return d0.apply(this, arguments); }; }
+/* 點到曲面任何地方都算點到 */
+{ const d0 = iDist; iDist = function (o, x, y, ed) { const d = d0.apply(this, arguments); if (o.k !== 'srf' || ed) return d; const D = iGeo(o).srf; return D && inPoly(D.hull.flat(), x, y) ? Math.min(d, 30) : d; }; }
+{ const f0 = boxInline; boxInline = function (o) { return o && o.k === 'srf' ? null : f0.apply(this, arguments); }; }
+SLI_W.srf = 13.5;
+/* ---------- 控制點：轉動（原有）、點 P ---------- */
+function srfDragP(o, q) {
+  const S = srfView(o), A = S.A, M = srfMesh(o, A.gn), f = M.G.f, r = (q[0] - S.ox) / S.u, d = (q[1] - S.oy) / S.u, span = Math.hypot(A.xb - A.xa, A.yb - A.ya, A.zb - A.za) + Math.hypot(Math.max(Math.abs(A.xa), Math.abs(A.xb)), Math.max(Math.abs(A.ya), Math.abs(A.yb)), Math.max(Math.abs(A.za), Math.abs(A.zb)));
+  const at = w => { const q0 = d * S.st + w * S.ct; return [q0 * S.ca - r * S.sa, q0 * S.sa + r * S.ca, -d * S.ct + w * S.st]; }, inD = p => p[0] >= A.xa - 1e-9 && p[0] <= A.xb + 1e-9 && p[1] >= A.ya - 1e-9 && p[1] <= A.yb + 1e-9;
+  let best = null, prev = null;
+  for (let k = 0; k <= 600 && !best; k++) { const p = at(span - 2 * span * k / 600); if (!inD(p)) { prev = null; continue; } const h = f(p[0], p[1]); if (h !== h) { prev = null; continue; } const s = p[2] - h; if (prev && (s > 0) !== (prev.s > 0) && h >= A.za && h <= A.zb) { const t = prev.s / (prev.s - s); best = [prev.p[0] + (p[0] - prev.p[0]) * t, prev.p[1] + (p[1] - prev.p[1]) * t]; } prev = { p, s }; }
+  if (!best) { let m = Infinity; M.cells.forEach(c => c && c.P.forEach(p => { const s = S.P(p), e = iHyp(...s, ...q); if (e < m) { m = e; best = [p[0], p[1]]; } })); }
+  if (!best) return; const snap = (v, a, b) => Math.max(a, Math.min(b, Math.round(v * 10) / 10)), x = snap(best[0], A.xa, A.xb), y = snap(best[1], A.ya, A.yb);
+  if (f(x, y) === f(x, y)) { o.px = x; o.py = y; } else { o.px = srfN(best[0]); o.py = srfN(best[1]); }
+}
+{ const h0 = iHand5; iHand5 = function (o) { if (o.k !== 'srf') return h0.apply(this, arguments); const D = iGeo(o).srf; return [...iHand2(o), ...(D && D.P ? [[D.P[0], D.P[1], 'P']] : [])]; }; }
+{ const t0 = iTurn3; iTurn3 = function (o, h, q) { if (o.k !== 'srf') return t0.apply(this, arguments); if (h === 'P') { srfDragP(o, q); iStale(); return true; } if (h === 'r') srfBusy = 1; return t0.apply(this, arguments); }; }
+/* 轉動、拖滑桿中用較粗的格子，放開後畫細的 */
+onDoc.addEventListener('input', e => { if (e.target.type === 'range' && INK && INK.sel && INK.sel.k === 'srf' && e.target.closest('#tv')) srfBusy = 1; }, true);
+['pointerup', 'pointercancel', 'change'].forEach(t => onWin.addEventListener(t, () => { if (srfBusy) setTimeout(() => { if (!srfBusy) return; srfBusy = 0; if (T && INK) { iStale(); inkPaint(); } }, 0); }, true));
+/* ---------- 功能表 ---------- */
+OPTX.push((o, L, api) => {
+  if (o.k !== 'srf') return; const { n, t, N1, c } = api, A = srfArg(o), P = SRF[o.sf] || SRF.usr;
+  c('sf', '', Object.entries(SRF).map(([k, v]) => [k, v[0]]), { g: () => o.sf || 'usr', s: v => { if (v === 'usr') { o.sf = v; SRF_K.forEach(k => delete o[k]); } else srfPick(o, v); } });
+  const R = exRow(o, 'sfx', 'z', 'xy', q => { q.sf = 'usr'; SRF_K.forEach(k => delete q[k]); }); R.h = `<span class="srfex">${R.h}</span>`; L.push(R);
+  P[1].forEach(([nm, df, lo, hi, st], i) => n(SRF_K[i], nm, lo, hi, st, { g: () => (o[SRF_K[i]] === undefined ? df : o[SRF_K[i]]), s: v => { o[SRF_K[i]] = v; o.sfx = srfForm(o); } }));
+  n('gn', '格數', 10, 40, 2, { it: 1, lim: [10, 40], g: () => A.gn });
+  N1('nf', '塗色'); N1('nq', '式子');
+  t('pk', 'z＝k 平面'); if (o.pk) { n('zk', 'k', A.za, A.zb, 0.1, { g: () => srfArg(o).zk }); t('pj', '投影到底面'); }
+  t('cl', '等高線'); if (o.cl) n('cn', '條數', 1, 20, 1, { it: 1, lim: [1, 20], g: () => srfArg(o).cn });
+  t('sx', '截面 x＝a'); if (o.sx) n('xv', 'a', A.xa, A.xb, 0.1, { g: () => srfArg(o).xv });
+  t('sy', '截面 y＝b'); if (o.sy) n('yv', 'b', A.ya, A.yb, 0.1, { g: () => srfArg(o).yv });
+  t('pt', '點 P');
+  t('srg', '範圍'); if (o.srg) {
+  [['x', 'xa', 'xb'], ['y', 'ya', 'yb'], ['z', 'za', 'zb']].forEach(([v, a, b]) => {
+    n(a, v + ' 最小', -10, 9, 0.5, { lim: [-20, 19], g: () => srfArg(o)[a], s: w => { o[a] = w; if (srfArg(o)[b] < w + 0.5 || !(o[b] >= w + 0.5)) o[b] = w + 0.5; } });
+    n(b, v + ' 最大', -9, 10, 0.5, { lim: [-19, 20], g: () => srfArg(o)[b], s: w => { o[b] = w; if (!(o[a] <= w - 0.5)) o[a] = w - 0.5; } });
+  });
+  }
+});
+Object.assign(SKG, { 'srf/sf': 'top', 'srf/sfx': 'top', 'srf/ex24:sfx': 'top' });
+['ca', 'cb', 'cc', 'gn'].forEach(k => { SKG['srf/' + k] = SKG['srf/ed:' + k] = 'val'; });
+['nf', 'nq', 'pk', 'zk', 'pj', 'cl', 'cn', 'sx', 'xv', 'sy', 'yv', 'pt', 'srg', 'xa', 'xb', 'ya', 'yb', 'za', 'zb'].forEach(k => { SKG['srf/' + k] = SKG['srf/ed:' + k] = 'mark'; });
+{ const s = document.createElement('style'); s.textContent = `html[data-sk] body #tv .srfex { display: block; width: 100%; } html[data-sk] body #tv .srfex .exb { white-space: normal; overflow-wrap: anywhere; line-height: 1.5; }`; document.head.appendChild(s); }
+/* ===== 第二十四批：rvs 旋轉體 ===== */
+/* 數學坐標：x 右、y 上、z 朝看的人斜前方。區域是 y＝f(x) 和 x 軸（或 y＝g(x)）在 [xa, xb] 之間 */
+DEF.rvs = { f1: 'sqrt', p1: 1, q1: 0, ex1: 'sqrt(x)', two: 0, f2: 'lin', p2: 0.5, q2: 0, ex2: 'x/2', xa: 0, xb: 4, axis: 0, ang: 270, cut: 0, xt: 2, nap: 0, nn: 8 };
+/* [按鈕, 係數[名, 預設, 小, 大, 間隔], 左, 右, 函式, 式子] */
+const rvsNz = (v, s) => { if (v === 1) return s; if (v === -1) return '−' + s; const q = rvsRat(v, 12); return q ? (q[0] < 0 ? '−' : '') + (Math.abs(q[0]) === 1 ? '' : Math.abs(q[0])) + s + (q[1] > 1 ? '/' + q[1] : '') : rvsF(v) + s; };
+const rvsPl = v => (Math.abs(v) < 1e-12 ? '' : (v < 0 ? '−' : '+') + rvsF(Math.abs(v)));
+const RVSF = {
+  sqrt: ['√x', [['a', 1, 0.5, 4, 0.5]], 0, 4, (x, a) => a * Math.sqrt(x), a => rvsNz(a, '√x')],
+  sq: ['x²', [['a', 1, -2, 2, 0.25]], 0, 2, (x, a) => a * x * x, a => rvsNz(a, 'x^{2}')],
+  lin: ['x', [['a', 1, -3, 3, 0.5], ['b', 0, -4, 4, 0.5]], 0, 3, (x, a, b) => a * x + b, (a, b) => (a ? rvsNz(a, 'x') + rvsPl(b) : rvsF(b))],
+  con: ['常數', [['c', 2, -4, 4, 0.5]], 0, 3, (x, c) => c, c => rvsF(c)],
+  sin: ['sin x', [['a', 1, -3, 3, 0.5], ['b', 1, 0.5, 3, 0.5]], 0, Math.PI, (x, a, b) => a * Math.sin(b * x), (a, b) => rvsNz(a, b === 1 ? 'sin x' : 'sin ' + rvsNz(b, 'x'))],
+  inv: ['1/x', [['a', 1, -4, 4, 0.5]], 1, 4, (x, a) => a / x, a => rvsF(a) + '/x'],
+  semi: ['半圓', [['r', 2, 0.5, 5, 0.5]], -2, 2, (x, r) => { const q = r * r - x * x; return q < -1e-9 * r * r ? NaN : Math.sqrt(Math.max(0, q)); }, r => '√(' + rvsF(r * r) + '−x^{2})'],
+  exp: ['eˣ', [['a', 1, -2, 2, 0.25]], 0, 1, (x, a) => a * Math.exp(x), a => rvsNz(a, 'e^{x}')],
+  own: ['自訂', [], null, null, null, null]
+};
+/* ---------- 數的寫法 ---------- */
+function rvsRat(v, dm) { for (let d = 1; d <= dm; d++) { const n = v * d; if (Math.abs(n - Math.round(n)) < 2e-8 * Math.max(1, Math.abs(n) * 0.02) && Math.abs(n) < 2e5) return [Math.round(n), d]; } return null; }
+const rvsDec = (v, k = 2) => String(Number(v.toFixed(k))).replace('-', '−');
+const rvsFr = (n, d, u = '') => (n < 0 ? '−' : '') + (u && Math.abs(n) === 1 ? u : Math.abs(n) + u) + (d > 1 ? '/' + d : '');
+function rvsF(v) { /* 一般的數：整數、分數、根號、π，不行就小數 */
+  if (Math.abs(v) < 1e-10) return '0'; let q = rvsRat(v, 12); if (q) return rvsFr(...q); q = rvsRat(v / Math.PI, 12); if (q) return rvsFr(q[0], q[1], 'π');
+  q = rvsRat(v * v, 16); if (q && q[0] < 400) { let [n, d] = q, m = n * d, k = 1; for (let i = 2; i * i <= m; i++) while (m % (i * i) === 0) { m /= i * i; k *= i; } const g = (a, b) => (b ? g(b, a % b) : a), h = g(k, d); k /= h; d /= h; return (v < 0 ? '−' : '') + (k === 1 ? '' : k) + '√' + m + (d > 1 ? '/' + d : ''); }
+  return rvsDec(v);
+}
+function rvsVal(v) { /* 體積、面積：回傳 '＝8π' 或 '≈12.35' */
+  if (!isFinite(v)) return '＝∞'; if (Math.abs(v) < 1e-9) return '＝0'; let q = rvsRat(v / Math.PI, 120); if (q) return '＝' + rvsFr(q[0], q[1], 'π'); q = rvsRat(v / Math.PI / Math.PI, 64); if (q) { const s = rvsFr(q[0], q[1], 'π'); return '＝' + s.replace('π', 'π^{2}'); }
+  q = rvsRat(v, 12); if (q) return '＝' + rvsFr(...q); return '≈' + rvsDec(v);
+}
+/* ---------- 函數、定義域、體積 ---------- */
+function rvsFn(o, i) {
+  const k = o['f' + i]; if (k === 'own') { const f = exC(o['ex' + i], 'x'); return f ? x => f(x) : () => NaN; }
+  const F = RVSF[k] || RVSF.sqrt, a = F[1].map((c, j) => { const v = o[(j ? 'q' : 'p') + i]; return v === undefined ? c[1] : v; }); return x => F[4](x, ...a);
+}
+function rvsName(o, i) { const k = o['f' + i]; if (k === 'own') return exTxt(o['ex' + i]).replace(/π/g, 'π'); const F = RVSF[k] || RVSF.sqrt; return F[5](...F[1].map((c, j) => { const v = o[(j ? 'q' : 'p') + i]; return v === undefined ? c[1] : v; })); }
+function rvsSimp(f, a, b) {
+  let out = 0; const rec = (a, b, fa, fm, fb, S, eps, dp) => { const m = (a + b) / 2, l = (a + m) / 2, r = (m + b) / 2, fl = f(l), fr = f(r), A = (m - a) / 6 * (fa + 4 * fl + fm), B = (b - m) / 6 * (fm + 4 * fr + fb); if (dp <= 0 || Math.abs(A + B - S) <= 15 * eps) { out += A + B + (A + B - S) / 15; return; } rec(a, m, fa, fl, fm, A, eps / 1.6, dp - 1); rec(m, b, fm, fr, fb, B, eps / 1.6, dp - 1); };
+  for (let i = 0; i < 16; i++) { const p = a + (b - a) * i / 16, q = i === 15 ? b : a + (b - a) * (i + 1) / 16, fa = f(p), fm = f((p + q) / 2), fb = f(q); rec(p, q, fa, fm, fb, (q - p) / 6 * (fa + 4 * fm + fb), 1e-10, 22); }
+  return out;
+}
+const rvsMemo = new Map();
+function rvsData(o) { /* {a, b, f, g, V, bad, cross} */
+  const key = [o.f1, o.p1, o.q1, o.ex1, o.two, o.f2, o.p2, o.q2, o.ex2, o.xa, o.xb, o.axis].join('|'); let D = rvsMemo.get(key); if (D) return D;
+  const f = rvsFn(o, 1), g = o.two ? rvsFn(o, 2) : () => 0; let a = Math.min(o.xa, o.xb), b = Math.max(o.xa, o.xb), half = 0;
+  if (o.axis && a < 0 && b > 0) { if (b >= -a) a = 0; else b = 0; half = 1; }
+  const ok = x => !Number.isNaN(f(x)) && !Number.isNaN(g(x)), N = 1200, at = i => (i === N ? b : a + (b - a) * i / N);
+  let run = null, st = -1; for (let i = 0; i <= N + 1; i++) { const y = i <= N && ok(at(i)); if (y && st < 0) st = i; else if (!y && st >= 0) { if (!run || i - 1 - st > run[1] - run[0]) run = [st, i - 1]; st = -1; } }
+  D = { f, g, a, b, V: 0, bad: '', half };
+  if (!run || (b > a && run[1] === run[0])) D.bad = '這個範圍沒有定義';
+  else {
+    const edge = (inn, out) => { for (let k = 0; k < 50; k++) { const m = (inn + out) / 2; if (ok(m)) inn = m; else out = m; } return inn; };
+    let lo = at(run[0]), hi = at(run[1]); if (run[0] > 0) lo = edge(lo, at(run[0] - 1)); if (run[1] < N) hi = edge(hi, at(run[1] + 1));
+    lo = Math.abs(lo - Math.round(lo * 1e6) / 1e6) < 1e-9 ? Math.round(lo * 1e6) / 1e6 : lo; hi = Math.abs(hi - Math.round(hi * 1e6) / 1e6) < 1e-9 ? Math.round(hi * 1e6) / 1e6 : hi; D.a = a = lo; D.b = b = hi;
+    const big = x => Math.max(Math.abs(f(x)), Math.abs(g(x))), h = (b - a) / N; let pole = false, v0 = big(a), v1 = big(a + h);
+    if (!(v0 <= 1e4) || !(big(b) <= 1e4)) pole = true;
+    for (let i = 1; i <= N && !pole; i++) { const v = big(at(i)); if (!(v <= 1e4)) pole = true; if (i > 1 && v1 > v0 && v1 >= v && v1 > 8) { let l = at(i - 2), r = at(i); for (let k = 0; k < 60; k++) { const m = l + (r - l) / 3, n = r - (r - l) / 3; if (big(m) < big(n)) l = m; else r = n; } if (!(big(l) <= 1e4)) pole = true; } v0 = v1; v1 = v; }
+    if (pole) D.bad = '範圍內趨近無限大';
+    else if (b > a) {
+      const cut = [a, b]; [f, g, x => f(x) - g(x)].forEach(q => { let p = a, u = q(a); for (let i = 1; i <= 400; i++) { const x = i === 400 ? b : a + (b - a) * i / 400, v = q(x); if (u * v < 0) { let l = p, r = x; for (let k = 0; k < 50; k++) { const m = (l + r) / 2; if (q(m) * u > 0) l = m; else r = m; } cut.push(l); } p = x; u = v; } }); if (a < 0 && b > 0) cut.push(0);
+      cut.sort((x, y) => x - y); const w = o.axis ? x => 2 * Math.PI * Math.abs(x) * Math.abs(f(x) - g(x)) : x => { const [R, r] = rvsRr(f(x), g(x)); return Math.PI * (R * R - r * r); };
+      for (let i = 1; i < cut.length; i++) if (cut[i] - cut[i - 1] > 1e-12) D.V += rvsSimp(w, cut[i - 1], cut[i]);
+    }
+  }
+  if (rvsMemo.size > 60) rvsMemo.clear(); rvsMemo.set(key, D); return D;
+}
+/* 繞 x 軸時的外半徑、內半徑（兩曲線在軸的兩側：區域含軸，內半徑 0） */
+function rvsRr(u, v) { const R = Math.max(Math.abs(u), Math.abs(v)); return [R, u * v > 0 ? Math.min(Math.abs(u), Math.abs(v)) : 0]; }
+function rvsApprox(o, D) { const n = Math.round(o.nn || 8), d = (D.b - D.a) / n, S = []; let V = 0; for (let i = 0; i < n; i++) { const x0 = D.a + i * d, m = x0 + d / 2, u = D.f(m), v = D.g(m); let lo, hi; if (o.axis) { lo = v; hi = u; V += 2 * Math.PI * Math.abs(m) * Math.abs(u - v) * d; } else { const [R, r] = rvsRr(u, v); V += Math.PI * (R * R - r * r) * d; if (o.two) { if (u * v > 0) { lo = v; hi = u; } else { lo = 0; hi = Math.abs(u) > Math.abs(v) ? u : v; } } else { lo = 0; hi = u; } } S.push({ x0, x1: x0 + d, lo, hi }); } return { S, V, n }; }
+/* ---------- 畫 ---------- */
+const RVSV = [28, 18];
+const rvsHex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+function rvsCircle(ax, x, y, t) { return ax ? [x * Math.cos(t), y, -x * Math.sin(t)] : [x, y * Math.cos(t), -y * Math.sin(t)]; } /* 往後轉：270° 的缺口朝著看的人 */
+GEOX.rvs = (o, G) => {
+  const D = rvsData(o), ax = o.axis ? 1 : 0, ang = Math.max(0, Math.min(360, o.ang === undefined ? 270 : o.ang)), full = ang > 359.99, TH = ang * DEG;
+  const X0 = Math.min(o.p[0], o.p[2]), X1 = Math.max(o.p[0], o.p[2]), Y0 = Math.min(o.p[1], o.p[3]), Y1 = Math.max(o.p[1], o.p[3]);
+  const col = IC[o.c] || IC[0], sw = o.sw || 7, rv = G.rv = { faces: [], lines: [], over: [], sw };
+  const { f, g, a, b } = D, good = !D.bad && b > a, NS = 32;
+  const xs = []; for (let i = 0; i <= NS; i++) { /* 兩端取密一點，根號、半圓才圓滑 */ const u = i / NS; xs.push(i === NS ? b : a + (b - a) * (u + (0.5 - 0.5 * Math.cos(Math.PI * u))) / 2); }
+  const U = good ? xs.map(f) : [], W = good ? xs.map(g) : [];
+  /* 大小：用整個轉完的立體和預設視角決定，轉動、播放時不會忽大忽小 */
+  let xl = Math.min(0, a), xr = Math.max(0, b), yl = 0, yr = 0, rad = 0;
+  U.concat(W).forEach(v => { if (ax) { yl = Math.min(yl, v); yr = Math.max(yr, v); } else rad = Math.max(rad, Math.abs(v)); });
+  if (ax) rad = Math.max(Math.abs(a), Math.abs(b)); if (!good) { rad = 2; yr = ax ? 2 : 0; } rad = rad || 1;
+  if (ax) { xl = -rad; xr = rad; yr = yr || 0; if (yr - yl < 1e-9) yr = yl + 1; }
+  const L = Math.max(xr - xl, ax ? yr - yl : 2 * rad) || 1, m = 0.13 * L;
+  const AX = ax ? [-rad - m, rad + 1.6 * m] : [xl - m, xr + 1.7 * m], AY = ax ? [yl - m, yr + 1.8 * m] : [-rad - 0.6 * m, rad + 1.6 * m], AZ = [ax ? -rad * 0.3 - m / 2 : -rad * 0.3 - m / 2, rad + 1.7 * m];
+  const ext = [[AX[0], 0, 0], [AX[1], 0, 0], [0, AY[0], 0], [0, AY[1], 0], [0, 0, AZ[1]]];
+  for (let j = 0; j < 16; j++) { const t = j * Math.PI / 8; if (ax) { ext.push(rvsCircle(1, rad, yl, t), rvsCircle(1, rad, yr, t)); } else for (let i = 0; i <= NS; i += 4) { const R = good ? Math.max(Math.abs(U[i]), Math.abs(W[i])) : rad; ext.push(rvsCircle(0, good ? xs[i] : a + (b - a) * i / NS, R, t)); } }
+  const w3 = p => [p[2], p[0], p[1]], c3 = [0, 1, 2].map(i => { const q = ext.map(p => p[i]); return (Math.min(...q) + Math.max(...q)) / 2; });
+  const E = ext.map(p => iProj(w3(p), RVSV)), ex = E.map(p => p[0]), ey = E.map(p => p[1]), lines = 1 + (o.nap ? 1 : 0) + (o.cut ? 2 : 0), top = o.vv !== 0 || o.cut || o.nap ? 60 + 115 * Math.min(lines, 3) : 0;
+  const c0 = iProj(w3(c3), RVSV), hx = Math.max(...ex.map(v => Math.abs(v - c0[0]))), hy = Math.max(...ey.map(v => Math.abs(v - c0[1])));
+  const sc = Math.max(1e-6, Math.min(Math.max(100, X1 - X0 - 120) / 2 / hx, Math.max(100, Y1 - Y0 - top - 130) / 2 / hy));
+  const R = o.r || RVSV, cr = iProj(w3(c3), R), ox = (X0 + X1) / 2, oy = (Y0 + Y1) / 2 + top / 2;
+  const P = p => { const q = iProj([p[2], p[0], p[1]], R); return [ox + sc * (q[0] - cr[0]), oy + sc * (q[1] - cr[1]), sc * q[2]]; };
+  const vw = iView(R), V = [vw[1], vw[2], vw[0]], Lt = (() => { const v = [V[0] - 0.35, V[1] + 0.55, V[2] + 0.1], n = Math.hypot(...v); return v.map(q => q / n); })();
+  const face = (q, lo, hi) => { const p = q.map(P), u = v3.s(q[2], q[0]), w = v3.s(q[3], q[1]), n = v3.x(u, w), l = Math.hypot(...n); const s = l ? Math.abs(v3.d(n, Lt)) / l : 0.6, k = Math.pow(s, 1.4); rv.faces.push({ p, z: (p[0][2] + p[1][2] + p[2][2] + p[3][2]) / 4, c: `rgb(${lo.map((v, i) => Math.round(v + (hi[i] - v) * k)).join()})` }); };
+  const SURF = [[140, 176, 226], [232, 242, 255]], END = [[238, 178, 120], [255, 222, 184]], BEG = [[240, 196, 150], [255, 232, 204]];
+  const line = (q, kind, c, w) => { if (q.length > 1) rv.lines.push({ q: q.map(P), kind, c: c || col, w: w || sw }); };
+  /* 區域：每個是 {top, bot}（點由左到右） */
+  let regs = [], ap = null;
+  if (good) {
+    if (o.nap) { ap = rvsApprox(o, D); regs = ap.S.map(s => ({ T: [[s.x0, s.hi], [s.x1, s.hi]], B: [[s.x0, s.lo], [s.x1, s.lo]] })); }
+    else if (full && !ax) { const Q = xs.map((x, i) => rvsRr(U[i], W[i])); regs = [{ T: xs.map((x, i) => [x, Q[i][0]]), B: xs.map((x, i) => [x, Q[i][1]]) }]; }
+    else regs = [{ T: xs.map((x, i) => [x, U[i]]), B: xs.map((x, i) => [x, W[i]]) }];
+  }
+  const dT = o.nap ? (o.nn > 24 ? 24 : o.nn > 16 ? 20 : 15) : o.two ? 12 : 9, nT = Math.max(1, Math.ceil(ang / dT - 1e-9)), split = (p, q, n = o.nap ? 1 : 3) => Array.from({ length: n + 1 }, (_, i) => [p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n]);
+  const onAx = (p, q) => Math.abs(p[ax ? 0 : 1]) + Math.abs(q[ax ? 0 : 1]) < 1e-9 * L;
+  const arcT = (p, n) => Array.from({ length: n + 1 }, (_, j) => rvsCircle(ax, p[0], p[1], TH * j / n));
+  const nArc = Math.max(2, Math.ceil(ang / 5));
+  const flat = []; /* 目前角度的平面區域 */
+  regs.forEach((rg, ri) => {
+    const n = rg.T.length - 1, pieces = [rg.T, split(rg.T[n], rg.B[n]), rg.B.slice().reverse(), split(rg.B[0], rg.T[0])];
+    pieces.forEach(pc => { for (let i = 1; i < pc.length; i++) { const p = pc[i - 1], q = pc[i]; if (onAx(p, q) || Math.hypot(q[0] - p[0], q[1] - p[1]) < 1e-9 * L || !(ang > 0)) continue; for (let j = 0; j < nT; j++) { const t0 = TH * j / nT, t1 = TH * (j + 1) / nT; face([rvsCircle(ax, p[0], p[1], t0), rvsCircle(ax, q[0], q[1], t0), rvsCircle(ax, q[0], q[1], t1), rvsCircle(ax, p[0], p[1], t1)], ...SURF); } } });
+    const ends = full ? [] : ang > 0 ? [[0, BEG], [TH, END]] : [[0, END]];
+    ends.forEach(([t, cc]) => { for (let i = 1; i <= n; i++) face([rvsCircle(ax, ...rg.B[i - 1], t), rvsCircle(ax, ...rg.B[i], t), rvsCircle(ax, ...rg.T[i], t), rvsCircle(ax, ...rg.T[i - 1], t)], ...cc); });
+    const bd = t => [...rg.T, ...split(rg.T[n], rg.B[n]), ...rg.B.slice().reverse(), ...split(rg.B[0], rg.T[0])].map(p => rvsCircle(ax, p[0], p[1], t));
+    if (!full) { line(bd(0), 'key'); if (ang > 0) line(bd(TH), 'key'); }
+    /* 四個角轉出的圓 */
+    if (ang > 0) { const seen = []; [rg.T[0], rg.T[n], rg.B[0], rg.B[n]].forEach(p => { if (Math.abs(p[ax ? 0 : 1]) < 1e-9 * L || seen.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < 1e-9 * L)) return; seen.push(p); line(arcT(p, nArc), 'key'); }); }
+    /* 側影 */
+    if (ang > 0) [rg.T, rg.B].forEach(pc => [1, -1].forEach(sg => { let run = []; const fl = () => { line(run, 'key'); run = []; }; let prev = null; for (let i = 1; i < pc.length; i++) { const p = pc[i - 1], q = pc[i], dx = q[0] - p[0], dy = q[1] - p[1], A = ax ? dy * V[0] : dx * V[1], C = ax ? -dy * V[2] : -dx * V[2], K = ax ? dx * V[1] : dy * V[0], M = Math.hypot(A, C); let pt = null; if (!onAx(p, q) && M > 1e-12 && Math.abs(K) <= M) { let t = (ax ? Math.atan2(C, A) : Math.atan2(C, A)) + sg * Math.acos(K / M); t = ((t % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI); if (t <= TH + 1e-9) pt = [t, p, q]; } if (pt) { if (prev && Math.abs(Math.atan2(Math.sin(pt[0] - prev), Math.cos(pt[0] - prev))) > 0.9) fl(); if (!run.length) run.push(rvsCircle(ax, p[0], p[1], pt[0])); else { const l = run[run.length - 1], c = rvsCircle(ax, p[0], p[1], pt[0]); run[run.length - 1] = [(l[0] + c[0]) / 2, (l[1] + c[1]) / 2, (l[2] + c[2]) / 2]; } run.push(rvsCircle(ax, q[0], q[1], pt[0])); prev = pt[0]; } else { fl(); prev = null; } } fl(); }));
+    /* 網格：母線和緯圓 */
+    if (ang > 0 && !o.nap) {
+      const mc = '#5b7fb4'; [rg.T, rg.B].forEach(pc => { if (pc.every((p, i) => !i || onAx(pc[i - 1], p))) return; for (let d = 45; d < ang - 6; d += 45) line(pc.map(p => rvsCircle(ax, p[0], p[1], d * DEG)), 'mesh', mc, 3.5); for (let k = 1; k < 8; k++) { const x = a + (b - a) * k / 8, v = ax ? [x, pc === rg.T ? (full && !ax ? rvsRr(f(x), g(x))[0] : f(x)) : g(x)] : [x, pc === rg.T ? (full ? rvsRr(f(x), g(x))[0] : f(x)) : (full ? rvsRr(f(x), g(x))[1] : g(x))]; if (Math.abs(v[ax ? 0 : 1]) > 1e-9 * L) line(arcT(v, nArc), 'mesh', mc, 3.5); } });
+    }
+  });
+  /* 坐標軸 */
+  const seg = (p, q, n = 90) => Array.from({ length: n + 1 }, (_, i) => v3.a(p, v3.s(q, p), i / n));
+  const ink = IC[0], ends = [[[AX[0], 0, 0], [AX[1], 0, 0], 'x'], [[0, AY[0], 0], [0, AY[1], 0], 'y'], [[0, 0, AZ[0]], [0, 0, AZ[1]], 'z']];
+  ends.forEach(([p, q, nm]) => { line(seg(p, q), 'axis', ink, 7); const A = P(q), B = P(v3.a(q, v3.s(p, q), 0.04)), t = Math.atan2(A[1] - B[1], A[0] - B[0]); if (Math.hypot(A[0] - B[0], A[1] - B[1]) > 4) { G.a.push([A[0], A[1], t, 7, ink]); G.t.push([A[0] + 72 * Math.cos(t), A[1] + 72 * Math.sin(t) + 30, nm, 100, 'center', ink]); } });
+  /* 刻度 */
+  { const pix = Math.hypot(P([1, 0, 0])[0] - P([0, 0, 0])[0], P([1, 0, 0])[1] - P([0, 0, 0])[1]) || sc, piX = [o.xa, o.xb].some(v => v && Math.abs(v / Math.PI * 12 - Math.round(v / Math.PI * 12)) < 1e-6);
+    const tick = (dim, lo, hi, per, pi) => { let st; if (pi) { st = Math.PI / 2; while (st * per < 170) st *= 2; } else { st = niceSt(200 / per, 1); if (!(st > 0)) return; while (st * per < 150) st *= 2; } const k0 = Math.ceil(lo / st - 1e-9), k1 = Math.floor(hi / st + 1e-9); for (let k = k0; k <= k1 && k - k0 < 30; k++) { if (!k) continue; const v = k * st, p = dim ? [0, v, 0] : [v, 0, 0], A = P(p), d = dim ? P([1, 0, 0]) : P([0, 1, 0]), O = P([0, 0, 0]), l = Math.hypot(d[0] - O[0], d[1] - O[1]) || 1, ux = (d[0] - O[0]) / l * 14, uy = (d[1] - O[1]) / l * 14; G.l.push({ p: [A[0] - ux, A[1] - uy, A[0] + ux, A[1] + uy], w: 6, c: ink, nk: 1, id: 'k' + dim + k, tk: 1 }); G.t.push(dim ? [A[0] - 28, A[1] + 28, rvsF(v), 72, 'right', ink] : [A[0], A[1] + 82, rvsF(v), 72, 'center', ink]); } };
+    tick(0, ax ? -rad : xl, ax ? rad : xr, pix, piX); tick(1, ax ? yl : 0, ax ? yr : rad, sc * Math.cos(R[1] * DEG), false);
+    const O = P([0, 0, 0]); G.t.push([O[0] - 22, O[1] + 80, 'O', 76, 'right', ink]);
+  }
+  /* 轉動方向的小箭頭 */
+  { const at = ax ? AY[1] - 0.75 * m : AX[1] - 0.8 * m, rr = Math.min(0.75 * m, 0.3 * rad + 0.3 * m), q = []; for (let i = 0; i <= 30; i++) { const t = (25 + 285 * i / 30) * DEG; q.push(ax ? [rr * Math.cos(t), at, -rr * Math.sin(t)] : [at, rr * Math.cos(t), -rr * Math.sin(t)]); } line(q, 'turn', IC[4], 8); const A = P(q[30]), B = P(q[28]); G.a.push([A[0], A[1], Math.atan2(A[1] - B[1], A[0] - B[0]), 7, IC[4]]); }
+  /* 原本的曲線 */
+  if (good) {
+    const C = [[U, f, IC[2]], ...(o.two ? [[W, g, IC[3]]] : [])]; C.forEach(([Y, h, c], i) => { const q = xs.map((x, j) => [x, Y[j], 0]); line(q, o.nap ? 'turn' : 'curve', c, sw * 1.35); const k = Math.round(NS * (i ? 0.3 : 0.68)), A = P(q[k]); gLb(G, o, 'c' + i, A[0], A[1] + (i ? 100 : -48), 'y＝' + rvsName(o, i + 1), 80, 'center', c); });
+  }
+  /* 切片 */
+  const info = [];
+  if (good && o.cut) {
+    const t = Math.max(a, Math.min(b, o.xt === undefined ? (a + b) / 2 : o.xt)), u = f(t), v = g(t), red = IC[2], N = 72;
+    if (ax) {
+      const r = Math.abs(t), h = Math.abs(u - v), ring = y => Array.from({ length: N + 1 }, (_, i) => P(rvsCircle(1, t, y, 2 * Math.PI * i / N))), T1 = ring(u), B1 = ring(v);
+      for (let i = 0; i < N; i++) rv.over.push({ poly: [[T1[i], T1[i + 1], B1[i + 1], B1[i]]], fill: 'rgba(208,52,44,0.17)' });
+      rv.over.push({ line: T1, c: red, w: sw * 1.2 }, { line: B1, c: red, w: sw * 1.2 }, { line: [P([t, v, 0]), P([t, u, 0])], c: red, w: sw * 1.2 });
+      const A = P([0, u, 0]), Q = P([t, u, 0]); rv.over.push({ line: [A, Q], c: red, w: sw, d: 1 }); G.t.push([(A[0] + Q[0]) / 2, (A[1] + Q[1]) / 2 - 24, 'r', 80, 'center', red]); const H = P([t, (u + v) / 2, 0]); G.t.push([H[0] + 30, H[1] + 26, 'h', 80, 'left', red]);
+      info.push('x＝' + rvsF(t) + '：r＝' + rvsF(r) + '，h＝' + rvsF(h), '側面積 2πrh' + rvsVal(2 * Math.PI * r * h));
+    } else {
+      const [Ro, Ri] = rvsRr(u, v), ring = r => Array.from({ length: N + 1 }, (_, i) => P(rvsCircle(0, t, r, 2 * Math.PI * i / N))), A = ring(Ro), B = ring(Ri);
+      for (let i = 0; i < N; i++) rv.over.push({ poly: [[A[i], A[i + 1], B[i + 1], B[i]]], fill: 'rgba(208,52,44,0.28)' });
+      rv.over.push({ line: A, c: red, w: sw * 1.2 }); if (Ri > 1e-9) rv.over.push({ line: B, c: red, w: sw * 1.2 });
+      const two = Ri > 1e-9, rad1 = (r, deg, nm) => { if (r < 1e-9) return; const O = P([t, 0, 0]), Q = P(rvsCircle(0, t, r, deg * DEG)); rv.over.push({ line: [O, Q], c: red, w: sw * 1.2 }, { dot: O, c: red }); G.t.push([(O[0] + Q[0]) / 2 + 26, (O[1] + Q[1]) / 2 - 8, nm, 80, 'left', red]); };
+      rad1(Ro, -40, two ? 'R' : 'r'); if (two) rad1(Ri, -140, 'r');
+      info.push('x＝' + rvsF(t) + '：' + (two ? 'R＝' + rvsF(Ro) + '，r＝' + rvsF(Ri) : 'r＝' + rvsF(Ro)), (two ? '截面積 π(R^{2}−r^{2})' : '截面積 πr^{2}') + rvsVal(Math.PI * (Ro * Ro - Ri * Ri)));
+    }
+  }
+  /* 文字 */
+  const rows = [];
+  if (D.bad) rows.push(['bad', D.bad, IC[2]]); else {
+    if (o.vv !== 0) rows.push(['V', 'V' + rvsVal(D.V), ink]);
+    if (ap) rows.push(['N', ap.n + ' 片：V≈' + rvsDec(ap.V), IC[1]]);
+    if (info.length) rows.push(['S0', info[0], IC[2]], ['S1', info[1], IC[2]]);
+  }
+  rows.forEach(([id, s, c], i) => gLb(G, o, id, X0 + 10, Y0 + 80 + (i ? 130 + (i - 1) * 112 : 0), s, id === 'V' ? 100 : 80, 'left', c));
+  if (o.nap) rv.lines.forEach(l => { if (l.kind === 'key') { l.noh = 1; l.w = sw * 0.75; } }); /* 薄片很多：看不到的邊不畫 */
+  rv.faces.sort((p, q) => p.z - q.z);
+  rvsVis(rv);
+  /* 點選、框線用的線（畫面由 rvsDraw 畫） */
+  rv.lines.forEach((l, i) => { if (l.kind !== 'mesh') G.l.push({ p: l.q.flatMap(p => [p[0], p[1]]), nk: 1, id: 'l' + i }); });
+};
+/* 低解析度的深度圖，決定哪些線被擋住 */
+function rvsVis(rv) {
+  const F = rv.faces; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; F.forEach(f => f.p.forEach(p => { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }));
+  const cell = Math.max(11, (x1 - x0) / 400, (y1 - y0) / 400), nx = F.length ? Math.ceil((x1 - x0) / cell) + 1 : 1, ny = F.length ? Math.ceil((y1 - y0) / cell) + 1 : 1, Z = new Float32Array(nx * ny).fill(-1e9);
+  const tri = (A, B, C) => { const ax = (A[0] - x0) / cell, ay = (A[1] - y0) / cell, bx = (B[0] - x0) / cell, by = (B[1] - y0) / cell, cx = (C[0] - x0) / cell, cy = (C[1] - y0) / cell, d = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy); if (Math.abs(d) < 1e-9) return;
+    const i0 = Math.max(0, Math.floor(Math.min(ax, bx, cx))), i1 = Math.min(nx - 1, Math.ceil(Math.max(ax, bx, cx))), j0 = Math.max(0, Math.floor(Math.min(ay, by, cy))), j1 = Math.min(ny - 1, Math.ceil(Math.max(ay, by, cy)));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const u = ((by - cy) * (i - cx) + (cx - bx) * (j - cy)) / d, v = ((cy - ay) * (i - cx) + (ax - cx) * (j - cy)) / d, w = 1 - u - v; if (u < -0.02 || v < -0.02 || w < -0.02) continue; const z = u * A[2] + v * B[2] + w * C[2], k = j * nx + i; if (z > Z[k]) Z[k] = z; } };
+  F.forEach(f => { tri(f.p[0], f.p[1], f.p[2]); tri(f.p[0], f.p[2], f.p[3]); });
+  const hid = (x, y, z) => { const i = Math.round((x - x0) / cell), j = Math.round((y - y0) / cell); if (i < 1 || j < 1 || i >= nx - 1 || j >= ny - 1) return false; for (let v = j - 1; v <= j + 1; v++) for (let u = i - 1; u <= i + 1; u++) if (!(Z[v * nx + u] > z + 12)) return false; return true; };
+  rv.lines.forEach(l => { const q = l.q; l.runs = []; let run = null, h = null; for (let i = 1; i < q.length; i++) { const p = q[i - 1], s = q[i], n = l.kind === 'turn' ? false : hid((p[0] + s[0]) / 2, (p[1] + s[1]) / 2, (p[2] + s[2]) / 2); if (n !== h) { run = { h: n, p: [p] }; l.runs.push(run); h = n; } run.p.push(s); } });
+}
+function rvsDraw(g, o) {
+  const G = iGeo(o), rv = G.rv; if (!rv) return; const path = p => { g.beginPath(); g.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++) g.lineTo(p[i][0], p[i][1]); };
+  g.save(); g.setLineDash([]); g.lineCap = g.lineJoin = 'round';
+  g.lineWidth = 3; let fc = ''; rv.faces.forEach(f => { const p = f.p; g.beginPath(); g.moveTo(p[0][0], p[0][1]); g.lineTo(p[1][0], p[1][1]); g.lineTo(p[2][0], p[2][1]); g.lineTo(p[3][0], p[3][1]); g.closePath(); if (f.c !== fc) g.fillStyle = g.strokeStyle = fc = f.c; g.fill(); g.stroke(); });
+  const draw = hidden => rv.lines.forEach(l => l.runs.forEach(r => { if (r.h !== hidden || (hidden && (l.kind === 'mesh' || l.noh))) return; path(r.p); g.strokeStyle = l.c; const w = hidden ? Math.min(l.w, 6) : l.w; g.lineWidth = w; g.setLineDash(hidden ? [24, 20] : []); g.globalAlpha = hidden ? (l.kind === 'curve' ? 0.9 : 0.55) : 1; g.stroke(); }));
+  draw(true); draw(false); g.globalAlpha = 1; g.setLineDash([]);
+  G.l.forEach(l => { if (!l.tk) return; g.beginPath(); g.moveTo(l.p[0], l.p[1]); g.lineTo(l.p[2], l.p[3]); g.strokeStyle = l.c; g.lineWidth = l.w; g.stroke(); });
+  rv.over.forEach(v => { if (v.poly) { g.fillStyle = v.fill; v.poly.forEach(p => { path(p); g.closePath(); g.fill(); }); } else if (v.line) { path(v.line); g.strokeStyle = v.c; g.lineWidth = v.w; g.setLineDash(v.d ? [24, 20] : []); g.stroke(); } else { g.beginPath(); g.arc(v.dot[0], v.dot[1], 12, 0, 7); g.fillStyle = v.c; g.fill(); } });
+  g.setLineDash([]); G.a.forEach(([x, y, a, w, c]) => { g.fillStyle = c; const s = 40 + w * 2.1, C = Math.cos(a), n = Math.sin(a); g.beginPath(); g.moveTo(x + C * 6, y + n * 6); g.lineTo(x - s * C + s * 0.38 * n, y - s * n - s * 0.38 * C); g.lineTo(x - s * 0.72 * C, y - s * 0.72 * n); g.lineTo(x - s * C - s * 0.38 * n, y - s * n + s * 0.38 * C); g.closePath(); g.fill(); });
+  G.t.forEach(([x, y, s, z, al, c, ar, fr]) => { g.fillStyle = c || IC[0]; iText(g, x, y, s, z, al, 1, ar, fr); });
+  g.restore();
+}
+{ const d0 = iDraw; iDraw = function (g, o, top) { if (o.k === 'rvs' && !o.hid) { if (!top) rvsDraw(g, o); else d0.apply(this, arguments); return; } return d0.apply(this, arguments); }; }
+{ const f0 = iDist; iDist = function (o, x, y, ed) { let m = f0.apply(this, arguments); if (o.k === 'rvs' && !ed && m > 30) { const rv = iGeo(o).rv; if (rv && rv.faces.some(f => inPoly([f.p[0][0], f.p[0][1], f.p[1][0], f.p[1][1], f.p[2][0], f.p[2][1], f.p[3][0], f.p[3][1]], x, y))) m = 30; } return m; }; }
+/* 選到就打開右側功能表 */
+{ const f0 = boxInline; boxInline = function (o) { return o && o.k === 'rvs' && !o.lk && !INK.prt ? null : f0.apply(this, arguments); }; }
+{ const f0 = iPick; iPick = function (o) { if (o && o.k === 'rvs' && !o.lk) { if (!ISET.op) { ISET.op = 1; INK.rvsOp = 1; isetSave(); } } else if (INK.rvsOp) { ISET.op = 0; INK.rvsOp = 0; isetSave(); } return f0.apply(this, arguments); }; }
+SLI_W.rvs = 13.5;
+/* ---------- 功能表 ---------- */
+OPTX.push((o, L, api) => {
+  if (o.k !== 'rvs') return; const { n, t, c, h } = api; for (let i = L.length - 1; i >= 0; i--) if (/^(ps|pf|fl|d)$/.test(L[i].k)) L.splice(i, 1);
+  const fnRows = i => {
+    c('f' + i, i === 1 ? '<i class="mv">f</i>' : '<i class="mv">g</i>', Object.entries(RVSF).map(([k, v]) => [k, v[0].replace(/x/g, '<i class="mv">x</i>')]), { g: () => o['f' + i], s: k => { const F = RVSF[k]; o['f' + i] = k; if (k === 'own') return; F[1].forEach((q, j) => { o[(j ? 'q' : 'p') + i] = q[1]; }); if (i === 1) { o.xa = F[2]; o.xb = F[3]; o.xt = (F[2] + F[3]) / 2; } } });
+    if (o['f' + i] === 'own') L.push(exRow(o, 'ex' + i, i === 1 ? 'f(x)' : 'g(x)', 'x'));
+    else RVSF[o['f' + i]][1].forEach(([nm, df, lo, hi, st], j) => { const k = (j ? 'q' : 'p') + i; n(k, `<i class="mv">${nm}</i>`, lo, hi, st, { df, rk: o['f' + i], lim: nm === 'r' ? [0.1, 50] : [-50, 50] }); });
+  };
+  fnRows(1); t('two', '第二條曲線'); if (o.two) fnRows(2);
+  c('axis', '', [[0, '繞 <i class="mv">x</i> 軸'], [1, '繞 <i class="mv">y</i> 軸']]);
+  n('xa', '<i class="mv">x</i> 從', -6, 6, 0.5, { lim: [-50, 50], f: rvsF }); n('xb', '到', -6, 6, 0.5, { lim: [-50, 50], f: rvsF });
+  n('ang', '旋轉角', 0, 360, 5, { u: '°', lim: [0, 360] }); h(plRow('ang', { lo: 0, hi: 360, sec: 6, loop: 0 }).h, { k: 'plang' });
+  t('cut', '切片'); if (o.cut) { const D = rvsData(o), st = D.b - D.a > 12 ? 0.5 : 0.1; n('xt', '位置', D.a, D.b, st, { rk: D.a + ',' + D.b, lim: [D.a, D.b], g: () => Math.max(D.a, Math.min(D.b, o.xt)), f: rvsF }); }
+  t('nap', '切成 <i class="mv">n</i> 片'); if (o.nap) n('nn', '<i class="mv">n</i>', 3, 40, 1, { it: 1, lim: [3, 40] });
+  t('vv', '體積', { g: () => o.vv !== 0, s: () => { o.vv = o.vv === 0 ? 1 : 0; } });
+});
+{ const put = (z, s) => s.split(' ').forEach(k => { SKG['rvs/' + k] = z; }); put('top', 'f1 f2 ex24:ex1 ex24:ex2 ed:p1 ed:q1 ed:p2 ed:q2 two axis'); put('val', 'ed:xa ed:xb ed:ang pl24:ang'); put('mark', 'cut ed:xt nap ed:nn vv'); }
+/* ===== 第二十四批：dul ===== */
+const dulNm = { tet: '正四面體', cube: '正六面體', oct: '正八面體', dod: '正十二面體', ico: '正二十面體' }, dulOf = { tet: 'tet', cube: 'oct', oct: 'cube', dod: 'ico', ico: 'dod' };
+const dulView = { tet: [14, 22], cube: [28, 20], oct: [40, 21], dod: [12, 13], ico: [38, 23] }; /* 頂點、稜盡量不重疊的角度 */
+/* 邊長比（對偶：原）：依序是 頂點在面中心、稜互相垂直平分、外接 三個位置 */
+const dulRa = { tet: ['1/3', '1', '3'], cube: ['√2/2', '√2', '3√2/2'], oct: ['√2/3', '√2/2', '√2'], dod: ['(5+3√5)/10', '(1+√5)/2', '(3√5−3)/2'], ico: ['(1+√5)/6', '(√5−1)/2', '(3√5−5)/2'] };
+const dulEdges = F => { const E = {}; F.forEach(f => f.forEach((a, i) => { const b = f[(i + 1) % f.length]; E[a < b ? a + ',' + b : b + ',' + a] = [Math.min(a, b), Math.max(a, b)]; })); return Object.values(E); };
+const dulCen = (V, f) => [0, 1, 2].map(j => f.reduce((t, i) => t + V[i][j], 0) / f.length);
+/* 對偶：頂點＝各面中心；原來每個頂點周圍的面依角度排好，就是對偶的一個面 */
+function dulMake(M) {
+  const V = M.F.map(f => dulCen(M.V, f));
+  const F = M.V.map((v, i) => { const I = M.F.map((f, k) => (f.includes(i) ? k : -1)).filter(k => k >= 0), n = v.map(q => q / Math.hypot(...v)), at = k => v3.a(V[k], n, -v3.d(V[k], n)), u = at(I[0]), w = v3.x(n, u); return I.map(k => { const q = at(k); return [Math.atan2(v3.d(q, w), v3.d(q, u)), k]; }).sort((a, b) => a[0] - b[0]).map(q => q[1]); });
+  return { V, F };
+}
+const dulMemo = {};
+function dulData(so) {
+  if (dulMemo[so]) return dulMemo[so]; const M = MOD[so](), c = [0, 1, 2].map(j => M.V.reduce((t, v) => t + v[j], 0) / M.V.length), W = M.V.map(v => v3.s(v, c)), R = Math.hypot(...W[0]), A = { V: W.map(v => v.map(q => q / R)), F: M.F }, B = dulMake(A);
+  const r = Math.hypot(...B.V[0]), E = dulEdges(A.F), rho = Math.hypot(...v3.a(A.V[E[0][0]], A.V[E[0][1]])) / 2; /* r 內切半徑、rho 稜切半徑（外接半徑是 1） */
+  return (dulMemo[so] = { A, B, mid: (rho / r) ** 2, max: 1 / (r * r) });
+}
+const dulSo = o => (dulNm[o.so] ? o.so : 'cube');
+function dulLam(o) { const D = dulData(dulSo(o)), v = Number(o.ds === undefined ? 100 : o.ds) / 100; return Number.isFinite(v) ? Math.max(0.2, Math.min(D.max, v)) : 1; }
+const dulScale = (M, k) => ({ V: M.V.map(v => v.map(q => q * k)), F: M.F });
+/* 各層：外面、對偶（照大小）、再對偶（頂點在上一層的面中心） */
+function dulLayers(o) { const D = dulData(dulSo(o)), S = [D.A, dulScale(D.B, dulLam(o))]; for (let i = 0; i < Math.min(2, o.re || 0); i++) S.push(dulMake(S[S.length - 1])); return S; }
+/* 面的方程式（朝外） */
+function dulPlanes(M) { return M.F.map(f => { let n = v3.x(v3.s(M.V[f[1]], M.V[f[0]]), v3.s(M.V[f[2]], M.V[f[0]])); const l = Math.hypot(...n); n = n.map(q => q / l); let d = v3.d(n, M.V[f[0]]); if (d < 0) { n = n.map(q => -q); d = -d; } return [n, d]; }); }
+/* 線段 ab 被凸多面體擋住的範圍 [s0, s1]：從線上的點往看的人走，會穿過多面體內部 */
+function dulHid(a, b, P, w) {
+  let lo = 0, hi = 1; const L = [[1e-6, 0]], U = [], cut = (p, q) => { /* p + q s <= 0 */ if (Math.abs(q) < 1e-12) { if (p > 0) hi = -1; } else if (q > 0) hi = Math.min(hi, -p / q); else lo = Math.max(lo, -p / q); };
+  P.forEach(([n, d]) => { const al = v3.d(n, a) - d + 1e-6, be = v3.d(n, b) - v3.d(n, a), ga = v3.d(n, w); if (Math.abs(ga) < 1e-9) cut(al, be); else (ga > 0 ? U : L).push([-al / ga, -be / ga]); });
+  L.forEach(l => U.forEach(u => cut(l[0] - u[0], l[1] - u[1]))); return hi - lo > 2e-3 ? [lo, hi] : null;
+}
+function dulSegs(a, b, occ, w) {
+  const I = occ.map(P => dulHid(a, b, P, w)).filter(Boolean).sort((p, q) => p[0] - q[0]), out = []; let t = 0;
+  I.forEach(([x, y]) => { x = Math.max(x, t); if (y <= x) return; if (x - t > 2e-3) out.push([t, x, 0]); else x = t; const last = out[out.length - 1]; if (last && last[2]) last[1] = y; else out.push([x, y, 1]); t = y; });
+  if (1 - t > 2e-3) out.push([t, 1, 0]); else if (out.length) out[out.length - 1][1] = 1; return out;
+}
+function dulFit(o) {
+  const [x, y, z, w] = o.p, W = Math.abs(z - x), H = Math.abs(w - y), mx = (x + z) / 2, my = (y + w) / 2, R = o.r || dulView[dulSo(o)], s = Math.min(W, H) / 2 / Math.max(1, dulLam(o) * Math.hypot(...dulData(dulSo(o)).B.V[0]));
+  return { R, s, mx, my, W, H, P: v => { const p = iProj(v, R); return [mx + s * p[0], my + s * p[1]]; } };
+}
+function dulTable(o, G, S, cols) {
+  const names = [dulSo(o), dulOf[dulSo(o)]]; for (let i = 2; i < S.length; i++) names.push(names[i - 2]);
+  const C = [460, 140, 140, 140], TW = 880, h = 130, n = S.length, TH = h * (n + 1) + 150 + (o.el ? 170 : 0), X0 = Math.min(o.p[0], o.p[2]), X1 = Math.max(o.p[0], o.p[2]), F = dulFit(o);
+  const left = X0 - 110 - TW, right = X1 + 300; let x = F.mx >= 2000 ? (left >= 40 ? left : right) : right + TW <= (VU() - 40) ? right : left; x = Math.max(40, Math.min((VU() - 40) - TW, x));
+  let y = Math.max(60, F.my - TH / 2); const d = (o.lo && o.lo.tb) || [0, 0]; x += d[0]; y += d[1];
+  const txt = (a, b, s, c, k = 84, al = 'center') => { const t = [a, b, s, k, al, c]; t.nd = 1; G.t.push(t); return t; }, line = (p, q) => G.l.push({ p: [...p, ...q], w: 4, c: '#9aa7b4', nk: 1, id: 'tbl' });
+  if (o.tb !== 0) {
+    for (let i = 0; i <= n + 1; i++) line([x, y + i * h], [x + TW, y + i * h]); let cx = x; [0, ...C].forEach(c => { cx += c; line([cx, y], [cx, y + h * (n + 1)]); });
+    for (let i = 0; i <= n; i++) { const M = i ? S[i - 1] : null, row = i ? [dulNm[names[i - 1]], M.V.length, dulEdges(M.F).length, M.F.length] : ['多面體', 'V', 'E', 'F']; let a = x; row.forEach((s, j) => { const t = txt(a + C[j] / 2, y + i * h + 95, String(s), i ? cols[i - 1] : undefined); a += C[j]; if (!i && !j) (G.lb = G.lb || []).push({ id: 'tb', t }); }); }
+    txt(x + TW / 2, y + h * (n + 1) + 110, 'V − E + F = 2');
+  }
+  if (o.el) {
+    const D = dulData(dulSo(o)), lam = dulLam(o), j = [1, D.mid, D.max].findIndex(v => Math.abs(lam - v) < 1e-6), e = M => { const q = dulEdges(M.F)[0]; return Math.hypot(...v3.s(M.V[q[0]], M.V[q[1]])); };
+    const val = j >= 0 ? dulRa[dulSo(o)][j] : String(Math.round(e(S[1]) / e(S[0]) * 1000) / 1000), yy = y + (o.tb !== 0 ? h * (n + 1) + 290 : 100);
+    const t = txt(x + 630, yy, '對偶邊長 : 原邊長 =', undefined, 84, 'right'); if (o.tb === 0) (G.lb = G.lb || []).push({ id: 'tb', t }); txt(x + 655, yy, val, undefined, 92, 'left');
+  }
+}
+GEOX.dul = (o, G, L) => {
+  const S = dulLayers(o), T = dulFit(o), w = iView(T.R), lam = dulLam(o), D = dulData(dulSo(o));
+  const col = [o.c || 0, o.c === 2 ? 1 : 2, o.c === 3 ? 4 : 3, o.c === 5 ? 6 : 5], cols = col.map(i => IC[i]);
+  const show = S.map((_, i) => (o.oo ? i === 0 : o.oi ? i > 0 : true)), PL = S.map(dulPlanes), join = !o.oo && !o.oi && lam > 1 + 1e-6 && lam < D.max - 1e-6; /* 交錯時兩個一起擋 */
+  S.forEach((M, k) => {
+    if (!show[k] || !(k === 0 ? o.f1 !== 0 : k === 1 && o.f2 !== 0)) return;
+    M.F.forEach((f, i) => { if (v3.d(PL[k][i][0], w) <= 0.004) return; const p = f.flatMap(j => T.P(M.V[j])); G.l.push({ p: [...p, p[0], p[1]], f: k ? 2 : 1, w: 0.01, c: k ? cols[k] : IC[o.c || 11], nk: 1, id: 'f' + k + '_' + i }); });
+  });
+  const hid = [], vis = [];
+  S.forEach((M, k) => {
+    if (!show[k]) return; const occ = join && k < 2 ? [PL[0], PL[1]] : [PL[k]];
+    dulEdges(M.F).forEach(([i, j], n) => { const a = M.V[i], b = M.V[j]; dulSegs(a, b, occ, w).forEach(([s, t, h]) => { const l = { p: [...T.P(v3.a(a, v3.s(b, a), s)), ...T.P(v3.a(a, v3.s(b, a), t))], id: 'abcd'[k] + n }; if (k) l.c = cols[k]; if (h) { l.hd = 1; hid.push(l); } else vis.push(l); }); });
+  });
+  G.l.push(...hid, ...vis);
+  if (o.cp !== 0) S[0].F.forEach(f => G.q.push([...T.P(dulCen(S[0].V, f)), 18, cols[1]]));
+  if (o.vn) S.forEach((M, k) => { if (!show[k] || k > 1) return; M.V.forEach((v, i) => { const q = T.P(v), dx = q[0] - T.mx, dy = q[1] - T.my, l = Math.hypot(dx, dy), u = l < 1 ? [0, -1] : [dx / l, dy / l]; gLb(G, o, 'v' + k + '_' + i, q[0] + u[0] * 62, q[1] + u[1] * 62 + 28, k ? 'P_{' + (i + 1) + '}' : String.fromCharCode(65 + i), k ? 72 : 80, 'center', k ? cols[k] : undefined); }); });
+  dulTable(o, G, S, cols);
+};
+Object.assign(DEF.dul, { so: 'cube', r: dulView.cube.slice() });
+NOF.dul = 1;
+OPTX.push((o, L, api) => {
+  if (o.k !== 'dul') return; const { n, t, c } = api, D = dulData(dulSo(o)), start = L.length, keys = Object.keys(dulNm);
+  c('so', '', keys.map(k => [k, dulNm[k]]), { ic: Object.fromEntries(keys.map(k => [k, iIcon(k)])), g: () => dulSo(o), s: v => { const j = [1, D.mid, D.max].findIndex(q => Math.abs(dulLam(o) - q) < 1e-6), N = dulData(v), lam = j >= 0 ? [1, N.mid, N.max][j] : Math.min(N.max, dulLam(o)); o.so = v; o.ds = lam * 100; o.r = dulView[v].slice(); } });
+  const max = D.max * 100, mid = D.mid * 100;
+  n('ds', '對偶大小', 20, Math.ceil(max), 1, { u: '%', lim: [20, Math.ceil(max)], g: () => Math.round(dulLam(o) * 1000) / 10, s: v => { const tol = Math.max(2, max * 0.012); o.ds = Math.abs(v - mid) <= tol ? mid : Math.abs(v - 100) <= 1.5 ? 100 : Math.min(max, v); } });
+  const T1 = (k, nm) => t(k, nm, { g: () => o[k] !== 0, s: () => { o[k] = o[k] === 0 ? 1 : 0; } });
+  T1('f1', '外面塗色'); T1('f2', '裡面塗色');
+  t('oo', '只看外面', { s: () => { o.oo = o.oo ? 0 : 1; if (o.oo) o.oi = 0; } }); t('oi', '只看裡面', { s: () => { o.oi = o.oi ? 0 : 1; if (o.oi) o.oo = 0; } });
+  T1('cp', '面中心'); t('vn', '頂點名稱'); t('el', '邊長比'); T1('tb', '表格');
+  c('re', '再對偶', [[0, '無'], [1, '1 次'], [2, '2 次']]);
+  L.unshift(...L.splice(start));
+});
+Object.assign(SKG, { 'dul/so': 'top', 'dul/ds': 'val' }); ['f1', 'f2', 'oo', 'oi', 'cp', 'vn', 'el', 'tb', 're'].forEach(k => { SKG['dul/' + k] = 'mark'; });
+{ const f0 = boxInline; boxInline = function (o) { return o && o.k === 'dul' && !o.lk && !INK.prt ? null : f0.apply(this, arguments); }; }
+{ const f0 = iHand5; iHand5 = function (o) { if (o.k !== 'dul') return f0.apply(this, arguments); const [x, y, z, w] = o.p, X1 = Math.max(x, z); return [[x, y, 0], [z, w, 2], [X1 + 170 > (VU() - 60) ? Math.min(x, z) - 170 : X1 + 170, Math.max(80, (y + w) / 2), 'r']]; }; }
+/* ===== 第二十五批：lib25 八個新工具的註冊（tay 泰勒、slf 斜率場、vlc 線性組合、nrt n 次方根、tsl 密鋪、sdl 空間的線與距離、blk 積木、sim 機率模擬）；導函數在 tdv25 ===== */
+{
+  const add = (n, L) => { const t = ITAB.find(q => q[0] === n); if (!t) { console.error('lib25 找不到分類', n); return; } L.forEach(k => { if (!t[1].includes(k)) t[1].push(k); }); };
+  add('點線向量', ['vlc']); add('平面圖形', ['tsl']); add('幾何作圖', ['nrt']); add('方程函數', ['tay', 'slf']); add('空間坐標', ['sdl']); add('立體圖形', ['blk']); add('統計機率', ['sim']);
+  Object.assign(ISN, { tay: '泰勒多項式', slf: '斜率場', vlc: '向量線性組合', nrt: 'n 次方根', tsl: '密鋪平面', sdl: '空間的線與距離', blk: '積木與三視圖', sim: '機率模擬' });
+  Object.assign(LAYBR, { 泰勒多項式: '泰勒<wbr>多項式', 向量線性組合: '向量<wbr>線性組合', 空間的線與距離: '空間的線<wbr>與距離', 積木與三視圖: '積木<wbr>與三視圖' });
+  ['tay', 'slf', 'vlc', 'nrt', 'tsl', 'sdl', 'blk', 'sim'].forEach(k => { DEF[k] = DEF[k] || {}; }); ['sdl', 'blk'].forEach(k => { ROT[k] = 1; });
+  Object.assign(PSZ, { tay: [1900, 1500], slf: [1700, 1500], vlc: [1700, 1500], nrt: [1500, 1500], tsl: [1900, 1400], sdl: [1700, 1500], blk: [2200, 1400], sim: [1900, 1500] });
+  Object.assign(ICD, {
+    tay: ['M1 12Q7 -4 14 10T27 8M3 19Q9 -9 14 10T25 1'], slf: ['M3 17L7 15M3 11L7 9M3 5L7 3M11 17L16 15M11 11L15 7M11 5L15 1M19 18L23 13M19 12L23 6M19 6L22 1'],
+    vlc: ['M4 17H18M4 17L9 5M9 5H23M18 17L23 5M4 17L23 5'], nrt: ['M6 10a8 8 0 1 0 16 0a8 8 0 1 0-16 0M22 10L10 17V3z'],
+    tsl: ['M7 2L11 4.300V9L7 11.300L3 9V4.300zM15 2L19 4.300V9L15 11.300L11 9V4.300zM23 2L27 4.300V9L23 11.300L19 9V4.300zM11 9V9L15 11.300V16L11 18.300L7 16V11.300zM19 9L23 11.300V16L19 18.300L15 16V11.300z'],
+    sdl: ['M2 16L18 4M10 2L26 14M12 8.500L16.500 7', [12, 8.5, 16.5, 7]], blk: ['M4 8L10 5L16 8L10 11zM4 8V15L10 18V11M16 8V15L10 18M16 12L22 9L26 11L20 14zM16 15L20 17V14M26 11V14L20 17'],
+    sim: ['M3 7L10 4L17 7L10 10zM3 7V15L10 18V10M17 7V15L10 18M20 18V12M23 18V6M26 18V10', [10, 7]]
+  });
+}
+/* ===== 第二十五批：tdv25 切線描出導函數（函數切線 o.k='tg' 的開關 dv1） =====
+   欄位：dv1 導函數、dvA dvB 走過的最小和最大 x、dvm 0＝不寫斜率、dve f′ 的式子、dvf 完整的 f′、dvi 遞增遞減、dvx 極值點、dvp 反曲點、dvr 打開時縮小坐標軸的紀錄（關掉還原） */
+/* ---------- 符號微分：節點 n 數、k 常數、x、+ 和、* 積（c 係數、a [[底, 次方]…]）、e 指數、f 函數 ---------- */
+const tdvN = v => ({ t: 'n', v }), tdvX = { t: 'x' }, tdvK0 = (s, v) => ({ t: 'k', s, v });
+function tdvKey(q) { return q.key || (q.key = q.t === 'n' ? String(+q.v.toPrecision(12)) : q.t === 'x' ? 'x' : q.t === 'k' ? '<' + q.s + '>' : q.t === '+' ? '(' + q.a.map(tdvKey).sort().join('+') + ')' : q.t === '*' ? '[' + (+q.c.toPrecision(12)) + '*' + q.a.map(([b, p]) => tdvKey(b) + '^' + p).sort().join('*') + ']' : q.t === 'e' ? 'E' + q.s + '{' + tdvKey(q.u) + '}' : q.f + '{' + tdvKey(q.u) + '}'); }
+function tdvPoly(q) { /* 多項式的係數（由低次到高次），不是就 null */
+  if (q.poly !== undefined) return q.poly; let r = null;
+  if (q.t === 'n') r = [q.v]; else if (q.t === 'x') r = [0, 1];
+  else if (q.t === '*') { if (q.a.length === 1 && q.a[0][0].t === 'x' && Number.isInteger(q.a[0][1]) && q.a[0][1] > 0 && q.a[0][1] <= 24) { r = Array(q.a[0][1] + 1).fill(0); r[q.a[0][1]] = q.c; } }
+  else if (q.t === '+') { r = []; for (const s of q.a) { const p = tdvPoly(s); if (!p) { r = null; break; } p.forEach((v, i) => { r[i] = (r[i] || 0) + v; }); } if (r) for (let i = 0; i < r.length; i++) r[i] = r[i] || 0; }
+  return (q.poly = r);
+}
+function tdvOfP(p) { const T = []; for (let i = p.length - 1; i >= 0; i--) if (Math.abs(p[i]) > 1e-12) T.push(!i ? tdvN(p[0]) : p[i] === 1 && i === 1 ? tdvX : { t: '*', c: p[i], a: [[tdvX, i]] }); return !T.length ? tdvN(0) : T.length === 1 ? T[0] : { t: '+', a: T }; }
+function tdvAdd(...L) {
+  const M = new Map(); let c = 0; const put = q => { if (q.t === '+') q.a.forEach(put); else if (q.t === 'n') c += q.v; else { const k = q.t === '*' ? q.c : 1, b = q.t !== '*' ? q : q.a.length === 1 && q.a[0][1] === 1 ? q.a[0][0] : { t: '*', c: 1, a: q.a }, key = tdvKey(b), o = M.get(key); if (o) o.c += k; else M.set(key, { b, c: k }); } };
+  L.forEach(put); const T = [...M.values()].filter(o => Math.abs(o.c) > 1e-12).map(o => (o.c === 1 ? o.b : o.b.t === '*' ? { t: '*', c: o.c, a: o.b.a } : { t: '*', c: o.c, a: [[o.b, 1]] })); if (Math.abs(c) > 1e-12) T.push(tdvN(c));
+  const r = !T.length ? tdvN(0) : T.length === 1 ? T[0] : { t: '+', a: T }, p = tdvPoly(r); return p ? tdvOfP(p) : r;
+}
+function tdvMul(...L) {
+  let c = 1; const M = new Map(), put = (b, p) => { if (b.t === 'n') { c *= b.v ** p; return; } if (b.t === '*' && Number.isInteger(p)) { c *= b.c ** p; b.a.forEach(([q, r]) => put(q, r * p)); return; } if (b.t === '*' && b.c > 0 && b.a.length === 1) { c *= b.c ** p; const [q, r] = b.a[0]; put(r % 2 === 0 ? tdvF1('abs', q) : q, r * p); return; } if (b.t === 'e') { const k = 'E' + b.s, o = M.get(k), u = p === 1 ? b.u : tdvMul(tdvN(p), b.u); if (o) o[0] = { ...b, key: undefined, poly: undefined, u: tdvAdd(o[0].u, u) }; else M.set(k, [{ ...b, key: undefined, poly: undefined, u }, 1]); return; } const k = tdvKey(b), o = M.get(k); if (o) o[1] += p; else M.set(k, [b, p]); };
+  L.forEach(q => put(q, 1)); if (!c) return tdvN(0);
+  for (const [k, o] of [...M]) if (o[0].t === 'f' && o[0].f === 'sgn') { if (o[1] % 2 === 0) { M.delete(k); continue; } o[1] = 1; const u = M.get(tdvKey(o[0].u)); if (u && u[1] >= 1) { u[1]--; M.delete(k); const a = { t: 'f', f: 'abs', u: o[0].u }, z = M.get(tdvKey(a)); if (z) z[1]++; else M.set(tdvKey(a), [a, 1]); } }
+  let A = [...M.values()].filter(o => Math.abs(o[1]) > 1e-12);
+  /* 都是多項式就乘開；分母能整除就約掉 */
+  const up = A.filter(([b, p]) => p > 0 && Number.isInteger(p) && tdvPoly(b)), dn = A.filter(([b, p]) => p < 0 && Number.isInteger(p) && b.t === '+' && tdvPoly(b));
+  if (up.some(([b]) => b.t === '+')) {
+    let P = [c]; const deg = up.reduce((s, [b, p]) => s + (tdvPoly(b).length - 1) * p, 0);
+    if (deg <= 12) {
+      up.forEach(([b, p]) => { const q = tdvPoly(b); for (let i = 0; i < p; i++) { const r = Array(P.length + q.length - 1).fill(0); P.forEach((v, m) => q.forEach((w, n) => { r[m + n] += v * w; })); P = r; } });
+      dn.forEach(o => { while (o[1] < 0) { const g = tdvPoly(o[0]), r = P.slice(), q = []; if (r.length < g.length) break; for (let i = r.length - g.length; i >= 0; i--) { const z = r[i + g.length - 1] / g[g.length - 1]; q[i] = z; g.forEach((v, j) => { r[i + j] -= z * v; }); } const s = Math.max(...P.map(Math.abs), 1e-9); if (r.some(v => Math.abs(v) > 1e-9 * s)) break; P = q; o[1]++; } });
+      const rest = A.filter(o => !up.includes(o) && o[1]), n = tdvOfP(P.map(v => (Math.abs(v) < 1e-12 ? 0 : v))); if (!rest.length) return n; if (n.t === 'n') { if (!n.v) return n; c = n.v; A = rest; } else if (n.t === '+') { c = 1; A = [[n, 1], ...rest]; } else return tdvMul(n, { t: '*', c: 1, a: rest });
+    }
+  }
+  if (!A.length) return tdvN(c); if (A.length === 1 && A[0][1] === 1) { if (c === 1) return A[0][0]; if (A[0][0].t === '+') return tdvAdd(...A[0][0].a.map(q => tdvMul(tdvN(c), q))); }
+  return { t: '*', c, a: A.map(o => [o[0], o[1]]) };
+}
+function tdvPow(b, p) { if (!p) return tdvN(1); if (p === 1) return b; if (b.t === 'n') return tdvN(b.v ** p); if (b.t === '*' || b.t === 'e') return tdvMul({ t: '*', c: 1, a: [[b, p]] }); if (b.t === '+' && Number.isInteger(p) && p > 0 && tdvPoly(b)) return tdvMul(...Array(p).fill(b)); return { t: '*', c: 1, a: [[b, p]] }; }
+const tdvF1 = (f, u) => (f === 'ln' && u.t === 'e' ? tdvMul(u.u, tdvLn(u.s, u.b)) : { t: 'f', f, u }), tdvDiv = (n, d) => (n.t === 'n' || /^[ne]$/.test(d.t) || (d.t === '*' && d.a.every(q => q[0].t === 'e')) ? tdvMul(n, tdvPow(d, -1)) : { t: '/', n, d, key: '{' + tdvKey(n) + '/' + tdvKey(d) + '}' });
+function tdvD(q) {
+  if (q.t === 'n' || q.t === 'k') return tdvN(0); if (q.t === 'x') return tdvN(1); if (q.t === '+') return tdvAdd(...q.a.map(tdvD));
+  if (q.t === '*') return tdvAdd(...q.a.map(([b, p], i) => tdvMul(tdvN(q.c * p), tdvPow(b, p - 1), tdvD(b), ...q.a.filter((_, j) => j !== i).map(([c, r]) => tdvPow(c, r)))));
+  if (q.t === '/') return tdvMul(tdvAdd(tdvMul(tdvD(q.n), q.d), tdvMul(tdvN(-1), q.n, tdvD(q.d))), tdvPow(q.d, -2));
+  const du = tdvD(q.u); if (q.t === 'e') return tdvMul(tdvLn(q.s, q.b), q, du);
+  return { sin: () => tdvMul(tdvF1('cos', q.u), du), cos: () => tdvMul(tdvN(-1), tdvF1('sin', q.u), du), tan: () => tdvMul(tdvPow(tdvF1('sec', q.u), 2), du), sec: () => tdvMul(q, tdvF1('tan', q.u), du), ln: () => tdvMul(tdvPow(q.u, -1), du), abs: () => tdvMul(tdvF1('sgn', q.u), du), sgn: () => tdvN(0) }[q.f]();
+}
+function tdvLn(s, b) { const m = /^1\/(\d+)$/.exec(s); return s === 'e' ? tdvN(1) : m ? tdvMul(tdvN(-1), tdvK0('ln ' + m[1], Math.log(Number(m[1])))) : tdvK0(/^\d+$/.test(s) ? 'ln ' + s : 'ln(' + s + ')', Math.log(b)); }
+function tdvEv(q) { /* 節點 → 數值函數 */
+  if (q.ev) return q.ev; let r;
+  if (q.t === 'n' || q.t === 'k') { const v = q.v; r = () => v; } else if (q.t === 'x') r = x => x;
+  else if (q.t === '+') { const p = tdvPoly(q), A = q.a.map(tdvEv); r = p ? x => { let s = 0; for (let i = p.length - 1; i >= 0; i--) s = s * x + p[i]; return s; } : x => { let s = 0; for (const f of A) s += f(x); return s; }; }
+  else if (q.t === '*') { const A = q.a.map(([b, p]) => [tdvEv(b), p]), c = q.c; r = x => { let s = c; for (const [f, p] of A) s *= p === 1 ? f(x) : f(x) ** p; return s; }; }
+  else if (q.t === '/') { const n = tdvEv(q.n), d = tdvEv(q.d); r = x => n(x) / d(x); }
+  else { const u = tdvEv(q.u); if (q.t === 'e') { const b = q.b; r = x => b ** u(x); } else { const g = { sin: Math.sin, cos: Math.cos, tan: Math.tan, sec: v => 1 / Math.cos(v), ln: Math.log, abs: Math.abs, sgn: v => (v > 0 ? 1 : v < 0 ? -1 : NaN) }[q.f]; r = x => g(u(x)); } }
+  q.ev = r; return r;
+}
+/* 節點 → 圖上的式子（iText 語法） */
+const tdvNum = v => { const r = Math.round(v * 1e4) / 1e4; return decT(r).replace('-', '−'); };
+function tdvRat(v, m = 60) { for (let d = 1; d <= m; d++) if (Math.abs(v * d - Math.round(v * d)) < 1e-9 * Math.max(1, Math.abs(v * d))) return [Math.round(v * d), d]; return null; }
+const tdvS1 = (q, inl) => { const s = tdvStr(q, inl); return q.t === '+' || (q.t === '*' && (q.c !== 1 || q.a.length > 1 || q.a[0][1] < 0)) || (q.t === 'n' && q.v < 0) ? '(' + s + ')' : s; };
+function tdvStr(q, inl) {
+  if (q.t === 'n') { const r = tdvRat(Math.abs(q.v)); return r && r[1] > 1 && Math.abs(q.v * 1e4 - Math.round(q.v * 1e4)) > 1e-7 ? (q.v < 0 ? '−' : '') + r[0] + '/' + r[1] : tdvNum(q.v); } if (q.t === 'x') return 'x'; if (q.t === 'k') return q.s;
+  if (q.t === '+') return q.a.map((s, i) => { const n = tdvStr(s, inl); return !i ? n : n[0] === '−' ? ' − ' + n.slice(1) : ' + ' + n; }).join('');
+  if (q.t === 'e') return (/^(e|\d+)$/.test(q.s) ? q.s : '(' + q.s + ')') + '^{' + tdvStr(q.u, 1) + '}';
+  if (q.t === 'f') { if (q.f === 'abs') return '|' + tdvStr(q.u, inl) + '|'; if (q.f === 'sgn') return `(${tdvStr(q.u, 1)})/(|${tdvStr(q.u, 1)}|)`; const s = tdvStr(q.u, inl); return q.f + (s === 'x' ? ' x' : '(' + s + ')'); }
+  if (q.t === '/') return `(${tdvStr(q.n, 1)})/(${tdvStr(q.d, 1)})`;
+  /* 積：次方是負的放分母 */
+  let c = Math.abs(q.c), U = [], V = []; q.a.forEach(([b, p]) => { if (b.t === 'f' && b.f === 'sgn') { U.push([b.u, 1]); V.push([tdvF1('abs', b.u), 1]); } else if (p > 0) U.push([b, p]); else V.push([b, -p]); });
+  let a = '', d = ''; const r = tdvRat(c); if (r && r[1] > 1 && (V.length || Math.abs(c * 100 - Math.round(c * 100)) > 1e-7)) { a = r[0] === 1 ? '' : String(r[0]); d = String(r[1]); } else a = c === 1 ? '' : tdvNum(c);
+  const rank = ([b, p]) => (b.t === 'k' ? (/^ln/.test(b.s) ? 6 : 0) : b.t === 'x' ? (p % 1 ? 3 : 1) : b.t === '+' ? (p % 1 ? 3 : 2) : b.t === 'e' ? 4 : p % 1 ? 3 : 5);
+  const join = (L, k) => { L.sort((m, n) => rank(m) - rank(n)); let s = k; L.forEach(([b, p]) => {
+    let w; const one = L.length === 1 && !k; if (p === 0.5) w = '√(' + tdvStr(b, 1) + ')'; else if (p % 1 === 0.5) { const n = p - 0.5; w = (n === 1 ? tdvS1(b, 1) : tdvS1(b, 1) + '^{' + n + '}') + '√(' + tdvStr(b, 1) + ')'; }
+    else if (p === 1) w = b.t === '+' && one ? tdvStr(b, inl) : tdvS1(b, inl); else if (b.t === 'f' && b.f !== 'abs') { const t = tdvStr(b.u, inl); w = `${b.f}^{${p}}` + (t === 'x' ? ' x' : '(' + t + ')'); } else w = (b.t === 'k' && /^ln/.test(b.s) ? '(' + b.s + ')' : tdvS1(b, inl)) + '^{' + p + '}';
+    if (s && /^(sin|cos|tan|sec)/.test(w) && !/ [\w^{}]+$/.test(s)) s += ' '; else if (s && (/^ln/.test(w) || (/[\w}]$/.test(s) && / [\w^{}]+$/.test(s) && !/^ /.test(w)))) s += / [\w^{}]+$/.test(s) && !/^ln/.test(w) ? ' · ' : ' '; s += w;
+  }); return s; };
+  const n = join(U, a), m = join(V, d), bare = q.a.length === 1 && U.length === 1 && !V.length && !d; return (q.c < 0 ? '−' : '') + (m ? `(${n || '1'})/(${m})` : bare && c === 1 && U[0][0].t === '+' && U[0][1] === 1 && q.c < 0 ? '(' + n + ')' : n || '1');
+}
+/* 函數物件 → 節點；C 收集「可能不可微分」的地方（這些式子＝0） */
+function tdvNode(F, u, C, n = 0) {
+  if (!F || n > 6 || fNo(F)) return null; const v = F.v || {}, N = tdvN, shift = h => tdvAdd(u, N(-h)); if (F.dm) F.dm.forEach(e => C.push(shift(e)));
+  if (F.f === 'l') { const [m, k] = lnMk(F); return tdvAdd(tdvMul(N(m), u), N(k)); } if (F.f === 'q') return tdvAdd(tdvMul(N(v.a), tdvPow(u, 2)), tdvMul(N(v.b), u), N(v.c)); if (F.f === 't') return tdvAdd(tdvMul(N(v.a), tdvPow(u, 3)), tdvMul(N(v.b), tdvPow(u, 2)), tdvMul(N(v.c), u), N(v.d));
+  if (F.f === 's' || F.f === 'o') { const q = tdvRat(Math.abs(v.c) / 4, 40), ph = !v.c ? N(0) : q ? tdvMul(N(Math.sign(v.c)), tdvK0((q[0] === 1 ? '' : q[0]) + 'π' + (q[1] === 1 ? '' : '/' + q[1]), Math.abs(v.c) * Math.PI / 4)) : N(v.c * Math.PI / 4); return tdvAdd(tdvMul(N(v.a), tdvF1(F.f === 's' ? 'sin' : 'cos', tdvAdd(tdvMul(N(v.b), u), ph))), N(v.d)); }
+  if (F.f === 'b') { const w = shift(v.h); C.push(w); return tdvAdd(tdvMul(N(v.a), tdvF1('abs', w)), N(v.k)); } if (F.f === 'r') { const w = shift(v.h); C.push(w); return tdvAdd(tdvMul(N(v.a), tdvPow(w, 0.5)), N(v.k)); } if (F.f === 'v') { const w = shift(v.h); C.push(w); return tdvAdd(tdvMul(N(v.a), tdvPow(w, -1)), N(v.k)); }
+  if (F.f === 'n') { const w = tdvMul(N(v.b), u); C.push(tdvF1('cos', w)); return tdvAdd(tdvMul(N(v.a), tdvF1('tan', w)), N(v.d)); }
+  if (F.f === 'e' || F.f === 'g') { const [b, s] = iBs(F); if (F.f === 'e') return tdvAdd(tdvMul(N(v.a), u.t === 'n' ? N(b ** u.v) : s === 'e' && u.t === 'f' && u.f === 'ln' ? u.u : { t: 'e', b, s, u }), N(v.d)); C.push(u); return tdvAdd(tdvMul(N(v.a), u.t === 'n' ? N(Math.log(u.v)) : tdvF1('ln', u), tdvPow(tdvLn(s, b), -1)), N(v.d)); }
+  if (F.f === 'z') {
+    const L = iL(), f = iRef(L, F.r1), g = iRef(L, F.r2), at = (q, w) => tdvNode(q, w, C, n + 1); if (!f || !g) return null; if (F.op === 'fg' || F.op === 'gf') { const i = at(F.op === 'fg' ? g : f, u); return i && at(F.op === 'fg' ? f : g, i); }
+    const a = at(f, u), b = at(g, u); if (!a || !b) return null; if (F.op === 'ad') return tdvAdd(a, b); if (F.op === 'sb') return tdvAdd(a, tdvMul(tdvN(-1), b)); if (F.op === 'ml') return tdvMul(a, b); if (F.op === 'dv') { C.push(b); return tdvDiv(a, b); }
+  }
+  return null;
+}
+const tdvSig = (F, n = 0) => { if (!F || n > 6) return ''; const L = iL(); return JSON.stringify([F.f, F.v, F.bt, F.dm, F.lf, F.op, ...(F.tf8 ? [F.tfa, F.tfb, F.tfh, F.tfk] : [])]) + (F.f === 'z' ? tdvSig(iRef(L, F.r1), n + 1) + tdvSig(iRef(L, F.r2), n + 1) : ''); };
+const tdvMemo = new Map(), tdvGet = (k, f) => { let v = tdvMemo.get(k); if (v === undefined) { if (tdvMemo.size > 60) tdvMemo.clear(); v = f(); tdvMemo.set(k, v); } return v; };
+function tdvFn(F) { /* {d: f′、d2: f″ 的數值函數、C: 特別的地方、s: 式子} 或 null */
+  return tdvGet('F' + tdvSig(F), () => {
+    try {
+      const C = [], q = tdvNode(F, tdvX, C); if (!q) return null; const d = tdvD(q), d2 = tdvD(d); let s = tdvStr(d); const N = tdvNum;
+      if (F.f === 'b' && F.v.a) { const a = F.v.a, h = N(F.v.h); s = `${N(a)} (x > ${h}), ${N(-a)} (x < ${h})`; }
+      if (/NaN|Infinity|undefined/.test(s) || s.length > 120) s = ''; return { d: tdvEv(d), d2: tdvEv(d2), C: C.map(tdvEv), s };
+    } catch (e) { return null; }
+  });
+}
+const tdvSnap = x => { for (const t of [Math.round(x * 100) / 100, Math.round(x * 12) / 12, Math.round(x / Math.PI * 24) / 24 * Math.PI]) if (Math.abs(t - x) < 1e-7 * Math.max(1, Math.abs(x))) return t; return x; };
+/* 分析 [lo, hi]：特別的點、f′ 正負、極值、反曲點 */
+function tdvAn(F, lo, hi) {
+  const D = tdvFn(F); if (!D) return null;
+  return tdvGet('A' + tdvSig(F) + '|' + lo + '|' + hi, () => {
+    const f = ifnF(F), W = hi - lo, e0 = W * 1e-6, e1 = W * 1e-4, d0 = x => { if (!isFinite(f(x))) return NaN; const v = D.d(x); return isFinite(v) ? v : NaN; }, B = [];
+    const put = x => { x = tdvSnap(x); if (x >= lo - e0 && x <= hi + e0 && !B.some(b => Math.abs(b.x - x) < e0 * 4)) B.push({ x }); };
+    D.C.forEach(c => { const N = 1500, h = W * 1.02 / N, g = x => { const v = c(x); return isFinite(v) ? v : NaN; }; let a = lo - W * 0.01 - h * 0.37, u = g(a), pu = NaN;
+      for (let i = 0; i <= N + 1; i++) { const b = a + h, v = g(b); if (u === 0) put(a); else if (u * v < 0) { let p = a, q = b; for (let k = 0; k < 60; k++) { const m = (p + q) / 2, w = g(m); if (u * w <= 0) q = m; else p = m; } if (Math.abs(g(q)) < 1e-6 * (1 + Math.abs(u) + Math.abs(v))) put((p + q) / 2); }
+        else if (Math.abs(u) < Math.abs(pu) && Math.abs(u) <= Math.abs(v)) { let p = a - h, q = b; for (let k = 0; k < 70; k++) { const m = p + (q - p) / 3, n = q - (q - p) / 3; if (Math.abs(g(m)) < Math.abs(g(n))) q = n; else p = m; } if (Math.abs(g((p + q) / 2)) < 1e-9) put((p + q) / 2); } pu = u; u = v; a = b; } });
+    B.sort((a, b) => a.x - b.x);
+    B.forEach(b => { const x = b.x, fb = f(x), side = s => { const v = d0(x + s * e0), w = d0(x + s * e1); return Math.abs(v - w) <= 0.05 * (1 + Math.abs(v)) ? v : NaN; }, near = s => { const v = f(x + s * e0), w = f(x + s * e1); return Math.abs(v - fb) <= Math.abs(w - fb) * 0.9 + 1e-9 * (1 + Math.abs(fb)); };
+      b.L = side(-1); b.R = side(1); b.sL = Math.sign(d0(x - e0)); b.sR = Math.sign(d0(x + e0)); b.cL = near(-1); b.cR = near(1); b.ok = isFinite(fb) && b.cL && b.cR && Math.abs(b.L - b.R) < 1e-3 * (1 + Math.abs(b.L)); b.v = b.ok ? (b.L + b.R) / 2 : NaN; if (b.ok) { const r = tdvSnap(Math.round(b.v * 1e4) / 1e4); if (Math.abs(r - b.v) < e1) b.v = r; } });
+    const at = x => { for (const b of B) if (Math.abs(b.x - x) < e0 / 10) return b.v; return d0(x); }, cut = B.filter(b => !b.ok), P = [lo, ...cut.map(b => b.x).filter(x => x > lo + e0 && x < hi - e0), hi], isC = x => cut.some(b => Math.abs(b.x - x) < e0), segs = P.slice(1).map((b, i) => [isC(P[i]) ? P[i] + e0 : P[i], isC(b) ? b - e0 : b]);
+    const turn = (g, a, b) => { /* 變號的地方 [x, 左邊的正負] */
+      const n = Math.max(80, Math.round(900 * (b - a) / W)), S = Array.from({ length: n + 1 }, (_, i) => { const x = a + (b - a) * (i === 0 ? 0 : i === n ? 1 : (i + 0.13) / n); return [x, g(x)]; }), R = [], ab = S.map(s => Math.abs(s[1])).filter(isFinite).sort((p, q) => p - q), z = 1e-10 * (1 + (ab[Math.floor(ab.length / 2)] || 0)); let p = null;
+      S.forEach((s, i) => { if (!isFinite(s[1])) { p = null; return; } if (Math.abs(s[1]) <= z) return; if (p && p.v * s[1] < 0 && i - p.i < 5) { let l = p.x, r = s[0]; for (let k = 0; k < 60; k++) { const m = (l + r) / 2, w = g(m); if (!isFinite(w)) { l = r = m; break; } if (w * p.v > 0) l = m; else r = m; } R.push([tdvSnap((l + r) / 2), Math.sign(p.v)]); } p = { v: s[1], x: s[0], i }; }); return R; };
+    const Z = segs.flatMap(([a, b]) => turn(at, a, b)), ex = Z.map(([x, s]) => ({ x, up: s > 0 })); cut.forEach(b => { if (isFinite(f(b.x)) && b.cL && b.cR && b.sL * b.sR < 0) ex.push({ x: b.x, up: b.sL > 0 }); }); ex.sort((a, b) => a.x - b.x);
+    const g2 = x => (isFinite(at(x)) ? D.d2(x) : NaN), ip = segs.flatMap(([a, b]) => turn(g2, a, b)).map(q => q[0]).filter(x => isFinite(at(x)));
+    const mono = []; segs.forEach(([a, b]) => { const Q = [a, ...Z.map(z => z[0]).filter(x => x > a && x < b), b]; for (let i = 1; i < Q.length; i++) { let s = 0; for (const k of [0.5, 0.31, 0.73, 0.11, 0.92]) { const v = at(Q[i - 1] + (Q[i] - Q[i - 1]) * k); if (Math.abs(v) > 1e-10) { s = Math.sign(v); break; } } if (s) mono.push([Q[i - 1], Q[i], s]); } });
+    return { f, at, segs, cut, ex, ip, mono, s: D.s, e0 };
+  });
+}
+/* ---------- 版面 ---------- */
+const tdvOn = o => !!(o && o.k === 'tg' && o.dv1 && !o.sc), tdvFX = (o, L = iL()) => { const F = iRef(L, o.ref), X = F && L.find(q => q.k === 'ax' && q.id === F.ax); return X ? [F, X] : null; };
+const tdvCan = o => { const q = tdvFX(o); return !!(q && !fNo(q[0]) && tdvFn(q[0])); };
+const tdvRg = A => [(A.x0 + 40 - A.ox) / A.kx, (A.x1 - 70 - A.ox) / A.kx];
+function tdvPos(A) { /* 第二組坐標軸的框：下 → 右 → 上 → 左；都放不下就挑最大的 */
+  const H = iHgt(), W = A.x1 - A.x0, h = A.y1 - A.y0, G = 50, h2 = Math.max(620, Math.min(1000, h * 0.62)), S = [['b', H - 40 - A.y1 - G, 620], ['r', (VU() - 30) - A.x1 - G, W * 0.7], ['t', A.y0 - 40 - G, 620], ['l', A.x0 - 30 - G, W * 0.7]];
+  const q = S.find(s => s[1] >= s[2]) || S.reduce((a, b) => (b[1] / b[2] > a[1] / a[2] ? b : a)), v = /[bt]/.test(q[0]);
+  if (v) { const k = Math.max(360, Math.min(h2, q[1])), y = q[0] === 'b' ? Math.max(40, Math.min(A.y1 + G, H - 40 - k)) : Math.max(40, A.y0 - G - k); return { v, s: 1, x0: A.x0, x1: A.x1, y0: y, y1: y + k }; }
+  const w = Math.max(500, Math.min(W, q[1])), x = q[0] === 'r' ? Math.min(A.x1 + G, (VU() - 30) - w) : Math.max(30, A.x0 - G - w); return { v, s: w / W, x0: x, x1: x + w, y0: A.y0, y1: A.y1 };
+}
+function tdvView(o, L) {
+  const q = tdvFX(o, L); if (!q) return null; const [F, X] = q, A = iAx(X), [lo, hi] = tdvRg(A), N = tdvAn(F, lo, hi); if (!N) return null; const B = tdvPos(A), key = 'V' + tdvSig(F) + '|' + [A.x0, A.x1, A.y0, A.y1, A.ox, A.oy, A.kx, A.u, iHgt()];
+  const R = tdvGet(key, () => { /* f 在圖裡看得到的 x；f′ 的高度範圍 */
+    const n = 500, V = [], T = []; let a = null, b = null; for (let i = 0; i <= n; i++) { const x = lo + (hi - lo) * i / n, y = A.oy - N.f(x) * A.u, d = N.at(x); if (y >= A.y0 + 30 && y <= A.y1 - 10) { if (a === null) a = x; b = x; if (isFinite(d)) V.push(d); } else if (isFinite(d)) T.push(d); }
+    const Q = (V.length > 8 ? V : T).sort((p, r) => p - r), m = Q.length; let y0 = m ? Q[0] : 0, y1 = m ? Q[m - 1] : 0; if (m) { const p = Q[Math.floor(m * 0.08)], r = Q[Math.ceil(m * 0.92) - 1], w = Math.max(r - p, 0.5 * Math.max(Math.abs(p), Math.abs(r)), 1e-6); y0 = Math.max(y0, p - 1.2 * w); y1 = Math.min(y1, r + 1.2 * w); }
+    y0 = Math.min(0, y0); y1 = Math.max(0, y1); if (y1 - y0 < 1e-9) { y0 = -1; y1 = 1; } const w = y1 - y0; y0 = Math.min(y0 - 0.08 * w, -0.24 * w); y1 = Math.max(y1 + 0.08 * w, 0.24 * w);
+    return { a: a === null ? lo : a, b: b === null ? hi : b, y0, y1 };
+  });
+  const u = (B.y1 - B.y0 - 130) / (R.y1 - R.y0), oy = B.y0 + 90 + R.y1 * u, X1 = x => B.x0 + (A.ox + x * A.kx - A.x0) * B.s, Y1 = y => oy - y * u;
+  return { F, X, A, N, B, R, u, oy, lo, hi, X1, Y1, inv: p => ((p - B.x0) / B.s + A.x0 - A.ox) / A.kx };
+}
+/* 把 y＝g(x) 在 [a, b] 裡取點，超出上下界就在邊界斷開。回傳 [[x,y,…]…] */
+function tdvCv(V, g, a, b, PX, PY, yt, yb) {
+  const R = []; V.N.segs.forEach(([p, q]) => {
+    const l = Math.max(a, p), r = Math.min(b, q); if (!(r > l)) return; const n = Math.max(2, Math.ceil(Math.abs(PX(r) - PX(l)) / 9)); let c = null, z = null;
+    for (let i = 0; i <= n; i++) {
+      const x = l + (r - l) * i / n, y = PY(g(x)), s = !isFinite(y) ? 9 : y < yt ? -1 : y > yb ? 1 : 0;
+      if (z && z[2] !== 9 && s !== 9 && s !== z[2]) { const edge = t => { let m = z[0], w = x; for (let k = 0; k < 30; k++) { const e = (m + w) / 2; if ((PY(g(e)) - t) * (z[1] - t) > 0) m = e; else w = e; } return PX((m + w) / 2); }; if (z[2]) { const t = z[2] < 0 ? yt : yb; c = [edge(t), t]; R.push(c); } if (s) { const t = s < 0 ? yt : yb; if (c) c.push(edge(t), t); c = null; } }
+      else if (s === 9 || (z && z[2] === 9)) c = null;
+      if (!s) { if (!c) R.push(c = []); c.push(PX(x), y); } z = [x, y, s];
+    }
+  }); return R.filter(c => c.length > 3);
+}
+/* ---------- 畫 ---------- */
+const TDV_C = [3, 2]; /* 遞增、遞減的顏色 */
+function tdvDraw(o, G, L) {
+  const V = tdvView(o, L); if (!V) return; const { F, X, A, N, B, R, X1, Y1 } = V, col = IC[o.c] || IC[0], xc = IC[X.c] || IC[0], pi = axPiX(X, L), P0 = sizPr[2], yt = B.y0 + 60, yb = B.y1 - 8;
+  const line = (p, e) => G.l.push({ p, nk: 1, ...e }), xw = X.sw && X.sw < 18 ? Math.max(X.z5 ? 0.35 : 0.6, X.sw / 18) : 1, ax = w => ({ w: w * xw, kw: 1, c: xc, id: 'dx', gh: 1 });
+  const top = [A.y0 + 20, A.y1 - 10], fx = x => A.ox + x * A.kx, fy = y => A.oy - y * A.u, inT = y => y >= top[0] && y <= top[1], nx = x => nice(x, pi), ny = y => { const s = nice(y); return s; };
+  /* 切線：重算不可微分的地方 */
+  const x = o.x, y = N.f(x), m = N.at(x), has = isFinite(y) && isFinite(m), LN = G.l.splice(0), i0 = G.t.findIndex(t => /斜率/.test(t[2])), T0 = i0 >= 0 ? G.t.splice(i0, 1)[0] : null; if (LN.length && !has) LN.length = 0;
+  if (isFinite(y) && !inT(fy(y))) { G.q.length = 0; }
+  const wa = Math.max(V.lo, Math.min(o.dvA === undefined ? x : o.dvA, x)), wb = Math.min(V.hi, Math.max(o.dvB === undefined ? x : o.dvB, x)); /* 走過的範圍 */
+  /* 遞增遞減 */
+  if (o.dvi) N.mono.forEach(([a, b, s]) => {
+    const c = IC[TDV_C[s > 0 ? 0 : 1]]; tdvCv(V, N.f, a, b, fx, fy, A.oy - A.ny1 * A.tk - 40, A.oy - A.ny0 * A.tk + 40).forEach(p => line(p, { c, w: Math.max((F.sw || 9) * 1.35, 9), kw: 1, id: 'di', gh: 1 }));
+    N.segs.forEach(([p, q]) => { const l = Math.max(a, p, o.dvf ? V.lo : wa), r = Math.min(b, q, o.dvf ? V.hi : wb); if (!(r > l)) return; const n = Math.max(2, Math.ceil((X1(r) - X1(l)) / 12)), Z = Y1(0), P = [X1(l), Z]; for (let i = 0; i <= n; i++) { const t = l + (r - l) * i / n, v = Y1(N.at(t)); P.push(X1(t), isFinite(v) ? Math.max(yt, Math.min(yb, v)) : Z); } P.push(X1(r), Z, P[0], P[1]); line(P, { f: 3, w: 0.01, c, id: 'dg', gh: 1 }); });
+  });
+  G.l.push(...LN);
+  /* 第二組坐標軸 */
+  const Q = axAt(X, A), qx = B.x0 + (Q.x - A.x0) * B.s, zy = Y1(0), stp = (k, min) => { for (let e = 10 ** (Math.floor(Math.log10(min / k)) - 1); ; e *= 10) for (const n of [1, 2, 5]) if (n * e * k >= min) return n * e; }, sy = stp(V.u, 165), xl = i => (X.pi ? axPiT(i * A.zx) : decT(rd4(i * A.zx))), big = A.zx * Math.max(-A.nx0, A.nx1) >= 100 && !X.pi, xs = big ? 62 : X.pi ? (A.tk < 150 ? 66 : 74) : 84;
+  let sx = axStep(X, A, xl, xs); while (sx < 60) { let w = 0; for (let i = A.nx0; i <= A.nx1; i++) if (i && i % sx === 0) w = Math.max(w, nmTW(xl(i), xs, X.fr).w); if (sx * A.tk * B.s >= w + 26) break; sx++; }
+  const yv = []; for (let i = Math.ceil(-(B.y1 - 20 - zy) / V.u / sy); i * sy * V.u <= zy - B.y0 - 90; i++) if (i) yv.push(i);
+  if (X.g) { const g = { w: 5, kw: 1, c: '#c3cdd8', id: 'dx', gh: 1 }; for (let i = A.nx0; i <= A.nx1; i++) if (i) line([X1(i * A.tk / A.kx), yt, X1(i * A.tk / A.kx), yb], g); yv.forEach(i => line([B.x0 + 30, Y1(i * sy), B.x1 - 40, Y1(i * sy)], g)); }
+  line([B.x0, zy, B.x1, zy], ax(11)); line([qx, B.y1, qx, B.y0], ax(11)); G.a.push([B.x1, zy, 0, 11 * xw, xc], [qx, B.y0, -Math.PI / 2, 11 * xw, xc]);
+  for (let i = A.nx0; i <= A.nx1; i++) if (i) { const p = X1(i * A.tk / A.kx); if (Math.abs(p - qx) < 30) continue; line([p, zy - 16, p, zy + 16], ax(8)); if (i % sx === 0) G.t.push([p, zy + 92, xl(i), xs, 'center', xc]); }
+  yv.forEach(i => { const p = Y1(i * sy); line([qx - 16, p, qx + 16, p], ax(8)); G.t.push([qx - 28, p + 29, decT(rd4(i * sy)), 84, 'right', xc]); });
+  const nm = /^([fg])\(x\)/.exec(ifnLb(F, L)), yn = nm ? nm[1] + '′(x)' : axName(X, 1) + '′'; G.t.push([B.x1 - 6, zy - 34, axName(X, 0), 100, 'right', xc], [qx + 34, B.y0 + 60, yn, nm ? 84 : 100, 'left', xc]); if (!Q.i) G.t.push([qx - 26, zy + 92, 'O', 88, 'right', xc]);
+  /* f′ 的圖形 */
+  const a = wa, b = wb, cv = (p, q) => tdvCv(V, N.at, p, q, X1, Y1, yt, yb);
+  if (o.dvf) cv(V.lo, V.hi).forEach(p => line(p, { id: 'df', c: '#9aa5b1', w: 9, kw: 1, d: 1 }));
+  cv(a, b).forEach(p => line(p, { id: 'dc' }));
+  N.cut.forEach(c => { const all = o.dvf, s = []; [[c.L, a, -1], [c.R, b, 1]].forEach(([v, , k]) => { if (!isFinite(v) || !(all || (k < 0 ? a < c.x - N.e0 && b >= c.x - 2 * N.e0 : b > c.x + N.e0 && a <= c.x + 2 * N.e0))) return; const w = Y1(v); if (w < yt || w > yb || c.x < V.lo || c.x > V.hi || s.some(q => Math.abs(q - w) < 4)) return; s.push(w); G.q.push([X1(c.x), w, P0 * 1.6, (k < 0 ? a < c.x : b > c.x) || !all ? col : '#9aa5b1', 1, 1]); }); });
+  /* 切點和描的點 */
+  const px = X1(x), py = has ? Y1(m) : NaN, see = has && py >= yt && py <= yb && px >= B.x0 && px <= B.x1;
+  if (B.v && px >= B.x0 && px <= B.x1) { const ty = inT(fy(y)) ? fy(y) : null, by = see ? py : zy; if (ty !== null) line([px, ty, px, by], { id: 'dl', c: '#8a97a5', w: 7, kw: 1, d: 1, gh: 1 }); } else if (see) line([px, zy, px, py], { id: 'dl', c: '#8a97a5', w: 7, kw: 1, d: 1, gh: 1 });
+  if (see) G.q.push([px, py, P0, col]);
+  const LB = [];
+  if (!has && isFinite(y) && inT(fy(y))) gLb(G, o, 'dn', fx(x) + 40, fy(y) - 60, '不可微分', 78, 'left', col);
+  else if (T0 && has && o.dvm !== 0 && inT(fy(y))) { const s = '切線斜率 ' + r2(m), S = nmTW(s, 78), l = T0[4] === 'right' ? T0[0] - S.w : T0[0]; gLb(G, o, 'dm', T0[0], T0[1], s, 78, T0[4], T0[5]); LB.push([l, T0[1] - 70, l + S.w, T0[1] + 20]); }
+  let fb = null; /* 式子占的位置 */
+  if (o.dve && N.s) { /* 式子放在空的角落 */
+    const s = yn + ' = ' + N.s, w = nmTW(s, 82).w, z = Math.floor(82 * Math.min(1, (B.x1 - B.x0 - 60) / w, Math.max(0.75, (B.x1 - qx - 80) / w))), S = nmTW(s, z), Y = [B.y0 + 40 + S.up, B.y1 - 20 - S.dn];
+    const C = [[B.x1 - S.w - 20, Y[0]], [B.x1 - S.w - 20, Y[1]], [B.x0 + 30, Y[0]], [B.x0 + 30, Y[1]]].map(([l, t], i) => { let n = i * 0.5; const u = t - S.up - 25, d = t + S.dn + 25; for (let k = 0; k <= 60; k++) { const v = Y1(N.at(V.inv(l + S.w * k / 60))); if (v > u && v < d) n++; } if (l < qx + 60 && l + S.w > qx - 130) n += 8; if (u < zy + 110 && d > zy - 20) n += 10; return [n, l, t]; }).sort((p, q) => p[0] - q[0])[0]; fb = [C[1], C[2] - S.up, C[1] + S.w, C[2] + S.dn]; gLb(G, o, 'de', C[1], C[2], s, z, 'left', col);
+  }
+  if (see && o.dvm !== 0) { const s = `(${pi ? nx(x) : r2(x)}, ${r2(m)})`, w = nmTW(s, 74).w, r = px + 40 + w < B.x1, X0 = r ? px + 36 : px - 36 - w, hit = t => !!fb && X0 < fb[2] && X0 + w > fb[0] && t - 70 < fb[3] && t + 20 > fb[1], up = py + 116 > B.y1 || (py - 100 > B.y0 && !hit(py - 36)); gLb(G, o, 'dv', px + (r ? 36 : -36), py + (up ? -36 : 96), s, 74, r ? 'left' : 'right', col); }
+  /* 極值點、反曲點 */
+  const free = b => !LB.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]) && b[0] > A.x0 - 200 && b[2] < A.x1 + 200 && b[1] > A.y0 - 30 && b[3] < A.y1 + 40;
+  const mark = (p, c, s, id, up) => {
+    if (p < V.lo || p > V.hi) return; const v = N.f(p), t = fy(v), q = fx(p); if (!inT(t)) return; G.q.push([q, t, P0, c]); const k = Y1(N.at(p)); if (isFinite(k) && k >= yt && k <= yb) G.q.push([X1(p), k, P0, c]);
+    if (B.v) line([q, t, q, isFinite(k) ? Math.max(yt, Math.min(yb, k)) : zy], { id: 'dl', c, w: 6, kw: 1, d: 2, gh: 1 });
+    const z = 72, S = nmTW(s, z), w = S.w, W = up === undefined ? [[36, 70, 'left'], [-36, -36, 'right'], [36, -36, 'left'], [-36, 70, 'right']] : up ? [[0, -40, 'center'], [36, -40, 'left'], [-36, -40, 'right']] : [[0, 104, 'center'], [36, 104, 'left'], [-36, 104, 'right']];
+    for (const [dx, dy, al] of W) { const l = q + dx - (al === 'center' ? w / 2 : al === 'right' ? w : 0), b = [l - 12, t + dy - S.up, l + w + 12, t + dy + S.dn]; if (free(b)) { LB.push(b); gLb(G, o, id, q + dx, t + dy, s, z, al, c); return; } }
+  };
+  if (o.dvx) N.ex.slice(0, 12).forEach((e, i) => mark(e.x, IC[4], `${e.up ? '極大' : '極小'} (${nx(e.x)}, ${ny(N.f(e.x))})`, 'dq' + i, e.up));
+  if (o.dvp) N.ip.slice(0, 12).forEach((p, i) => mark(p, IC[5], `反曲點 (${nx(p)}, ${ny(N.f(p))})`, 'dr' + i));
+  G.tdv = { B, px, py, see, V };
+}
+{ const f0 = IGEO0; IGEO0 = function (o, L) { const G = f0.apply(this, arguments); if (tdvOn(o) && !o.hid) { try { tdvDraw(o, G, L); } catch (e) { console.error(e); } } return G; }; }
+/* 走過的範圍 */
+{ const f0 = iSync; iSync = function () { f0.apply(this, arguments); const L = INK && INK.d[tKey()]; if (L) L.forEach(o => { if (!tdvOn(o) || !Number.isFinite(o.x)) return; if (!(o.dvA <= o.x)) o.dvA = o.x; if (!(o.dvB >= o.x)) o.dvB = o.x; }); }; }
+/* ---------- 點選、控制點 ---------- */
+{ const f0 = iDist; iDist = function (o, x, y, ed) {
+  if (!tdvOn(o)) return f0.apply(this, arguments); const G = iGeo(o), D = G.tdv; if (!D) return f0.apply(this, arguments); let m = Infinity;
+  G.l.forEach(l => { if (l.gh) return; for (let i = 2; i < l.p.length; i += 2) m = Math.min(m, iSegD(x, y, l.p[i - 2], l.p[i - 1], l.p[i], l.p[i + 1])); }); G.q.forEach(q => { m = Math.min(m, iHyp(q[0], q[1], x, y)); });
+  if (!ed && T && T.tool === 'sel' && x > D.B.x0 && x < D.B.x1 && y > D.B.y0 && y < D.B.y1) m = Math.min(m, 60); return m;
+}; }
+{ const f0 = iHand3; iHand3 = function (o) { const H = f0.apply(this, arguments); if (!tdvOn(o)) return H; const D = iGeo(o).tdv; if (!D) return H; const h = H.filter(q => q[1] >= D.V.A.y0 && q[1] <= D.V.A.y1); if (D.see) h.push([D.px, D.py, 'dvh']); const A = D.V.A; if (!h.length) h.push([Math.max(A.x0, Math.min(A.x1, H[0] ? H[0][0] : A.ox)), D.V.N.f(o.x) * A.u > A.oy - A.y0 ? A.y0 : A.y1, 'x']); return h; }; }
+{ const f0 = iTurn3; iTurn3 = function (o, h, q) { if ((h !== 'dvh' && h !== 'x') || !tdvOn(o)) return f0.apply(this, arguments); const D = iGeo(o).tdv; if (!D) return true; const A = D.V.A, R = D.V.R, x = h === 'x' ? (q[0] - A.ox) / A.kx : D.V.inv(q[0]), r = f0.call(this, o, 'x', [A.ox + Math.max(R.a, Math.min(R.b, x)) * A.kx, q[1]]); if (o.x < R.a || o.x > R.b) o.x = Math.max(R.a, Math.min(R.b, o.x)); return r; }; }
+/* ---------- 打開、關掉、播放 ---------- */
+function tdvMap(X, p, cw) { /* 坐標軸換位置：畫在上面的點和式子跟著走 */
+  const A = iAx(X); axKeep(X, () => { X.p = p; if (cw === undefined) delete X.cw; else X.cw = cw; }); const B = iAx(X); iL().forEach(q => { if (q.ax === X.id && q.m && q.p) q.p = [Math.round(B.ox + (q.p[0] - A.ox) / A.tk * B.tk), Math.round(B.oy + (q.p[1] - A.oy) / A.tk * B.tk)]; });
+}
+const tdvEdge = () => { /* 右邊沒被功能表蓋住的地方 */
+  const c = $('ink').getBoundingClientRect(), k = VU() / (c.width || 1); let e = (VU() - 30); $('tv').querySelectorAll('.tvo.sd:not([hidden])').forEach(m => { const b = m.getBoundingClientRect(); if (b.width && b.height > c.height / 2 && b.left - c.left > c.width / 2) e = Math.min(e, (b.left - c.left) * k); }); return e;
+};
+const tdvBot = () => { /* 下面沒被功能表蓋住的高度 */
+  const c = $('ink').getBoundingClientRect(), k = VU() / (c.width || 1); let e = iHgt(); $('tv').querySelectorAll('.tvo.sd:not([hidden])').forEach(m => { const b = m.getBoundingClientRect(); if (b.width > c.width / 2 && b.top - c.top > c.height * 0.3) e = Math.min(e, (b.top - c.top) * k); }); return e;
+};
+function tdvSet(o, on) {
+  const q = tdvFX(o); if (!q) return; const X = q[1];
+  if (!on) { delete o.dv1; delete o.dvA; delete o.dvB; if (o.dvr && o.dvr.to === X.p.join() && !iL().some(t => t !== o && tdvOn(t) && (tdvFX(t) || [])[1] === X)) tdvMap(X, o.dvr.p, o.dvr.cw); delete o.dvr; return; }
+  o.dv1 = 1; o.dvA = o.dvB = o.x; const A = iAx(X), H = tdvBot(), W = A.x1 - A.x0, h = A.y1 - A.y0; if (X.lk || H - 90 - A.y1 >= 620 || tdvEdge() - 50 - A.x1 >= W * 0.7) return;
+  /* 上下都放不下：坐標軸等比例縮小，讓出下面的位置 */
+  const h1 = Math.min(h, (H - 130) / 1.62), k = (h1 - 140) / (h - 140); if (!(k > 0.3 && k < 1.0001)) return; const w = (W - 140) * k + 140, x0 = Math.max(30, Math.min((VU() - 30) - w, (A.x0 + A.x1) / 2 - w / 2)), y0 = 40, r = Math.round;
+  const old = { p: X.p.slice(), cw: X.cw }, p = [r(x0), y0, r(x0 + w), r(y0 + h1), r2n(x0 + 50 + (A.ox - A.x0 - 50) * k), r2n(y0 + 90 + (A.oy - A.y0 - 90) * k)]; tdvMap(X, p, axCw(X) * k); o.dvr = { p: old.p, ...(old.cw === undefined ? {} : { cw: old.cw }), to: X.p.join() };
+}
+const tdvLim = o => { const V = tdvView(o, iL()); return V ? [V.R.a, V.R.b] : [0, 0]; }; let tdvPz = null; /* 暫停在哪裡：從原處繼續，否則從最左邊重描 */
+{ const f0 = plGo; plGo = function (o, k, c) {
+  if (!tdvOn(o) || k !== 'x') return f0.apply(this, arguments); if (plR) { const s = plR.o === o && plR.k === k; f0.apply(this, arguments); tdvPz = s ? { o, x: o.x } : null; if (s) return; }
+  if (tdvPz && tdvPz.o === o && tdvPz.x === o.x && o.x < plV(c.hi) - 1e-3) { tdvPz = null; return f0.apply(this, arguments); } tdvPz = null; const lo = plV(c.lo); if (!(plV(c.hi) > lo)) return;
+  iPush(); o.x = o.dvA = o.dvB = lo; f0.apply(this, arguments); const U = INK.u[tKey()]; if (U && U.length > 1) U.pop();
+}; }
+/* ---------- 功能表 ---------- */
+OPTX.push((o, L, api) => {
+  if (o.k !== 'tg') return; const { t, T1 } = api;
+  if (o.sc || !tdvCan(o)) return; const V = tdvOn(o) ? tdvView(o, iL()) : null, d = L.find(q => q.k === 'x' && q.y === 'n');
+  if (V && d && !axPiX(V.X)) { Object.assign(d, { lo: Math.ceil(V.R.a * 10 - 1e-6) / 10, hi: Math.floor(V.R.b * 10 + 1e-6) / 10, st: 0.1, rk: 'dv' }); }
+  t('dv1', '導函數', { s: () => tdvSet(o, !o.dv1) }); if (!o.dv1) return;
+  L.push(plRow('x', { lo: () => tdvLim(o)[0], hi: () => tdvLim(o)[1], sec: 8 }));
+  T1('dvm', '斜率數值'); const D = tdvFn(tdvFX(o)[0]); if (D && D.s) t('dve', '導函數式子'); t('dvf', '完整的導函數'); t('dvi', '遞增遞減'); t('dvx', '極值點'); t('dvp', '反曲點');
+  api.b('dvc', '重新描', () => { iPush(); o.dvA = o.dvB = o.x; iDone(); });
+});
+Object.assign(SKG, { 'tg/dv1': 'top', 'tg/pl24:*': 'val', 'tg/dvm': 'mark', 'tg/dve': 'mark', 'tg/dvf': 'mark', 'tg/dvi': 'mark', 'tg/dvx': 'mark', 'tg/dvp': 'mark', 'tg/dvc': 'act' });
+{ const f0 = fulPatch; fulPatch = function (o) { const P = f0.apply(this, arguments); if (o.k !== 'tg') return P; if (tdvOn(o)) return []; if (!o.sc && tdvCan(o)) P.push({ dv1: 1 }); return P; }; }
+{ const f0 = boxInline; boxInline = function (o) { return o && o.k === 'tg' && !o.lk && !INK.prt ? null : f0.apply(this, arguments); }; }
+{ const f0 = iPick; iPick = function (o) { if (tdvOn(o) && !o.lk) { if (!ISET.op) { ISET.op = 1; INK.tdvOp = 1; isetSave(); } } else if (INK.tdvOp) { ISET.op = 0; INK.tdvOp = 0; isetSave(); } return f0.apply(this, arguments); }; }
+/* ===== 第二十五批：tay25 泰勒多項式逼近（o.k='tay'） =====
+   欄位：tyf 函數、tys 式子、tyn 次數、tya 展開點、tyx 看的位置；tyh 藏函數式子、tye 藏多項式、tyd 藏誤差數值、tyq 誤差區域、tyg 前幾次、tyc 藏收斂區間；tym 自訂範圍 tyr0～tyr3 */
+const TAY = {
+  sin: { h: 'sin x', s: 'sin(x)', t: 'sin x', v: [-7, 7, -4, 4], x: Math.PI * 5 / 6 }, cos: { h: 'cos x', s: 'cos(x)', t: 'cos x', v: [-7, 7, -4, 4], x: Math.PI * 5 / 6 },
+  exp: { h: 'e^x', s: 'e^x', t: 'e^x', v: [-4, 4, -1.5, 6], x: 2 }, ln: { h: 'ln(1+x)', s: 'ln(1+x)', t: 'ln(1 + x)', v: [-2, 4, -2.5, 2.5], x: 0.5, R: a => 1 + a },
+  geo: { h: '1/(1−x)', s: '1/(1-x)', t: '1/(1 − x)', v: [-3, 3, -2, 5], x: 0.5, R: a => Math.abs(1 - a) }, sqr: { h: '√(1+x)', s: 'sqrt(1+x)', t: '√(1 + x)', v: [-2, 4, -1.5, 3], x: 1, R: a => 1 + a }, usr: { v: [-5, 5, -4, 4], x: 1 }
+};
+const tayFac = [1n]; for (let i = 1; i < 41; i++) tayFac.push(tayFac[i - 1] * BigInt(i));
+/* ---------- 截斷級數：式子 → 樹 → 在 a 的泰勒係數。數的運算有兩套：分數（準確）、小數 ---------- */
+function tayParse(src) { /* 文法和 exParse 相同 */
+  const s = src.replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/[×·]/g, '*').replace(/÷/g, '/').replace(/√/g, 'sqrt').replace(/π/g, 'P'), T = []; let i = 0;
+  while (i < s.length) { const r = s.slice(i), n = /^(\d+\.?\d*|\.\d+)/.exec(r), f = Object.keys(EXF).find(q => r.startsWith(q)); if (n) { T.push({ n: n[0] }); i += n[0].length; } else if (f) { T.push({ f }); i += f.length; } else if (r[0] === 'P') { T.push({ n: 'π' }); i++; } else if (r[0] === 'x') { T.push({ v: 1 }); i++; } else if (r[0] === 'e') { T.push({ n: 'e' }); i++; } else if ('+-*/^()|'.includes(r[0])) { T.push({ o: r[0] }); i++; } else throw 0; }
+  let p = 0, bar = 0; const is = o => T[p] && T[p].o === o, eat = o => { if (!is(o)) throw 0; p++; };
+  const start = () => { const t = T[p]; return !!t && (t.n !== undefined || t.v !== undefined || !!t.f || t.o === '(' || (t.o === '|' && !bar)); };
+  const sum = () => { let a = term(); while (is('+') || is('-')) { const o = T[p++].o; a = [o, a, term()]; } return a; };
+  const term = () => { let a = un(); for (;;) { if (is('*')) { p++; a = ['*', a, un()]; } else if (is('/')) { p++; a = ['/', a, un()]; } else if (start()) a = ['*', a, pow()]; else return a; } };
+  const un = () => { if (is('-')) { p++; return ['~', un()]; } if (is('+')) { p++; return un(); } return pow(); };
+  const pow = () => { const x = atom(); if (is('^')) { p++; return ['^', x, un()]; } return x; };
+  const atom = () => {
+    const t = T[p++]; if (!t) throw 0; if (t.n !== undefined) return ['n', t.n]; if (t.v !== undefined) return ['x'];
+    if (t.f) { let k = 0, a; if (is('^')) { p++; const q = T[p++]; if (!q || q.n === undefined) throw 0; k = q.n; } if (is('(')) { p++; const b0 = bar; bar = 0; a = sum(); bar = b0; eat(')'); } else { a = pow(); while (T[p] && (T[p].n !== undefined || T[p].v !== undefined)) a = ['*', a, pow()]; } const g = ['f', t.f, a]; return k && Number(k) !== 0 ? ['^', g, ['n', k]] : g; }
+    if (t.o === '(') { const b0 = bar; bar = 0; const a = sum(); bar = b0; eat(')'); return a; } if (t.o === '|') { bar++; const a = sum(); eat('|'); bar--; return ['f', 'abs', a]; } throw 0;
+  };
+  const f = sum(); if (p !== T.length) throw 0; return f;
+}
+const tayGcd = (a, b) => { a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b) [a, b] = [b, a % b]; return a; };
+const tayQ = (p, q) => { if (!q) throw 0; if (q < 0n) { p = -p; q = -q; } const g = tayGcd(p, q) || 1n; p /= g; q /= g; if (q.toString().length > 400) throw 0; return [p, q]; };
+const tayQn = q => { let [p, d] = q; const n = Math.max(p.toString().length, d.toString().length) - 290; if (n > 0) { const t = 10n ** BigInt(n); p /= t; d /= t; } return Number(p) / Number(d); };
+const tayQof = v => { const n = Math.round(v * 1e4); if (Math.abs(v * 1e4 - n) > 1e-7) throw 0; return tayQ(BigInt(n), 10000n); };
+const tayRoot = (n, k) => { if (n < 0n) throw 0; const r = BigInt(Math.round(Math.pow(Number(n), 1 / k))); if (r ** BigInt(k) !== n) throw 0; return r; };
+const tayIs = (v, w) => { if (v[0] !== BigInt(w) * v[1]) throw 0; };
+const TAYE = {
+  q: { z: v => v[0] === 0n, neg: v => [-v[0], v[1]], i: k => [BigInt(k), 1n], add: (a, b) => tayQ(a[0] * b[1] + b[0] * a[1], a[1] * b[1]), mul: (a, b) => tayQ(a[0] * b[0], a[1] * b[1]), div: (a, b) => tayQ(a[0] * b[1], a[1] * b[0]), num: tayQn,
+    lit: s => { if (/[πe]/.test(s)) throw 0; const [a, b = ''] = s.split('.'); return tayQ(BigInt((a || '0') + b), 10n ** BigInt(b.length)); },
+    fn: (f, v) => { if (f === 'ln') { tayIs(v, 1); return [0n, 1n]; } tayIs(v, 0); return [f === 'exp' || f === 'cos' ? 1n : 0n, 1n]; },
+    pow: (v, r) => { const [p, q] = r; if (q > 12n || p > 60n || p < -60n) throw 0; const k = Number(q), a = tayRoot(v[0], k), b = tayRoot(v[1], k), e = p < 0n ? -p : p; return p < 0n ? tayQ(b ** e, a ** e) : tayQ(a ** e, b ** e); } },
+  d: { z: v => Math.abs(v) < 1e-13, neg: v => -v, i: k => k, add: (a, b) => a + b, mul: (a, b) => a * b, div: (a, b) => a / b, num: v => v, lit: s => (s === 'π' ? Math.PI : s === 'e' ? Math.E : Number(s)), fn: (f, v) => EXF[f](v), pow: (v, r) => Math.pow(v, r) }
+};
+function taySer(ast, a, F, N) { /* 係數陣列 c0…cN（約分掉 0/0 時會短一點），不能展開就丟出例外 */
+  const O = F.i(0), I = F.i(1), sub = (x, y) => F.add(x, F.neg(y)), Z = (n = N) => Array(n + 1).fill(O), C = v => { const r = Z(); r[0] = v; return r; };
+  const flat = u => u.every((v, i) => !i || F.z(v)), sc = (u, v) => u.map(q => F.mul(q, v)), len = (u, v) => Math.min(u.length, v.length);
+  const add = (u, v) => Array.from({ length: len(u, v) }, (_, i) => F.add(u[i], v[i]));
+  const mul = (u, v) => Array.from({ length: len(u, v) }, (_, k) => { let s = O; for (let i = 0; i <= k; i++) if (!(u[i] === O || v[k - i] === O)) s = F.add(s, F.mul(u[i], v[k - i])); return s; });
+  const div = (u, v) => { let j = 0; while (j < v.length && F.z(v[j])) { if (j >= u.length || !F.z(u[j])) throw 0; j++; } if (j) { u = u.slice(j); v = v.slice(j); } if (!v.length) throw 0; const r = []; for (let k = 0; k < len(u, v); k++) { let s = u[k]; for (let i = 0; i < k; i++) s = sub(s, F.mul(r[i], v[k - i])); r.push(F.div(s, v[0])); } return r; };
+  const dif = u => u.slice(1).map((v, i) => F.mul(v, F.i(i + 1))), int = (u, c) => [c, ...u.map((v, i) => F.div(v, F.i(i + 1)))];
+  const exp = u => { const r = [F.fn('exp', u[0])]; for (let k = 1; k < u.length; k++) { let s = O; for (let j = 1; j <= k; j++) s = F.add(s, F.mul(F.mul(F.i(j), u[j]), r[k - j])); r.push(F.div(s, F.i(k))); } return r; };
+  const ln = u => { if (!(F.num(u[0]) > 0) || F.z(u[0])) throw 0; return int(div(dif(u), u), F.fn('ln', u[0])); };
+  const sc2 = u => { const S = [F.fn('sin', u[0])], K = [F.fn('cos', u[0])]; for (let k = 1; k < u.length; k++) { let s = O, c = O; for (let j = 1; j <= k; j++) { const t = F.mul(F.i(j), u[j]); s = F.add(s, F.mul(t, K[k - j])); c = sub(c, F.mul(t, S[k - j])); } S.push(F.div(s, F.i(k))); K.push(F.div(c, F.i(k))); } return [S, K]; };
+  const powI = (u, n) => { let r = Z(u.length - 1), b = u; r[0] = I; while (n) { if (n & 1) r = mul(r, b); n >>= 1; if (n) b = mul(b, b); } return r; };
+  const powR = (u, r) => { /* 固定次方 r（F 的數） */
+    const v = F.num(r), n = Math.round(v); if (Math.abs(v - n) < 1e-12 && Math.abs(n) <= 200) return n >= 0 ? powI(u, n) : div(C(I), powI(u, -n));
+    if (F.z(u[0])) throw 0; if (F.num(u[0]) < 0) { const q = 1 / v; if (Math.abs(q - Math.round(q)) < 1e-9 && Math.round(q) % 2) return powR(u.map(F.neg), r).map(F.neg); throw 0; }
+    const w = [F.pow(u[0], r)]; for (let k = 1; k < u.length; k++) { let s = O; for (let j = 1; j <= k; j++) s = F.add(s, F.mul(F.mul(sub(F.mul(r, F.i(j)), F.i(k - j)), u[j]), w[k - j])); w.push(F.div(s, F.mul(F.i(k), u[0]))); } return w;
+  };
+  const half = F.div(I, F.i(2));
+  const ev = t => {
+    switch (t[0]) {
+      case 'n': return C(F.lit(t[1])); case 'x': { const r = C(a); r[1] = I; return r; } case '+': return add(ev(t[1]), ev(t[2])); case '-': return add(ev(t[1]), ev(t[2]).map(F.neg)); case '~': return ev(t[1]).map(F.neg); case '*': return mul(ev(t[1]), ev(t[2])); case '/': return div(ev(t[1]), ev(t[2]));
+      case '^': { const e = ev(t[2]); if (t[1][0] === 'n' && t[1][1] === 'e') return exp(e); const b = ev(t[1]); if (flat(e)) return powR(b, e[0]); if (flat(b)) { if (!(F.num(b[0]) > 0)) throw 0; return exp(sc(e, F.fn('ln', b[0]))); } return exp(mul(e, ln(b))); }
+    }
+    const u = ev(t[2]); switch (t[1]) {
+      case 'exp': return exp(u); case 'ln': return ln(u); case 'log': return div(ln(u), C(F === TAYE.d ? Math.LN10 : F.lit('e'))); case 'sin': return sc2(u)[0]; case 'cos': return sc2(u)[1]; case 'tan': { const [s, c] = sc2(u); if (F.z(c[0])) throw 0; return div(s, c); }
+      case 'sqrt': return powR(u, half); case 'abs': if (F.z(u[0])) { if (flat(u)) return u; throw 0; } return F.num(u[0]) > 0 ? u : u.map(F.neg);
+      case 'atan': return int(div(dif(u), add(C(I), mul(u, u))), F.fn('atan', u[0]));
+      case 'asin': case 'acos': { if (Math.abs(F.num(u[0])) >= 1) throw 0; const d = mul(dif(u), powR(add(C(I), mul(u, u).map(F.neg)), F.neg(half))); return t[1] === 'asin' ? int(d, F.fn('asin', u[0])) : int(d.map(F.neg), F === TAYE.d ? Math.acos(u[0]) : F.lit('e')); }
+    } throw 0;
+  };
+  const r = ev(ast); if (r.length < 17 || r.some(v => !Number.isFinite(F.num(v)))) throw 0; return r;
+}
+const tayMemo = new Map(), tayC = (k, f) => { if (tayMemo.has(k)) return tayMemo.get(k); if (tayMemo.size > 160) tayMemo.clear(); const v = f(); tayMemo.set(k, v); return v; };
+const tayKind = o => (TAY[o.tyf] ? o.tyf : 'sin'), tayS = o => TAY[tayKind(o)].s || o.tys || '';
+const tayTrig = o => /(^|[^a])(sin|cos|tan)/.test(tayS(o));
+const tayN = o => Math.max(0, Math.min(15, Math.round(Number.isFinite(o.tyn) ? o.tyn : 5))), tayA = o => (Number.isFinite(o.tya) ? o.tya : 0), tayX = o => (Number.isFinite(o.tyx) ? o.tyx : 1);
+/* 準確值：{p, q, s} ＝ p·s／q，s 是 √2、e 這種符號；沒有準確值就 null */
+const tayT12 = a => { const j = Math.round(a / Math.PI * 12); return Math.abs(a / Math.PI * 12 - j) < 1e-9 ? j : null; };
+function tayExact(o, a, c) {
+  const k = tayKind(o), E = (p, q, s = '') => { const g = tayQ(p, q); return { p: g[0], q: g[1], s: g[0] ? s : '' }; };
+  if (k === 'sin' || k === 'cos') {
+    const j = tayT12(a); if (j === null || (j % 2 && j % 3)) return c.map(() => null);
+    return c.map((v, i) => { const d = (k === 'sin' ? Math.sin : Math.cos)(a + i * Math.PI / 2), m = Math.abs(d), s = d < 0 ? -1n : 1n; return m < 1e-9 ? E(0n, 1n) : m > 1 - 1e-9 ? E(s, tayFac[i]) : E(s, 2n * tayFac[i], Math.abs(m - 0.5) < 1e-9 ? '' : m < 0.8 ? '√2' : '√3'); });
+  }
+  const at = String(+a.toFixed(4)).replace('-', '−');
+  if (k === 'exp') return c.map((v, i) => E(1n, tayFac[i], !a ? '' : a === 1 ? 'e' : `e^{${at}}`));
+  if (k === 'sqr') {
+    try { const [p, q] = tayQof(1 + a); let m = 1n, n = p * q; for (let d = 2n; d * d <= n; d++) while (n % (d * d) === 0n) { n /= d * d; m *= d; } let b = [m, q]; return c.map((v, i) => { if (i) b = tayQ(b[0] * BigInt(3 - 2 * i) * q, b[1] * BigInt(2 * i) * p); return E(b[0], b[1], n === 1n ? '' : '√' + n); }); } catch (e) { return c.map(() => null); }
+  }
+  if (k === 'ln') { try { const q = tayQof(1 + a); let b = [1n, 1n]; return c.map((v, i) => { if (!i) return a ? { p: 1n, q: 1n, s: 'ln ' + String(+(1 + a).toFixed(4)) } : E(0n, 1n); b = tayQ(b[0] * q[1], b[1] * q[0]); return E(i % 2 ? b[0] : -b[0], b[1] * BigInt(i)); }); } catch (e) { return c.map(() => null); } }
+  try { return taySer(tayC('T' + tayS(o), () => tayParse(tayS(o))), tayQof(a), TAYE.q, 24).slice(0, 16).map(v => E(v[0], v[1])); } catch (e) { /* 不是分數：再認一次 √2、√3 和簡單的分數 */ }
+  return c.map((v, i) => { const d = v * Number(tayFac[i]); if (Math.abs(d) < 1e-11) return E(0n, 1n); for (const [s, w] of [['', 1], ['√2', Math.SQRT2], ['√3', Math.sqrt(3)]]) for (let q = 1; q <= 24; q++) { const x = d / w * q, r = Math.round(x); if (r && Math.abs(r) < 5000 && Math.abs(x - r) < 1e-11 * Math.max(1, Math.abs(x))) return E(BigInt(r), BigInt(q) * tayFac[i], s); } return null; });
+}
+/* 係數：{c 小數（到 40 項）, e 準確值（0～15）}；不能展開回傳 null */
+const tayCo = (o, a = tayA(o)) => tayC('C' + tayS(o) + '|' + a, () => {
+  try { const c = taySer(tayParse(tayS(o)), a, TAYE.d, 40), e = tayExact(o, a, c.slice(0, 16)); e.forEach((q, i) => { if (q && !/^(ln|e)/.test(q.s)) { const w = q.s ? Math.sqrt(Number(q.s.slice(1))) : 1; c[i] = tayQn([q.p, q.q]) * w; } }); return { c, e }; } catch (e) { return null; }
+});
+const tayP = (c, n, a, x) => { let s = 0; const h = x - a; for (let i = Math.min(n, c.length - 1); i >= 0; i--) s = s * h + c[i]; return s; };
+function tayF(o) { const f = exC(tayS(o), 'x'); if (!f) return () => NaN; return x => { const y = f(x); if (y === y) return Math.abs(y) < 1e15 ? y : NaN; const p = f(x - 1e-4), q = f(x + 1e-4); return Math.abs(p - q) < 1e-3 * (1 + Math.abs(p)) ? (p + q) / 2 : NaN; }; }
+/* 誤差：很小的時候用後面的項加總，才不會被小數位數蓋掉 */
+function tayErr(o, C, n, a, x, fx) { const d = Math.abs(fx - tayP(C.c, n, a, x)); if (!(d < 1e-6)) return d; let s = 0, h = Math.pow(x - a, n + 1), t = 0, m = 0; for (let i = n + 1; i < C.c.length; i++) { t = C.c[i] * h; s += t; h *= x - a; if (i > C.c.length - 5) m = Math.max(m, Math.abs(t)); } s = Math.abs(s); return m <= s * 1e-4 ? s : d; }
+/* ---------- 字 ---------- */
+const tayMin = s => String(s).replace(/-/g, '−');
+function tayNT(v, pi) { if (Math.abs(v) < 1e-9) return '0'; if (pi) { const j = tayT12(v); if (j !== null) return pcvPi(j / 12); } return tayMin(Math.round(v * 1e4) / 1e4); }
+function tayVT(v, k = 4) { if (Math.abs(v) < 1e-13) return ' = 0'; const r = Number(v.toFixed(k)), m = Math.abs(v); if (m >= 1e5 || m < 1e-3) { const [a, b] = v.toExponential(1).split('e'); return ` ≈ ${tayMin(Number(a))}×10^{${tayMin(Number(b))}}`; } return (Math.abs(v - r) < 1e-11 * Math.max(1, m) ? ' = ' : ' ≈ ') + tayMin(r); }
+const tayET = v => (v < 1e-3 || v >= 1e5 ? tayVT(v) : (e => (Math.abs(e - v) < 1e-12 ? ' = ' : ' ≈ ') + e)(Number(v.toPrecision(3))));
+const tayHs = '\u200a'; /* 隔開分數和後面的括號 */
+function tayTerms(o, C, n, a) {
+  const A = Math.abs(a) < 1e-9 ? '' : `(x ${a > 0 ? '−' : '+'} ${tayNT(Math.abs(a), tayTrig(o))})`, L = []; let ap = 0;
+  for (let k = 0; k <= n; k++) {
+    const e0 = C.e[k], e = e0 && String(e0.p).length + String(e0.q).length > 26 ? null : e0, pw = k > 1 ? `^{${k}}` : '', X = k ? (A || 'x') + pw : '';
+    if (e) { if (!e.p) continue; const p = e.p < 0n ? -e.p : e.p, co = (p === 1n && (e.s || (k && !A) || e.q === 1n) ? '' : String(p)) + e.s; let s; if (!k) s = (co || '1') + (e.q > 1n ? '/' + e.q : ''); else if (e.q === 1n) s = co + X; else s = A ? `${co || '1'}/${e.q}${tayHs}${X}` : `${co}${X}/${e.q}`; L.push([e.p < 0n, s]); }
+    else { const v = C.c[k], m = Math.abs(v); if (m < 1e-12) continue; ap = 1; const t = m < 1e-3 || m >= 1e5 ? tayVT(m).slice(3) + tayHs : String(Number(m.toPrecision(3))); L.push([v < 0, t === '1' && k ? X : t + X]); }
+  }
+  return { L, ap };
+}
+/* 排成一行：先縮小，再省略中間的項 */
+function tayFit(o, C, n, a, W, z) {
+  const { L, ap } = tayTerms(o, C, n, a), hd = `P_{${n}}(x) ${ap ? '≈' : '='} `, join = m => { let s = ''; L.forEach(([g, t], i) => { const last = i === L.length - 1; if (i > m && !last) return; const w = i === m && !last ? '⋯' : t; s += (i ? (g ? ' − ' : ' + ') : g ? '−' : '') + w; }); return hd + (s || '0'); };
+  const lo = Math.max(36, z * 0.72); for (let m = L.length; m >= 1; m--) { const s = join(m), w = nmTW(s, z).w; if (w * lo / z <= W || m === 1) return [s, Math.min(z, Math.max(6, Math.floor(z * W / w)))]; if (m === L.length) m--; }
+  return [hd + '0', z];
+}
+/* ---------- 版面 ---------- */
+const tayRg = o => { const v = TAY[tayKind(o)].v; if (!o.tym) return v; const [a, b, c, d] = [0, 1, 2, 3].map(i => (Number.isFinite(o['tyr' + i]) ? o['tyr' + i] : v[i])); return [a, Math.max(b, a + 0.5), c, Math.max(d, c + 0.5)]; };
+function tayView(o) {
+  const [ax, ay, bx, by] = o.p, x0 = Math.min(ax, bx), x1 = Math.max(ax, bx, x0 + 300), y0 = Math.min(ay, by), y1 = Math.max(ay, by, y0 + 300), z = Math.max(30, Math.min(84, (y1 - y0) / 16, (x1 - x0) / 18));
+  const f = o.tyh ? 0 : z * 1.75, p = o.tye ? 0 : z * 2, e = o.tyd ? 0 : z * 2.1, top = y0 + f + p, bot = y1 - e, R = tayRg(o), u = Math.min((x1 - x0 - 40) / (R[1] - R[0]), (bot - top - 40) / (R[3] - R[2])), cx = (x0 + x1) / 2, cy = (top + bot) / 2, xc = (R[0] + R[1]) / 2, yc = (R[2] + R[3]) / 2, w = (x1 - x0) / 2 / u, h = (bot - top) / 2 / u;
+  return { x0, x1, y0, top, y1: bot, end: y1, z, f, p, e, u, X: x => cx + (x - xc) * u, Y: y => cy - (y - yc) * u, iX: q => xc + (q - cx) / u, lo: [xc - w, yc - h], hi: [xc + w, yc + h] };
+}
+const tayPath = (key, V, f) => tayC(['S', key, V.x0, V.x1, V.top, V.y1, V.lo[0], V.lo[1]].join('|'), () => pcvSample(x => [x, f(x)], V.lo[0] / Math.PI, V.hi[0] / Math.PI, V).map(s => s.flatMap(q => [q[1], q[2]])));
+const tayCl = (v, a, b) => Math.max(a, Math.min(b, v));
+function tayArea(f, g, V) { /* f、g 之間的塗色：一段一段的多邊形（畫布坐標） */
+  const R = [], N = 360, cl = v => tayCl(V.Y(tayCl(v, -1e9, 1e9)), V.top, V.y1), sd = v => (V.Y(v) < V.top ? 1 : V.Y(v) > V.y1 ? -1 : 0); let A = [], B = [], ps = 0; const end = () => { if (A.length > 1) R.push([...A, ...B.reverse()].flat()); A = []; B = []; };
+  for (let i = 0; i <= N; i++) { const x = V.lo[0] + (V.hi[0] - V.lo[0]) * i / N, y = f(x), t = g(x); if (y !== y || t !== t) { end(); ps = 0; continue; } const s = sd(y); if (s && ps && s !== ps) end(); ps = s; A.push([V.X(x), cl(y)]); B.push([V.X(x), cl(t)]); } end(); return R;
+}
+const tayStp = o => (tayTrig(o) ? Math.PI / 12 : 0.5);
+GEOX.tay = (o, G) => {
+  const V = tayView(o), f = tayF(o), n = tayN(o), a = tayA(o), C = tayCo(o), pi = tayTrig(o), P0 = sizPr[2], K = tayKind(o), RED = IC[o.c === 2 ? 1 : 2], ORG = IC[4], PUR = IC[5], sk = V.z / 84, { X, Y } = V;
+  const line = (p, x = {}) => G.l.push({ p, ...x }), seen = (x, y) => x >= V.x0 - 1 && x <= V.x1 + 1 && y >= V.top - 1 && y <= V.y1 + 1, T = C ? x => tayP(C.c, n, a, x) : () => NaN;
+  if (o.tyq && C) tayArea(f, T, V).forEach(p => line(p, { id: 'er', f: 2, w: 0.01, c: ORG, nk: 1 }));
+  /* 坐標軸：字的大小和函數畫圖一樣 */
+  const ax = { w: 11, kw: 1, nk: 1, c: IC[0] }, zt = 84 * sk, zp = 74 * sk, ox = tayCl(X(0), V.x0 + 45 + Math.max(105 * sk, ...[0, 1].map(i => nmTW(pcvNum((i ? V.hi : V.lo)[1]).replace(/\..*/, ''), zt).w)), V.x1 - 110 * sk), oy = tayCl(Y(0), V.top + 140 * sk, V.y1 - 120 * sk), zx = Math.abs(ox - X(0)) < 1, zy = Math.abs(oy - Y(0)) < 1;
+  line([V.x0, oy, V.x1, oy], { ...ax, id: 'ax' }); line([ox, V.y1, ox, V.top], { ...ax, id: 'ay' }); G.a.push([V.x1, oy, 0, 11, IC[0]], [ox, V.top, -Math.PI / 2, 11, IC[0]]);
+  let sx; if (pi) { sx = Math.PI; while (sx * V.u < 200 * sk) sx *= 2; if (sx * V.u > 700 * sk) sx /= 2; } else { sx = pcvStep(V.u, 190 * sk); while (nmTW(pcvNum(Math.max(Math.abs(V.lo[0]), Math.abs(V.hi[0]))), zt).w + 30 > sx * V.u) sx = pcvStep(V.u, sx * V.u * 1.5); } const sy = pcvStep(V.u, 150 * sk);
+  for (let i = Math.ceil(V.lo[0] / sx); i * sx <= V.hi[0]; i++) { const x = X(i * sx); if (!i || x < V.x0 + 50 || x > V.x1 - 120 * sk || Math.abs(x - ox) < 40) continue; line([x, oy - 16, x, oy + 16], { ...ax, w: 8, id: 'tk' }); G.t.push([x, oy + 92 * sk, tayNT(i * sx, pi), pi ? zp : zt, 'center', IC[0]]); }
+  for (let i = Math.ceil(V.lo[1] / sy); i * sy <= V.hi[1]; i++) { const y = Y(i * sy); if (!i || y < V.top + 100 * sk || y > V.y1 - 30 || Math.abs(y - oy) < 40) continue; line([ox - 16, y, ox + 16, y], { ...ax, w: 8, id: 'tk' }); G.t.push([ox - 28, y + 29 * sk, pcvNum(i * sy), zt, 'right', IC[0]]); }
+  G.t.push([V.x1 - 6, oy - 34, 'x', 100 * sk, 'right', IC[0]], [ox + 34, V.top + 60 * sk, 'y', 100 * sk, 'left', IC[0]]); if (zx && zy) G.t.push([ox - 26, oy + 92 * sk, 'O', 88 * sk, 'right', IC[0]]);
+  /* 收斂區間 */
+  const Rf = TAY[K].R; if (Rf && !o.tyc && C) {
+    const R = Rf(a), c = IC[7], l = tayCl(X(a - R), V.x0, V.x1), r = tayCl(X(a + R), V.x0, V.x1); if (r > l) line([l, oy, r, oy], { id: 'cv', w: 20, kw: 1, c, nk: 1 });
+    [a - R, a + R].forEach(v => { const x = X(v); if (x < V.x0 || x > V.x1) return; line([x, V.top, x, V.y1], { id: 'cv', w: 8, kw: 1, c, d: 1, nk: 1 }); G.q.push([x, oy, P0, c, 1, 1]); });
+    const s = `|x${Math.abs(a) < 1e-9 ? '' : ` ${a > 0 ? '−' : '+'} ${tayNT(Math.abs(a))}`}| < ${tayNT(R)}`, w = nmTW(s, zt).w / 2; gLb(G, o, 'cv', tayCl(r + 2 * w + 30 < V.x1 ? r + w + 20 : l - 2 * w - 30 > V.x0 ? l - w - 20 : (l + r) / 2, V.x0 + w + 10, V.x1 - w - 10), V.y1 - 75 * sk, s, zt, 'center', c);
+  }
+  /* 前幾次（和這一次一樣的不畫） */
+  if (o.tyg && C) { const D = []; for (let k = n; k > 0 && D.length < 3; k--) if (Math.abs(C.c[k]) > 1e-14) D.push(k - 1); const F = o.c === 2 ? ['#8fa9e6', '#b5c6ef', '#d5dff7'] : ['#e79d98', '#f0c0bc', '#f7dcda']; D.map((k, i) => [k, F[i]]).reverse().forEach(([k, c]) => tayPath(`${tayS(o)}|${a}|${k}`, V, x => tayP(C.c, k, a, x)).forEach(p => line(p, { id: 'g' + k, w: 10, kw: 1, c, nk: 1 }))); }
+  tayPath(tayS(o) + '|f', V, f).forEach(p => line(p, { id: 'c' })); if (C) tayPath(`${tayS(o)}|${a}|${n}`, V, T).forEach(p => line(p, { id: 'p', c: RED }));
+  /* 看的位置 x */
+  const x = tayX(o), px = X(x), fx = f(x), tx = T(x);
+  if (!o.tyd) {
+    if (px >= V.x0 && px <= V.x1) {
+      line([px, V.y1, px, V.top], { id: 'x', w: 7, kw: 1, d: 1, c: IC[9], nk: 1 }); const A = Y(fx), B = Y(tx);
+      if (Number.isFinite(A) && Number.isFinite(B)) { const p = tayCl(A, V.top, V.y1), q = tayCl(B, V.top, V.y1); if (Math.abs(p - q) > 2) line([px, p, px, q], { id: 'e', w: 16, kw: 1, c: ORG, nk: 1 }); }
+      if (seen(px, A)) G.q.push([px, A, P0, IC[o.c] || IC[0], 0]); if (seen(px, B)) G.q.push([px, B, P0, RED, 0]);
+    }
+    const S = [[`x = ${tayNT(x, pi)}`], [Number.isFinite(fx) ? 'f(x)' + tayVT(fx) : 'f(x) 沒有定義'], ...(C ? [[`P_{${n}}(x)` + tayVT(tx), RED]] : []), ...(C && Number.isFinite(fx) ? [['誤差' + tayET(tayErr(o, C, n, a, x, fx)), ORG]] : [])], gap = 60 * sk;
+    const w = S.map(q => nmTW(q[0], V.z).w), tot = w.reduce((s, v) => s + v, 0), k = Math.min(1, (V.x1 - V.x0 - gap * (S.length - 1)) / tot), z = Math.max(6, Math.floor(V.z * k)); let q = V.x0; S.forEach(([s, c], i) => { gLb(G, o, 'v' + i, q, V.end - V.e * 0.3, s, z, 'left', c); q += w[i] * z / V.z + gap; });
+  }
+  /* 展開點 */
+  const pa = X(a), ya = C ? Y(C.c[0]) : NaN;
+  if (seen(pa, ya)) { G.q.push([pa, ya, P0, PUR, 0]); const c1 = C.c[1], up = Math.abs(c1) < 1e-9 ? C.c[2] < 0 : c1 < 0, s = `a = ${tayNT(a, pi)}`, w = nmTW(s, zt).w; /* 四個角選一個：先放曲線讓出來的那一邊，不壓坐標軸和刻度字 */
+    const Q = (up ? [[1, 1], [0, 0], [0, 1], [1, 0]] : [[1, 0], [0, 1], [1, 1], [0, 0]]).map(([rt, u], i) => { const l = rt ? pa + 36 : pa - 36 - w, b = u ? ya - 40 * sk : ya + 100 * sk, hit = (p, q, r, s) => p < s && r < q; let c = i < 2 ? i : i + 6; if (hit(b - 70 * sk, b + 10, oy - 10, oy + 100 * sk)) c += 4; if (hit(l, l + w, ox - 110 * sk, ox + 10)) c += 4; if (l < V.x0 || l + w > V.x1) c += 40; if (b - 70 * sk < V.top || b > V.y1) c += 20; return [c, l, b]; }).sort((p, q) => p[0] - q[0])[0]; gLb(G, o, 'a', Q[1], Q[2], s, zt, 'left', PUR); }
+  /* 式子 */
+  if (V.f) { const s = 'f(x) = ' + (TAY[K].t || exTxt(o.tys || '').replace(/exp\(([^()]*)\)/g, 'e^{$1}')), z = Math.min(V.z, Math.floor(V.z * (V.x1 - V.x0) / nmTW(s, V.z).w)); gLb(G, o, 'f', V.x0, V.y0 + V.f * 0.68, s, z, 'left', IC[o.c] || IC[0]); }
+  if (V.p) { const [s, z] = C ? tayFit(o, C, n, a, V.x1 - V.x0, V.z) : [`在 x = ${tayNT(a, pi)} 不能展開`, V.z]; gLb(G, o, 'p', V.x0, V.y0 + V.f + V.p * 0.62, s, z, 'left', RED); }
+};
+/* ---------- 拖：展開點 A、看的位置 X ---------- */
+function tayPts(o) { const V = tayView(o), C = tayCo(o), H = [[tayCl(V.X(tayA(o)), V.x0, V.x1), tayCl(C ? V.Y(C.c[0]) : V.Y(0), V.top, V.y1), 'A']]; if (!o.tyd) H.push([tayCl(V.X(tayX(o)), V.x0, V.x1), V.y1, 'X']); return H; }
+const taySnap = (o, v) => { const s = tayStp(o), r = Math.round(v / s) * s; return tayTrig(o) ? r : Math.round(r * 1e6) / 1e6; };
+function taySetA(o, v) { if (Math.abs(v) < 1e-9) v = 0; if (!tayCo(o, v)) return false; o.tya = v; }
+{ const f0 = iHand5; iHand5 = function (o) { if (!o || o.k !== 'tay') return f0.apply(this, arguments); return [[o.p[0], o.p[1], 0], [o.p[2], o.p[3], 2], ...tayPts(o)]; }; }
+{ const f0 = iTurn3; iTurn3 = function (o, h, q) { if (!o || o.k !== 'tay' || (h !== 'A' && h !== 'X')) return f0.apply(this, arguments); const V = tayView(o), s = tayStp(o); let v = taySnap(o, tayCl(V.iX(q[0]), V.lo[0], V.hi[0])); if (v < V.lo[0]) v = taySnap(o, v + s); if (v > V.hi[0]) v = taySnap(o, v - s); if (h === 'X') o.tyx = v; else taySetA(o, v); return true; }; }
+{ const f0 = namHit; namHit = function (q, sel) { /* 沒先選到也可以直接拖點 */
+  const r = f0.apply(this, arguments); if (r) return r; const L = iL().slice().reverse(); if (sel && L.includes(sel)) L.unshift(sel);
+  for (const o of L) { if (o.k !== 'tay' || o.lk || o.hid) continue; if (o === sel && [[o.p[0], o.p[1]], [o.p[2], o.p[3]]].some(h => iHyp(h[0], h[1], ...q) < 60)) return null; const h = tayPts(o).find(p => iHyp(p[0], p[1], ...q) < 55); if (h) return { o, h: h[2] }; } return null;
+}; }
+/* ---------- 功能表 ---------- */
+function tayPick(o, k) { o.tyf = k; const d = TAY[k]; if (d.s) o.tys = d.s; o.tya = 0; o.tyx = d.x; [0, 1, 2, 3].forEach(i => delete o['tyr' + i]); delete o.tym; delete o.lo; tayFix(o); }
+function tayFix(o) { o.tya = taySnap(o, tayA(o)) || 0; o.tyx = taySnap(o, tayX(o)) || 0; if (!tayCo(o)) { const v = (tayTrig(o) ? [0, 3, 6, 12, -6] : [0, 2, 1, 4, 6, -2, -4]).map(j => j * tayStp(o)).find(v => tayCo(o, v)); if (v !== undefined) o.tya = v; } }
+const tayUsr = o => { o.tyf = 'usr'; tayFix(o); };
+Object.assign(DEF.tay, { tyf: 'sin', tys: 'sin(x)', tyn: 5, tya: 0, tyx: TAY.sin.x });
+OPTX.push((o, L, api) => {
+  if (o.k !== 'tay') return; L.length = 0; const pi = tayTrig(o), R = tayRg(o), st = tayStp(o), sn = v => (pi && Math.abs(v / st - Math.round(v / st)) < 1e-3 ? Math.round(v / st) * st : v), F = v => tayNT(v, pi), x = { f: F, out: F, lim: [-100, 100] };
+  const lo = pi ? Math.ceil(R[0] / Math.PI) * Math.PI : Math.ceil(R[0]), hi = pi ? Math.floor(R[1] / Math.PI) * Math.PI : Math.floor(R[1]), rk = `${tayKind(o)},${lo},${hi}`, a0 = /^(ln|sqr)$/.test(tayKind(o)) ? Math.max(lo, -0.5) : lo;
+  api.c('tyf', '', Object.keys(TAY).map(k => [k, TAY[k].h ? ifnHtml(TAY[k].h) : '自訂']), { g: () => tayKind(o), s: v => tayPick(o, v) });
+  L.push(exRow(o, 'tys', 'f(x)', 'x', tayUsr));
+  api.n('tyn', '次數 <i>n</i>', 0, 15, 1, { g: () => tayN(o), lim: [0, 15], s: v => { o.tyn = Math.round(v); } });
+  L.push(plRow('tyn', { lo: 0, hi: 15, sec: 15, step: 1 }));
+  api.n('tya', '展開點 <i>a</i>', a0, Math.max(hi, a0 + st), st, { ...x, rk, g: () => tayA(o), s: v => taySetA(o, sn(v)), er: '這裡不能展開' });
+  if (!o.tyd) api.n('tyx', '位置 <i>x</i>', lo, Math.max(hi, lo + st), st, { ...x, rk, g: () => tayX(o), s: v => { o.tyx = sn(v); } });
+  api.N1('tyh', '函數'); api.N1('tye', '多項式'); api.N1('tyd', '誤差數值'); api.t('tyq', '誤差區域'); api.t('tyg', '前幾次'); if (TAY[tayKind(o)].R) api.N1('tyc', '收斂區間');
+  api.t('tym', '自訂範圍', { s: () => { if (o.tym) delete o.tym; else { const V = tayView(o), r = v => Math.round(v * 2) / 2; [V.lo[0], V.hi[0], V.lo[1], V.hi[1]].forEach((v, i) => { o['tyr' + i] = r(v); }); o.tym = 1; } } });
+  if (o.tym) ['x 最小', 'x 最大', 'y 最小', 'y 最大'].forEach((n, i) => api.n('tyr' + i, n, i % 2 ? 0 : -20, i % 2 ? 20 : 0, 0.5, { g: () => tayRg(o)[i], lim: [-200, 200], s: v => { const r = tayRg(o).slice(); r[i] = v; if (!(r[i | 1] - r[i & 2] >= 1)) return false; o['tyr' + i] = v; }, er: '最大要比最小多 1 以上' }));
+});
+Object.assign(SKG, { 'tay/tyf': 'top', 'tay/ex24:*': 'top', 'tay/pl24:*': 'val' }); ['tyh', 'tye', 'tyd', 'tyq', 'tyg', 'tyc', 'tym'].forEach(k => { SKG['tay/' + k] = 'mark'; });
+Object.assign(TIPS, { 前幾次: '淡色畫出前面幾次的多項式', 誤差區域: '函數和多項式之間塗色' });
+/* 播放：從 0 次開始；暫停後再按就接著跑 */
+let tayPz = null;
+{ const f0 = plGo; plGo = function (o, k, c) {
+  if (!o || o.k !== 'tay') return f0.apply(this, arguments); if (plR && plR.o === o && plR.k === k) { f0.apply(this, arguments); tayPz = { o, n: o.tyn }; return; }
+  if (tayPz && tayPz.o === o && tayPz.n === o.tyn) { tayPz = null; return f0.apply(this, arguments); } tayPz = null;
+  const p0 = iPush; iPush = function () { iPush = p0; const r = p0.apply(this, arguments); o.tyn = 0; return r; }; try { return f0.apply(this, arguments); } finally { iPush = p0; }
+}; }
+{ const f0 = boxInline; boxInline = function (o) { return o && o.k === 'tay' ? null : f0.apply(this, arguments); }; }
+{ const f0 = iPick; iPick = function (o) { if (o && o.k === 'tay' && !o.lk) { if (!ISET.op) { ISET.op = 1; INK.tayOp = 1; isetSave(); } } else if (INK.tayOp) { ISET.op = 0; INK.tayOp = 0; isetSave(); } return f0.apply(this, arguments); }; }
+document.head.appendChild(Object.assign(document.createElement('style'), { textContent: 'html body #tv .isg:has(> [data-v="tyf|sin"]) { grid-template-columns: repeat(12, minmax(0, 1fr)) !important; } html body #tv .isg > [data-v^="tyf|"] { grid-column: span 3 !important; } html body #tv .isg > [data-v^="tyf|"]:nth-child(n+5) { grid-column: span 4 !important; }' }));
+/* ===== 第二十五批：slf 斜率場（o.k='slf'） =====
+   欄位：sfe 式子 f(x, y)；sfS 起點 [{i 編號, x, y, c 顏色}]；sfi 目前的起點編號；sfm 1＝起點自己改過（換式子不再換起點）；
+   sfn 每刻度幾格；sfl 斜線長（格子的 %）；sfx0 sfx1 sfy0 sfy1 範圍；sfg 方格；sfq 1＝不寫式子；sfc 起點坐標 */
+const SLF = [['x', [[0, -3], [0, -1], [0, 1]]], ['y', [[0, 1], [0, 0], [0, -1]]], ['-x/y', [[1, 0], [2, 0], [3, 0]]], ['x+y', [[0, 1], [0, -1], [0, -2]]], ['y(1-y)', [[0, 0.5], [0, 2], [0, -0.5]]], ['x-y', [[0, 2], [0, -1], [0, -3]]], ['sin(x)', [[0, 1], [0, -1], [0, -3]]], ['-y', [[0, 3], [0, 1], [0, -2]]]];
+const slfCOL = [2, 1, 3, 4, 5, 7, 6, 8], slfMAX = 8, slfRd = v => Math.round(v * 1e9) / 1e9 || 0;
+const slfSet = L => L.map(([x, y], j) => ({ i: j + 1, x, y, c: slfCOL[j] }));
+Object.assign(DEF.slf, { sfe: '-x/y', sfS: slfSet(SLF[2][1]), sfi: 1, sfn: 2, sfl: 70, sfx0: -4, sfx1: 4, sfy0: -3, sfy1: 3 });
+/* ---------- 式子 → [分子, 分母]：語法和 exParse 相同，但分母為 0 時保留方向（鉛直），0/0 是沒定義 ---------- */
+const slfBAD = [NaN, NaN], slfOk = q => q[0] === q[0] && q[1] === q[1] && (q[0] !== 0 || q[1] !== 0), slfV = q => (q[1] ? q[0] / q[1] : NaN);
+const slfAdd = (a, b, k) => (a[1] === b[1] ? [a[0] + k * b[0], a[1]] : [a[0] * b[1] + k * b[0] * a[1], a[1] * b[1]]), slfMul = (a, b) => [a[0] * b[0], a[1] * b[1]], slfDiv = (a, b) => (b[1] === 0 ? slfBAD : [a[0] * b[1], a[1] * b[0]]);
+function slfPow(a, b) {
+  if (!slfOk(a)) return slfBAD; const e = slfV(b); if (e !== e) return slfBAD; if (e === Math.round(e)) return e >= 0 ? [Math.pow(a[0], e), Math.pow(a[1], e)] : [Math.pow(a[1], -e), Math.pow(a[0], -e)];
+  let v = slfV(a), s = 1; if (v !== v) return slfBAD; if (v < 0) { const q = 1 / e; if (Math.abs(q - Math.round(q)) < 1e-9 && Math.round(q) % 2) { v = -v; s = -1; } else return slfBAD; } return e > 0 ? [s * Math.pow(v, e), 1] : [s, Math.pow(v, -e)];
+}
+function slfFun(n, a) { if (!slfOk(a)) return slfBAD; if (n === 'abs') return [Math.abs(a[0]), Math.abs(a[1])]; const v = slfV(a); if (v !== v) return slfBAD; if (n === 'tan') return [Math.sin(v), Math.cos(v)]; if (/^l/.test(n) && v <= 0) return slfBAD; return [EXF[n](v), 1]; }
+function slfParse(src) {
+  const s = src.replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/[×·]/g, '*').replace(/÷/g, '/').replace(/√/g, 'sqrt').replace(/π/g, 'P'), T = []; let i = 0;
+  while (i < s.length) {
+    const r = s.slice(i), n = /^(\d+\.?\d*|\.\d+)/.exec(r), f = Object.keys(EXF).find(q => r.startsWith(q)); if (n) { T.push({ n: Number(n[0]) }); i += n[0].length; } else if (f) { T.push({ f }); i += f.length; }
+    else if (r[0] === 'P' || r[0] === 'e') { T.push({ n: r[0] === 'P' ? Math.PI : Math.E }); i++; } else if (r[0] === 'x' || r[0] === 'y') { T.push({ v: r[0] === 'x' ? 0 : 1 }); i++; } else if ('+-*/^()|'.includes(r[0])) { T.push({ o: r[0] }); i++; } else throw 0;
+  }
+  let p = 0, bar = 0; const is = o => T[p] && T[p].o === o, eat = o => { if (!is(o)) throw 0; p++; };
+  const start = () => { const t = T[p]; return !!t && (t.n !== undefined || t.v !== undefined || !!t.f || t.o === '(' || (t.o === '|' && !bar)); };
+  const sum = () => { let a = term(); while (is('+') || is('-')) { const k = T[p++].o === '+' ? 1 : -1, x = a, y = term(); a = v => slfAdd(x(v), y(v), k); } return a; };
+  const term = () => { let a = un(); for (;;) { const x = a; if (is('*')) { p++; const y = un(); a = v => slfMul(x(v), y(v)); } else if (is('/')) { p++; const y = un(); a = v => slfDiv(x(v), y(v)); } else if (start()) { const y = pow(); a = v => slfMul(x(v), y(v)); } else return a; } };
+  const un = () => { if (is('-')) { p++; const x = un(); return v => { const q = x(v); return [-q[0], q[1]]; }; } if (is('+')) { p++; return un(); } return pow(); };
+  const pow = () => { const x = atom(); if (is('^')) { p++; const y = un(); return v => slfPow(x(v), y(v)); } return x; };
+  const group = end => { const b0 = bar; bar = 0; const a = sum(); bar = b0; eat(end); return a; };
+  const atom = () => {
+    const t = T[p++]; if (!t) throw 0; if (t.n !== undefined) { const c = [t.n, 1]; return () => c; } if (t.v !== undefined) return v => [v[t.v], 1];
+    if (t.f) { let k = 0; if (is('^')) { p++; const q = T[p++]; if (!q || q.n === undefined) throw 0; k = q.n; } let a; if (is('(')) { p++; a = group(')'); } else { a = pow(); while (T[p] && (T[p].n !== undefined || T[p].v !== undefined)) { const x = a, y = pow(); a = v => slfMul(x(v), y(v)); } } return k ? v => slfPow(slfFun(t.f, a(v)), [k, 1]) : v => slfFun(t.f, a(v)); }
+    if (t.o === '(') return group(')'); if (t.o === '|') { bar++; const a = sum(); eat('|'); bar--; return v => slfFun('abs', a(v)); } throw 0;
+  };
+  const f = sum(); if (p !== T.length) throw 0; return f;
+}
+/* 方向（單位向量 [dx, dy]，連續，經過鉛直方向時不會翻面）；沒定義或奇異點回傳 null */
+const slfMemo = new Map(), slfHold = (k, f) => { let v = slfMemo.get(k); if (v === undefined) { if (slfMemo.size > 120) slfMemo.clear(); slfMemo.set(k, v = f()); } return v; };
+const slfDir = src => slfHold('F' + src, () => {
+  let f; try { f = slfParse(String(src)); } catch (e) { return () => null; }
+  return (x, y) => { const q = f([x, y]); let n = q[0], d = q[1]; if (!slfOk(q)) return null; const N = Math.abs(n) === Infinity, D = Math.abs(d) === Infinity; if (N && D) return null; if (N) return [0, Math.sign(n)]; if (D) return [Math.sign(d), 0]; const b = Math.max(Math.abs(n), Math.abs(d)); n /= b; d /= b; const m = Math.hypot(n, d); return [d / m, n / m]; };
+});
+/* ---------- 版面 ---------- */
+function slfLay(o) {
+  const g = (k, d) => (Number.isFinite(o[k]) ? o[k] : d), [a, b, c, d] = o.p, X0 = Math.min(a, c), X1 = Math.max(X0 + 300, a, c), Y0 = Math.min(b, d), Y1 = Math.max(Y0 + 300, b, d), x0 = g('sfx0', -4), x1 = Math.max(x0 + 0.1, g('sfx1', 4)), y0 = g('sfy0', -3), y1 = Math.max(y0 + 0.1, g('sfy1', 3));
+  const band = o.sfq ? 0 : Math.min(200, (Y1 - Y0) * 0.25), W = X1 - X0, H = Y1 - Y0 - band, u = Math.max(1e-3, Math.min((W - 140) / (x1 - x0), (H - 140) / (y1 - y0))), L = (X0 + X1 - u * (x1 - x0) - 140) / 2, T0 = Y0 + band + (H - u * (y1 - y0) - 140) / 2, ox = L + 50 - x0 * u, oy = T0 + 90 + y1 * u;
+  return { u, ox, oy, x0, x1, y0, y1, band, top: T0 - band, X: x => ox + x * u, Y: y => oy - y * u, st: pcvStep(u, 105), box: [L, T0, L + u * (x1 - x0) + 140, T0 + u * (y1 - y0) + 140] };
+}
+const slfIn = (V, x, y) => { const X = V.X(x), Y = V.Y(y), B = V.box; return X >= B[0] - 1e-6 && X <= B[2] + 1e-6 && Y >= B[1] - 1e-6 && Y <= B[3] + 1e-6; };
+const slfClip = (B, x0, y0, x1, y1) => pcvClip({ x0: B[0], top: B[1], x1: B[2], y1: B[3] }, x0, y0, x1, y1);
+/* ---------- 解曲線：沿方向場走弧長（RK4），轉太快就縮小步長；縮到底還是轉＝奇異點，停 ---------- */
+function slfTrace(F, x, y, V) { /* 回傳畫布坐標的折線（一定連續） */
+  const H = 14 / V.u, HM = H / 8192, B = V.box, s0 = F(x, y); if (!s0 || !slfIn(V, x, y)) return [];
+  const rk = (q, k, h, g) => { const a = h * g / 2, k2 = F(q[0] + a * k[0], q[1] + a * k[1]); if (!k2) return null; const k3 = F(q[0] + a * k2[0], q[1] + a * k2[1]); if (!k3) return null; const k4 = F(q[0] + 2 * a * k3[0], q[1] + 2 * a * k3[1]); if (!k4) return null;
+    const p = [q[0] + a / 3 * (k[0] + 2 * k2[0] + 2 * k3[0] + k4[0]), q[1] + a / 3 * (k[1] + 2 * k2[1] + 2 * k3[1] + k4[1])], e = F(p[0], p[1]); if (!e) return null; const t = Math.min(k[0] * k2[0] + k[1] * k2[1], k[0] * k3[0] + k[1] * k3[1], k[0] * k4[0] + k[1] * k4[1], k[0] * e[0] + k[1] * e[1]); return t < 0.985 ? null : { p, e, t }; };
+  const run = g => {
+    const R = [V.X(x), V.Y(y)]; let q = [x, y], k = s0, h = H, back = 0, n = 0;
+    while (n++ < 5000) {
+      const r = rk(q, k, h, g); if (!r) { h /= 2; if (h < HM) break; continue; }
+      const dot = g * ((r.p[0] - x) * s0[0] + (r.p[1] - y) * s0[1]); if (dot < 0) back = 1;
+      else if (back) { back = 0; const off = Math.abs((r.p[0] - x) * s0[1] - (r.p[1] - y) * s0[0]) * V.u; if (off < 3) { let c = q, kc = k; for (let j = 0; j < 3; j++) { const m = -g * ((c[0] - x) * s0[0] + (c[1] - y) * s0[1]), z = rk(c, kc, m, g); if (!z) break; c = z.p; kc = z.e; } if (Math.hypot(c[0] - x, c[1] - y) * V.u < 0.1) { R.push(V.X(x), V.Y(y)); R.closed = 1; return R; } } }
+      const X0 = V.X(q[0]), Y0 = V.Y(q[1]), X1 = V.X(r.p[0]), Y1 = V.Y(r.p[1]), c = slfClip(B, X0, Y0, X1, Y1); if (!c || c[1] < 1) { if (c) R.push(X0 + (X1 - X0) * c[1], Y0 + (Y1 - Y0) * c[1]); break; }
+      R.push(X1, Y1); q = r.p; k = r.e; if (r.t > 0.996) h = Math.min(H, h * 2);
+    }
+    return R;
+  };
+  const A = run(1); if (A.closed) return A; const C = run(-1), R = []; for (let i = C.length - 2; i >= 2; i -= 2) R.push(C[i], C[i + 1]); return R.concat(A);
+}
+const slfKey = (o, V) => o.sfe + '|' + V.box.join() + '|' + V.u + '|' + V.ox + '|' + V.oy;
+const slfPath = (o, V, s) => slfHold('C' + s.x + ',' + s.y + '|' + slfKey(o, V), () => slfTrace(slfDir(o.sfe), s.x, s.y, V));
+const slfMarks = (o, V) => { /* 每個格點一小段 */
+  let d = Math.max(1, Math.min(4, Math.round(o.sfn || 2))); while (d > 1 && (V.x1 - V.x0) * (V.y1 - V.y0) * (d / V.st) ** 2 > 2600) d--;
+  const len = Math.max(20, Math.min(100, o.sfl || 70)); return slfHold('M' + d + ',' + len + '|' + slfKey(o, V), () => {
+    const F = slfDir(o.sfe), g = V.st / d, r = g * V.u * len / 200, R = [], i0 = Math.ceil(V.x0 / g - 1e-9), i1 = Math.floor(V.x1 / g + 1e-9), j0 = Math.ceil(V.y0 / g - 1e-9), j1 = Math.floor(V.y1 / g + 1e-9);
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const x = slfRd(i * g), y = slfRd(j * g), k = F(x, y); if (!k) continue; const X = V.X(x), Y = V.Y(y), a = r * k[0], b = -r * k[1], c = slfClip(V.box, X - a, Y - b, X + a, Y + b); if (c) R.push([X - a + 2 * a * c[0], Y - b + 2 * b * c[0], X - a + 2 * a * c[1], Y - b + 2 * b * c[1]]); }
+    return R;
+  });
+};
+const slfTxt = s => exTxt(s).replace(/(sin|cos|tan|ln|log)\(([xy])\)/g, '$1 $2'), slfSC = (o, s) => { const c = o.ls && o.ls['c' + s.i] && o.ls['c' + s.i].c; return IC[c === undefined ? s.c : c]; }, slfPt = s => `(${nice(s.x)}, ${nice(s.y)})`;
+GEOX.slf = (o, G) => {
+  const V = slfLay(o), B = V.box, S = o.sfS || [], E = { segs: [], boxes: [], box: B };
+  const A = IGEO0({ k: 'ax', p: [...B, V.ox, V.oy], cw: V.u * V.st, sx: V.st, sy: V.st, g: o.sfg ? 1 : 0 }, []); A.l.forEach(l => { const [a, b, c, d] = l.p, k = l.p.length === 4 ? slfClip(B, a, b, c, d) : [0, 1]; if (k) G.l.push({ ...l, p: k[0] > 0 || k[1] < 1 ? [a + (c - a) * k[0], b + (d - b) * k[0], a + (c - a) * k[1], b + (d - b) * k[1]] : l.p, id: l.s ? 'gd' : 'ax', nk: 1 }); });
+  slfMarks(o, V).forEach(p => G.l.push({ p, id: 'f', nk: 1, w: 8 }));
+  G.a.push(...A.a); A.t.forEach(t => { t.nd = 1; G.t.push(t); const r = nmRect(t); E.boxes.push([r[0], r[1], r[0] + r[2], r[1] + r[3]]); });
+  const P = S.filter(s => slfIn(V, s.x, s.y));
+  P.forEach(s => { const p = slfPath(o, V, s); if (p.length > 3) G.l.push({ p, id: 'c' + s.i, c: slfSC(o, s), w: 14 }); });
+  P.forEach(s => { const x = V.X(s.x), y = V.Y(s.y), r = sizPr[2]; G.q.push([x, y, r, slfSC(o, s), 0]); E.boxes.push([x - r, y - r, x + r, y + r]); });
+  if (o.sfc) P.forEach(s => { const x = V.X(s.x), y = V.Y(s.y), L = []; [34, 80].forEach((g, j) => [[1, -1], [-1, -1], [1, 1], [-1, 1], [0, -1], [0, 1]].forEach(([a, b], n) => L.push([x + a * g, y + b * g * 0.6, n * 1.5 + j * 5, a, b]))); lprPlace(E, G, o, 's' + s.i, slfPt(s), 76, slfSC(o, s), L); });
+  if (!o.sfq) { const t = 'dy/dx＝' + slfTxt(o.sfe), w = nmTW(t, 88).w, z = Math.max(36, Math.round(88 * Math.min(1, (Math.max(o.p[0], o.p[2]) - Math.min(o.p[0], o.p[2]) - 40) / w))), q = lprSize(t, z); gLb(G, o, 'eq', B[0] + 20, V.top + V.band / 2 - q.dy, t, z, 'left'); }
+};
+/* ---------- 起點：拖、點一下加、刪 ---------- */
+const slfRe = () => { iStale(); iDone(); tPanel(); inkPaint(); }, slfCur = o => (o.sfS || []).find(s => s.i === o.sfi) || null;
+const slfPut = (o, i, x, y) => { o.sfS = o.sfS.map(s => (s.i === i ? { ...s, x: slfRd(x), y: slfRd(y) } : s)); o.sfm = 1; };
+const slfSnap = (V, q) => { const g = V.st / 2, f = (v, a, b) => { let k = Math.round(v / g) * g; if (k < a - 1e-9) k = Math.ceil(a / g - 1e-9) * g; if (k > b + 1e-9) k = Math.floor(b / g + 1e-9) * g; return slfRd(Math.max(a, Math.min(b, k))); }; return [f((q[0] - V.ox) / V.u, V.x0, V.x1), f((V.oy - q[1]) / V.u, V.y0, V.y1)]; }; /* 半格 */
+function slfNew(o, x, y) {
+  const S = o.sfS || []; if (S.length >= slfMAX) { toast('最多 8 條'); return false; } if (S.some(s => s.x === x && s.y === y)) return false;
+  let i = 1; while (S.some(s => s.i === i)) i++; const c = slfCOL.find(c => !S.some(s => s.c === c)) ?? slfCOL[0]; iPush(); slfDrop(o, i); o.sfS = [...S, { i, x, y, c }]; o.sfi = i; o.sfm = 1; INK.prt = null; slfRe(); return true;
+}
+function slfDrop(o, i) { ['ls', 'lo'].forEach(k => { if (!o[k]) return; const q = { ...o[k] }; delete q[(k === 'ls' ? 'c' : 's') + i]; if (Object.keys(q).length) o[k] = q; else delete o[k]; }); }
+function slfDel(o, i) { const j = o.sfS.findIndex(s => s.i === i); if (j < 0) return; o.sfS = o.sfS.filter(s => s.i !== i); slfDrop(o, i); o.sfm = 1; const n = o.sfS[j] || o.sfS[j - 1]; if (n) o.sfi = n.i; else delete o.sfi; }
+function slfAuto(o) { /* 找一個離現有曲線最遠的半格點 */
+  const V = slfLay(o), F = slfDir(o.sfe), C = (o.sfS || []).filter(s => slfIn(V, s.x, s.y)).map(s => [V.X(s.x), V.Y(s.y), ...slfPath(o, V, s)]), g = V.st / 2; let b = null, m = -1; const nx = Math.max(1, Math.ceil((V.x1 - V.x0) / g / 16)), ny = Math.max(1, Math.ceil((V.y1 - V.y0) / g / 16));
+  for (let i = Math.ceil(V.x0 / g); i * g <= V.x1; i += nx) for (let j = Math.ceil(V.y0 / g); j * g <= V.y1; j += ny) { const x = slfRd(i * g), y = slfRd(j * g); if (!F(x, y)) continue; const X = V.X(x), Y = V.Y(y); let d = 1e9; for (const p of C) for (let t = 0; t < p.length; t += 6) { const e = (p[t] - X) ** 2 + (p[t + 1] - Y) ** 2; if (e < d) d = e; } d = Math.min(Math.sqrt(d), 400) - Math.hypot(X - (V.box[0] + V.box[2]) / 2, Y - (V.box[1] + V.box[3]) / 2) * 0.2; if (d > m || !b) { m = d; b = [x, y]; } }
+  return b || slfSnap(V, [(V.box[0] + V.box[2]) / 2, (V.box[1] + V.box[3]) / 2]);
+}
+const slfNear = (o, q, R) => { const V = slfLay(o); let b = 0, m = R; (o.sfS || []).forEach(s => { if (!slfIn(V, s.x, s.y)) return; const d = iHyp(V.X(s.x), V.Y(s.y), ...q); if (d < m) { m = d; b = s.i; } }); return b; };
+{ const f0 = namHit; namHit = function (q, sel) { /* 按在起點上就能直接拖 */
+  if (sel && !sel.lk && iHandA(sel).some(h => iHyp(h[0], h[1], ...q) < 40)) return f0.apply(this, arguments); const L = iL().slice().reverse(); if (sel && L.includes(sel)) L.unshift(sel);
+  for (const o of L) { if (o.k !== 'slf' || o.lk || o.hid) continue; const i = slfNear(o, q, 60); if (i) return { o, h: 'sf' + i }; } return f0.apply(this, arguments);
+}; }
+{ const f0 = iTurn3; iTurn3 = function (o, h, q) { if (o && o.k === 'slf' && /^sf\d/.test(h)) { const i = Number(h.slice(2)); o.sfi = i; slfPut(o, i, ...slfSnap(slfLay(o), q)); return true; } return f0.apply(this, arguments); }; }
+{ const f0 = iPart; iPart = function (k) {
+  const o = INK.sel; if (!o || o.k !== 'slf') return f0.apply(this, arguments); if (o.lk) return; const V = slfLay(o), q = k.q, i = slfNear(o, q, 60);
+  if (i) { o.sfi = i; INK.prt = null; iStale(); tPanel(); inkPaint(); return; }
+  let b = 0, m = 34; o.sfS.forEach(s => { if (!slfIn(V, s.x, s.y)) return; const p = slfPath(o, V, s); for (let j = 2; j < p.length; j += 2) { const d = iSegD(...q, p[j - 2], p[j - 1], p[j], p[j + 1]); if (d < m) { m = d; b = s.i; } } });
+  if (b) { o.sfi = b; INK.prt = INK.prt === 'c' + b ? null : 'c' + b; INK.sub = ''; T.pan = 'sel'; iStale(); tPanel(); inkPaint(); return; } /* 點曲線：改這條的樣式 */
+  const B = V.box; if (q[0] > B[0] && q[0] < B[2] && q[1] > B[1] && q[1] < B[3]) slfNew(o, ...slfSnap(V, q)); else if (INK.prt) { INK.prt = null; tPanel(); }
+}; }
+{ const f0 = mulPart; mulPart = function (o, id) { const m = o && o.k === 'slf' && /^c(\d+)$/.exec(id); return m ? ['刪除解曲線', () => slfDel(o, Number(m[1]))] : f0.apply(this, arguments); }; }
+{ const f0 = iDist; iDist = function (o, x, y, ed) { const d = f0.apply(this, arguments); if (o.k !== 'slf' || ed || !T || T.tool !== 'sel') return d; const b = slfLay(o).box; return x > b[0] && x < b[2] && y > b[1] && y < b[3] ? Math.min(d, 40) : d; }; }
+/* ---------- 功能表 ---------- */
+{ const f0 = lsDesc; lsDesc = function (o) {
+  if (!o || o.k !== 'slf' || o.lk) return f0.apply(this, arguments); const S = o.sfS || [];
+  return { w: 1, it: S.map(s => ({ h: `<span style="color:${slfSC(o, s)}">${slfPt(s).replace(/(\d+)\/(\d+)/g, '<sup>$1</sup>⁄<sub>$2</sub>')}</span>`, al: '起點 ' + slfPt(s) })), cur: S.findIndex(s => s.i === o.sfi), addName: '加起點',
+    pick: i => { o.sfi = S[i].i; iStale(); tPanel(); inkPaint(); }, add: () => { if (S.length >= slfMAX) toast('最多 8 條'); else slfNew(o, ...slfAuto(o)); }, del: () => { iPush(); slfDel(o, o.sfi); slfRe(); } };
+}; }
+OPTX.push((o, L, api) => {
+  if (o.k !== 'slf') return; const V = slfLay(o), s = slfCur(o), keep = L.filter(d => d.k === 'ps' || d.k === 'pf'); L.length = 0;
+  api.c('sfk', '', SLF.map(([e]) => [e, exHtml(e).replace(/\(<i class="mv">x<\/i>\)/, ' <i class="mv">x</i>')]), { g: () => o.sfe, s: v => { o.sfe = v; if (!o.sfm) { (o.sfS || []).forEach(q => slfDrop(o, q.i)); o.sfS = slfSet(SLF.find(q => q[0] === v)[1]); o.sfi = 1; } } });
+  L.push(exRow(o, 'sfe', 'dy/dx', 'xy'));
+  { const D = lsDesc(o); if (D) L.push({ y: 'h', k: 'lsrow', n: '', h: lsHtml(D) }); }
+  if (s) [['sfpx', 'x', 'x0', 'x1'], ['sfpy', 'y', 'y0', 'y1']].forEach(([k, v, a, b]) => api.n(k, `起點 <i>${v}</i>`, Math.min(V[a], s[v]), Math.max(V[b], s[v]), 0.5, { rk: V[a] + ',' + V[b], lim: [-1000, 1000], g: () => (slfCur(o) || s)[v], s: w => { const q = slfCur(o); if (q) slfPut(o, q.i, v === 'x' ? w : q.x, v === 'y' ? w : q.y); } }));
+  api.n('sfn', '疏密', 1, 4, 1, { it: 1, lim: [1, 4], g: () => o.sfn || 2 }); api.n('sfl', '斜線長短', 20, 100, 10, { u: '%', lim: [20, 100], g: () => o.sfl || 70 });
+  [['x', 'sfx0', 'sfx1'], ['y', 'sfy0', 'sfy1']].forEach(([v, a, b]) => {
+    api.n(a, `<i>${v}</i> 最小`, -20, 19, 1, { lim: [-200, 199], g: () => V[v + 0], s: w => { o[a] = w; if (!(o[b] >= w + 0.5)) o[b] = w + 1; } });
+    api.n(b, `<i>${v}</i> 最大`, -19, 20, 1, { lim: [-199, 200], g: () => V[v + 1], s: w => { o[b] = w; if (!(o[a] <= w - 0.5)) o[a] = w - 1; } });
+  });
+  api.N1('sfq', '式子'); api.t('sfg', '方格'); api.t('sfc', '起點坐標');
+  if ((o.sfS || []).length) api.b('sfz', '清除解曲線', () => { o.sfS.forEach(q => slfDrop(o, q.i)); o.sfS = []; delete o.sfi; o.sfm = 1; });
+  L.push(...keep);
+});
+Object.assign(SKG, { 'slf/sfk': 'top', 'slf/ex24:*': 'top', 'slf/sfz': 'act' }); ['sfq', 'sfg', 'sfc'].forEach(k => { SKG['slf/' + k] = 'mark'; }); ['sfpx', 'sfpy', 'sfn', 'sfl', 'sfx0', 'sfx1', 'sfy0', 'sfy1'].forEach(k => { SKG['slf/ed:' + k] = 'val'; });
+{ const f0 = boxInline; boxInline = function (o) { return o && o.k === 'slf' && !o.lk && !INK.prt ? null : f0.apply(this, arguments); }; }
+{ const f0 = iPick; iPick = function (o) { if (o && o.k === 'slf' && !o.lk) { if (!ISET.op) { ISET.op = 1; INK.slfOp = 1; isetSave(); } } else if (INK.slfOp) { ISET.op = 0; INK.slfOp = 0; isetSave(); } return f0.apply(this, arguments); }; }
+/* ===== 第二十五批：vlc25 向量線性組合 =====
+   vlA vlB 向量（數學坐標）、vlX vlY 係數、vlM 係數範圍（'' 無、par 平行四邊形、ln 直線、tri 三角形、sg 線段）、vlPx vlPy 平行四邊形的上下限、
+   vlO 原點在框裡的位置（0～1）、vlR 坐標範圍、vlZ vlZo 拖動時固定的範圍和原點（沒有＝自動放到放得下）、vlNm [a, b, O, P] 名稱、vlNn 1 不標名稱、
+   vlGr 斜坐標方格、vlEq 式子、vlAx 坐標軸、vlCo 坐標 */
+Object.assign(DEF.vlc, { c: 2, vlA: [2, 0.5], vlB: [0.5, 1.5], vlX: 1.5, vlY: 2 });
+NOF.vlc = 1; SLI_W.vlc = 13.5;
+const vlcNM = ['a', 'b', 'O', 'P'], vlcN = (o, i) => (o.vlNm && o.vlNm[i]) || vlcNM[i], vlcV = s => `\\v{${s}}`, vlcOn = (o, k) => o[k] === undefined || !!o[k];
+const vlcCl = v => (Math.abs(v - Math.round(v * 1e6) / 1e6) < 1e-10 ? Math.round(v * 1e6) / 1e6 + 0 : v);
+const vlcS = v => (Math.abs(v * 10 - Math.round(v * 10)) < 1e-9 ? String(Math.round(v * 10) / 10 + 0).replace('-', '−') : mxStr(v));
+const vlcPt = p => `(${vlcS(p[0])}, ${vlcS(p[1])})`, vlcRx = o => o.vlPx || [0, 1], vlcRy = o => o.vlPy || [0, 1];
+const vlcAt = (o, x, y) => [vlcCl(x * o.vlA[0] + y * o.vlB[0]), vlcCl(x * o.vlA[1] + y * o.vlB[1])], vlcP = o => vlcAt(o, o.vlX, o.vlY);
+const vlcDet = o => o.vlA[0] * o.vlB[1] - o.vlA[1] * o.vlB[0], vlcFlat = o => Math.abs(vlcDet(o)) <= 1e-9 * Math.hypot(...o.vlA) * Math.hypot(...o.vlB);
+/* 係數範圍的角（係數坐標） */
+const vlcReg = o => (o.vlM === 'par' ? [[0, 0], [1, 0], [1, 1], [0, 1]].map(([i, j]) => [vlcRx(o)[i], vlcRy(o)[j]]) : o.vlM === 'tri' ? [[0, 0], [1, 0], [0, 1]] : o.vlM === 'sg' ? [[1, 0], [0, 1]] : null);
+/* 把係數收進範圍；keep：剛改的是 'x' 還是 'y' */
+function vlcFit(o, keep) {
+  const cl = (v, r) => Math.max(r[0], Math.min(r[1], v)), M = o.vlM; let x = o.vlX, y = o.vlY;
+  if (M === 'par') { x = cl(x, vlcRx(o)); y = cl(y, vlcRy(o)); }
+  else if (M === 'ln' || M === 'sg') { const r = M === 'sg' ? [0, 1] : [-Infinity, Infinity]; if (keep === 'y') { y = cl(y, r); x = 1 - y; } else { x = cl(x, r); y = 1 - x; } }
+  else if (M === 'tri') { x = cl(x, [0, 1]); y = cl(y, [0, 1]); if (x + y > 1) { if (keep === 'x') y = 1 - x; else if (keep === 'y') x = 1 - y; else { x = Math.round(x / (x + y) * 10) / 10; y = 1 - x; } } }
+  o.vlX = vlcCl(x); o.vlY = vlcCl(y);
+}
+/* ---------- 版面：框、原點、單位 ---------- */
+/* 沒拖過原點：看 a、b 朝哪邊，原點放另一邊 */
+const vlcAuto = o => [0, 1].map(i => { const v = [o.vlA[i], o.vlB[i]], p = v.some(t => t > 0), n = v.some(t => t < 0), f = p && n ? 0.5 : n ? 0.76 : 0.24; return i ? 1 - f - (f === 0.24 ? 0.02 : 0) : f; });
+function vlcLay(o) {
+  const [x0, y0, x1, y1] = mxBox(o), W = Math.max(1, x1 - x0), H = Math.max(1, y1 - y0), f = o.vlO || o.vlZo || vlcAuto(o), ox = x0 + W * f[0], oy = y0 + H * f[1], m = Math.min(W, H) / 2, pad = Math.min(130, m * 0.25);
+  const room = (P, u) => { P.forEach(([a, b]) => { const h = (a > 0 ? x1 - ox : ox - x0) - pad, v = (b > 0 ? oy - y0 : y1 - oy) - pad; if (Math.abs(a) > 1e-9) u = Math.min(u, Math.max(20, h) / Math.abs(a)); if (Math.abs(b) > 1e-9) u = Math.min(u, Math.max(20, v) / Math.abs(b)); }); return u; };
+  let u = m / (o.vlR || 3);
+  if (o.vlZ) u = m / o.vlZ; else { u = room([o.vlA, o.vlB, vlcP(o), ...(vlcReg(o) || []).map(q => vlcAt(o, ...q))], u); u = Math.max(u * 0.4, room([vlcAt(o, o.vlX, 0), vlcAt(o, 0, o.vlY)], u)); }
+  u = Math.max(1e-3, u); return { x0, y0, x1, y1, ox, oy, u, m, X: p => [ox + p[0] * u, oy - p[1] * u], in: q => q[0] >= x0 - 1 && q[0] <= x1 + 1 && q[1] >= y0 - 1 && q[1] <= y1 + 1 };
+}
+GEOX.vlc = (o, G) => {
+  const V = vlcLay(o), { x0, y0, x1, y1, ox, oy, u, X } = V, B = [x0, y0, x1, y1], A = o.vlA, D = o.vlB, W = o.sw || 9, ca = IC[1], cb = IC[3], cp = IC[o.c] || IC[2], flat = vlcFlat(o), k = Math.min(84, V.m * 0.16);
+  const E = { segs: [], boxes: [], box: B };
+  const line = (id, a, b, e, w) => { const c = mxClipSeg(a, b, B); if (!c) return; G.l.push({ id, p: [...c[0], ...c[1]], ...e }); if (w) E.segs.push([...c[0], ...c[1], w]); };
+  const arrow = (id, v, e, c) => { const t = X(v), len = Math.hypot(t[0] - ox, t[1] - oy); if (len < 2) return; line(id, [ox, oy], t, e, 12); if (V.in(t)) G.a.push([...t, Math.atan2(t[1] - oy, t[0] - ox), e.w || W, c]); };
+  const put = (id, s, C, col, kk) => { lprPlace(E, G, o, id, s, kk || k, col, C); };
+  const xa = vlcAt(o, o.vlX, 0), yb = vlcAt(o, 0, o.vlY), P = vlcP(o), la = Math.hypot(...A), lb = Math.hypot(...D), far = Math.hypot(x1 - x0, y1 - y0) / u + 1;
+  /* 斜坐標方格 */
+  if (vlcOn(o, 'vlGr') && !flat) [[A, D, 'ga'], [D, A, 'gb']].forEach(([d, s, id]) => {
+    const dl = Math.hypot(...d), n = [-d[1] / dl, d[0] / dl], gap = Math.abs(s[0] * n[0] + s[1] * n[1]), every = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].find(q => q * gap * u >= 26); if (!every) return;
+    const N = Math.min(120, Math.ceil(far / (gap * every)));
+    for (let i = -N; i <= N; i++) { const c = [s[0] * i * every, s[1] * i * every], t = c[0] * d[0] / dl + c[1] * d[1] / dl, q = [c[0] - d[0] / dl * t, c[1] - d[1] / dl * t]; line(id + i, X([q[0] - d[0] / dl * far, q[1] - d[1] / dl * far]), X([q[0] + d[0] / dl * far, q[1] + d[1] / dl * far]), { w: i ? 5 : 7, c: i ? '#c3d3e6' : '#93b1d3', nk: 1 }); }
+  });
+  if (flat) { const d = la > 1e-9 ? A : lb > 1e-9 ? D : null, l = d && Math.hypot(...d); if (d) line('fl', X([-d[0] / l * far, -d[1] / l * far]), X([d[0] / l * far, d[1] / l * far]), { w: 6, c: '#93b1d3', nk: 1 }); }
+  /* 坐標軸 */
+  if (o.vlAx) {
+    const ax = { w: 7, c: IC[0], nk: 1 }, ks = Math.min(66, k * 0.8), st = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].find(q => q * u >= 105) || 2000;
+    line('axx', [x0, oy], [x1, oy], ax, 4); line('axy', [ox, y1], [ox, y0], ax, 4); G.a.push([x1, oy, 0, 7, IC[0]], [ox, y0, -Math.PI / 2, 7, IC[0]]);
+    const tx = (x, y, s, al) => { const t = [x, y, s, ks, al, IC[0]], r = nmRect(t); if (r[0] < x0 || r[0] + r[2] > x1 || r[1] < y0 || r[1] + r[3] > y1) return; t.nd = 1; G.t.push(t); E.boxes.push([r[0], r[1], r[0] + r[2], r[1] + r[3]]); };
+    for (let i = Math.ceil((x0 - ox) / u / st); i * st * u < x1 - ox - 60; i++) if (i) { const x = ox + i * st * u; line('kx' + i, [x, oy - 13], [x, oy + 13], ax); tx(x, oy + ks + 14, String(i * st).replace('-', '−'), 'center'); }
+    for (let j = Math.ceil((oy - y1) / u / st); j * st * u < oy - y0 - 60; j++) if (j) { const y = oy - j * st * u; line('ky' + j, [ox - 13, y], [ox + 13, y], ax); tx(ox - 26, y + ks * 0.33, String(j * st).replace('-', '−'), 'right'); }
+    tx(x1 - 6, oy - 34, 'x', 'right'); tx(ox + 30, y0 + ks * 0.75, 'y', 'left');
+  }
+  /* 係數範圍 */
+  const R = vlcReg(o), cr = IC[4];
+  if (R && R.length > 2) { const Q = R.map(q => X(vlcAt(o, ...q))), f = flat ? [] : mxClipPoly(Q, B); if (f.length > 2) G.l.push({ id: 'rf', p: [...f, f[0]].flat(), f: 2, c: cr, w: 0.5, nk: 1 }); Q.forEach((q, i) => line('r' + i, q, Q[(i + 1) % Q.length], { c: cr, w: flat ? W * 1.6 : W * 0.7, kw: 1 }, 3)); if (Q.every(q => iHyp(...q, ...Q[0]) < 2)) G.q.push([...Q[0], sizPr[2], cr]); }
+  else if (o.vlM) { let p = X(A), q = X(D); const l = iHyp(...p, ...q); if (l < 2) { if (V.in(p)) G.q.push([...p, sizPr[2], cr]); } else { if (o.vlM === 'ln') { const s = far * u * 2 / l, d = [q[0] - p[0], q[1] - p[1]]; [p, q] = [[p[0] - d[0] * s, p[1] - d[1] * s], [q[0] + d[0] * s, q[1] + d[1] * s]]; } line('rl', p, q, { c: cr, w: W * 1.2, kw: 1 }, 8); } }
+  /* 虛線、xa、yb、a、b、P */
+  const p0 = X(P);
+  if (!flat) { if (Math.abs(o.vlY) > 1e-9) line('da', X(xa), p0, { c: cb, d: 1, w: W * 0.75, kw: 1 }, 6); if (Math.abs(o.vlX) > 1e-9) line('db', X(yb), p0, { c: ca, d: 1, w: W * 0.75, kw: 1 }, 6); }
+  arrow('xa', xa, { c: ca, w: W * 0.6, kw: 1 }, ca); arrow('yb', yb, { c: cb, w: W * 0.6, kw: 1 }, cb);
+  arrow('p', P, { c: cp }, cp); arrow('a', A, { c: ca }, ca); arrow('b', D, { c: cb }, cb);
+  G.q.push([ox, oy, sizPr[2], IC[0]]); if (V.in(p0)) G.q.push([...p0, sizPr[2], cp]);
+  [[A, ca], [D, cb]].forEach(([v, c]) => { if (Math.hypot(...v) * u < 2) G.q.push([ox, oy, sizPr[2] * 1.3, c]); });
+  E.boxes.push([ox - 22, oy - 22, ox + 22, oy + 22]); [P, A, D, xa, yb].forEach(v => { const t = X(v); if (V.in(t)) E.boxes.push([t[0] - 24, t[1] - 24, t[0] + 24, t[1] + 24]); });
+  /* 字 */
+  const nm = i => vlcV(vlcN(o, i)), co = (c, s) => (Math.abs(c - 1) < 1e-9 ? '' : Math.abs(c + 1) < 1e-9 ? '−' : vlcS(c)) + s, rows = [];
+  if (vlcOn(o, 'vlEq')) rows.push(['eq', `${vlcV(vlcN(o, 2) + vlcN(o, 3))} = ${co(o.vlX, nm(0))} ${o.vlY < 0 ? '−' : '+'} ${co(Math.abs(o.vlY), nm(1))}`, IC[0]]);
+  if (o.vlM) { const r = (v, [a, b]) => `${vlcS(a)} ≤ ${v} ≤ ${vlcS(b)}`; rows.push(['cd', { par: r('x', vlcRx(o)) + '，' + r('y', vlcRy(o)), ln: 'x + y = 1', tri: 'x ≥ 0，y ≥ 0，x + y ≤ 1', sg: 'x + y = 1，x ≥ 0，y ≥ 0' }[o.vlM], cr]); }
+  { const w = x1 - x0 - 70, S = rows.map(([, s]) => { let kk = k * 1.05, q = lprSize(s, kk); if (q.w > w) { kk *= w / q.w; q = lprSize(s, kk); } return { kk, q }; }), mw = Math.max(0, ...S.map(e => e.q.w)); /* 有縱軸時放在不壓到軸的那一邊 */
+    const xs = o.vlAx && mw > ox - x0 - 60 && mw < x1 - ox - 110 ? ox + 100 : x0 + 35; let y = y0 + 30; rows.forEach(([id, s, c], i) => { const { kk, q } = S[i], cx = xs + q.w / 2, cy = y + q.h / 2; gLb(G, o, id, cx - q.dx, cy - q.dy, s, kk, 'center', c); E.boxes.push([xs - 10, y, xs + 10 + q.w, y + q.h]); y += q.h + 16; }); }
+  if (o.vlNn && !o.vlCo) return;
+  const round = (t, d, pen = 0) => { const a0 = Math.atan2(d[1], d[0]), C = []; [26, 60, 105].forEach((g, j) => [0, 1, -1, 2, -2, 3, -3, 4].forEach(i => { const a = a0 + i * Math.PI / 4, c = Math.cos(a), s = Math.sin(a); C.push([t[0] + c * g, t[1] + s * g, pen + Math.abs(i) * 1.5 + j * 4, Math.abs(c) > 0.38 ? Math.sign(c) : 0, Math.abs(s) > 0.38 ? Math.sign(s) : 0]); })); return C; };
+  const side = (v, w) => { const t = X(v), d = [t[0] - ox, t[1] - oy], l = Math.hypot(...d) || 1, z = X(w), s = d[0] * (z[1] - oy) - d[1] * (z[0] - ox) > 0 ? -1 : 1, n = [-d[1] / l * s, d[0] / l * s], C = []; [0.55, 0.7, 0.4, 0.85, 0.25].forEach((q, j) => [1, -1].forEach((h, i) => C.push([ox + d[0] * q + n[0] * h * 22, oy + d[1] * q + n[1] * h * 22, j * 1.5 + i * 3, Math.abs(n[0]) > 0.38 ? Math.sign(n[0] * h) : 0, Math.abs(n[1]) > 0.38 ? Math.sign(n[1] * h) : 0]))); return C; };
+  const dir = v => { const l = Math.hypot(...v); return l > 1e-9 ? [v[0] / l, -v[1] / l] : [-0.7, 0.7]; }, show = !o.vlNn;
+  if (V.in(p0)) put('P', (show ? vlcN(o, 3) : '') + (o.vlCo ? vlcPt(P) : ''), round(p0, dir(P)), cp);
+  [[A, D, 0, ca], [D, A, 1, cb]].forEach(([v, w, i, c]) => { const t = X(v), s = (show ? nm(i) : '') + (o.vlCo ? (show ? ' = ' : '') + vlcPt(v) : ''); if (V.in(t)) put('n' + i, s, Math.hypot(...v) * u < 60 ? round(t, i ? [-0.7, -0.7] : [0.7, 0.7]) : [...side(v, w), ...round(t, dir(v), 8)], c); });
+  if (show) {
+    [[xa, o.vlX, 0, ca, D], [yb, o.vlY, 1, cb, A]].forEach(([v, c, i, col, w]) => { const t = X(v); if (Math.abs(c - 1) < 1e-9 || Math.hypot(...v) * u < 30 || !V.in(t)) return; const z = dir(w); put('m' + i, co(c, nm(i)), round(t, dir(v)[0] * z[0] + dir(v)[1] * z[1] > 0.99 ? [z[1], -z[0]] : [-z[0], -z[1]]), col); });
+    const z = [-(dir(A)[0] + dir(D)[0]), -(dir(A)[1] + dir(D)[1])]; put('O', vlcN(o, 2), round([ox, oy], Math.hypot(...z) > 0.2 ? z : [-0.7, 0.7]), IC[0]);
+  }
+};
+/* ---------- 拖：O、a、b、P ---------- */
+{ const f0 = iHand5; iHand5 = function (o) {
+  if (!o || o.k !== 'vlc') return f0.apply(this, arguments); const V = vlcLay(o), H = [[vlcP(o), 'P'], [o.vlA, 'A'], [o.vlB, 'B'], [[0, 0], 'O']].map(([v, h]) => [...V.X(v), h]).filter(V.in), S = [];
+  H.forEach(h => { if (!S.some(q => iHyp(q[0], q[1], h[0], h[1]) < 30)) S.push(h); }); return [[o.p[0], o.p[1], 0], [o.p[2], o.p[3], 2], ...S];
+}; }
+function vlcDragP(o, V, m) { /* m：想放到的數學坐標 → 係數 */
+  const A = o.vlA, B = o.vlB, det = vlcDet(o), flat = vlcFlat(o), R = o.vlM === 'ln' ? null : vlcReg(o), dst = q => { const p = vlcAt(o, ...q); return Math.hypot(p[0] - m[0], p[1] - m[1]); };
+  const on = (p, q, free) => { const a = vlcAt(o, ...p), b = vlcAt(o, ...q), d = [b[0] - a[0], b[1] - a[1]], l = d[0] * d[0] + d[1] * d[1]; if (l < 1e-12) return p; let t = ((m[0] - a[0]) * d[0] + (m[1] - a[1]) * d[1]) / l; if (!free) t = Math.max(0, Math.min(1, t)); return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; };
+  const inR = q => !R || (o.vlM === 'par' ? q[0] >= vlcRx(o)[0] - 1e-9 && q[0] <= vlcRx(o)[1] + 1e-9 && q[1] >= vlcRy(o)[0] - 1e-9 && q[1] <= vlcRy(o)[1] + 1e-9 : o.vlM === 'tri' && q[0] >= -1e-9 && q[1] >= -1e-9 && q[0] + q[1] <= 1 + 1e-9);
+  let c;
+  if (o.vlM === 'ln') c = on([1, 0], [0, 1], 1);
+  else {
+    if (!flat) c = [(m[0] * B[1] - m[1] * B[0]) / det, (A[0] * m[1] - A[1] * m[0]) / det];
+    else { const i = Math.hypot(...A) > 1e-9 ? 0 : 1, v = i ? B : A, l = v[0] * v[0] + v[1] * v[1]; c = [o.vlX, o.vlY]; if (l < 1e-12) return; const w = vlcAt(o, i ? o.vlX : 0, i ? 0 : o.vlY); c[i] = ((m[0] - w[0]) * v[0] + (m[1] - w[1]) * v[1]) / l; }
+    if (!inR(c)) { let d = Infinity, best = null; R.forEach((p, i) => { if (R.length === 2 && i) return; const q = on(p, R[(i + 1) % R.length]), e = dst(q) * V.u + Math.hypot(q[0] - o.vlX, q[1] - o.vlY) * 1e-3; if (e < d) { d = e; best = q; } }); c = best; }
+  }
+  /* 吸到半格的係數；有坐標軸時吸到半格的坐標；其他取一位小數 */
+  const fix = q => { const s = { vlM: o.vlM, vlPx: o.vlPx, vlPy: o.vlPy, vlX: q[0], vlY: q[1] }; vlcFit(s, 'y'); return [s.vlX, s.vlY]; }, r = (q, k) => fix(q.map(v => Math.round(v * k) / k)), px = q => { const a = vlcAt(o, ...q), b = vlcAt(o, ...c); return Math.hypot(a[0] - b[0], a[1] - b[1]) * V.u; };
+  const h = r(c, 2); let z = h; if (px(h) > 42) { z = r(c, 10); if (o.vlAx && !flat && !o.vlM) { const g = m.map(v => Math.round(v * 2) / 2); if (Math.hypot(g[0] - m[0], g[1] - m[1]) * V.u < 42) z = [(g[0] * B[1] - g[1] * B[0]) / det, (A[0] * g[1] - A[1] * g[0]) / det]; } }
+  if (z.every(v => Number.isFinite(v) && Math.abs(v) <= 100)) { o.vlX = vlcCl(z[0]); o.vlY = vlcCl(z[1]); }
+}
+{ const f0 = iTurn3; iTurn3 = function (o, h, q) {
+  if (!o || o.k !== 'vlc' || !/^[ABPO]$/.test(h)) return f0.apply(this, arguments);
+  const V = vlcLay(o), cl = (v, a, b) => Math.max(a, Math.min(b, v)), x = cl(q[0], V.x0, V.x1), y = cl(q[1], V.y0, V.y1), m = [(x - V.ox) / V.u, (V.oy - y) / V.u]; o.vlZ = V.m / V.u; o.vlZo = o.vlO || o.vlZo || vlcAuto(o);
+  if (h === 'O') { o.vlO = [cl((x - V.x0) / (V.x1 - V.x0 || 1), 0.08, 0.92), cl((y - V.y0) / (V.y1 - V.y0 || 1), 0.08, 0.92)].map(v => Math.round(v * 1e4) / 1e4); return true; }
+  if (h === 'P') { vlcDragP(o, V, m); return true; }
+  const st = V.u < 60 ? 1 : 0.5, v = m.map(t => Math.round(t / st) * st + 0); if (v[0] || v[1]) o[h === 'A' ? 'vlA' : 'vlB'] = v; return true;
+}; }
+/* 放開後 a、b、P 跑出框外就重新縮放 */
+['pointerup', 'pointercancel'].forEach(t => onWin.addEventListener(t, () => setTimeout(() => { const o = T && INK && INK.sel; if (!o || o.k !== 'vlc' || !o.vlZ || INK.cur) return; const V = vlcLay(o); if ([o.vlA, o.vlB, vlcP(o)].every(v => V.in(V.X(v)))) return; delete o.vlZ; delete o.vlZo; iStale(); inkDirty(); inkPaint(); }, 0)));
+/* ---------- 名稱：點兩下改 ---------- */
+{ const f0 = nmSlots; nmSlots = function (o) { if (!o || o.k !== 'vlc') return f0.apply(this, arguments); if (o.lk) return null; return vlcNM.map((d, i) => ({ cur: vlcN(o, i), pool: i < 2 ? 'vec' : 'pt', chip: vlcN(o, i), arrow: i < 2, set: v => { const a = vlcNM.map((_, j) => (o.vlNm && o.vlNm[j]) || ''); a[i] = v === d ? '' : v; if (a.some(s => s)) o.vlNm = a; else delete o.vlNm; } })); }; }
+{ const f0 = renFind; renFind = function (o, j) { if (o && o.k === 'vlc' && j >= 0) { const G = iGeo(o), t = G.t[j], e = t && (G.lb || []).find(q => q.t === t); if (!e || /^(eq|cd)$/.test(e.id)) return null; } return f0.apply(this, arguments); }; }
+{ const f0 = namOf; namOf = function (o) { if (!o || o.k !== 'vlc' || o.lk) return f0.apply(this, arguments); return { on: !o.vlNn, set(v) { if (v) delete o.vlNn; else o.vlNn = 1; } }; }; }
+/* ---------- 功能表 ---------- */
+{ const f0 = boxInline; boxInline = function (o) { return o && o.k === 'vlc' ? null : f0.apply(this, arguments); }; }
+{ const f0 = ipAct; ipAct = function (k) { if (k === 'op' || k === 'shut') INK.vlOp = 0; return f0.apply(this, arguments); }; }
+{ const f0 = iPick; iPick = function (o) {
+  if (o && o.k === 'vlc' && !o.lk) { Object.keys(INK).forEach(k => { if (/^[a-z]+Op$/.test(k) && k !== 'vlOp' && INK[k] === 1) { INK[k] = 0; INK.vlOp = 1; } }); if (!ISET.op) { ISET.op = 1; INK.vlOp = 1; isetSave(); } }
+  else if (INK.vlOp) { ISET.op = 0; INK.vlOp = 0; isetSave(); }
+  return f0.apply(this, arguments);
+}; }
+Object.assign(SKG, { 'vlc/vlM': 'top', 'vlc/ed:vlX': 'val', 'vlc/ed:vlY': 'val', 'vlc/ed:vlR': 'val', 'vlc/vlGr': 'mark', 'vlc/vlEq': 'mark', 'vlc/vlAx': 'mark', 'vlc/vlCo': 'mark' });
+OPTX.push((o, L, api) => {
+  if (o.k !== 'vlc') return; const { n, t, T1, c } = api, from = L.length, M = o.vlM || '', un = () => { delete o.vlZ; delete o.vlZo; };
+  const S = (d, f) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="${f ? 'currentColor' : 'none'}" fill-opacity="0.25" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`, dot = (x, y) => `M${x - 1} ${y}a1 1 0 1 0 2 0a1 1 0 1 0-2 0`;
+  c('vlM', '係數範圍', [['', '無'], ['par', '平行四邊形'], ['tri', '三角形'], ['ln', '直線'], ['sg', '線段']], { ic: { '': S('M4 12a8 8 0 1 0 16 0a8 8 0 1 0-16 0M6.500 6.500L17.500 17.500'), par: S('M3 19L8 5H21L16 19z', 1), tri: S('M4 19L9 5L21 19z', 1), ln: S('M2 21L22 3'), sg: S('M6 17L18 7' + dot(5.5, 17.5) + dot(18.5, 6.5)) }, g: () => M, s: v => { if (v) o.vlM = v; else delete o.vlM; vlcFit(o); un(); } });
+  const lim = k => (M === 'par' ? (k === 'x' ? vlcRx(o) : vlcRy(o)) : M === 'tri' || M === 'sg' ? [0, 1] : null);
+  [['vlX', 'x'], ['vlY', 'y']].forEach(([k, v]) => { const r = lim(v); n(k, `<i>${v}</i>`, r ? r[0] : -3, r ? r[1] : 3, 0.1, { rk: M + (r || ''), lim: r || [-20, 20], g: () => o[k], s: w => { o[k] = w; vlcFit(o, v); un(); } }); });
+  if (M === 'par') [['vlPx', 'x', vlcRx], ['vlPy', 'y', vlcRy]].forEach(([k, v, g]) => L.push({ y: 'rg', k, n: `<i>${v}</i>`, g: () => g(o), s: (a, b) => { if (!(b - a > 1e-9) || Math.max(Math.abs(a), Math.abs(b)) > 20) return false; o[k] = [a, b]; vlcFit(o); un(); }, f: v => vlcS(v) }));
+  [['vlA', 0], ['vlB', 1]].forEach(([k, i]) => L.push({ y: 'pv', k, n: `<span class="vlcn">${nmHtml(vlcN(o, i), 1)}</span>`, lo: -5, hi: 5, st: 0.5, lim: [-20, 20], v: [0, 1].map(j => ({ l: `${pvPlain(vlcN(o, i))} 的 ${'xy'[j]}`, n: 'xy'[j], a: `${vlcN(o, i)} 的 ${'xy'[j]} 坐標`, g: () => o[k][j], s: w => { const a = o[k].slice(); a[j] = w; o[k] = a; un(); } })) }));
+  n('vlR', '坐標範圍', 2, 10, 0.5, { g: () => o.vlR || 3, s: v => { o.vlR = v; un(); }, lim: [1, 40] });
+  T1('vlGr', '斜坐標方格'); T1('vlEq', '式子'); t('vlAx', '坐標軸'); t('vlCo', '坐標');
+  L.unshift(...L.splice(from));
+});
+document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '#tv .vlcn .nmf.ar { min-width: 0.8em; padding-top: 0; text-align: center; } #tv .vlcn .nmf.ar::before { top: 0.1em; }' }));
+/* ===== 第二十五批：nrt25 n 次方根（o.k='nrt'） =====
+   zn 次數 n、zr zt＝z 的長度和角度（度）、zk 相乘用第幾個根、zj 乘到幾次方、zv 範圍（'' 自動、'z' 看得到 z、'w' 只看根）
+   開關：zPg 正多邊形、zEx 根的值、zAn 夾角、zZz z、zCi 圓、zRa 半徑、zUn 單位圓、zMu 相乘；zDg 1＝用度（預設弧度） */
+Object.assign(DEF.nrt, { c: 1, zn: 6, zr: 1, zt: 0 });
+NOF.nrt = 1;
+const nrtN = o => Math.max(2, Math.min(12, Math.round(o.zn) || 6)), nrtR = o => Math.max(0.01, Math.min(1e6, Number(o.zr) || 1)), nrtTh = o => { const t = (((Number(o.zt) || 0) % 360) + 360) % 360; return 360 - t < 1e-9 ? 0 : t; };
+const nrtK = o => Math.max(0, Math.min(nrtN(o) - 1, Math.round(o.zk === undefined ? 1 : o.zk) || 0)), nrtJ = o => Math.max(1, Math.min(nrtN(o), Math.round(o.zj === undefined ? nrtN(o) : o.zj) || 1));
+const nrtOn = (o, k) => o[k] === undefined || !!o[k];
+const nrtGcd = (a, b) => (b ? nrtGcd(b, a % b) : a), nrtDec = (v, d = 2) => String(+v.toFixed(d)).replace('-', '−');
+/* 有理數：回傳 [p, q] 或 null */
+function nrtRat(v, Q = 48) { for (let q = 1; q <= Q; q++) { const p = Math.round(v * q); if (Math.abs(v * q - p) < 1e-10 * Math.max(1, Math.abs(v * q))) return [p, q]; } return null; }
+const nrtFr = (p, q, k = 1) => { const n = k > 1 ? (p > 1 ? p : '') + '√' + k : String(p); return q > 1 ? n + '/' + q : n; };
+/* |v| → 整數、分數、p√k/q；寫不出來回 null */
+function nrtSurd(v) {
+  v = Math.abs(v); if (v < 1e-9) return '0'; const a = nrtRat(v, 12); if (a) return nrtFr(...a); const s = nrtRat(v * v, 100); if (!s) return null;
+  let k = s[0] * s[1], c = 1, q = s[1]; if (k > 1e7) return null; for (let d = 2; d * d <= k; d++) while (k % (d * d) === 0) { k /= d * d; c *= d; } const g = nrtGcd(c, q); c /= g; q /= g; return k > 999 || q > 24 ? null : nrtFr(c, q, k);
+}
+/* 長度 r^(1/n)：整數、分數、根號，或 m 次根號；都不行用兩位小數。ex 表示精確 */
+function nrtRho(r, n) {
+  const v = Math.pow(r, 1 / n), s = nrtSurd(v); if (s) return { s, ex: 1 }; const rad = m => { const w = Math.pow(v, m), a = nrtRat(w, 12), t = a ? nrtFr(...a) : +w.toFixed(2) > 0 && Math.abs(w - +w.toFixed(2)) < 1e-9 * Math.max(1, w) ? nrtDec(w) : null; return t && w < 1e6 ? t : null; };
+  for (let m = 2; m <= 24; m++) { const t = rad(m); if (t) return { s: (m > 2 ? '^{' + m + '}' : '') + (t.includes('/') ? `√(${t})` : '√' + t), ex: 1 }; } return { s: nrtDec(v), ex: 0 };
+}
+/* 角（度）→ 字 */
+function nrtAng(d, dg) {
+  if (!dg) { const f = nrtRat(d / 180, 72); if (f) { const [p, q] = f; return { s: p ? (p === 1 ? '' : p) + 'π' + (q > 1 ? '/' + q : '') : '0', ex: 1 }; } }
+  const s = nrtDec(d); return { s: s + '°', ex: Math.abs(+d.toFixed(2) - d) < 1e-9 };
+}
+/* 長度 v＝r^(1/n)、角 d 度 → a+bi，不是特別角就寫極式。回傳 { s, ex } */
+function nrtCx(r, n, d, dg) {
+  const v = Math.pow(r, 1 / n), t = d * DEG, fix = x => (Math.abs(x) < 1e-9 * Math.max(1, v) ? 0 : x), a = fix(v * Math.cos(t)), b = fix(v * Math.sin(t)), join = (p, q) => { const i = q === '1' ? 'i' : /^\d+$/.test(q) ? q + 'i' : q + ' i'; return !b ? (a < 0 ? '−' : '') + p : !a ? (b < 0 ? '−' : '') + i : `${a < 0 ? '−' : ''}${p} ${b < 0 ? '−' : '+'} ${i}`; };
+  const p = nrtSurd(a), q = nrtSurd(b); if (p && q) return { s: join(p, q), ex: 1 };
+  if (!a || !b) { const R = nrtRho(r, n); return { s: join(R.s, R.s), ex: R.ex }; }
+  /* 15° 的奇數倍 */
+  const m = Math.round(d / 15); if (Math.abs(d - m * 15) < 1e-9 && m % 2 && m % 3) {
+    const f = (x, s, ks) => { for (const g of ['+', '−']) { const c = nrtRat(Math.abs(x) / (Math.sqrt(ks[0]) + (g === '+' ? 1 : -1) * Math.sqrt(ks[1])), 12); if (c && c[0] < 100) { const u = `(${s[0]}${g}${s[1]})`; return c[1] > 1 ? `${c[0] > 1 ? c[0] : ''}${u}/${c[1]}` : (c[0] > 1 ? c[0] : '') + u; } } return null; };
+    for (const [s, ks] of [[['√6', '√2'], [6, 2]], [['√3', '1'], [3, 1]]]) { const x = f(a, s, ks), y = f(b, s, ks); if (x && y) return { s: join(x, y), ex: 1 }; }
+  }
+  const R = nrtRho(r, n), A = nrtAng(d, dg); return { s: `${R.s === '1' ? '' : R.s}${R.s === '1' ? '' : '('}cos ${A.s} + i sin ${A.s}${R.s === '1' ? '' : ')'}`, ex: R.ex && A.ex };
+}
+const nrtEq = (nm, c) => `${nm} ${c.ex ? '=' : '≈'} ${c.s}`;
+/* ---------- 版面：拖 z 時比例先不動（nrtFz） ---------- */
+let nrtFz = null;
+function nrtView(o, need, low) { /* need 每個根的字寬；low 下面留一排寫共同的式子 */
+  const [ax, ay, bx, by] = o.p, x0 = Math.min(ax, bx), y0 = Math.min(ay, by), x1 = Math.max(ax, bx, x0 + 300), yb = Math.max(ay, by, y0 + 300), y1 = low ? yb - Math.min(180, (yb - y0) * 0.15) : yb, W = x1 - x0, H = y1 - y0, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  const n = nrtN(o), r = nrtR(o), rho = Math.pow(r, 1 / n), base = Math.max(rho, o.zUn ? 1 : 0), all = o.zv === 'z' || (o.zv !== 'w' && (o.zMu || r <= 4.5 * base)), showZ = nrtOn(o, 'zZz') || o.zMu, ext = all && showZ ? Math.max(base, r) : base;
+  const mx = Math.min(230, W * 0.2), my = Math.min(170, H * 0.16), u0 = Math.min((W / 2 - mx) / ext, (H / 2 - my) / ext); let u = u0, tight = 0;
+  if (need) { need.forEach(q => { const c = Math.abs(q.c), h = c > 0.25 ? q.w + 60 : q.w / 2 + 20; u = Math.min(u, (W / 2 - h) / Math.max(c * rho, 1e-9), (H / 2 - 170) / Math.max(rho * Math.abs(q.s), 1e-9)); }); if (u < u0 * 0.5) tight = 1; }
+  if (nrtFz && nrtFz.o === o) u = nrtFz.u; return { x0, y0, x1, y1, yb, low, W, H, cx, cy, u, n, r, rho, ext, all, showZ, tight };
+}
+/* 往 (c, s) 方向走到框邊的距離（畫布單位） */
+const nrtEdge = (V, t) => Math.min((V.W / 2 - 90) / Math.max(1e-9, Math.abs(Math.cos(t))), (V.H / 2 - 90) / Math.max(1e-9, Math.abs(Math.sin(t))));
+function nrtZpos(o, V) { const t = nrtTh(o) * DEG, e = nrtEdge(V, t), far = V.r * V.u > e + 40, d = far ? e : V.r * V.u; return { x: V.cx + d * Math.cos(t), y: V.cy - d * Math.sin(t), far, t }; }
+GEOX.nrt = (o, G, L) => { /* 根的值擺不下（重疊、出框）就只寫 z_0、z_1…，另外寫一條共同的式子 */
+  const fz = nrtFz && nrtFz.o === o ? nrtFz.low : undefined; if (o.zEx && fz !== true) { if (nrtDraw(o, G, false) || fz === false) return; ['l', 'a', 'q', 't', 'lb'].forEach(k => { if (G[k]) G[k].length = 0; }); } nrtDraw(o, G, !!o.zEx);
+};
+function nrtDraw(o, G, low) {
+  let ok = true;
+  const n = nrtN(o), r = nrtR(o), th = nrtTh(o), dg = o.zDg, roots = Array.from({ length: n }, (_, k) => { const d = (th + 360 * k) / n; return { d, c: Math.cos(d * DEG), s: Math.sin(d * DEG) }; }), S = 74;
+  let ex = null; if (o.zEx && !low) { ex = roots.map((q, k) => nrtEq('z_' + k, nrtCx(r, n, q.d, dg))); ex.forEach((s, k) => { const B = nmTW(s, S); roots[k].w = B.w; }); }
+  const V = nrtView(o, ex ? roots : null, low), { x0, y0, x1, y1, cx, cy, u, rho } = V; G.nrt = V; if (V.tight) ok = false;
+  const line = (p, x) => G.l.push({ p, ...x }), X = (a, b) => [cx + a * u, cy - b * u], arc = (R, a, b) => { const m = Math.max(8, Math.ceil(Math.abs(b - a) / 3)), q = []; for (let i = 0; i <= m; i++) { const t = (a + (b - a) * i / m) * DEG; q.push(cx + R * Math.cos(t), cy - R * Math.sin(t)); } return q; };
+  const ax = { w: 9, kw: 1, nk: 1, c: IC[0] }, P0 = sizPr[2], P = roots.map(q => X(rho * q.c, rho * q.s)), Z = nrtZpos(o, V), box = [], pts = [];
+  /* 字的位置：從外側開始試八個方向，選最不擠的 */
+  const rect = (x, y, B, al) => { const l = al === 'left' ? x : al === 'right' ? x - B.w : x - B.w / 2; return [l - 8, y - B.up - 6, l + B.w + 8, y + B.dn + 6]; }, over = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1])), segs = [];
+  const hitS = (R, a, b, c, d) => { let t0 = 0, t1 = 1; for (const [p, q, lo, hi] of [[a, c - a, R[0], R[2]], [b, d - b, R[1], R[3]]]) { if (Math.abs(q) < 1e-9) { if (p < lo || p > hi) return 0; continue; } const m = (lo - p) / q, k = (hi - p) / q; t0 = Math.max(t0, Math.min(m, k)); t1 = Math.min(t1, Math.max(m, k)); } return t1 > t0 ? 1 : 0; };
+  const fit = (x, y, s, z, dir, gap, far = 1) => {
+    const B = nmTW(s, z), out = []; for (let g = 0; g < 3; g++) for (const da of [0, 25, -25, 50, -50, 80, -80, 115, -115, 150, -150, 180]) {
+      const t = dir + da * DEG, c = Math.cos(t), sn = -Math.sin(t), G0 = gap + g * 34, al = c > 0.3 ? 'left' : c < -0.3 ? 'right' : 'center', px = x + c * G0, py = y + sn * G0 + (sn * 0.5 + 0.5) * (B.up + B.dn) - B.dn, R = rect(px, py, B, al);
+      let k = Math.abs(da) * 0.35 * far + g * 14, bad = R[0] < x0 - 12 || R[2] > x1 + 12 || R[1] < y0 - 12 || R[3] > y1 + 12; k += (Math.max(0, x0 - R[0]) + Math.max(0, R[2] - x1) + Math.max(0, y0 - R[1]) + Math.max(0, R[3] - y1)) * 40; box.forEach(b => { const v = over(R, b); if (v) { k += 300 + v / 20; if (v > 150) bad = true; } }); pts.forEach(p => { if (over(R, [p[0] - 24, p[1] - 24, p[0] + 24, p[1] + 24])) k += 200; }); segs.forEach(q => { if (hitS(R, ...q[0])) k += q[1]; });
+      out.push({ k, bad, px, py, al, R });
+    } return out.reduce((a, b) => (b.k < a.k ? b : a));
+  };
+  const put = (id, x, y, s, z, dir, gap, c, far) => { const q = fit(x, y, s, z, dir, gap, far); if (q.bad && ex && /^z\d/.test(id)) ok = false; box.push(q.R); gLb(G, o, id, q.px, q.py, s, z, q.al, c); };
+  /* 圓 */
+  if (nrtOn(o, 'zCi') && rho * u > 3) line(arc(rho * u, 0, 360), { id: 'ci', w: 8, kw: 1, c: '#7d8996', nk: 1 });
+  if (o.zUn) { if (u * 1.02 < Math.max(V.W, V.H) / 2) line(arc(u, 0, 360), { id: 'un', w: 9, kw: 1, d: 1, c: IC[7], nk: 1 }); }
+  /* 實軸、虛軸 */
+  line([x0, cy, x1, cy], { ...ax, id: 'ax' }); line([cx, y1, cx, y0], { ...ax, id: 'ay' }); G.a.push([x1, cy, 0, 9, IC[0]], [cx, y0, -Math.PI / 2, 9, IC[0]]); segs.push([[x0, cy, x1, cy], 45], [[cx, y0, cx, y1], 45]);
+  G.t.push([x1 - 10, cy + 100, '實軸', 72, 'right', IC[0]], [cx + 40, y0 + 62, '虛軸', 72, 'left', IC[0]], [cx - 24, cy + 80, 'O', 72, 'right', IC[0]]); box.push([x1 - 165, cy + 30, x1, cy + 115], [cx + 30, y0, cx + 195, y0 + 80], [cx - 90, cy + 15, cx - 15, cy + 90]);
+  { let st = pcvStep(u, 170); while (nmTW(nrtDec(V.W / 2 / u, 6), 72).w > 1e4) st *= 2; const hx = V.W / 2 / u, hy = V.H / 2 / u, tx = v => nrtDec(v, 6), big = nmTW(tx(-Math.floor(hx / st) * st), 72).w + 40; if (big > st * u) st = pcvStep(u, big);
+    for (let i = -Math.floor(hx / st); i * st <= hx; i++) { const x = cx + i * st * u; if (!i || x < x0 + 50 || x > x1 - 190) continue; line([x, cy - 15, x, cy + 15], { ...ax, w: 7, id: 'tk' }); G.t.push([x, cy + 82, tx(i * st), 72, 'center', IC[0]]); const w = nmTW(tx(i * st), 72).w / 2; box.push([x - w, cy + 25, x + w, cy + 88]); }
+    for (let i = -Math.floor(hy / st); i * st <= hy; i++) { const y = cy - i * st * u; if (!i || y < y0 + 100 || y > y1 - 30) continue; line([cx - 15, y, cx + 15, y], { ...ax, w: 7, id: 'tk' }); const v = i * st, s = Math.abs(v - 1) < 1e-9 ? 'i' : Math.abs(v + 1) < 1e-9 ? '−i' : tx(v) + 'i', w = nmTW(s, 72).w; G.t.push([cx - 28, y + 24, s, 72, 'right', IC[0]]); box.push([cx - 32 - w, y - 34, cx - 20, y + 32]); } }
+  P.forEach(p => pts.push(p));
+  /* 正 n 邊形（n＝2 是一條線段） */
+  if (nrtOn(o, 'zPg')) { const q = P.flat(); if (n > 2) q.push(...P[0]); line(q, { id: 'pg', ...(n > 2 ? { f: 1 } : {}) }); P.forEach((p, i) => segs.push([[...p, ...P[(i + 1) % n]], 12])); }
+  /* 半徑、夾角 */
+  const rad = (k, c) => line([cx, cy, ...P[k]], { id: 'r' + k, w: 8, kw: 1, c, nk: 1 });
+  if (o.zAn) { rad(0, IC[3]); rad(1, IC[3]); const a = roots[0].d, b = a + 360 / n, R = Math.min(rho * u * 0.3, 260), m = (a + b) / 2 * DEG; line(arc(R, a, b), { id: 'an', w: 9, kw: 1, c: IC[3], nk: 1 }); segs.push([[cx, cy, ...P[0]], 60], [[cx, cy, ...P[1]], 60]); put('an', cx + R * Math.cos(m), cy - R * Math.sin(m), nrtAng(360 / n, dg).s, 72, m, n > 8 ? 60 : 30, IC[3], 3); }
+  if (o.zRa) { if (!o.zAn) rad(0, IC[5]); const q = nrtRho(r, n), rr = nrtSurd(r) || nrtDec(r), i = n > 2 ? `^{${n}}` : '', s0 = i + (/^\d+(\.\d+)?$/.test(rr) ? '√' + rr : `√(${rr})`), s = s0 === q.s ? s0 : `${s0} ${q.ex ? '=' : '≈'} ${q.s}`; segs.push([[cx, cy, ...P[0]], 60]); put('ra', (cx + P[0][0]) / 2, (cy + P[0][1]) / 2, s, 72, (roots[0].d - 90) * DEG, 26, IC[5], 0.6); }
+  /* z */
+  const zC = nrtCx(r, 1, th, dg), same = P.findIndex(p => Math.hypot(p[0] - Z.x, p[1] - Z.y) < 3), red = IC[2];
+  if (V.showZ) {
+    if (same < 0) line([cx, cy, Z.x, Z.y], { id: 'oz', w: 8, kw: 1, d: 1, c: red, nk: 1 }); if (Z.far) G.a.push([Z.x, Z.y, -Z.t, 9, red]); else { G.q.push([Z.x, Z.y, same < 0 ? P0 : P0 * 1.75, red, 0, same < 0 ? 0 : 1]); if (same < 0) pts.push([Z.x, Z.y]); }
+  }
+  /* 相乘 */
+  const suf = {}; let W = [];
+  if (o.zMu) {
+    const k = nrtK(o), j = nrtJ(o), d = roots[k].d; for (let i = 1; i <= n; i++) { const m = Math.pow(rho, i), t = d * i * DEG; W.push(X(m * Math.cos(t), m * Math.sin(t))); }
+    const vis = p => Math.abs(p[0] - cx) <= V.W / 2 - 10 && Math.abs(p[1] - cy) <= V.H / 2 - 10, clip = (a, b) => mxClipSeg(a, b, [x0, y0, x1, y1]); line([cx, cy, ...W[0]], { id: 'm0', w: 9, kw: 1, c: IC[4], nk: 1 });
+    for (let i = 1; i < j; i++) { const a = W[i - 1], b = W[i], c = clip(a, b), l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (!c || l < 4) continue; line([...c[0], ...c[1]], { id: 'm' + i, w: 10, kw: 1, c: IC[4], nk: 1 }); segs.push([[...c[0], ...c[1]], 25]); if (l > 110 && vis(b)) { const f = Math.max(0.5, 1 - 40 / l); G.a.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, Math.atan2(b[1] - a[1], b[0] - a[0]), 9, IC[4]]); } }
+    const last = {}; for (let i = 1; i <= j; i++) { const p = W[i - 1]; if (!vis(p)) continue; const h = P.findIndex(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < 3); if (h >= 0) { if (i > 1) suf[h] = i; last['r' + h] = [p, i, h]; } else last['w' + i] = [p, i, -1]; }
+    Object.values(last).forEach(q => { W.push(q); pts.push(q[0]); }); W = W.slice(n);
+  }
+  P.forEach((p, i) => G.q.push([...p, P0]));
+  W.forEach(([p]) => G.q.push([...p, P0, IC[4], 0])); if (o.zMu && nrtJ(o) === n && !Z.far) G.q.push([Z.x, Z.y, P0 * 1.2, red, 0, 1]);
+  /* 名稱：根、次方、z */
+  const nmK = nrtK(o);
+  P.forEach((p, k) => { const e = suf[k] ? `z_{${nmK}}^{${suf[k]}}` : '', s = ex ? ex[k] : 'z_{' + k + '}' + (e ? ' = ' + e : ''); put('z' + k, ...p, s, ex ? S : 80, roots[k].d * DEG, 34); });
+  W.forEach(([p, i, h]) => { if (i < 2 || (h >= 0 && !ex)) return; const zEnd = i === n; if (zEnd && h < 0) return; put('w' + i, ...p, `z_{${nmK}}^{${i}}`, 76, Math.atan2(cy - p[1], p[0] - cx) + (h >= 0 ? Math.PI : 0), 34, IC[4]); });
+  if (V.showZ) { const pw = o.zMu && nrtJ(o) === n && same < 0 ? `z_{${nmK}}^{${n}} = ` : ''; put('z', Z.x, Z.y, nrtEq(pw + 'z', zC), 80, Z.far ? Z.t + Math.PI / 2 : Z.t, Z.far ? 50 : 38, red); }
+  /* 擺不下每個根的值時，寫一條共同的式子 */
+  if (low) {
+    const R = nrtRho(r, n), a = nrtAng(th / n, dg), b = nrtAng(360 / n, dg), g = dg ? `${a.s === '0°' ? '' : a.s + '+'}k×${b.s}` : `${a.s === '0' ? '' : a.s + '+'}${n === 2 ? 'kπ' : `2kπ/${n}`.replace(/2kπ\/(\d+)/, (m, q) => (q % 2 ? m : `kπ/${q / 2}`))}`, one = R.s === '1', s = `z_k ${R.ex && a.ex && b.ex ? '=' : '≈'} ${one ? '' : R.s + '['}cos(${g}) + i sin(${g})${one ? '' : ']'}`, w = nmTW(s, 76).w, z = Math.max(44, Math.min(76, 76 * (V.W - 30) / w)); gLb(G, o, 'fk', x0 + 10, V.yb - 50, s, Math.round(z), 'left', IC[0]);
+  }
+  return ok;
+}
+/* ---------- 拖 z ---------- */
+{ const f0 = iHand5; iHand5 = function (o) { if (!o || o.k !== 'nrt') return f0.apply(this, arguments); const V = iGeo(o).nrt, H = [[o.p[0], o.p[1], 0], [o.p[2], o.p[3], 2]]; if (V.showZ) { const Z = nrtZpos(o, V); H.push([Z.x, Z.y, 'Z']); } return H; }; }
+function nrtDrag(o, q) {
+  if (!nrtFz || nrtFz.o !== o) { const V = iGeo(o).nrt; nrtFz = { o, u: V.u, low: !!V.low, far: nrtZpos(o, V).far, r: V.r }; }
+  const V = nrtView(o, null, nrtFz.low), u = nrtFz.u, a = (q[0] - V.cx) / u, b = (V.cy - q[1]) / u, m = Math.hypot(a, b); if (m * u < 25) return; let t = Math.atan2(b, a), lim = nrtEdge(V, t) / u, r = Math.min(m, lim), d = ((t / DEG) + 360) % 360;
+  if (nrtFz.far && m > lim * 0.88) { d = Math.round(d); const s = Math.round(d / 15) * 15; if (Math.abs(d - s) <= 2) d = s; o.zt = d % 360; o.zr = nrtFz.r; return; }
+  /* 靠近整數的 a+bi，或 15° 的倍數就吸住 */
+  const st = Math.max(1, pcvStep(u, 60)), C = [], add = (x, y) => { const R = Math.hypot(x, y); if (R > 0.05 && R <= lim + 1e-9) C.push([Math.hypot(x - a, y - b) * u, R, ((Math.atan2(y, x) / DEG) + 360) % 360]); }, ia = Math.round(a / st) * st, ib = Math.round(b / st) * st; add(ia, ib);
+  const s15 = Math.round(d / 15) * 15, rs = pcvStep(u, 45), ra = Math.round(r / rs) * rs; if (ra > 0) C.push([Math.hypot(ra * Math.cos(s15 * DEG) - a, ra * Math.sin(s15 * DEG) - b) * u, ra, s15]);
+  const w = C.filter(c => c[0] < 45).sort((x, y) => x[0] - y[0])[0]; if (w) { r = w[1]; d = w[2]; } else { const e = pcvStep(u, 8); r = Math.max(e, Math.round(r / e) * e); d = Math.round(d); }
+  const n = nrtN(o); if (r < 1) r = Math.min(r, Math.pow(Math.min(1, Math.min(V.W, V.H) / 2 / u), n)); o.zr = Math.max(0.01, Math.round(r * 1e12) / 1e12); o.zt = Math.round(d * 1e10) / 1e10 % 360;
+}
+{ const f0 = iTurn3; iTurn3 = function (o, h, q) { if (o && o.k === 'nrt' && h === 'Z') { nrtDrag(o, q); iStale(); return true; } return f0.apply(this, arguments); }; }
+['pointerup', 'pointercancel'].forEach(t => onWin.addEventListener(t, () => { if (nrtFz) setTimeout(() => { if (!nrtFz) return; nrtFz = null; if (T && INK) { iStale(); inkPaint(); } }, 0); }, true));
+/* ---------- 功能表 ---------- */
+OPTX.push((o, L, api) => {
+  if (o.k !== 'nrt') return; L.length = 0; const { n, t, T1, c } = api, N = nrtN(o);
+  n('zn', 'n', 2, 12, 1, { it: 1, lim: [2, 12] });
+  n('zr', 'z 的長度', 0.5, 10, 0.5, { lim: [0.01, 1e6] }); n('zt', 'z 的角度', 0, 360, 15, { u: '°', wr: 1, lim: [-360, 360] });
+  if (o.zMu) { n('zk', '第幾個根', 0, N - 1, 1, { it: 1, rk: N, g: () => nrtK(o), lim: [0, N - 1] }); n('zj', '次方', 1, N, 1, { it: 1, rk: N, g: () => nrtJ(o), lim: [1, N] }); L.push(plRow('zj', { lo: 1, hi: () => nrtN(o), sec: Math.max(1, N - 1) * 0.9, loop: 0, step: 1 })); }
+  t('zMu', '相乘'); T1('zPg', '正 n 邊形'); t('zEx', '根的值'); t('zAn', '夾角'); T1('zZz', 'z'); T1('zCi', '圓'); t('zRa', '半徑'); t('zUn', '單位圓');
+  c('zDg', '', [[0, '弧度'], [1, '度']]); if (nrtOn(o, 'zZz') || o.zMu) c('zv', '範圍', [['', '自動'], ['z', '含 z'], ['w', '只看根']], { g: () => o.zv || '', s: v => { if (v) o.zv = v; else delete o.zv; } });
+});
+['zn', 'zr', 'zt', 'zk', 'zj'].forEach(k => { SKG['nrt/ed:' + k] = 'val'; });
+Object.assign(SKG, { 'nrt/pl24:*': 'val', 'nrt/zMu': 'mark', 'nrt/zPg': 'mark', 'nrt/zEx': 'mark', 'nrt/zAn': 'mark', 'nrt/zZz': 'mark', 'nrt/zCi': 'mark', 'nrt/zRa': 'mark', 'nrt/zUn': 'mark', 'nrt/zDg': 'mark', 'nrt/zv': 'mark' });
+{ const f0 = boxInline; boxInline = function (o) { return o && o.k === 'nrt' && !o.lk && !INK.prt ? null : f0.apply(this, arguments); }; }
+{ const f0 = ipAct; ipAct = function (k) { if (k === 'op' || k === 'shut') INK.nrtOp = 0; return f0.apply(this, arguments); }; }
+{ const f0 = iPick; iPick = function (o) { if (o && o.k === 'nrt' && !o.lk) { if (!ISET.op) { ISET.op = 1; INK.nrtOp = 1; isetSave(); } } else if (INK.nrtOp) { ISET.op = 0; INK.nrtOp = 0; isetSave(); } return f0.apply(this, arguments); }; }
+/* ===== 第二十五批：tsl 密鋪平面 =====
+   tsK 種類（3 4 6 5、半正 '3.6.3.6' 這種字串、T 任意三角形、Q 任意四邊形）、tsS 大小 1～20、tsA 旋轉角度、tsC 塗色 0 不塗 1 同形同色 2 交錯
+   tsT、tsQ 三角形、四邊形的頂點（以框中心為原點、y 向上、單位＝大小換成的長度）
+   tsAn 角度和、tsVc 頂點記號、tsVn 平移向量、tsFr 外框、tsGp 縫隙（正五邊形） */
+const TSL_T0 = [[-1.05, -0.75], [1.15, -0.55], [-0.35, 0.95]], TSL_Q0 = [[-1.05, -0.6], [0.8, -0.8], [1, 0.55], [-0.55, 0.85]], TSL_QC = [[-1.05, -0.75], [1.15, -0.6], [0.05, -0.1], [-0.35, 1.05]];
+Object.assign(DEF.tsl, { tsK: '3.6.3.6', tsS: 4, tsC: 1, tsAn: 1, tsVc: 1 }); NOF.tsl = 1;
+const TSL_G = [['r', '正多邊形', ['3', '4', '6', '5']], ['s', '半正密鋪', ['3.3.3.3.6', '3.3.3.4.4', '3.3.4.3.4', '3.4.6.4', '3.6.3.6', '3.12.12', '4.6.12', '4.8.8']], ['f', '任意形狀', ['T', 'Q']]];
+const TSL_NM = { 3: '正三角形', 4: '正方形', 5: '正五邊形', 6: '正六邊形', T: '三角形', Q: '四邊形' }, TSL_VC = { 3: '3.3.3.3.3.3', 4: '4.4.4.4', 6: '6.6.6' };
+/* 每種的邊長倍率：各種看起來差不多大 */
+const TSL_F = { 3: 1.2, 4: 1, 6: 0.72, '3.3.3.3.6': 0.95, '3.3.3.4.4': 1, '3.3.4.3.4': 1, '3.4.6.4': 0.85, '3.6.3.6': 0.95, '3.12.12': 0.62, '4.6.12': 0.62, '4.8.8': 0.75, T: 1, Q: 1 };
+const tslC = { 3: 4, 4: 2, 6: 3, 8: 1, 12: 5, T: 2, Q: 2, 5: 2 }, tslCol = i => IC[PAL.c.D[i]];
+const tslK = o => (TSL_F[o.tsK] || o.tsK === '5' ? o.tsK : '3.6.3.6'), tslM = (v, m) => ((v % m) + m) % m;
+const tslV = (n, c, st) => Array.from({ length: n }, (_, k) => { const t = (st + 360 * k / n) * Math.PI / 180, R = 0.5 / Math.sin(Math.PI / n); return [c[0] + R * Math.cos(t), c[1] + R * Math.sin(t)]; });
+/* 一個基本區塊：a、b 平移向量，P 塊 {n 形狀, v 頂點（逆時針）, k(i,j) 交錯色}，O 當中心的頂點 */
+function tslMake(K) {
+  const h = Math.sqrt(3) / 2, P = [], add = (n, c, st, k) => P.push({ n, v: tslV(n, c, st), k: typeof k === 'function' ? k : () => k }); let a, b; const hx = L => { a = [L, 0]; b = [L / 2, L * h]; }, at = t => [(a[0] + b[0]) * t, (a[1] + b[1]) * t], mid = (u, w) => [(u[0] + w[0]) / 2, (u[1] + w[1]) / 2], c3 = q => (i, j) => q[tslM(i - j, 3)], c2 = q => (i, j) => q[tslM(i + j, 2)];
+  const sq3 = () => { add(4, mid(a, [0, 0]), 45, 2); add(4, mid(b, [0, 0]), 105, 2); add(4, mid(b, [-a[0], 0]), 165, 2); };
+  if (K === '3') { hx(1); add(3, at(1 / 3), 210, 4); add(3, at(2 / 3), 30, 2); }
+  else if (K === '4') { a = [1, 0]; b = [0, 1]; add(4, [0.5, 0.5], 45, c2([2, 4])); }
+  else if (K === '6') { hx(2 * h); add(6, [0, 0], 30, c3([2, 4, 3])); }
+  else if (K === '3.6.3.6') { hx(2); add(6, [0, 0], 0, 2); add(3, at(1 / 3), 270, 4); add(3, at(2 / 3), 90, 1); }
+  else if (K === '3.4.6.4') { hx(1 + 2 * h); add(6, [0, 0], 30, 4); sq3(); add(3, at(1 / 3), 210, 4); add(3, at(2 / 3), 30, 4); }
+  else if (K === '3.12.12') { hx(2 + 2 * h); add(12, [0, 0], 15, c3([2, 3, 5])); add(3, at(1 / 3), 30, 4); add(3, at(2 / 3), 210, 4); }
+  else if (K === '4.6.12') { hx(3 + 2 * h); add(12, [0, 0], 15, 5); sq3(); add(6, at(1 / 3), 0, 3); add(6, at(2 / 3), 0, 3); }
+  else if (K === '4.8.8') { a = [1 + Math.SQRT2, 0]; b = [0, a[0]]; add(8, [0, 0], 22.5, c2([2, 4])); add(4, at(0.5), 0, 1); }
+  else if (K === '3.3.3.4.4') { a = [1, 0]; b = [0.5, 1 + h]; add(4, [0.5, 0.5], 45, i => (tslM(i, 2) ? 3 : 2)); add(3, [0.5, 1 + h / 3], 90, 4); add(3, [1, 1 + 2 * h / 3], 270, i => (tslM(i, 2) ? 2 : 3)); }
+  else if (K === '3.3.4.3.4') { const L = Math.sqrt(2 + Math.sqrt(3)), d = h / 3 / Math.SQRT2; a = [L, 0]; b = [0, L]; add(4, [0, 0], 60, 2); add(4, [L / 2, L / 2], 30, 2); /* 每兩塊三角形共用一邊 */ add(3, [L / 2 - d, d], 255, 4); add(3, [L / 2 + d, -d], 75, 3); add(3, [-d, L / 2 - d], 345, 4); add(3, [d, L / 2 + d], 165, 3); }
+  else { /* 3.3.3.3.6：三角格子點每 7 點拿掉 1 點 */
+    a = [2.5, h]; b = [0.5, 3 * h]; add(6, [0, 0], 0, 2); const Q = (i, j) => [i + j / 2, j * h], cs = (i, j) => tslM(3 * i + j, 7);
+    for (let j = 0; j < 7; j++) [[[0, j], [1, j], [0, j + 1], 4], [[1, j], [1, j + 1], [0, j + 1], 3]].forEach(t => { if (t.slice(0, 3).every(q => cs(...q))) P.push({ n: 3, v: t.slice(0, 3).map(q => Q(...q)), k: () => t[3] }); });
+  }
+  return { a, b, P, O: P[0].v[0] };
+}
+/* 任意三角形、四邊形：一塊和它繞邊的中點轉 180° 的那一塊；四邊形的平移向量是兩條對角線 */
+function tslFree(v) {
+  const s = (p, q) => [p[0] - q[0], p[1] - q[1]], n = v.length, t = v.map(p => [v[n - 2][0] + v[n - 1][0] - p[0], v[n - 2][1] + v[n - 1][1] - p[1]]), K = n === 3 ? 'T' : 'Q';
+  return { a: n === 3 ? s(v[1], v[0]) : s(v[2], v[0]), b: n === 3 ? s(v[2], v[0]) : s(v[3], v[1]), P: [{ n: K, v, k: () => 2 }, { n: K, v: t, k: () => 4 }], O: v[0], free: 1 };
+}
+const tslMemo = {}, tslArea = v => v.reduce((t, p, i) => { const q = v[(i + 1) % v.length]; return t + p[0] * q[1] - p[1] * q[0]; }, 0) / 2;
+const tslPts = o => (o.tsK === 'T' ? o.tsT || TSL_T0 : o.tsQ || TSL_Q0);
+function tslCell(o) {
+  const K = tslK(o), D = K === 'T' || K === 'Q' ? tslFree(tslPts(o)) : tslMemo[K] || (tslMemo[K] = tslMake(K)); if (D.E) return D;
+  D.det = D.a[0] * D.b[1] - D.a[1] * D.b[0]; const seen = {}, f = v => Math.round(tslM(v + 1e-6, 1) * 1e4) % 1e4; D.E = [];
+  D.P.forEach(p => { p.c = p.v.reduce((t, q) => [t[0] + q[0] / p.v.length, t[1] + q[1] / p.v.length], [0, 0]); p.r = Math.max(...p.v.map(q => Math.hypot(q[0] - p.c[0], q[1] - p.c[1]))); p.v.forEach((q, i) => { const w = p.v[(i + 1) % p.v.length], x = (q[0] + w[0]) / 2, y = (q[1] + w[1]) / 2, k = f((x * D.b[1] - y * D.b[0]) / D.det) + ',' + f((D.a[0] * y - D.a[1] * x) / D.det); if (!seen[k]) { seen[k] = 1; D.E.push({ v: [q, w], c: [x, y], r: Math.hypot(w[0] - q[0], w[1] - q[1]) / 2 }); } }); });
+  /* 找格子用短的一組向量，細長的形狀才不會白找 */
+  let u = D.a, w = D.b; if (D.free) for (let i = 0; i < 60; i++) { if (Math.hypot(...u) > Math.hypot(...w)) [u, w] = [w, u]; const m = Math.round((u[0] * w[0] + u[1] * w[1]) / (u[0] * u[0] + u[1] * u[1])); if (!m) break; w = [w[0] - m * u[0], w[1] - m * u[1]]; } D.u = u; D.w = w; D.dt = u[0] * w[1] - u[1] * w[0]; return D;
+}
+const tslBox = o => { const [a, b, c, d] = o.p; return [Math.min(a, c), Math.min(b, d), Math.max(a, c), Math.max(b, d)]; };
+/* 單位長度換成畫布：太多塊時限制最小 */
+const TSL_MAX = 1500, tslMin = (o, D) => { const B = tslBox(o), W = B[2] - B[0], H = B[3] - B[1]; return Math.sqrt(Math.max(1, W * H) / (TSL_MAX * 0.85) / (Math.abs(D.det) / D.P.length)); };
+function tslView(o, D) {
+  const B = tslBox(o), v = Number(o.tsS), s = Math.max((Number.isFinite(v) && v > 0 ? Math.min(20, v) : 4) * 80 * (TSL_F[tslK(o)] || 1), tslMin(o, D)), t = (Number(o.tsA) || 0) * Math.PI / 180, c = Math.cos(t), n = Math.sin(t), mx = (B[0] + B[2]) / 2, my = (B[1] + B[3]) / 2, O = D.free ? [0, 0] : D.O;
+  return { B, s, X: p => { const x = p[0] - O[0], y = p[1] - O[1]; return [mx + s * (x * c - y * n), my - s * (x * n + y * c)]; }, U: q => { const x = (q[0] - mx) / s, y = (my - q[1]) / s; return [O[0] + x * c + y * n, O[1] - x * n + y * c]; } };
+}
+/* 會碰到框的每一份 */
+function tslEach(D, V, it, f) {
+  const C = [[0, 1], [2, 1], [2, 3], [0, 3]].map(([i, j]) => V.U([V.B[i], V.B[j]])), I = [Infinity, -Infinity], J = [Infinity, -Infinity], R = it.r * V.s;
+  C.forEach(p => { const x = p[0] - it.c[0], y = p[1] - it.c[1], i = (x * D.w[1] - y * D.w[0]) / D.dt, j = (D.u[0] * y - D.u[1] * x) / D.dt; I[0] = Math.min(I[0], i); I[1] = Math.max(I[1], i); J[0] = Math.min(J[0], j); J[1] = Math.max(J[1], j); });
+  const pi = it.r * Math.hypot(...D.w) / Math.abs(D.dt), pj = it.r * Math.hypot(...D.u) / Math.abs(D.dt);
+  for (let i = Math.floor(I[0] - pi); i <= I[1] + pi; i++) for (let j = Math.floor(J[0] - pj); j <= J[1] + pj; j++) {
+    const d = [i * D.u[0] + j * D.w[0], i * D.u[1] + j * D.w[1]], c = V.X([it.c[0] + d[0], it.c[1] + d[1]]); if (c[0] + R < V.B[0] || c[0] - R > V.B[2] || c[1] + R < V.B[1] || c[1] - R > V.B[3]) continue;
+    f(it.v.map(p => V.X([p[0] + d[0], p[1] + d[1]])), i, j, c[0] - R >= V.B[0] && c[0] + R <= V.B[2] && c[1] - R >= V.B[1] && c[1] + R <= V.B[3], d);
+  }
+}
+/* 一塊在第 i 個頂點的內角：起始方向（畫布）、角度（往逆時針） */
+function tslAng(v, i) { const n = v.length, p = v[i], q = v[(i + 1) % n], r = v[(i + n - 1) % n], cw = tslArea(v) > 0, a = Math.atan2(p[1] - q[1], q[0] - p[0]), b = Math.atan2(p[1] - r[1], r[0] - p[0]), [s, e] = cw ? [b, a] : [a, b]; return [s, tslM(e - s, 2 * Math.PI)]; } /* 畫布的 y 向下，面積為正＝看起來順時針 */
+function tslSec(G, V, p, ang, r, c, id) { const [s, m] = ang, q = [p[0], p[1]], N = Math.max(4, Math.ceil(m / 0.12)); for (let i = 0; i <= N; i++) q.push(p[0] + r * Math.cos(s + m * i / N), p[1] - r * Math.sin(s + m * i / N)); q.push(p[0], p[1]); G.l.push({ p: q, f: 4, w: 6, c, id, nk: 1, one: 1 }); }
+/* 框外的字：先放下面，放不下放上面，再不行放在框裡（加白底） */
+function tslText(o, G, B, T) {
+  const k = 88, h = 128, need = T.length * h, H = apoH(), mx = Math.max(700, Math.min(4100, (B[0] + B[2]) / 2)); let y = B[3] + 116; if (B[3] + need + 30 > H) y = B[1] - need - 10 >= 0 ? B[1] - need + 88 : B[3] - need + 62;
+  T.forEach(([id, s], i) => gLb(G, o, id, mx, y + i * h, s, k));
+}
+function tslFive(o, G, B) {
+  const mx = (B[0] + B[2]) / 2, my = (B[1] + B[3]) / 2, s = Math.max(1, Math.min(B[2] - B[0], B[3] - B[1])) / 2 / 1.7, t = (Number(o.tsA) || 0) + 108, dg = Math.PI / 180, C = [mx, my], P = (l, a) => [mx + l * Math.cos(a * dg), my - l * Math.sin(a * dg)], ph = (1 + Math.sqrt(5)) / 2, rs = Math.min(110, s * 0.28), big = s > 190;
+  [0, 1, 2].forEach(i => { const a = t + 108 * i, v = [C, P(s, a), P(s * ph, a + 36), P(s * ph, a + 72), P(s, a + 108)], c = tslCol(o.tsC === 2 ? [2, 4, 3][i] : 2); G.l.push({ p: [...v, C].flat(), id: 't' + i, c, w: 0.01, f: o.tsC === 0 ? 0 : 4, ts: 1, nk: 1, one: 1 }); for (let j = 0; j < 5; j++) if (j || !i) G.tsl.E.push([...v[j], ...v[(j + 1) % 5]]); if (i < 2) G.tsl.E.push([...v[4], ...C]); if (o.tsAn) { tslSec(G, null, C, [a * dg, 108 * dg], rs, tslCol([1, 4, 3][i]), 'a' + i); if (big) { const q = P(rs + 95, a + 54); gLb(G, o, 'a' + i, q[0], q[1] + 28, '108°', 76, 'center', IC[0]); } } });
+  if (o.tsGp !== 0) { G.l.push({ p: [C, P(s, t - 36), P(s, t), C].flat(), id: 'gap', c: tslCol(1), f: 3, w: 0.01, nk: 1, one: 1 }); if (big) { const q = P(s * 0.68, t - 18); gLb(G, o, 'gp', q[0], q[1] + 28, '36°', 80, 'center', tslCol(1)); } }
+  G.q.push([...C, 22, IC[0]]);
+  if (o.tsAn) tslText(o, G, B, [['eq', '108° × 3 = 324°'], ['eq2', '360° − 324° = 36°']]);
+}
+GEOX.tsl = (o, G) => {
+  const K = tslK(o), B = tslBox(o), show = o.tsFr !== 0; G.tsl = { E: [], n: 0 }; const fr = () => G.l.push({ p: [B[0], B[1], B[2], B[1], B[2], B[3], B[0], B[3], B[0], B[1]], id: 'fr', nk: 1, one: 1, w: show ? 8 : 0.01, c: IC[0] });
+  if (K === '5') { tslFive(o, G, B); fr(); return; }
+  const D = tslCell(o), V = tslView(o, D), inB = (q, m) => q[0] >= B[0] + m && q[0] <= B[2] - m && q[1] >= B[1] + m && q[1] <= B[3] - m, free = D.free, mc = [(B[0] + B[2]) / 2, (B[1] + B[3]) / 2]; let id = 0; G.tsl.s = V.s;
+  const W = o.sw || 9; G.tsl.W = Math.min(W, Math.max(3, V.s * 0.1));
+  /* 量角的頂點：任意形狀用自己的頂點，跑出框就換最靠近中心的 */
+  let vo = V.X(free ? tslPts(o)[2] : D.O); if (free && !inB(vo, 120)) { let m = Infinity, z = null; tslEach(D, V, { v: [tslPts(o)[2]], c: tslPts(o)[2], r: 0 }, v => { const d = Math.hypot(v[0][0] - mc[0], v[0][1] - mc[1]); if (d < m) { m = d; z = v[0]; } }); vo = z; }
+  const sec = [];
+  D.P.forEach(p => tslEach(D, V, p, (v, i, j, inn) => {
+    if (vo && o.tsAn) v.forEach((q, n) => { if (Math.hypot(q[0] - vo[0], q[1] - vo[1]) < V.s * 1e-3 + 0.01) sec.push({ a: tslAng(v, n), n: p.n, i: n }); });
+    const q = inn ? v : mxClipPoly(v, B); if (q.length < 3 || (!inn && Math.abs(tslArea(q)) < 1)) return; G.l.push({ p: [...q, q[0]].flat(), id: 't' + id++, w: 0.01, f: o.tsC === 0 ? 0 : 4, c: tslCol(o.tsC === 2 ? p.k(i, j) : tslC[p.n]), ts: 1, nk: 1, one: 1 });
+  }));
+  G.tsl.n = id; D.E.forEach(e => tslEach(D, V, e, (v, i, j, inn) => { const q = inn ? v : mxClipSeg(v[0], v[1], B); if (q) G.tsl.E.push([...q[0], ...q[1]]); }));
+  fr();
+  if (o.tsVn) { /* 選一個都在框裡的基本區塊，盡量不和量角的頂點重疊 */
+    let best = null; const S0 = [D.O, ...D.P.flatMap(p => p.v)]; for (const S of S0) for (let i = -3; i <= 2; i++) for (let j = -3; j <= 2; j++) { const R = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([x, y]) => V.X([S[0] + (i + x) * D.a[0] + (j + y) * D.b[0], S[1] + (i + x) * D.a[1] + (j + y) * D.b[1]])), g = [(R[0][0] + R[2][0]) / 2, (R[0][1] + R[2][1]) / 2], e = R.reduce((t, q, n) => t + (n === 2 ? 0.3 : 1) * Math.max(0, B[0] + 30 - q[0], q[0] - B[2] + 30) + (n === 2 ? 0.3 : 1) * Math.max(0, B[1] + 30 - q[1], q[1] - B[3] + 30), 0) * 20 + Math.hypot(g[0] - mc[0], g[1] - mc[1]) + (o.tsAn && vo ? R.reduce((t, q, n) => t + (Math.hypot(q[0] - vo[0], q[1] - vo[1]) < 5 ? (n === 2 ? 60 : 400) : 0), 0) : 0); if (!best || e < best.e - 1e-6) best = { e, R }; }
+    const [p, q, r, t] = best.R, seg = (u, w, x) => { const c = mxClipSeg(u, w, B); if (c) G.l.push({ p: c.flat(), nk: 1, one: 1, ...x }); }; seg(q, r, { id: 'v2', d: 1, w: 9, c: IC[0] }); seg(t, r, { id: 'v3', d: 1, w: 9, c: IC[0] });
+    [[q, 1, 'a'], [t, 5, 'b']].forEach(([e, c, n], i) => { c = tslCol(c); seg(p, e, { id: 'v' + i, w: 16, c }); if (inB(e, -1)) G.a.push([...e, Math.atan2(e[1] - p[1], e[0] - p[0]), 16, c]); const z = i ? q : t, l = Math.hypot(e[0] - p[0], e[1] - p[1]) || 1; let d = [-(e[1] - p[1]) / l, (e[0] - p[0]) / l]; if (d[0] * (z[0] - p[0]) + d[1] * (z[1] - p[1]) > 0) d = [-d[0], -d[1]]; const m = [(p[0] + e[0]) / 2 + d[0] * 72, (p[1] + e[1]) / 2 + d[1] * 72]; if (inB(m, 30)) gLb(G, o, 'v' + n, m[0], m[1] + 28, n, 92, 'center', c, 1); });
+  }
+  const T = []; if (o.tsVc && !free) T.push(['vc', TSL_VC[K] || K]);
+  if (o.tsAn) {
+    if (vo && inB(vo, 0)) {
+      const r = Math.min(100, V.s * 0.26), cs = { 3: 1, 4: 4, 6: 3, 8: 2, 12: 5 }, mark = (P, S, id) => { const [s, m] = S.a, c = tslCol(free ? S.i + 1 : cs[S.n]); if (!inB(P, r)) return; tslSec(G, V, P, S.a, r, c, id); if (V.s < (free ? 130 : 145)) return; const k = Math.max(54, Math.min(78, V.s * 0.34)), d = free ? Math.min(240, Math.max(r + 58, 50 / Math.sin(Math.min(Math.PI, m) / 2))) : S.n === 3 ? Math.max(r + 40, V.s * 0.56) : r + k * 0.95, q = [P[0] + d * Math.cos(s + m / 2), P[1] - d * Math.sin(s + m / 2)]; gLb(G, o, id, q[0], q[1] + k * 0.36, free ? '∠' + (S.i + 1) : 180 - 360 / S.n + '°', k, 'center', IC[0]); };
+      sec.sort((p, q) => p.a[0] - q.a[0]).forEach((S, i) => mark(vo, S, 'a' + i)); if (inB(vo, 20)) G.q.push([...vo, 20, IC[0]]);
+      if (free && !o.tsVn) { const v = tslPts(o).map(V.X); v.forEach((p, i) => { if (Math.hypot(p[0] - vo[0], p[1] - vo[1]) > 5) mark(p, { a: tslAng(v, i), n: K, i }, 'b' + i); }); }
+      G.tsl.sum = sec.reduce((t, S) => t + S.a[1], 0) * 180 / Math.PI;
+    }
+    const A = (TSL_VC[K] || K).split('.').map(n => 180 - 360 / n + '°'); T.push(['eq', K === 'T' ? '2(∠1 + ∠2 + ∠3) = 360°' : K === 'Q' ? '∠1 + ∠2 + ∠3 + ∠4 = 360°' : TSL_VC[K] ? `${A[0]} × ${A.length} = 360°` : A.join(' + ') + ' = 360°']);
+  }
+  if (T.length) tslText(o, G, B, T);
+};
+/* 畫：同色的塊一次塗完、邊一次畫完；字壓在圖上時加白底 */
+{ const d0 = iDraw; iDraw = function (g, o, top) {
+  if (o.k !== 'tsl' || top) return d0.apply(this, arguments); const G = iGeo(o), S = G.tsl; if (!S) return d0.apply(this, arguments);
+  const C = {}; G.l.forEach(l => { if (l.ts && l.f) (C[l.c] = C[l.c] || []).push(l.p); }); g.save(); g.setLineDash([]); g.lineCap = g.lineJoin = 'round';
+  Object.keys(C).forEach(c => { g.globalAlpha = 0.34; g.fillStyle = c; for (let k = 0; k < C[c].length; k += 80) { g.beginPath(); C[c].slice(k, k + 80).forEach(p => { g.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); }); g.fill(); } });
+  const w = S.W || o.sw || 9; g.globalAlpha = 1; g.strokeStyle = IC[o.c] || IC[0]; g.lineWidth = w; g.setLineDash(iDash(o.d || 0, w)); if (S.E.length > 600) g.lineCap = 'butt'; for (let i = 0; i < S.E.length; i += 150) { g.beginPath(); S.E.slice(i, i + 150).forEach(e => { g.moveTo(e[0], e[1]); g.lineTo(e[2], e[3]); }); g.stroke(); } g.lineCap = 'round'; g.setLineDash([]);
+  const all = G.l, B = tslBox(o); G.l = all.filter(l => !l.ts); const tx = G.t; G.t = []; try { d0.apply(this, arguments); } finally { G.t = tx; }
+  (G.lb || []).forEach(q => { if (!/^(eq|eq2|vc)$/.test(q.id)) return; const [x, y, a, b] = nmRect(q.t); if (x + a < B[0] || x > B[2] || y + b < B[1] || y > B[3]) return; g.globalAlpha = 0.9; g.fillStyle = '#fff'; g.fillRect(x - 24, y - 12, a + 48, b + 24); });
+  g.restore(); G.l = []; const a = G.a, q = G.q; G.a = []; G.q = []; try { d0.apply(this, arguments); } finally { G.l = all; G.a = a; G.q = q; }
+}; }
+/* 框裡面都點得到 */
+{ const f0 = iDist; iDist = function (o, x, y, ed) { if (o.k !== 'tsl') return f0.apply(this, arguments); const B = tslBox(o), G = iGeo(o), d = Math.hypot(Math.max(0, B[0] - x, x - B[2]), Math.max(0, B[1] - y, y - B[3])); let m = d || (ed ? Math.min(x - B[0], B[2] - x, y - B[1], B[3] - y) : 40); if (!ed) G.t.forEach(t => { const [a, b, w, h] = nmRect(t); if (x > a - 20 && x < a + w + 20 && y > b - 20 && y < b + h + 15) m = 0; }); return m; }; }
+/* ---------- 拖頂點 ---------- */
+function tslOk(v, lim) { /* 不可自己交叉、太扁、太小（lim：最小面積） */
+  if (Math.abs(tslArea(v)) < lim) return false; const n = v.length, sd = (p, a, b) => iSegD(p[0], p[1], a[0], a[1], b[0], b[1]); for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (j !== i && (j + 1) % n !== i && sd(v[i], v[j], v[(j + 1) % n]) < 0.1) return false;
+  if (n < 4) return true; const x = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]), cut = (a, b, c, d) => x(a, b, c) * x(a, b, d) < 0 && x(c, d, a) * x(c, d, b) < 0; return !cut(v[0], v[1], v[2], v[3]) && !cut(v[1], v[2], v[3], v[0]);
+}
+{ const f0 = iHand5; iHand5 = function (o) { if (!o || o.k !== 'tsl') return f0.apply(this, arguments); const H = [[o.p[0], o.p[1], 0], [o.p[2], o.p[3], 2]], K = tslK(o); if (K === 'T' || K === 'Q') { const V = tslView(o, tslCell(o)), B = V.B; tslPts(o).forEach((p, i) => { const q = V.X(p); if (q[0] >= B[0] && q[0] <= B[2] && q[1] >= B[1] && q[1] <= B[3]) H.push([...q, 'tv' + i]); }); } return H; }; }
+{ const f0 = iTurn3; iTurn3 = function (o, h, q) {
+  if (!o || o.k !== 'tsl' || !/^tv/.test(h)) return f0.apply(this, arguments); const D = tslCell(o), V = tslView(o, D), B = V.B, k = o.tsK === 'T' ? 'tsT' : 'tsQ', v = tslPts(o).map(p => p.slice()), u = V.U([Math.max(B[0], Math.min(B[2], q[0])), Math.max(B[1], Math.min(B[3], q[1]))]);
+  v[Number(h.slice(2))] = u.map(t => Math.round(t * 1000) / 1000); if (tslOk(v, Math.max(0.12, (B[2] - B[0]) * (B[3] - B[1]) / (TSL_MAX * 0.85) / (V.s * V.s)))) o[k] = v; return true;
+}; }
+/* ---------- 功能表 ---------- */
+{ const f0 = boxInline; boxInline = function (o) { return o && o.k === 'tsl' && !o.lk && !INK.prt ? null : f0.apply(this, arguments); }; }
+OPTX.push((o, L, api) => {
+  if (o.k !== 'tsl') return; const { n, t, c } = api, from = L.length, K = tslK(o), g = TSL_G.find(q => q[2].includes(K)), one = (k, nm) => t(k, nm, { g: () => o[k] !== 0, s: () => { o[k] = o[k] === 0 ? 1 : 0; } });
+  c('tsG', '', TSL_G.map(q => [q[0], q[1]]), { g: () => g[0], s: v => { if (v === g[0]) return; o.tsK = { r: '6', s: '3.6.3.6', f: 'Q' }[v]; } });
+  c('tsK', '', g[2].map(k => [k, TSL_NM[k] || k]), { g: () => K, s: v => { o.tsK = v; } });
+  if (K === 'Q') c('tsQs', '', [['v', '凸四邊形'], ['c', '凹四邊形']], { g: () => { const v = tslPts(o), s = v.map((p, i) => { const q = v[(i + 1) % 4], r = v[(i + 2) % 4]; return Math.sign((q[0] - p[0]) * (r[1] - q[1]) - (q[1] - p[1]) * (r[0] - q[0])); }); return Math.abs(s[0] + s[1] + s[2] + s[3]) === 4 ? 'v' : 'c'; }, s: v => { o.tsQ = (v === 'c' ? TSL_QC : TSL_Q0).map(p => p.slice()); } });
+  if (K !== '5') n('tsS', '大小', 1, 10, 0.5, { df: 4, lim: [0.5, 20], g: () => { const D = tslCell(o); return Math.max(o.tsS === undefined ? 4 : o.tsS, Math.ceil(tslMin(o, D) / 80 / TSL_F[K] * 10) / 10); } });
+  n('tsA', '旋轉角度', -180, 180, 5, { u: '°', df: 0, lim: [-360, 360] });
+  c('tsC', '', [[0, '不塗'], [1, '同形同色'], [2, '交錯']], { g: () => (o.tsC === undefined ? 1 : o.tsC) });
+  t('tsAn', '角度和'); if (K === '5') one('tsGp', '縫隙'); else { if (!tslCell(o).free) t('tsVc', '頂點記號'); t('tsVn', '平移向量'); } one('tsFr', '外框');
+  L.unshift(...L.splice(from));
+});
+Object.assign(SKG, { 'tsl/tsG': 'top', 'tsl/tsK': 'top', 'tsl/tsQs': 'top', 'tsl/ed:tsS': 'val', 'tsl/ed:tsA': 'val', 'tsl/tsC': 'mark', 'tsl/tsAn': 'mark', 'tsl/tsGp': 'mark', 'tsl/tsVc': 'mark', 'tsl/tsVn': 'mark', 'tsl/tsFr': 'mark' });
+/* ===== 第二十五批：sdl25 空間的線與距離（o.k==='sdl'） =====
+   欄位：zk 種類（pl 點到直線、pp 點到平面、ll 兩平行線、sk 兩歪斜線）、zP 點 P、zA zU 直線 L₁（點、方向）、zB zV 直線 L₂（平行時方向用 zU）、zE [a,b,c,d] 平面 ax+by+cz=d、
+   開關（0 關）：zf 計算式、zd 距離、zx 輔助平面、zc 坐標、zh 垂足坐標、zn 名稱、zo 坐標軸；nm 改過的名稱、r 視角。
+   數值全部用分數（BigInt）精確計算；打 √2 這種不是分數的數才用小數 */
+DEF.sdl = { zk: 'sk', zP: [3, 0, 5], zA: [0, 0, 2], zU: [1, 2, 1], zB: [2, 3, 0], zV: [1, -1, 1], zE: [1, -1, 1, 2], r: [20, 18] };
+NOF.sdl = 1; PSZ.sdl = [1800, 1850];
+const sdlG = (o, k) => (Array.isArray(o[k]) && o[k].every(Number.isFinite) ? o[k] : DEF.sdl[k]);
+/* ---------- 分數 [n, d]，d > 0 ---------- */
+const sdlAb = a => (a < 0n ? -a : a), sdlGcd = (a, b) => { a = sdlAb(a); b = sdlAb(b); while (b) [a, b] = [b, a % b]; return a; };
+const sdlR = (n, d = 1n) => { if (d < 0n) { n = -n; d = -d; } const g = sdlGcd(n, d) || 1n; return [n / g, d / g]; };
+const sdlAd = (a, b) => sdlR(a[0] * b[1] + b[0] * a[1], a[1] * b[1]), sdlSb = (a, b) => sdlR(a[0] * b[1] - b[0] * a[1], a[1] * b[1]), sdlMu = (a, b) => sdlR(a[0] * b[0], a[1] * b[1]), sdlDv = (a, b) => sdlR(a[0] * b[1], a[1] * b[0]);
+function sdlQ(v, F) { for (let d = 1; d <= 1000; d++) if (Math.abs(v * d - Math.round(v * d)) < 1e-7) return sdlR(BigInt(Math.round(v * d)), BigInt(d)); F.ap = 1; return sdlR(BigInt(Math.round(v * 1e6)), 1000000n); }
+const sdlN = a => Number(a[0]) / Number(a[1]), sdlNv = A => A.map(sdlN);
+const sdlDot = (A, B) => A.reduce((s, a, i) => sdlAd(s, sdlMu(a, B[i])), [0n, 1n]), sdlVs = (A, B) => A.map((a, i) => sdlSb(a, B[i])), sdlVa = (A, B, t) => A.map((a, i) => sdlAd(a, sdlMu(B[i], t)));
+const sdlX = (A, B) => [[1, 2], [2, 0], [0, 1]].map(([i, j]) => sdlSb(sdlMu(A[i], B[j]), sdlMu(A[j], B[i])));
+/* 同方向最簡整數、第一個不是 0 的係數為正 */
+function sdlPrim(A) { let m = 1n; A.forEach(a => { m = m / sdlGcd(m, a[1]) * a[1]; }); let I = A.map(a => a[0] * (m / a[1])), g = I.reduce((s, a) => sdlGcd(s, a), 0n) || 1n; const f = I.find(a => a) || 1n; if (f < 0n) g = -g; return I.map(a => sdlR(a / g)); }
+/* ---------- 數的寫法 ---------- */
+const sdlDc = v => String(Number(v.toFixed(2))).replace('-', '−');
+function sdlS(a) { const n = sdlAb(a[0]); if (n > 99999n || a[1] > 999n) return sdlDc(sdlN(a)); return (a[0] < 0n ? '−' : '') + n + (a[1] > 1n ? '/' + a[1] : ''); }
+const sdlSp = a => { const s = sdlS(a); return /^−|\//.test(s) ? `(${s})` : s; }; /* 負數、分數加括號 */
+/* √a：回傳 [字, 是不是精確] */
+function sdlRt(a) {
+  if (!a[0]) return ['0', 1]; let m = a[0] * a[1], D = a[1], k = 1n; const v = Math.sqrt(sdlN(a)); if (m > 9000000000000n) return [sdlDc(v), 0];
+  let q = Number(m); for (let i = 2; i <= 3000 && i * i <= q; i++) while (q % (i * i) === 0) { q /= i * i; k *= BigInt(i); } const s = Math.round(Math.sqrt(q)); if (s * s === q) { k *= BigInt(s); q = 1; }
+  const g = sdlGcd(k, D); k /= g; D /= g; if (q > 99999 || k > 9999n || D > 999n) return [sdlDc(v), 0]; return [(q === 1 ? String(k) : (k > 1n ? k : '') + '√' + q) + (D > 1n ? '/' + D : ''), 1];
+}
+const sdlPt = A => `(${A.map(sdlS).join(', ')})`;
+function sdlPar(a, u) { /* a＋ut */ if (!u[0]) return sdlS(a); const s = sdlS([sdlAb(u[0]), u[1]]), t = (s === '1' ? '' : s.includes('/') ? `(${s})` : s) + 't'; return a[0] ? sdlS(a) + (u[0] < 0n ? '−' : '+') + t : (u[0] < 0n ? '−' : '') + t; }
+function sdlEq(E) { let s = ''; [0, 1, 2].forEach(i => { const a = E[i]; if (!a[0]) return; const c = sdlS([sdlAb(a[0]), a[1]]), t = (c === '1' ? '' : c.includes('/') ? `(${c})` : c) + 'xyz'[i]; s += s ? (a[0] < 0n ? ' − ' : ' + ') + t : (a[0] < 0n ? '−' : '') + t; }); return s + ' = ' + sdlS(E[3]); }
+function sdlSub(E, P) { /* 點代入 ax+by+cz−d */
+  let s = ''; [0, 1, 2].forEach(i => { const a = E[i]; if (!a[0]) return; const c = sdlS([sdlAb(a[0]), a[1]]), neg = a[0] < 0n, one = c === '1', t = one ? ((s || neg) && P[i][0] < 0n ? sdlSp(P[i]) : sdlS(P[i])) : (c.includes('/') ? `(${c})` : c) + '·' + sdlSp(P[i]); s += s ? (neg ? ' − ' : ' + ') + t : (neg ? '−' : '') + t; });
+  return E[3][0] ? s + (E[3][0] > 0n ? ' − ' : ' + ') + sdlS([sdlAb(E[3][0]), E[3][1]]) : s;
+}
+const sdlSq = A => { const L = A.filter(a => a[0]).map(a => sdlSp(a) + '^{2}'); return L.length ? '√(' + L.join('+') + ')' : '0'; };
+const sdlNm = (o, i, s) => (o.nm && o.nm[i] ? o.nm[i] : s);
+const sdlSg = s => (/^[A-Za-zΑ-ωЖ]$/.test(s) ? s : `{${s}}`);
+/* ---------- 計算 ---------- */
+const sdlMemo = new Map();
+function sdlSolve(o) {
+  const key = JSON.stringify([o.zk, o.zP, o.zA, o.zU, o.zB, o.zV, o.zE, o.nm]); let S = sdlMemo.get(key); if (S) return S;
+  const F = {}, g = k => sdlG(o, k).map(v => sdlQ(v, F)), k0 = /^(pl|pp|ll|sk)$/.test(o.zk) ? o.zk : 'sk', P = g('zP'), A = g('zA'), B = g('zB'), E = g('zE'); let U = g('zU'), V = g('zV'), k = k0;
+  const z = v => v.every(a => !a[0]); if (z(U)) U = DEF.sdl.zU.map(v => sdlQ(v, F)); if (z(V)) V = DEF.sdl.zV.map(v => sdlQ(v, F)); if (z(E.slice(0, 3))) E[2] = sdlR(1n);
+  const n = sdlX(U, V); if (k === 'sk' && z(n)) k = 'll';
+  S = { k, k0, P, A, U, B, V: k === 'll' && k0 === 'll' ? U : V, E, rows: [], say: '', ap: F.ap };
+  const nP = sdlNm(o, 0, 'P'), nB = sdlNm(o, 2, 'B'), nH = sdlNm(o, 3, k === 'sk' ? 'P' : 'H'), nL = sdlNm(o, 5, k === 'pl' ? 'L' : 'L_{1}'), nM = sdlNm(o, 6, 'L_{2}'), nE = sdlNm(o, 7, 'E'), nu = sdlNm(o, 8, 'u'), nv = sdlNm(o, 9, 'v');
+  Object.assign(S, { nP, nA: sdlNm(o, 1, 'A'), nB, nH, nQ: sdlNm(o, 4, 'Q'), nL, nM, nE, nu, nv });
+  const fin = () => { const [s, ok] = sdlRt(S.d2); S.ds = s; S.ok = ok && !F.ap; S.dd = Math.sqrt(sdlN(S.d2)); return (S.ok ? ' = ' : ' ≈ ') + (S.ok ? s : sdlDc(S.dd)); };
+  const foot = (Q, nq, C, W, nw, who) => { /* Q 到直線 C＋tW：設 H、內積為 0 */
+    const t = S.t = sdlDv(sdlDot(sdlVs(Q, C), W), sdlDot(W, W)), H = sdlVa(C, W, t), D = sdlVs(H, Q); S.F1 = H; S.F2 = Q; S.d2 = sdlDot(D, D); const e = fin(), v = `\\v{${nq}${nH}}`, im = sdlSq(D);
+    S.rows = [[`${nH}(${C.map((c, i) => sdlPar(c, W[i])).join(', ')})`], [`${v}·\\v{${nw}} = 0，t ${F.ap ? '≈' : '='} ${sdlS(t)}，${nH}${sdlPt(H)}`, `${v}·\\v{${nw}} = 0，t ${F.ap ? '≈' : '='} ${sdlS(t)}`], [`${who} = |${v}|${im === '0' || im === e.slice(3) ? '' : ' = ' + im}${e}`, `${who} = |${v}|${e}`]];
+  };
+  const plane = (Q, W, who) => { /* 點 Q 到平面 W */
+    const N = W.slice(0, 3), a = sdlSb(sdlDot(N, Q), W[3]), nn = sdlDot(N, N), [r, ok] = sdlRt(nn); S.d2 = sdlDv(sdlMu(a, a), nn); S.h = sdlDv(a, nn); const e = fin(), ab = sdlS([sdlAb(a[0]), a[1]]), mid = a[0] && ok && S.ok && r !== '1' ? ` = ${ab.includes('/') ? `(${ab})` : ab}/${/^\d+√|\//.test(r) ? `(${r})` : r}` : '';
+    const top = ` = (|${sdlSub(W, Q)}|)/(${sdlSq(N)})`; S.rows.push([who + top + (mid === e ? '' : mid) + e, who + top + e, who + (mid === e ? '' : mid) + e]);
+  };
+  if (k === 'pl') { foot(P, nP, A, U, nu, `d(${nP}, ${nL})`); if (!S.d2[0]) S.say = `${nP} 在 ${nL} 上`; }
+  else if (k === 'pp') { plane(P, E, `d(${nP}, ${nE})`); S.F2 = P; S.F1 = sdlVa(P, E.slice(0, 3), sdlR(-S.h[0], S.h[1])); if (!S.d2[0]) S.say = `${nP} 在 ${nE} 上`; }
+  else if (k === 'll') { foot(B, nB, A, U, nu, `d(${nL}, ${nM})`); if (!S.d2[0]) S.say = `${nL}、${nM} 重合`; else if (k0 === 'sk') S.say = `${nL} ∥ ${nM}`; }
+  else {
+    const N = sdlPrim(n), W = [...N, sdlDot(N, A)]; S.W = W; S.rows = [[`\\v{n} = \\v{${nu}}×\\v{${nv}} = ${sdlPt(n)}`], [`${nE}：${sdlEq(W)}（含 ${nL}、平行 ${nM}）`, `${nE}：${sdlEq(W)}`]]; plane(B, W, `d(${nL}, ${nM}) = d(${nB}, ${nE})`);
+    const AB = sdlVs(B, A), nn = sdlDot(n, n); S.F1 = sdlVa(A, U, sdlDv(sdlDot(sdlX(AB, V), n), nn)); S.F2 = sdlVa(B, V, sdlDv(sdlDot(sdlX(AB, U), n), nn)); if (!S.d2[0]) S.say = `${nL}、${nM} 交於 ${nH}${sdlPt(S.F1)}`;
+  }
+  if (sdlMemo.size > 80) sdlMemo.clear(); sdlMemo.set(key, S); return S;
+}
+/* ---------- 空間裡要畫的東西（數學坐標） ---------- */
+const sdlU = v => { const l = Math.hypot(...v); return l > 1e-12 ? v.map(q => q / l) : [0, 0, 0]; };
+const sdlPerp = n => sdlU(Math.abs(n[0]) + Math.abs(n[1]) > 1e-9 ? [-n[1], n[0], 0] : [0, 1, 0]);
+function sdlScene(o, S) {
+  const { k } = S, F1 = sdlNv(S.F1), F2 = sdlNv(S.F2), P = sdlNv(S.P), A = sdlNv(S.A), B = sdlNv(S.B), U = sdlNv(S.U), V = sdlNv(S.V), ax = o.zo !== 0;
+  const Q = k === 'pp' ? [F2, F1] : k === 'pl' ? [P, A, F1] : k === 'll' ? [A, B, F1] : [A, B, F1, F2], dist = (a, b) => Math.hypot(...v3.s(a, b)); let S0 = 0; Q.forEach(a => Q.forEach(b => { S0 = Math.max(S0, dist(a, b)); })); const big = Math.max(...Q.flat().map(Math.abs));
+  if (ax) S0 = Math.max(S0, (k === 'pp' ? 0.8 : 0.35) * big); if (S0 < 1e-6) S0 = k === 'pp' ? 2 : Math.max(1, Math.min(10, Math.hypot(...U)));
+  const R = { F1, F2, P, A, B, S0, d: S.dd, L: [], ax: [] }, lu = Math.hypot(...U), u = sdlU(U), v = sdlU(V), m = 0.4 * S0, arr = w => { const l = Math.hypot(...w); return Math.max(0.25 * S0, Math.min(l, 0.9 * S0)); };
+  const line = (id, C, w, pts, len) => { const T = pts.map(p => v3.d(v3.s(p, C), w)).concat(0, len || 0), at = t => v3.a(C, w, t); const a = at(Math.min(...T) - m), b = at(Math.max(...T) + m); R.L.push({ id, a, b, C, w, tip: len ? at(len) : null }); return [a, b]; };
+  let e1, e2, pts = [], C, pad = [0, 0], W = null;
+  if (k === 'pl') { const [a, b] = line('L1', A, u, [F1], arr(U)); C = F1; const h = Math.max(R.d, 0.35 * S0); e1 = R.d > 1e-9 ? sdlU(v3.s(P, F1)) : sdlPerp(u); e2 = v3.x(u, e1); W = u; pts = [v3.a(C, e1, 1.3 * h), v3.a(C, e1, -0.6 * h), v3.a(C, e2, 0.75 * h), v3.a(C, e2, -0.75 * h)]; }
+  else if (k === 'pp') { W = sdlU(sdlNv(S.E.slice(0, 3))); C = F1; e1 = sdlPerp(W); e2 = v3.x(W, e1); const h = Math.max(R.d, 0.6 * S0); pts = [v3.a(C, e1, h), v3.a(C, e1, -h), v3.a(C, e2, 0.8 * h), v3.a(C, e2, -0.8 * h)]; }
+  else if (k === 'll') { const all = [A, B, F1], a = line('L1', A, u, all, arr(U)), b = line('L2', B, u, all); C = F1; const w = R.d > 1e-9 ? sdlU(v3.s(B, F1)) : sdlPerp(u); e1 = u; e2 = w; W = v3.x(u, w); pts = [...a, ...b]; pad = [0, 0.18 * S0]; }
+  else { const a = line('L1', A, u, [F1], arr(U)), b = line('L2', B, v, [F2], arr(V)); W = sdlU(sdlNv(S.W.slice(0, 3))); C = F1; e1 = u; e2 = v3.x(W, u); const dn = v3.s(F1, F2); R.pr = b.map(p => v3.a(p, dn)); pts = [...a, ...R.pr]; pad = [0, 0.1 * S0]; }
+  if (k === 'pp' || o.zx !== 0) { const q = [e1, e2].map((e, i) => { const T = pts.map(p => v3.d(v3.s(p, C), e)); return [Math.min(...T) - pad[i], Math.max(...T) + pad[i]]; }); R.pl = { n: W, C, e1, e2, q, V: [[0, 0], [1, 0], [1, 1], [0, 1]].map(([i, j]) => v3.a(v3.a(C, e1, q[0][i]), e2, q[1][j])) }; } else R.pr = null;
+  R.W = W; R.e1 = e1;
+  const N = [...Q, ...R.L.flatMap(l => [l.a, l.b, ...(l.tip ? [l.tip] : [])]), ...(R.pl ? R.pl.V : [])];
+  if (ax) { const t = Math.max(big, 0.6 * S0); R.ax = [0, 1, 2].map(i => [Math.min(0, ...Q.map(p => p[i])) - 0.12 * t, Math.max(0.45 * t, ...Q.map(p => p[i])) + 0.2 * t]); R.ax.forEach((q, i) => q.forEach(w => N.push([0, 1, 2].map(j => (j === i ? w : 0))))); }
+  R.N = N; return R;
+}
+/* 被平面擋住的一段：從這點往看的人走會穿過平面的那一塊。都是一次式，直接解範圍 */
+function sdlHid(a, b, p, w, S0) {
+  const nw = v3.d(p.n, w); if (Math.abs(nw) < 0.015) return null; const d = v3.s(b, a), l0 = v3.d(p.n, v3.s(p.C, a)) / nw, l1 = -v3.d(p.n, d) / nw; let lo = 0, hi = 1; const cut = (f, g) => { if (Math.abs(g) < 1e-12) { if (f < 0) hi = -1; } else if (g > 0) lo = Math.max(lo, -f / g); else hi = Math.min(hi, -f / g); };
+  cut(l0 - 2e-3 * S0, l1); [p.e1, p.e2].forEach((e, i) => { const f = v3.d(v3.s(a, p.C), e) + l0 * v3.d(w, e), g = v3.d(d, e) + l1 * v3.d(w, e); cut(f - p.q[i][0], g); cut(p.q[i][1] - f, -g); }); return hi - lo > 1e-4 ? [lo, hi] : null;
+}
+/* ---------- 放字：避開線、點和別的字，而且不出框 ---------- */
+function sdlPut(K, id, s, at, k, col, dir) {
+  if (!s) return; const { G, o, E } = K, q = lprSize(s, k), B = E.box; let best = null, m = Infinity;
+  at.forEach(([x, y, pen], h) => [30, 62, 110].forEach((g, j) => [0, 1, -1, 2, -2, 3, -3, 4].forEach(t => { const a = (dir + t) * Math.PI / 4, cx = Math.round(Math.cos(a)), cy = Math.round(Math.sin(a)), X = Math.max(B[0] + q.w / 2, Math.min(B[2] - q.w / 2, x + cx * (g + q.w / 2))), Y = Math.max(B[1] + q.h / 2, Math.min(B[3] - q.h / 2, y + cy * (g + q.h / 2) * (cy && cx ? 0.8 : 1))), r = [X - q.w / 2 - 8, Y - q.h / 2 - 8, X + q.w / 2 + 8, Y + q.h / 2 + 8], c = lprCost({ segs: E.segs, boxes: E.boxes, box: [-1e6, -1e6, 1e6, 1e6] }, r) + (pen || 0) + Math.abs(t) * 0.8 + j * 3 + h * 0.5; if (c < m) { m = c; best = [X, Y, r]; } })));
+  if (!best) return; E.boxes.push(best[2]); gLb(G, o, id, best[0] - q.dx, best[1] - q.dy, s, k, 'center', col);
+}
+GEOX.sdl = (o, G) => {
+  const S = sdlSolve(o), D = sdlScene(o, S), X0 = Math.min(o.p[0], o.p[2]), X1 = Math.max(o.p[0], o.p[2]), Y0 = Math.min(o.p[1], o.p[3]), Y1 = Math.max(o.p[1], o.p[3]), W = Math.max(60, X1 - X0), H = Math.max(60, Y1 - Y0), fs = Math.max(0.35, Math.min(1, W / 1300, H / 1100)), ink = IC[0], sw = o.sw || 9, R = o.r || Rv(o), k = S.k;
+  const cL = IC[o.c || 1], cM = IC[o.c === 3 ? 1 : 3], cD = IC[2], cE = k === 'pp' ? cL : IC[4];
+  /* 計算式 */
+  const T = []; if (o.zf !== 0) S.rows.forEach((r, i) => { const w = r.find(s => lprSize(s, 74).w <= W * 1.25) || r[r.length - 1]; T.push(['f' + i, w, i === S.rows.length - 1 ? cD : ink]); }); if (S.say) T.push(['say', S.say, cD]);
+  let top = 0; if (T.length) { let z = 74 * Math.min(1, fs * 1.15); const mw = Math.max(...T.map(t => lprSize(t[1], z).w)); z *= Math.min(1, (W - 20) / mw); const hs = () => T.map(t => lprSize(t[1], z).h + 24 * z / 74); let h = hs(), t = h.reduce((a, b) => a + b, 0); if (t > 0.45 * H) { z *= 0.45 * H / t; h = hs(); t = h.reduce((a, b) => a + b, 0); } let y = Y0; T.forEach(([id, s, c], i) => { const q = lprSize(s, z); gLb(G, o, id, X0 + 10, y + h[i] / 2 - q.dy, s, z, 'left', c); y += h[i]; }); top = t + 10; }
+  /* 大小：水平看整圈、鉛直看這個俯角，左右轉不會忽大忽小，怎麼轉都在框裡 */
+  const c = [0, 1, 2].map(i => { const q = D.N.map(p => p[i]); return (Math.min(...q) + Math.max(...q)) / 2; }), st = Math.abs(Math.sin(R[1] * DEG)), ct = Math.abs(Math.cos(R[1] * DEG)), rh = Math.max(1e-6, ...D.N.map(p => Math.hypot(p[0] - c[0], p[1] - c[1]))), rv = Math.max(1e-6, ...D.N.map(p => Math.hypot(p[0] - c[0], p[1] - c[1]) * st + Math.abs(p[2] - c[2]) * ct)), M = 114 * fs;
+  const u = Math.max(1e-9, Math.min(Math.max(20, W / 2 - M) / rh, Math.max(20, (H - top) / 2 - M) / rv)), c0 = iProj(c, R), ox = (X0 + X1) / 2, oy = (Y0 + top + Y1) / 2, P2 = p => { const q = iProj(p, R); return [ox + u * (q[0] - c0[0]), oy + u * (q[1] - c0[1])]; }, w = iView(R);
+  const E = { segs: [], boxes: [], box: [X0, Y0 + top, X0 + W, Math.max(Y0 + top + 40, Y1)] }, K = { G, o, E }, hid = [], vis = [];
+  const seg = (id, a, b, e, wt = 10) => { const h = D.pl && sdlHid(a, b, D.pl, w, D.S0), at = t => P2(v3.a(a, v3.s(b, a), t)), put = (s, t, hd) => { if (t - s < 1e-4) return; const l = { p: [...at(s), ...at(t)], id, ...e }; if (hd) { l.hd = 1; hid.push(l); } else vis.push(l); }; if (h) { put(0, h[0]); put(h[0], h[1], 1); put(h[1], 1); } else put(0, 1); if (wt) E.segs.push([...at(0), ...at(1), wt]); };
+  /* 平面 */
+  if (D.pl) { const q = D.pl.V.map(P2), p = q.flat(); G.l.push({ p: [...p, p[0], p[1]], f: 2, w: 0.01, c: cE, nk: 1, id: 'Ef' }); q.forEach((a, i) => { const b = q[(i + 1) % 4]; vis.push({ p: [...a, ...b], id: 'E', c: cE, w: sw * 0.7, kw: 1 }); E.segs.push([...a, ...b, 4]); }); }
+  /* 坐標軸 */
+  const e3 = (i, t) => [0, 1, 2].map(j => (j === i ? t : 0)), O = P2([0, 0, 0]), kz = Math.max(40, 74 * fs);
+  D.ax.forEach(([lo, hi], i) => {
+    seg('a' + i, e3(i, lo), e3(i, hi), { c: ink, w: sw * 0.75, kw: 1, nk: 1 }, 6); const a = P2(e3(i, hi)), l = iHyp(...O, ...a); if (l < 50 * fs) return; const dx = (a[0] - O[0]) / l, dy = (a[1] - O[1]) / l;
+    G.a.push([...a, Math.atan2(dy, dx), sw * 0.75, ink]); const t = [a[0] + dx * 66 * fs, a[1] + dy * 66 * fs + 26 * fs, 'xyz'[i], 92 * fs, 'center', ink]; G.t.push(t); { const r = nmRect(t); E.boxes.push([r[0], r[1], r[0] + r[2], r[1] + r[3]]); }
+    const per = l / hi; let s = niceSt(110 * fs / Math.max(per, 1e-9), 1); if (!(s > 0) || !Number.isFinite(s)) return; if (s < 1 && hi >= 1) s = 1; for (let n = Math.ceil(lo / s); (hi - n * s) * per > 85 * fs && n < 60; n++) { if (!n) continue; const q = P2(e3(i, n * s)); G.l.push({ p: [q[0] - dy * 13 * fs, q[1] + dx * 13 * fs, q[0] + dy * 13 * fs, q[1] - dx * 13 * fs], w: 7, c: ink, nk: 1, id: 't' + i + '_' + n }); if (s * per < 75 * fs) continue; const g = Math.abs(dy) > 0.8 ? [-50 * fs, 24 * fs] : dx < 0 ? [-34 * fs, -26 * fs] : [6 * fs, 80 * fs], x = [q[0] + g[0], q[1] + g[1], decT(Math.round(n * s * 1e6) / 1e6), kz * 0.92, 'center', ink]; x.nd = 1; G.t.push(x); const r = nmRect(x); E.boxes.push([r[0], r[1], r[0] + r[2], r[1] + r[3]]); }
+  });
+  if (D.ax.length) { const t = [O[0] - 44 * fs, O[1] - 16 * fs, 'O', kz, 'center', ink]; G.t.push(t); const r = nmRect(t); E.boxes.push([r[0], r[1], r[0] + r[2], r[1] + r[3]]); }
+  /* 直線、方向向量、投影 */
+  if (D.pr) seg('L2p', ...D.pr, { c: cM, w: sw * 0.75, kw: 1, d: 1 }, 6);
+  D.L.forEach((l, i) => { const co = i ? cM : cL; seg(l.id, l.a, l.b, { c: co, w: sw, kw: 1 }); if (l.tip) { const a = P2(l.C), b = P2(l.tip); if (iHyp(...a, ...b) > 45) { seg(l.id, l.C, l.tip, { c: co, w: sw * 1.5, kw: 1 }, 0); G.a.push([...b, Math.atan2(b[1] - a[1], b[0] - a[0]), sw, co]); } } });
+  /* 公垂線段、直角記號 */
+  const far = S.d2[0] > 0n; if (far) {
+    seg('d', D.F1, D.F2, { c: cD, w: sw * 1.15, kw: 1 }); const n = sdlU(v3.s(D.F2, D.F1)), z = Math.min(0.3 * D.d, 34 * fs / u);
+    const mark = (id, at, a, b) => { if (!a) return; const p = v3.a(at, a, z), r = v3.a(p, b, z), q = v3.a(at, b, z); seg(id, p, r, { c: cD, w: sw * 0.6, kw: 1 }, 0); seg(id, r, q, { c: cD, w: sw * 0.6, kw: 1 }, 0); }, wide = L => { let b = null, m = -1; const A = P2(D.F1), N = P2(v3.a(D.F1, n)); L.forEach(d => [1, -1].forEach(g => { const v = d.map(q => q * g), B = P2(v3.a(D.F1, v)), s = Math.abs((N[0] - A[0]) * (B[1] - A[1]) - (N[1] - A[1]) * (B[0] - A[0])); if (s > m * 1.0001) { m = s; b = v; } })); return b; };
+    if (k === 'pp') mark('m0', D.F1, wide([D.pl.e1, D.pl.e2]), n); else mark('m0', D.F1, D.L[0].w, n); if (k === 'll' || k === 'sk') mark('m1', D.F2, D.L[1].w, n.map(q => -q));
+  }
+  G.l.push(...hid, ...vis);
+  /* 點和字 */
+  const nn = o.zn !== 0, cc = o.zc !== 0, ch = o.zh !== 0, z = 76 * fs, mx = P2(c), dirOf = (p, d) => Math.round(Math.atan2(d[1], d[0]) / (Math.PI / 4)), pts = [], pt = (id, p, s, A, on, col, away) => { const q = P2(p); if (pts.some(r => iHyp(...r.q, ...q) < 3 && Math.hypot(...v3.s(r.p, p)) < 1e-9 * (1 + D.S0))) return; const v = away ? [q[0] - P2(away)[0], q[1] - P2(away)[1]] : [q[0] - mx[0], q[1] - mx[1]]; pts.push({ id, p, q, col, s: (nn ? s : '') + (on ? sdlPt(A) : ''), a: dirOf(q, v) }); };
+  if (k === 'sk') { pt('F1', D.F1, S.nH, S.F1, ch, cD, D.F2); pt('F2', D.F2, S.nQ, S.F2, ch, cD, D.F1); pt('A', D.A, S.nA, S.A, cc, cL); pt('B', D.B, S.nB, S.B, cc, cM); }
+  else { if (far) pt('F1', D.F1, S.nH, S.F1, ch, cD, D.F2); if (k === 'll') { pt('B', D.B, S.nB, S.B, cc, cM, far ? D.F1 : null); pt('A', D.A, S.nA, S.A, cc, cL); } else { pt('P', D.P, S.nP, S.P, cc, ink, far ? D.F1 : null); if (k === 'pl') pt('A', D.A, S.nA, S.A, cc, cL); } }
+  pts.forEach(p => { G.q.push([...p.q, sizPr[2], p.col]); E.boxes.push([p.q[0] - 20, p.q[1] - 20, p.q[0] + 20, p.q[1] + 20]); });
+  pts.forEach(p => sdlPut(K, p.id, p.s, [p.q], z, p.col, p.a));
+  if (far && o.zd !== 0) { const a = P2(D.F1), b = P2(D.F2), t = f => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; sdlPut(K, 'ds', S.ok ? S.ds : '≈' + sdlDc(S.dd), [t(0.5), t(0.35), t(0.65)], 88 * fs, cD, dirOf(a, [Math.abs(b[1] - a[1]), -(b[0] - a[0]) * Math.sign(b[1] - a[1] || 1)])); }
+  D.L.forEach((l, i) => {
+    const co = i ? cM : cL, a = P2(l.a), b = P2(l.b), n = [b[1] - a[1], a[0] - b[0]], d = dirOf(a, n[1] > 0 ? [-n[0], -n[1]] : n);
+    if (l.tip && (nn || cc)) { const s = P2(l.C), e = P2(l.tip), f = t => [s[0] + (e[0] - s[0]) * t, s[1] + (e[1] - s[1]) * t], v = i ? S.nv : S.nu, val = sdlPt(i ? S.V : S.U); if (iHyp(...s, ...e) > 45) sdlPut(K, i ? 'v' : 'u', (nn ? `\\v{${v}}` : '') + (nn && cc ? ' = ' : '') + (cc ? val : ''), [f(0.6), f(0.85), f(0.4)], z, co, d); }
+    if (nn) sdlPut(K, l.id, i ? S.nM : S.nL, [b, a], z * 1.08, co, dirOf(b, [b[0] - a[0], b[1] - a[1]]));
+  });
+  if (D.pl && nn && (k === 'pp' || k === 'sk')) { const q = D.pl.V.map(P2), g = [0, 1].map(j => q.reduce((s, p) => s + p[j] / 4, 0)); sdlPut(K, 'E', S.nE + (cc && k === 'pp' ? '：' + sdlEq(S.E) : ''), q.map(p => [p[0] + (g[0] - p[0]) * 0.12, p[1] + (g[1] - p[1]) * 0.12, p[1] < g[1] ? 2 : 0]), z * 1.08, cE, 2); }
+};
+/* ---------- 選到就打開右側功能表、控制點 ---------- */
+{ const f0 = boxInline; boxInline = function (o) { return o && o.k === 'sdl' && !o.lk && !INK.prt ? null : f0.apply(this, arguments); }; }
+{ const f0 = iPick; iPick = function (o) { if (o && o.k === 'sdl' && !o.lk) { if (!ISET.op) { ISET.op = 1; INK.sdlOp = 1; isetSave(); } } else if (INK.sdlOp) { ISET.op = 0; INK.sdlOp = 0; isetSave(); } return f0.apply(this, arguments); }; }
+{ const f0 = iHand5; iHand5 = function (o) { if (o.k !== 'sdl') return f0.apply(this, arguments); const [x, y, z, w] = o.p, X1 = Math.max(x, z); return [[x, y, 0], [z, w, 2], [X1 + 170 > (VU() - 60) ? Math.min(x, z) - 170 : X1 + 170, Math.max(80, (y + w) / 2), 'r']]; }; }
+SLI_W.sdl = 13.5;
+/* ---------- 功能表 ---------- */
+OPTX.push((o, L, api) => {
+  if (o.k !== 'sdl') return; const { c, T1 } = api, k = o.zk || 'sk', S = sdlSolve(o); for (let i = L.length - 1; i >= 0; i--) if (/^(ps|pf|fl|d)$/.test(L[i].k)) L.splice(i, 1);
+  const vn = s => `<i class="mv">${s}</i>`, row = (key, n, er, st = 1) => L.push({ y: 'pv', k: key, n, st, lo: -8, hi: 8, lim: [-99, 99], v: [0, 1, 2].map(i => ({ l: n.replace(/<sub>(\d)<\/sub>/g, (m, q) => '₀₁₂'[q]).replace(/<[^>]*>| 上的點|點 /g, '') + ' ' + 'xyz'[i], g: () => sdlG(o, key)[i], s: w => { const a = sdlG(o, key).slice(); a[i] = w; if (er && a.every(q => Math.abs(q) < 1e-6)) return false; o[key] = a; }, er })) }), E0 = '方向向量不能是 (0, 0, 0)';
+  c('zk', '', [['pl', '點到直線'], ['pp', '點到平面'], ['ll', '兩平行線'], ['sk', '兩歪斜線']], { g: () => k, s: v => { o.zk = v; delete o.lo; delete o.lf; } });
+  if (k === 'pl' || k === 'pp') row('zP', '點 ' + vn('P'));
+  if (k === 'pp') L.push({ y: 'h', k: 'zEh', h: `<em class="ihd">平面 ${vn('ax')}＋${vn('by')}＋${vn('cz')}＝${vn('d')}</em>` }, { y: 'pv', k: 'zE', n: '係數', ends: ['', ''], st: 1, lo: -8, hi: 8, lim: [-999, 999], v: [0, 1, 2, 3].map(i => ({ n: 'abcd'[i], l: ['x 係數', 'y 係數', 'z 係數', '常數'][i], a: ['x 係數', 'y 係數', 'z 係數', '等號右邊的常數'][i], ...(i === 3 ? { lo: -20, hi: 20 } : {}), g: () => sdlG(o, 'zE')[i], s: w => { const a = sdlG(o, 'zE').slice(); a[i] = w; if (a.slice(0, 3).every(q => Math.abs(q) < 1e-6)) return false; o.zE = a; }, er: 'x、y、z 的係數不能都是 0' })) });
+  if (k !== 'pp') { const one = k === 'pl' ? vn('L') : vn('L') + '<sub>1</sub>'; row('zA', one + ' 上的點'); row('zU', k === 'll' ? '方向' : one + ' 方向', E0); }
+  if (k === 'll' || k === 'sk') { const two = vn('L') + '<sub>2</sub>'; row('zB', two + ' 上的點'); if (k === 'sk') row('zV', two + ' 方向', E0); }
+  T1('zf', '計算式'); T1('zd', '距離'); if (k !== 'pp') T1('zx', '輔助平面'); T1('zc', '坐標'); T1('zh', '垂足坐標'); T1('zn', '名稱'); T1('zo', '坐標軸');
+});
+SKG['sdl/zk'] = 'top'; ['zf', 'zd', 'zx', 'zc', 'zh', 'zn', 'zo'].forEach(k => { SKG['sdl/' + k] = 'mark'; });
+/* ===== 第二十五批：blk25 積木與三視圖（o.k==='blk'） =====
+   欄位：bkh 每格高度 [後→前的列][左→右的格]（列數＝前後、格數＝左右，0～6）、bkd 1 拿掉（沒有＝放上）、
+   bks 立體、bkf 前視圖、bkr 右視圖、bku 上視圖、bkg 格線、bkc 塗色、bkb 底面（這七個 0 是關，沒設是開）、bkn 上視圖標高度、bkv 體積、bka 表面積、r 視角。
+   坐標：x 朝前、y 朝右、z 朝上；格 (r, c) 佔 [r, r+1]×[c, c+1]。改高度一律換新陣列（DEF 的陣列是共用的）。 */
+const BLK_MAX = 6, BLKX = [
+  ['基本', [[2, 3, 1], [2, 1, 0], [1, 0, 0]]], ['凸型', [[3, 2, 1], [2, 1, 0], [1, 0, 0]]], ['凹形', [[2, 1, 3], [3, 1, 2], [1, 2, 1]]]
+];
+/* 形狀：bkt 0 基本（任意）、1 凸型（後面不比前面矮）、2 凹形（一定有後面比前面矮）；手動改到不符合就回到基本 */
+const blkCav = H => H.some((R, r) => r + 1 < H.length && R.some((v, c) => v < H[r + 1][c])), blkFit = (H, t) => (t === 1 ? !blkCav(H) && blkTopH(H) > 0 : t === 2 ? blkCav(H) : true);
+const blkT = o => { const H = blkH(o), J = JSON.stringify(H), t = o.bkt === undefined ? BLKX.findIndex(q => JSON.stringify(q[1]) === J) : o.bkt; return t > 0 && (blkFit(H, t) || !blkTopH(H)) ? t : 0; }; /* 清空後種類還記得 */
+const blkShp = (o, c) => c('bkx', '', BLKX.map((q, i) => [i, q[0]]), { g: () => blkT(o), s: v => { v = Number(v); o.bkt = v; o.bkh = BLKX[v][1].map(r => r.slice()); delete o.bkz; } });
+/* 隨機：每格是從底面往上疊的高度，所以不會懸空；底面連成一塊、最外圈的排和行都有積木 */
+function blkRand(o) {
+  const t = blkT(o), J = JSON.stringify(blkH(o)), ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1)); let H;
+  const one = H => { const n = H.length, m = H[0].length, S = H.flatMap((R, r) => R.map((v, c) => (v ? r * m + c : -1))).filter(v => v >= 0); if (!S.length || H[0].every(v => !v) || H[n - 1].every(v => !v) || H.every(R => !R[0]) || H.every(R => !R[m - 1])) return false; const A = new Set(S), Q = [S[0]]; A.delete(S[0]); while (Q.length) { const k = Q.pop(), c = k % m; [k - m, k + m, c ? k - 1 : -9, c < m - 1 ? k + 1 : -9].forEach(j => { if (A.delete(j)) Q.push(j); }); } return !A.size; };
+  for (let i = 0; i < 3000; i++) {
+    const n = ri(3, 5), m = ri(3, 5), h = ri(3, 5), z = Math.random() * 0.45; H = Array.from({ length: n }, () => Array.from({ length: m }, () => (Math.random() < z ? 0 : ri(1, h))));
+    if (t === 1) for (let c = 0; c < m; c++) { const C = H.map(R => R[c]).sort((a, b) => b - a); H.forEach((R, r) => { R[c] = C[r]; }); }
+    if (blkTopH(H) === h && one(H) && blkFit(H, t) && JSON.stringify(H) !== J) { o.bkt = t; o.bkh = H; o.bkz = h; return; }
+  }
+}
+const blkOn = (o, k) => o[k] === undefined || !!o[k];
+function blkH(o) { /* 讀高度，壞資料也不出錯 */
+  const A = Array.isArray(o.bkh) && o.bkh.length ? o.bkh : BLKX[0][1], n = Math.min(6, A.length), m = Math.max(1, Math.min(6, (A[0] && A[0].length) || 1));
+  return Array.from({ length: n }, (_, r) => Array.from({ length: m }, (_, c) => Math.max(0, Math.min(BLK_MAX, Math.round(Number(A[r] && A[r][c]) || 0)))));
+}
+const blkCap = o => Math.max(3, Math.min(BLK_MAX, o.bkz || 3), blkTopH(blkH(o))); /* bkz 最高幾層 */
+const blkTopH = H => Math.max(0, ...H.flat());
+const blkVol = H => H.flat().reduce((s, v) => s + v, 0);
+function blkArea(H) { const h = (r, c) => (H[r] && H[r][c]) || 0; let s = 0; H.forEach((R, r) => R.forEach((v, c) => { if (v) s += 2; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { s += Math.max(0, v - h(r + a, c + b)); }); })); return s; }
+/* 三個視圖：D[i][j] 是左起第 i 格、下起第 j 格看到的面有多近（−1 沒有積木） */
+function blkViews(H) {
+  const n = H.length, m = H[0].length, h = blkTopH(H), far = (L, z) => { let d = -1; L.forEach((v, i) => { if (v > z) d = i; }); return d; }, up = f => Array.from({ length: h }, (_, z) => f(z));
+  return { f: H[0].map((_, c) => up(z => far(H.map(R => R[c]), z))), r: Array.from({ length: n }, (_, s) => up(z => far(H[n - 1 - s], z))), u: H[0].map((_, c) => Array.from({ length: n }, (_, j) => H[n - 1 - j][c] || -1)) };
+}
+/* 視圖的線：兩邊的面遠近不同才有；同一直線上相連的併成一條 [x1, y1, x2, y2] */
+function blkLines(D, a, b) {
+  const g = (i, j) => (i < 0 || j < 0 || i >= a || j >= b ? -1 : D[i][j]), R = [];
+  const run = (len, on, put) => { let s = -1; for (let q = 0; q <= len; q++) { const v = q < len && on(q); if (v && s < 0) s = q; else if (!v && s >= 0) { put(s, q); s = -1; } } };
+  for (let i = 0; i <= a; i++) run(b, j => g(i - 1, j) !== g(i, j), (s, t) => R.push([i, s, i, t]));
+  for (let j = 0; j <= b; j++) run(a, i => g(i, j - 1) !== g(i, j), (s, t) => R.push([s, j, t, j]));
+  return R;
+}
+/* 立體看得到的面，由遠到近。e：四條邊是不是折線（同一平面上相鄰的方塊之間不是） */
+function blkFaces(H, w) {
+  const n = H.length, m = H[0].length, S = (r, c, z) => r >= 0 && c >= 0 && z >= 0 && r < n && c < m && z < H[r][c], F = [], seq = (k, v) => Array.from({ length: k }, (_, i) => (v >= 0 ? i : k - 1 - i));
+  const N = [0, 1, 2].filter(i => Math.abs(w[i]) > 1e-6).map(i => [0, 1, 2].map(j => (j === i ? Math.sign(w[i]) : 0)));
+  seq(n, w[0]).forEach(r => seq(m, w[1]).forEach(c => seq(H[r][c], w[2]).forEach(z => N.forEach(v => {
+    const p = [r, c, z]; if (S(...v3.a(p, v))) return; const i = v.findIndex(q => q), [j, k] = [0, 1, 2].filter(q => q !== i), at = (a, b) => { const q = p.slice(); q[i] += v[i] > 0 ? 1 : 0; q[j] += a; q[k] += b; return q; };
+    const cr = (x, s) => { const q = p.slice(); q[x] += s; return !(S(...q) && !S(...v3.a(q, v))); };
+    F.push({ P: [at(0, 0), at(1, 0), at(1, 1), at(0, 1)], ax: i, v, r, c, e: [cr(k, -1), cr(j, 1), cr(k, 1), cr(j, -1)] });
+  })))); return F;
+}
+/* ---------- 版面：立體一區、三視圖一區（框是寬的左右排、高的上下排） ---------- */
+function blkLay(o) {
+  const H = blkH(o), n = H.length, m = H[0].length, h = blkTopH(H), hs = Math.max(3, h), x0 = Math.min(o.p[0], o.p[2]), x1 = Math.max(o.p[0], o.p[2]), y0 = Math.min(o.p[1], o.p[3]), y1 = Math.max(o.p[1], o.p[3]), W = Math.max(60, x1 - x0), Q = Math.max(60, y1 - y0);
+  const vf = blkOn(o, 'bkf'), vr = blkOn(o, 'bkr'), vu = blkOn(o, 'bku'), fx = !!o.bv2, so = blkOn(o, 'bks') || !(vf || vr || vu), any = fx || vf || vr || vu, side = W >= Q * 1.1, k = side ? 0.5 : 0.48;
+  const A = so || fx ? (any ? (side ? [x0, y0, x0 + W * k, y1] : [x0, y0, x1, y0 + Q * k]) : [x0, y0, x1, y1]) : null, B = any ? (so || fx ? (side ? [x0 + W * k + 40, y0, x1, y1] : [x0, y0 + Q * k + 40, x1, y1]) : [x0, y0, x1, y1]) : null;
+  const fs = Math.max(40, Math.min(84, Math.min(W, Q * 1.5) / 16)), O = { H, n, m, h, hs, fs, vf, vr, vu, so };
+  const txt = o.bkv || o.bka || (fx && o.bvt) ? fs * 1.7 : 0; /* bv2：版面固定，藏起來的視圖照樣留位置；bvt：體積、表面積那一行也留著 */
+  if (A) {
+    const R = o.r || DEF.blk.r, aw = A[2] - A[0], ah = A[3] - A[1] - txt, d = Math.hypot(m, n), u = Math.max(4, Math.min(300, (aw - 40) / d, (ah - 20) / Math.hypot(d, hs))), q = iProj([n / 2, m / 2, hs / 2], R), cx = (A[0] + A[2]) / 2, cy = A[1] + ah / 2;
+    Object.assign(O, { A: [A[0], A[1], A[2], A[3] - txt], R, u, w: iView(R), ty: A[3] - fs * 0.45, cx, P: v => { const s = iProj(v, R); return [cx + u * (s[0] - q[0]), cy + u * (s[1] - q[1])]; } });
+  } else if (txt) Object.assign(O, { ty: y1 - fs * 0.45, cx: (x0 + x1) / 2 });
+  if (B) {
+    const Lf = fx || vf, Lr = fx || vr, Lu = fx || vu;
+    const bh = B[3] - B[1] - (A ? 0 : txt), bw = B[2] - B[0], cols = (Lf || Lu ? m : 0) + (Lr ? n : 0), rows = (Lu ? n : 0) + (Lf || Lr ? hs : 0), two = (Lf || Lu) && Lr, lh = fs * 1.6, vg = Lu && (Lf || Lr) ? fs * 1.1 : 0, lab = (Lu ? lh : 0) + (Lf || Lr ? lh : 0);
+    const need = fs * 3.4, gap = u => (two && Lf ? Math.max(fs * 1.2, need - (m + n) / 2 * u) : two ? fs * 1.2 : 0); let u = Math.min(300, (bh - lab - vg) / rows, (bw - 20) / cols);
+    for (let i = 0; i < 30 && cols * u + gap(u) > bw - 20; i++) u = Math.max(4, Math.min(u * 0.97, (bw - 20 - gap(u)) / cols)); u = Math.max(4, u);
+    const g = gap(u), hh = Lf || Lr ? Math.max(1, h) : 0, th = lab + vg + ((Lu ? n : 0) + hh) * u, tw = cols * u + g, X = (B[0] + B[2]) / 2 - tw / 2, Y = B[1] + bh / 2 - th / 2, yu = Y + (Lu ? lh + n * u : 0), yf = yu + vg + hh * u, xr = X + (Lf || Lu ? m * u + g : 0);
+    O.V = { u, u0: [X, yu], f0: [X, yf], r0: [xr, yf] };
+  }
+  return O;
+}
+const blkMemo = new Map();
+function blkTone(hex) { /* 上、前、右、底四種深淺 */
+  let c = blkMemo.get(hex); if (c) return c; const b = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)), mix = t => 'rgb(' + b.map(v => Math.round(v + (255 - v) * t)).join(',') + ')'; c = { u: mix(0.88), f: mix(0.68), r: mix(0.44), b: mix(0.3) }; blkMemo.set(hex, c); return c;
+}
+const BLKG = '#aab4bf';
+GEOX.blk = (o, G, L) => {
+  const Y = blkLay(o), { H, n, m, h, fs } = Y, D = (G.blk = { Y, hull: [], F: [], fl: [], rc: [], ar: [] }), V = blkViews(H);
+  if (Y.so) {
+    const { P, w, A } = Y; D.F = blkFaces(H, w); D.F.forEach(f => { f.q = f.P.map(P); });
+    for (let r = 0; r < n; r++) for (let c = 0; c < m; c++) D.fl.push({ r, c, q: [[r, c, 0], [r, c + 1, 0], [r + 1, c + 1, 0], [r + 1, c, 0]].map(P) });
+    const box = []; for (let k = 0; k < 8; k++) box.push(P([k & 1 ? n : 0, k & 2 ? m : 0, k & 4 ? h : 0])); D.hull = srfHull(box); G.l.push({ p: [...D.hull.flat(), ...D.hull[0]], w: 0.01, nk: 1, id: 'hull' });
+    /* 前、右：箭頭朝著積木，長度不超出這一區 */
+    [['前', [1, 0, 0], [n, m / 2, 0]], ['右', [0, 1, 0], [n / 2, m, 0]]].forEach(([s, e, a], i) => {
+      const p0 = P(a), p9 = P(v3.a(a, e)), l = iHyp(...p0, ...p9), len = l / Y.u; if (len < 0.12) return; const d = [(p9[0] - p0[0]) / l, (p9[1] - p0[1]) / l], g0 = 0.22 * l, pad = fs * 0.6;
+      let mx = Infinity; [0, 1].forEach(j => { if (Math.abs(d[j]) > 1e-6) mx = Math.min(mx, ((d[j] > 0 ? A[j + 2] - pad : A[j] + pad) - p0[j]) / d[j]); }); const tail = Math.min(g0 + 230, mx - fs * 0.75), at = t => [p0[0] + d[0] * t, p0[1] + d[1] * t], lp = at(Math.max(g0 + fs * 0.6, tail + fs * 0.75)).map((v, j) => Math.max(A[j] + fs * 0.6, Math.min(A[j + 2] - fs * 0.6, v))), mid = at((g0 + tail) / 2);
+      const front = v3.d(e, w) > 0; if (!front && D.F.some(f => inPoly(f.q.flat(), ...lp) || inPoly(f.q.flat(), ...mid))) return;
+      if (tail - g0 > 70) D.ar.push({ a: at(tail), b: at(g0), front }); gLb(G, o, 'ar' + i, lp[0], lp[1] + fs * 0.35, s, fs, 'center', IC[2]);
+    });
+  }
+  if (Y.V) {
+    const { u } = Y.V, one = (k, [x, y], a, b, id) => {
+      const X = i => x + i * u, Z = j => y - j * u; for (let i = 0; i < a; i++) for (let j = 0; j < b; j++) if (V[k][i][j] >= 0) D.rc.push([X(i), Z(j + 1), u, u, k]);
+      if (k === 'u' && o.bkn) { for (let i = 0; i < a; i++) for (let j = 0; j < b; j++) { const v = V.u[i][j]; if (v < 0) continue; if (i + 1 < a && V.u[i + 1][j] === v) G.l.push({ p: [X(i + 1), Z(j), X(i + 1), Z(j + 1)], w: 4, c: BLKG, nk: 1, id: `gv${i}_${j}` }); if (j + 1 < b && V.u[i][j + 1] === v) G.l.push({ p: [X(i), Z(j + 1), X(i + 1), Z(j + 1)], w: 4, c: BLKG, nk: 1, id: `gh${i}_${j}` }); } }
+      const S = h ? blkLines(V[k], a, b) : []; S.forEach(s => G.l.push({ p: [X(s[0]), Z(s[1]), X(s[2]), Z(s[3])], id: id + s.join('_') }));
+      if (!h) G.l.push({ p: k === 'u' ? [X(0), Z(0), X(a), Z(0), X(a), Z(b), X(0), Z(b), X(0), Z(0)] : [X(0), Z(0), X(a), Z(0)], w: 5, c: BLKG, nk: 1, id: id + 'e' });
+      if (k === 'u' && o.bkn) { const z = Math.min(110, u * 0.6); for (let i = 0; i < a; i++) for (let j = 0; j < b; j++) if (V.u[i][j] >= 0) G.t.push([X(i + 0.5), Z(j + 0.5) + z * 0.34, String(V.u[i][j]), z, 'center', IC[0]]); }
+      gLb(G, o, 'n' + k, X(a / 2), k === 'u' ? Z(b) - fs * 0.45 : Z(0) + fs * 1.2, { f: '前視圖', r: '右視圖', u: '上視圖' }[k], fs, 'center', IC[0]);
+    };
+    if (Y.vu) one('u', Y.V.u0, m, n, 'U'); if (Y.vf) one('f', Y.V.f0, m, h, 'F'); if (Y.vr) one('r', Y.V.r0, n, h, 'R');
+  }
+  if (o.bkv || o.bka) { const S = []; if (o.bkv) S.push(['v', '體積 = ' + blkVol(H)]); if (o.bka) S.push(['a', '表面積 = ' + blkArea(H)]); S.forEach(([k, s], i) => gLb(G, o, 'm' + k, Y.cx + (S.length > 1 ? (i ? 1 : -1) * fs * 3.1 : 0), Y.ty, s, fs, 'center', IC[0])); }
+};
+function blkPaint(g, o, D) {
+  const { Y } = D, tone = blkTone(o.c ? IC[o.c] || IC[1] : IC[1]), fill = blkOn(o, 'bkc'), W = o.sw || 9, ink = IC[o.c] || IC[0], path = q => { g.beginPath(); q.forEach((p, i) => (i ? g.lineTo(...p) : g.moveTo(...p))); g.closePath(); };
+  g.save(); g.setLineDash([]); g.lineJoin = g.lineCap = 'round';
+  if (fill) D.rc.forEach(([x, y, a, b, k]) => { g.fillStyle = tone[k]; g.fillRect(x - 0.5, y - 0.5, a + 1, b + 1); });
+  if (Y.so) {
+    const grid = blkOn(o, 'bkg'), floor = () => { if (!blkOn(o, 'bkb') && Y.h) return; g.strokeStyle = BLKG; g.lineWidth = 5; D.fl.forEach(f => { path(f.q); g.stroke(); }); };
+    const arrow = a => { const dx = a.b[0] - a.a[0], dy = a.b[1] - a.a[1], t = Math.atan2(dy, dx), s = 62, c = Math.cos(t), n = Math.sin(t); g.strokeStyle = g.fillStyle = IC[2]; g.lineWidth = 9; g.beginPath(); g.moveTo(...a.a); g.lineTo(a.b[0] - c * s * 0.7, a.b[1] - n * s * 0.7); g.stroke(); g.beginPath(); g.moveTo(...a.b); g.lineTo(a.b[0] - s * c + s * 0.38 * n, a.b[1] - s * n - s * 0.38 * c); g.lineTo(a.b[0] - s * 0.72 * c, a.b[1] - s * 0.72 * n); g.lineTo(a.b[0] - s * c - s * 0.38 * n, a.b[1] - s * n + s * 0.38 * c); g.closePath(); g.fill(); };
+    if (Y.w[2] >= 0) floor(); D.ar.forEach(a => { if (!a.front) arrow(a); });
+    D.F.forEach(f => {
+      path(f.q); g.fillStyle = g.strokeStyle = fill ? (f.ax === 2 ? (f.v[2] > 0 ? tone.u : tone.b) : f.ax ? tone.r : tone.f) : '#fff'; g.fill(); g.lineWidth = 3; g.stroke(); g.strokeStyle = ink;
+      [0, 1].forEach(big => { if (!big && !grid) return; g.lineWidth = big ? W : Math.max(3, W * 0.5); g.beginPath(); f.e.forEach((e, i) => { if (e !== !!big) return; g.moveTo(...f.q[i]); g.lineTo(...f.q[(i + 1) % 4]); }); g.stroke(); });
+    });
+    if (Y.w[2] < 0) floor(); D.ar.forEach(a => { if (a.front) arrow(a); });
+  }
+  g.restore();
+}
+{ const d0 = iDraw; iDraw = function (g, o, top) { if (o.k === 'blk' && !top) { const D = iGeo(o).blk; if (D) blkPaint(g, o, D); } return d0.apply(this, arguments); }; }
+/* 點到哪裡：最前面的面，再來是底面的格子 */
+function blkHit(o, x, y) { const D = iGeo(o).blk; if (!D || !D.Y.so) return null; for (let i = D.F.length - 1; i >= 0; i--) if (inPoly(D.F[i].q.flat(), x, y)) return D.F[i]; const f = D.fl.find(a => inPoly(a.q.flat(), x, y)); return f ? { r: f.r, c: f.c, ax: 2, v: [0, 0, 0], fl: 1 } : null; }
+{ const d0 = iDist; iDist = function (o, x, y, ed) { const d = d0.apply(this, arguments); if (o.k !== 'blk' || d < 30) return d; const D = iGeo(o).blk; return D && (blkHit(o, x, y) || D.rc.some(q => x > q[0] && x < q[0] + q[2] && y > q[1] && y < q[1] + q[3])) ? 30 : d; }; }
+function blkPut(o, r, c, add) {
+  if (o.lk) return;
+  const H = blkH(o), v = H[r] && H[r][c]; if (v === undefined) { toast('超出底面，可以把「左右」或「前後」加大'); return; } if (add > 0 && v >= blkCap(o)) { toast(v >= 5 ? '最高 5 層' : `現在最高 ${v} 層，可以把「高」加大`); return; } if (add < 0 && !v) return;
+  iPush(); H[r][c] = v + add; o.bkh = H; iDone(); tPanel();
+}
+function blkTap(o, q) { const f = blkHit(o, ...q); if (!f) return false; if (o.bkd) blkPut(o, f.r, f.c, -1); else blkPut(o, f.r + (f.ax === 0 ? f.v[0] : 0), f.c + (f.ax === 1 ? f.v[1] : 0), 1); return true; }
+{ const f0 = iPart; iPart = function (k) { const o = INK.sel; if (o && o.k === 'blk' && !o.lk && blkTap(o, k.q)) return; return f0.apply(this, arguments); }; }
+{ const f0 = ipAct; ipAct = function (k, v) { if (k === 'blkc') { const o = INK.sel; if (o && (o.k === 'blk' || o.k === 'psp')) { const [r, c] = v.split('_').map(Number); blkPut(o, r, c, o.bkd ? -1 : 1); } return; } return f0.apply(this, arguments); }; }
+/* ---------- 控制點、功能表 ---------- */
+Object.assign(DEF.blk, { bkh: BLKX[0][1], r: [32, 28], bv2: 1, bvt: 1 });
+NOF.blk = 1;
+{ const f0 = boxInline; boxInline = function (o) { return o && o.k === 'blk' && !o.lk && !INK.prt ? null : f0.apply(this, arguments); }; }
+{ const f0 = iHand5; iHand5 = function (o) { if (o.k !== 'blk') return f0.apply(this, arguments); const [x, y, z, w] = o.p, X1 = Math.max(x, z), D = iGeo(o).blk; return [[x, y, 0], [z, w, 2], ...(D && D.Y.so ? [[X1 + 170 > (VU() - 60) ? Math.min(x, z) - 170 : X1 + 170, Math.max(80, (y + w) / 2), 'r']] : [])]; }; }
+function blkSize(o, n, m) { const H = blkH(o); o.bkh = Array.from({ length: n }, (_, r) => Array.from({ length: m }, (_, c) => (H[r] && H[r][c]) || 0)); }
+OPTX.push((o, L, api) => {
+  if (o.k !== 'blk') return; const { n, t, T1, c, b, h } = api, H = blkH(o), N = H.length, M = H[0].length; for (let i = L.length - 1; i >= 0; i--) if (/^(ps|pf|fl|d)$/.test(L[i].k)) L.splice(i, 1); const start = L.length;
+  blkShp(o, c);
+  c('bkd', '', [[0, '放上'], [1, '拿掉']]);
+  h(`<span class="ipg blkg" data-v="blkgrid" style="--bn:${H.length}"><span class="blkm" style="--bm:${M}">${H.map((R, r) => R.map((v, i) => ipB('blkc', r + '_' + i, String(v), undefined, ` class="blkb" data-h="${v}" aria-label="後往前第 ${r + 1} 排、左起第 ${i + 1} 格，高 ${v}"`)).join('')).join('')}</span><b class="blkr">右</b><b class="blkf">前</b></span>`, { k: 'blkgrid' });
+  const sz = { it: 1, lim: [3, 5], ro: 1, fx: 1, na: 1 }, in5 = v => Math.max(3, Math.min(5, Math.round(v)));
+  n('bkm', '左右', 3, 5, 1, { ...sz, g: () => blkH(o)[0].length, s: v => blkSize(o, blkH(o).length, in5(v)) });
+  n('bkq', '前後', 3, 5, 1, { ...sz, g: () => blkH(o).length, s: v => blkSize(o, in5(v), blkH(o)[0].length) });
+  n('bkz', '高', 3, 5, 1, { ...sz, g: () => blkCap(o), s: v => { v = in5(v); o.bkh = blkH(o).map(R => R.map(q => Math.min(q, v))); o.bkz = v; } });
+  t('bks', '立體', { g: () => blkLay(o).so, s: () => { const v = blkLay(o); o.bks = v.so && (v.vf || v.vr || v.vu) ? 0 : 1; } }); T1('bkf', '前視圖'); T1('bkr', '右視圖'); T1('bku', '上視圖'); t('bkn', '標高度'); const off = (k, on) => { if (!on) L.filter(d => d.k === k).forEach(d => { d.dis = 1; }); }; off('bkn', blkOn(o, 'bku'));
+  T1('bkg', '格線'); T1('bkb', '底面'); ['bkg', 'bkb'].forEach(k => off(k, blkLay(o).so)); T1('bkc', '塗色'); t('bkv', '體積'); t('bka', '表面積');
+  b('bke', '清空', () => { o.bkh = blkH(o).map(R => R.map(() => 0)); });
+  b('bkrn', '隨機', () => blkRand(o));
+  /* 按任何標示都不改版面：舊圖第一次按時記下固定版面 */
+  L.forEach(d => { if (d.y !== 't' || !/^bk/.test(d.k)) return; const s0 = d.s; d.s = v => { if (!o.bv2) { o.bv2 = 1; if (o.bkv || o.bka) o.bvt = 1; } const r = s0(v); if (o.bkv || o.bka) o.bvt = 1; return r; }; });
+  L.unshift(...L.splice(start));
+});
+{ const put = (z, s) => s.split(' ').forEach(k => { SKG['blk/' + k] = SKG['blk/ed:' + k] = z; }); put('top', 'bkx bkd blkgrid'); put('val', 'bkm bkq bkz'); put('mark', 'bks bkf bkr bku bkn bkg bkb bkc bkv bka'); put('act', 'bke bkrn'); }
+{ const s = document.createElement('style'); s.textContent = `
+html[data-sk] body #tv .blkg.blkg { display: grid; grid-template-columns: 1fr auto 1fr; grid-template-rows: minmax(7.9rem, auto) auto; align-items: center; justify-items: center; width: 100%; row-gap: 0.1rem; column-gap: 0.25rem; }
+html[data-sk] body #tv .blkg .blkm { align-self: end; grid-column: 2; grid-row: 1; display: grid; grid-template-columns: repeat(var(--bm), 1.55rem); gap: 0; border: 1px solid #8a97a5; }
+html[data-sk] body #tv .blkg button.blkb { width: 1.55rem; min-width: 0; height: 1.55rem; min-height: 0; margin: 0; padding: 0; border: 1px solid #b9c3ce; border-radius: 0; box-shadow: none; background: #dbe5fb; color: #15202b; font: 0.8rem/1 KaTeX_Main, "Noto Serif TC", serif; touch-action: manipulation; }
+html[data-sk] body #tv .blkg button.blkb[data-h="0"] { background: #fff; color: #8a97a5; } ${[2, 3, 4, 5, 6].map((v, i) => `html[data-sk] body #tv .blkg button.blkb[data-h="${v}"] { background: ${['#c2d3f8', '#a9c1f4', '#90aff0', '#7a9eec', '#668ee8'][i]}; }`).join(' ')}
+html[data-sk] body #tv .blkg b { font-size: 0.65rem; font-weight: 500; color: #b3261e; } html[data-sk] body #tv .blkg .blkr { grid-column: 3; grid-row: 1; justify-self: start; align-self: end; margin-bottom: calc(var(--bn, 3) * 0.775rem - 0.6em); } html[data-sk] body #tv .blkg .blkf { grid-column: 2; grid-row: 2; }
+`; document.head.appendChild(s); }
+/* ===== 第二十五批：sim25 機率模擬（o.k='sim'）。siX 實驗；siR[結果鍵]＝{n 次數, c 各值次數, s1 s2 總和與平方和, h 折線取樣, st 取樣間隔, l 最近一次} ===== */
+const SIMX = { coin: '丟硬幣', dice: '擲骰子', ball: '抽球', pi: '估計 π', lot: '抽籤', dist: '分布' };
+const SIMF = { bin: '二項', geo: '幾何', hyp: '超幾何', poi: '卜瓦松', exp: '指數', dun: '離散均勻', cun: '連續均勻' };
+const SIMD = { siX: 'dice', siCn: 4, siCp: 0.5, siDn: 2, siBr: 3, siBb: 2, siBg: 5, siBk: 3, siBp: 0, siPq: 0, siLm: 'n', siLn: 30, siLk: 1, siLs: '', siLx: '', siLy: '', siNr: 1, siF: 'bin', siBn: 10, siBq: 0.5, siGp: 0.3, siHN: 20, siHK: 8, siHn: 5, siPl: 3, siUa: 1, siUb: 6, siVa: 0, siVb: 1, siEl: 1, siTh: 1, siLp: 1 };
+Object.assign(DEF.sim, SIMD); PSZ.sim = [2200, 1500]; NOF.sim = 1; SLI_W.sim = 13.5;
+const simV = (o, k) => (o[k] === undefined || (typeof SIMD[k] === 'number' && !Number.isFinite(Number(o[k]))) ? SIMD[k] : typeof SIMD[k] === 'number' ? Number(o[k]) : o[k]);
+const simI = (o, k, a, b) => Math.max(a, Math.min(b, Math.round(simV(o, k)))), simQ = (o, k, a, b) => Math.max(a, Math.min(b, simV(o, k)));
+const simIs = o => !!o && (o.k === 'sim' || o.k === 'dst'); /* dst＝第二十八批獨立出來的「統計分布」 */
+const simExp = o => (o.k === 'dst' ? 'dist' : SIMX[o.siX] ? o.siX : 'dice'), simDf = o => (SIMF[o.siF] ? o.siF : 'bin');
+const simKey = o => { const x = simExp(o); return x === 'lot' ? 'lot' + (o.siLm === 's' ? 's' : 'n') : x === 'dist' ? 'd_' + simDf(o) : x; };
+const simRes = o => (o.siR && o.siR[simKey(o)]) || null;
+/* 每個開關沒按過時，照實驗給預設 */
+const SIMON = { siTb: x => x !== 'dist', siMv: x => x === 'dist', siLc: () => false, siRg: () => false };
+const simOn = (o, k) => (o[k] === undefined ? SIMON[k](simExp(o)) : !!o[k]);
+/* ---------- 亂數：crypto，整數用拒絕取樣 ---------- */
+const simBuf = new Uint32Array(8192); let simBi = 8192;
+const simU32 = () => { if (simBi >= 8192) { crypto.getRandomValues(simBuf); simBi = 0; } return simBuf[simBi++]; };
+const simRnd = () => (simU32() + 0.5) / 4294967296;
+const simInt = n => { const m = Math.floor(4294967296 / n) * n; let v; do v = simU32(); while (v >= m); return v % n; };
+/* 投點：只存種子，第 i 點由種子和 i 算出，重開也一樣 */
+const simHash = a => { a = a | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const simPt = (s, i) => [simHash(s + Math.imul(2 * i + 1, 0x6D2B79F5)), simHash(s + Math.imul(2 * i + 2, 0x6D2B79F5))];
+/* ---------- 理論分布 {lo, P[], E, V} 或連續 {ct:1, lo, hi, w 組距, m 組數, f, F, E, V} ---------- */
+const simC = (n, k) => { if (k < 0 || k > n) return 0; let r = 1; for (let i = 1; i <= Math.min(k, n - k); i++) r = r * (n - i + 1) / i; return r; };
+const simBin = (n, p) => ({ lo: 0, P: Array.from({ length: n + 1 }, (_, k) => simC(n, k) * p ** k * (1 - p) ** (n - k)), E: n * p, V: n * p * (1 - p) });
+const simHyp = (N, K, n) => { const lo = Math.max(0, n + K - N), hi = Math.min(n, K), T = simC(N, n); return { lo, P: Array.from({ length: hi - lo + 1 }, (_, i) => simC(K, lo + i) * simC(N - K, n - lo - i) / T), E: n * K / N, V: N > 1 ? n * K / N * (1 - K / N) * (N - n) / (N - 1) : 0 }; };
+const simBag = o => { const q = ['siBr', 'siBb', 'siBg'].map(k => simI(o, k, 0, 50)); if (!(q[0] + q[1] + q[2])) q[0] = 1; const N = q[0] + q[1] + q[2]; return { q, N, k: simI(o, 'siBk', 1, simV(o, 'siBp') ? 20 : Math.min(20, N)) }; };
+function simPar(o) {
+  switch (simDf(o)) {
+    case 'bin': return [simI(o, 'siBn', 1, 50), simQ(o, 'siBq', 0, 1)]; case 'geo': return [simQ(o, 'siGp', 0.05, 1)]; case 'hyp': { const N = simI(o, 'siHN', 1, 200); return [N, simI(o, 'siHK', 0, N), simI(o, 'siHn', 1, Math.min(N, 50))]; }
+    case 'poi': return [simQ(o, 'siPl', 0.1, 30)]; case 'dun': { const a = simI(o, 'siUa', -50, 50); return [a, Math.max(a, simI(o, 'siUb', a, a + 49))]; } case 'cun': { const a = simQ(o, 'siVa', -100, 100); return [a, Math.max(a + 0.1, simV(o, 'siVb'))]; } default: return [simQ(o, 'siEl', 0.05, 20)];
+  }
+}
+const simMemo = new Map();
+function simD(o) {
+  const x = simExp(o), k = x === 'coin' ? ['c', simI(o, 'siCn', 1, 10), simQ(o, 'siCp', 0, 1)] : x === 'dice' ? ['d', simI(o, 'siDn', 1, 3)] : x === 'ball' ? ['b', ...simBag(o).q, simBag(o).k, simV(o, 'siBp')] : x === 'dist' ? [simDf(o), ...simPar(o)] : null; if (!k) return null;
+  const key = k.join(); let D = simMemo.get(key); if (D) return D; if (simMemo.size > 60) simMemo.clear(); const [t, a, b, c] = k;
+  if (t === 'c' || t === 'bin') D = simBin(a, b);
+  else if (t === 'd') { let P = [1]; for (let i = 0; i < a; i++) { const Q = Array(P.length + 5).fill(0); P.forEach((p, j) => { for (let f = 0; f < 6; f++) Q[j + f] += p / 6; }); P = Q; } D = { lo: a, P, E: 3.5 * a, V: 35 * a / 12 }; }
+  else if (t === 'b') { const N = a + b + c; D = k[5] ? simBin(k[4], a / N) : simHyp(N, a, k[4]); }
+  else if (t === 'hyp') D = simHyp(a, b, c);
+  else if (t === 'geo') { const P = []; let q = 1; while (P.length < 160 && (q > 0.002 || !P.length)) { P.push(q * a); q *= 1 - a; } D = { lo: 1, P, E: 1 / a, V: (1 - a) / (a * a), un: 1 }; }
+  else if (t === 'poi') { const P = []; let p = Math.exp(-a), s = 0; for (let i = 0; i < 100 && (s < 0.998 || i <= a + 1); i++) { P.push(p); s += p; p *= a / (i + 1); } D = { lo: 0, P, E: a, V: a, un: 1 }; }
+  else if (t === 'dun') { const n = b - a + 1; D = { lo: a, P: Array(n).fill(1 / n), E: (a + b) / 2, V: (n * n - 1) / 12 }; }
+  else if (t === 'cun') D = { ct: 1, lo: a, hi: b, m: 10, w: (b - a) / 10, f: () => 1 / (b - a), F: v => Math.max(0, Math.min(1, (v - a) / (b - a))), E: (a + b) / 2, V: (b - a) ** 2 / 12, mx: 1 / (b - a) };
+  else { const w0 = 6 / a / 20, e = 10 ** Math.floor(Math.log10(w0)), w = [1, 2, 2.5, 5, 10].map(q => q * e).find(q => q >= w0 * 0.999), m = Math.ceil(6 / a / w - 1e-9); D = { ct: 1, lo: 0, hi: m * w, m, w, f: v => (v < 0 ? 0 : a * Math.exp(-a * v)), F: v => (v <= 0 ? 0 : 1 - Math.exp(-a * v)), E: 1 / a, V: 1 / (a * a), mx: a, un: 1 }; }
+  if (!D.ct) { D.m = D.P.length; D.hi = D.lo + D.m - 1; } simMemo.set(key, D); return D;
+}
+/* 一次試驗：回傳 X；det 給「最近一次」的樣子 */
+function simOne(o, x) {
+  if (x === 'coin') { const n = simI(o, 'siCn', 1, 10), p = simQ(o, 'siCp', 0, 1); return () => { const l = Array.from({ length: n }, () => (simRnd() < p ? 1 : 0)); return [l.reduce((s, v) => s + v, 0), l]; }; }
+  if (x === 'dice') { const n = simI(o, 'siDn', 1, 3); return () => { const l = Array.from({ length: n }, () => simInt(6) + 1); return [l.reduce((s, v) => s + v, 0), l]; }; }
+  if (x === 'ball') { const { q, N, k } = simBag(o), rp = simV(o, 'siBp'); return () => { const l = [], c = q.slice(); let M = N; for (let i = 0; i < k; i++) { let r = simInt(M), j = 0; while (r >= c[j]) r -= c[j++]; l.push(j); if (!rp) { c[j]--; M--; } } return [l.filter(v => !v).length, l]; }; }
+  const [a, b, c] = simPar(o);
+  return { bin: () => { let s = 0; for (let i = 0; i < a; i++) if (simRnd() < b) s++; return [s]; }, geo: () => [a >= 1 ? 1 : Math.max(1, Math.ceil(Math.log(simRnd()) / Math.log(1 - a)))], hyp: () => { let s = 0; for (let i = 0; i < c; i++) if (simInt(a - i) < b - s) s++; return [s]; }, poi: () => { const L = Math.exp(-a); let s = 0, p = simRnd(); while (p > L) { s++; p *= simRnd(); } return [s]; }, dun: () => [a + simInt(b - a + 1)], cun: () => [a + (b - a) * simRnd()], exp: () => [-Math.log(simRnd()) / a] }[simDf(o)];
+}
+/* 累加 m 次；折線：間隔 st 取一點，太多就間隔加倍 */
+function simRun(o, m) {
+  const x = simExp(o); if (x === 'lot') return; const D = simD(o), K = simKey(o), R0 = simRes(o), pi = x === 'pi', R = R0 ? { ...R0, c: (R0.c || []).slice(), h: R0.h.slice() } : { n: 0, c: Array(pi ? 1 : D.m).fill(0), s1: 0, s2: 0, h: [], st: 1 };
+  const cap = pi || D.ct ? 300 : Math.max(40, Math.min(300, Math.floor(3000 / (D.m + 1)))), one = pi ? null : simOne(o, x), snap = () => [R.n, ...(pi ? [R.c[0]] : D.ct ? [Math.round(R.s1 * 1e6) / 1e6] : R.c.slice(0, D.m))]; if (pi && R.sd === undefined) R.sd = simU32() | 0;
+  if (R.h.length && R.h[R.h.length - 1][0] % R.st) R.h.pop(); let l;
+  for (let i = 0; i < m; i++) {
+    if (pi) { const [u, v] = simPt(R.sd, R.n), q = simV(o, 'siPq'), a = q ? u : 2 * u - 1, b = q ? v : 2 * v - 1; if (a * a + b * b <= 1) R.c[0]++; }
+    else { l = one(); const v = l[0], j = D.ct ? Math.min(D.m, Math.floor((v - D.lo) / D.w)) : v - D.lo; while (R.c.length <= j) R.c.push(0); R.c[j]++; R.s1 += v; R.s2 += v * v; }
+    R.n++; if (R.n % R.st === 0) { R.h.push(snap()); if (R.h.length > cap) { R.st *= 2; R.h = R.h.filter(q => q[0] % R.st === 0); } }
+  }
+  if (R.n % R.st) R.h.push(snap()); if (l) R.l = l[1] || [Math.round(l[0] * 1e4) / 1e4]; o.siR = { ...(o.siR || {}), [K]: R };
+}
+const simClr = (o, k = simKey(o)) => { if (o.siR && o.siR[k]) { o.siR = { ...o.siR }; delete o.siR[k]; if (!Object.keys(o.siR).length) delete o.siR; } };
+/* ---------- 抽籤 ---------- */
+const simNames = s => String(s || '').split(/[\s,，、;；]+/).filter(Boolean).slice(0, 100);
+const simPool = o => (o.siLm === 's' ? simNames(o.siLs) : Array.from({ length: simI(o, 'siLn', 1, 100) }, (_, i) => String(i + 1)));
+/* 不列入：名字或號碼，可寫 3-6 */
+function simOut(o, A) {
+  const S = new Set(), s = String((o.siLm === 's' ? o.siLy : o.siLx) || '').replace(/\s*[-−–~～]\s*(?=\d)/g, '-');
+  s.split(/[\s,，、;；]+/).filter(Boolean).forEach(t => { let hit = false; A.forEach((n, i) => { if (n === t) { S.add(i); hit = true; } }); if (hit) return; const m = /^(\d+)(?:-(\d+))?$/.exec(t); if (m) for (let i = Number(m[1]), e = Number(m[2] || m[1]); i <= Math.min(e, 100); i++) if (i >= 1 && i <= A.length) S.add(i - 1); }); return S;
+}
+function simLot(o) { const A = simPool(o), out = simOut(o, A), H = ((simRes(o) || {}).d || []), used = new Set(simV(o, 'siNr') ? H.flat() : []); return { A, out, H, left: A.map((_, i) => i).filter(i => !out.has(i) && !used.has(i)) }; }
+let simAn = null; /* 跑號中 {o, ids, end, r} */
+function simPick(o) {
+  if (simAn) return; const S = simLot(o), k = simI(o, 'siLk', 1, 40); if (!S.left.length) { toast(!S.A.length ? '先輸入名單' : S.H.length ? '都抽過了，按「重來」' : '沒有可以抽的人'); return; }
+  const P = S.left.slice(), g = []; for (let i = 0; i < Math.min(k, P.length); i++) { const j = i + simInt(P.length - i); [P[i], P[j]] = [P[j], P[i]]; g.push(P[i]); }
+  iPush(); const K = simKey(o); o.siR = { ...(o.siR || {}), [K]: { d: [...S.H, g].slice(-300) } }; iDone();
+  const me = INK, L = S.left, fin = () => { cancelAnimationFrame(simAn.r); simAn = null; if (T && INK) { iStale(); inkPaint(); } }; let next = 0, t0 = 0;
+  const step = t => { if (!simAn) return; if (!t0) t0 = t; const e = t - t0; if (e > 1000 || !T || INK !== me || !iL().includes(o) || simKey(o) !== K) { fin(); return; } if (e >= next) { simAn.ids = g.map(() => L[simInt(L.length)]); next = e + 45 + 130 * (e / 1000) ** 2; iStale(); inkPaint(); } simAn.r = requestAnimationFrame(step); };
+  simAn = { o, ids: g.map(() => L[simInt(L.length)]), n: g.length, r: 0 }; iStale(); inkPaint(); simAn.r = requestAnimationFrame(step);
+}
+/* 名單改了：抽過的照名字對回去 */
+function simNamesSet(o, s) { const A = simNames(o.siLs), B = simNames(s), R = o.siR && o.siR.lots; o.siLs = s; if (!R) return; const left = B.map((n, i) => [n, i]), mp = {}; A.forEach((n, i) => { const j = left.findIndex(q => q[0] === n); if (j >= 0) mp[i] = left.splice(j, 1)[0][1]; }); const d = R.d.map(g => g.map(i => mp[i]).filter(i => i !== undefined)).filter(g => g.length); if (d.length) o.siR = { ...o.siR, lots: { d } }; else simClr(o, 'lots'); }
+/* ---------- 數字 ---------- */
+const simN = (v, d = 4) => { const m = 10 ** d, r = Math.round(v * m) / m; return String(Math.abs(r) < 1 / m / 2 ? 0 : r).replace('-', '−'); };
+const simFr = v => { const r = Math.round(v * 1e4) / 1e4; if (Math.abs(r - v) < 1e-9) return simN(v); const s = String(nice(v)); return /[/√]/.test(s) ? s : simN(v, 3); };
+const simEq = v => (Math.abs(Math.round(v * 1e4) / 1e4 - v) < 1e-9 ? '＝' : '≈');
+const SIMC = [IC[2], IC[1], IC[3]], SIMT = IC[4];
+/* 看的事件（折線圖）：預設機率最大的值 */
+const simEv = (o, D) => { let m = 0; D.P.forEach((p, i) => { if (p > D.P[m] + 1e-12) m = i; }); if (simExp(o) === 'coin' && D.m === 2) m = 1; return o.siEv === undefined ? D.lo + m : Math.max(D.lo, Math.min(D.hi, Math.round(Number(o.siEv) || 0))); };
+/* 範圍 a≤X≤b */
+function simAB(o, D) { const s = Math.sqrt(D.V) || 0, st = D.ct ? simStp(D) : 1, r = v => Math.round(v / st) * st, cl = v => Math.max(D.lo, Math.min(D.hi, v)), nz = v => Math.round(v * 1e6) / 1e6; let a = o.siA === undefined ? cl(r(D.E - s)) : cl(Number(o.siA) || 0), b = o.siB === undefined ? cl(r(D.E + s)) : cl(Number(o.siB) || 0); if (!D.ct) { a = Math.round(a); b = Math.round(b); } return [nz(Math.min(a, b)), nz(Math.max(a, b))]; }
+const simStp = D => { const w = (D.hi - D.lo) / 20, e = 10 ** Math.floor(Math.log10(w) + 1e-9); return [1, 2, 5, 10].map(q => q * e).filter(q => q <= w * 1.001).pop() || e; };
+const simPr = (D, a, b) => (D.ct ? D.F(b) - D.F(a) : D.P.reduce((s, p, i) => s + (D.lo + i >= a && D.lo + i <= b ? p : 0), 0));
+/* ---------- 畫 ---------- */
+GEOX.sim = (o, G) => {
+  const x0 = Math.min(o.p[0], o.p[2]), y0 = Math.min(o.p[1], o.p[3]), x1 = Math.max(o.p[0], o.p[2], x0 + 900), y1 = Math.max(o.p[1], o.p[3], y0 + 800), W = x1 - x0, H = y1 - y0, k = Math.max(0.5, Math.min(1.25, W / 2000, H / 1400)), x = simExp(o), R = simRes(o), n = R ? R.n || 0 : 0, S = G.sim = [];
+  const line = (p, id, e = {}) => { if (p.length > 3) G.l.push({ p, id, nk: 1, ...e }); }, col = o.c ? IC[o.c] : IC[1], ink = IC[0], gr = '#6b7785', gd = '#d3dae2';
+  const txt = (a, b, s, z, al = 'left', c = ink, w) => { s = String(s); if (w) { const m = nmTW(s, z).w; if (m > w) z = Math.max(18, Math.floor(z * w / m)); } const t = [a, b, s, z, al, c]; t.nd = 1; G.t.push(t); return t; };
+  const lab = (id, a, b, s, z, al, c, w) => txt(a, b, s, z, al, c, w);
+  const Z = Math.round(78 * k), z = Math.round(68 * k), LH = Math.round(118 * k), circ = (a, b, r) => { const p = []; for (let i = 0; i <= 48; i++) p.push(a + r * Math.cos(i * Math.PI / 24), b + r * Math.sin(i * Math.PI / 24)); return p; };
+  const hid = (a, b, c, d) => G.l.push({ p: [a, b, c, d], w: 0.5, nk: 1, id: 'fr' }); hid(x0, y0, x1, y1);
+  if (x === 'lot') return simLotDraw(o, { x0, y0, x1, y1, W, H, k, txt, lab, line, gr, gd, ink, col, S });
+  const D = simD(o), th = x === 'pi' ? 1 : simV(o, 'siTh'), lc = x === 'pi' ? simV(o, 'siLp') : simOn(o, 'siLc'); let y = y0;
+  /* 直角坐標框：回傳換算 */
+  const frame = (a, b, c, d, xl, yl) => { line([a, d, c, d], 'ax', { w: 9, c: ink }); line([a, d, a, b], 'ay', { w: 9, c: ink }); if (xl) txt(c, d + 175 * k, xl, z, 'right', gr); if (yl) txt(a - 10 * k, b - 22 * k, yl, z, 'left', gr); };
+  const yTick = (a, c, Y, lo, hi, sp) => { const st = niceSt(hi - lo, Math.max(3, Math.min(5, Math.floor(sp / (130 * k))))); for (let i = Math.ceil(lo / st - 1e-9); i * st <= hi + 1e-9; i++) { const v = i * st, q = Y(v); if (Math.abs(v - lo) > 1e-9) line([a, q, c, q], 'gd', { w: 4, c: gd }); txt(a - 18 * k, q + 24 * k, simN(v, 6), z, 'right'); } };
+  const yW = (lo, hi, sp) => { const st = niceSt(hi - lo, Math.max(3, Math.min(5, Math.floor(sp / (130 * k))))); let w = 0; for (let i = Math.ceil(lo / st - 1e-9); i * st <= hi + 1e-9; i++) w = Math.max(w, nmTW(simN(i * st, 6), z).w); return w + 34 * k; };
+  /* 折線圖 */
+  const trend = (a, b, c, d, F, t, name, full) => {
+    const Q = R ? R.h.map(h => [h[0], F(h)]) : [], n1 = Math.max(10, n), near = Q.filter(q => q[0] >= n1 * 0.04).map(q => q[1]); let lo = Math.min(t, ...near), hi = Math.max(t, ...near); const pad = Math.max((hi - lo) * 0.15, full ? 0.25 : Math.max(0.03, Math.abs(t) * 0.12)); lo -= pad; hi += pad; if (!full && t >= 0) { lo = Math.max(0, lo); if (D && !D.ct) hi = Math.min(1, Math.max(hi, lo + 0.1)); }
+    const l = a + yW(lo, hi, d - b), xe = c - nmTW(String(n1), z).w / 2, X = v => l + (xe - l) * v / n1, Y = v => d - (v - lo) / (hi - lo) * (d - b); yTick(l, c, Y, lo, hi, d - b); frame(l, b, c, d, '', name);
+    const st = niceSt(n1, Math.max(2, Math.min(5, Math.floor((c - l) / (nmTW(String(n1), z).w + 70 * k))))); let e = -1e9; for (let i = 1; i * st <= n1 + 1e-9; i++) { const s = String(i * st), w = nmTW(s, z).w; if (X(i * st) - w / 2 < e) continue; txt(X(i * st), d + 82 * k, s, z, 'center'); e = X(i * st) + w / 2 + 30 * k; } if (th || full) line([l, Y(t), c, Y(t)], 'tt', { w: 8, c: SIMT, d: 1 });
+    let run = []; const fl = () => { line(run, 'tr', { w: 9, c: col }); run = []; }; Q.forEach((q, i) => { const p = Q[i - 1], cl = v => Math.max(lo, Math.min(hi, v)); if (p) { let [x2, v2] = p, [x3, v3a] = q; if ((v2 > hi && v3a > hi) || (v2 < lo && v3a < lo)) { fl(); return; } const at = v => x2 + (x3 - x2) * (v - v2) / (v3a - v2), i0 = cl(v2) !== v2, i1 = cl(v3a) !== v3a; if (i0) { fl(); run.push(X(at(cl(v2))), Y(cl(v2))); } else if (!run.length) run.push(X(x2), Y(v2)); run.push(X(i1 ? at(cl(v3a)) : x3), Y(cl(v3a))); if (i1) fl(); } }); fl();
+    if (Q.length === 1 && Q[0][1] >= lo && Q[0][1] <= hi) S.push({ c: [[X(Q[0][0]), Y(Q[0][1]), 12, col]] });
+  };
+  if (x === 'pi') { simPiDraw(o, { x0, y0, x1, y1, W, H, k, Z, z, LH, lab, line, circ, trend, R, n, S, col, gr, ink, lc, txt }); return; }
+  /* 標題 */
+  const cnt = n ? `共 ${n} 次` : ''; const P = x === 'dist' ? simPar(o) : [];
+  const ttl = x === 'coin' ? `丟 ${simI(o, 'siCn', 1, 10)} 枚硬幣` + (simQ(o, 'siCp', 0, 1) === 0.5 ? '' : `，正面機率 ${simN(simQ(o, 'siCp', 0, 1))}`) : x === 'dice' ? `擲 ${simI(o, 'siDn', 1, 3)} 顆骰子` : x === 'ball' ? '袋中' : { bin: () => `二項分布 B(${P[0]}, ${simN(P[1])})`, geo: () => `幾何分布　p＝${simN(P[0])}`, hyp: () => `超幾何分布　N＝${P[0]}，K＝${P[1]}，n＝${P[2]}`, poi: () => `卜瓦松分布　λ＝${simN(P[0])}`, dun: () => `離散均勻分布　${simN(P[0])}～${simN(P[1])}`, cun: () => `連續均勻分布　${simN(P[0])}～${simN(P[1])}`, exp: () => `指數分布　λ＝${simN(P[0])}` }[simDf(o)]();
+  const cw = cnt ? nmTW(cnt, Z).w + 60 * k : 0; y += 92 * k; lab('ti', x0, y, ttl, Z, 'left', ink, W - cw); if (cnt) lab('ct', x1, y, cnt, Z, 'right', ink);
+  if (x === 'ball') { const B = simBag(o), c = []; let q = x0 + nmTW(ttl, Z).w + 60 * k; B.q.forEach((m, i) => { c.push([q, y - 28 * k, 34 * k, SIMC[i]]); const t = txt(q + 48 * k, y, String(m), Z); q += 48 * k + nmTW(t[2], Z).w + 70 * k; }); txt(q, y, `抽 ${B.k} 顆，${simV(o, 'siBp') ? '放回' : '不放回'}`, Z, 'left', ink, x1 - cw - q); S.push({ c }); }
+  y += 30 * k;
+  /* 最近一次 */
+  if (x !== 'dist') {
+    const l = R && R.l, m = x === 'coin' ? simI(o, 'siCn', 1, 10) : x === 'dice' ? simI(o, 'siDn', 1, 3) : simBag(o).k, X = l ? `${x === 'coin' ? '正面數' : x === 'dice' ? '點數和' : '紅球數'} ${x === 'dice' ? l.reduce((s, v) => s + v, 0) : l.filter(v => (x === 'coin' ? v : !v)).length}` : '', xw = nmTW((x === 'coin' ? '正面數' : '點數和') + ' 18', Z).w + 60 * k, r = Math.min(82 * k, (W - xw) / m / 2.25), cy = y + 95 * k, c = [];
+    for (let i = 0; i < m; i++) {
+      const cx = x0 + r * 1.06 + i * r * 2.25;
+      if (x === 'dice') { const h = r * 0.95, g = r * 0.22, p = []; [[1, 1, 0], [-1, 1, 90], [-1, -1, 180], [1, -1, 270]].forEach(([a, b, s]) => { for (let j = 0; j <= 6; j++) { const w = (s + j * 15) * Math.PI / 180; p.push(cx + a * (h - g) + g * Math.cos(w), cy + b * (h - g) + g * Math.sin(w)); } }); p.push(p[0], p[1]); line(p, 'di' + i, { w: 9, c: l ? ink : '#aab4bf' }); if (l) { const v = l[i], e = h * 0.52, Q = []; if (v % 2) Q.push([0, 0]); if (v > 1) Q.push([-1, -1], [1, 1]); if (v > 3) Q.push([1, -1], [-1, 1]); if (v === 6) Q.push([-1, 0], [1, 0]); Q.forEach(q => c.push([cx + q[0] * e, cy + q[1] * e, h * (v === 1 ? 0.24 : 0.165), v === 1 || v === 4 ? IC[2] : ink])); } }
+      else if (x === 'coin') { c.push([cx, cy, r * 0.96, !l ? '#f3f5f8' : l[i] ? '#ffe08a' : '#dfe5ec', !l ? '#aab4bf' : l[i] ? '#a87400' : '#6b7785']); if (l) txt(cx, cy + r * 0.36, l[i] ? '正' : '反', Math.round(r), 'center', l[i] ? '#6b4a00' : '#3b4754'); }
+      else c.push([cx, cy, r * 0.9, l ? SIMC[l[i]] : '#f3f5f8', l ? '' : '#aab4bf']);
+    }
+    S.push({ c }); if (X) lab('la', x1, cy + 28 * k, X, Z, 'right', IC[2]); y = cy + 105 * k;
+  }
+  /* 平均、變異數；範圍的機率 */
+  if (simOn(o, 'siMv')) {
+    if (th || x === 'dist') { y += LH; const a = simFr(D.E), b = simFr(D.V), f = /\//.test(a + b); if (f) y += 20 * k; lab('ev', x0, y, `${x === 'dist' ? '' : '理論　'}E(X) ${simEq(D.E) === '≈' && !/[/√]/.test(a) ? '≈' : '='} ${a}　Var(X) ${simEq(D.V) === '≈' && !/[/√]/.test(b) ? '≈' : '='} ${b}`, Z, 'left', SIMT, W); if (f) y += 14 * k; }
+    if (n) { const m = R.s1 / n; y += LH; lab('em', x0, y, `實驗　平均 ${simN(m, 3)}　變異數 ${simN(Math.max(0, R.s2 / n - m * m), 3)}`, Z, 'left', ink, W); }
+  }
+  const rg = x === 'dist' && simOn(o, 'siRg') ? simAB(o, D) : null;
+  if (rg) { const p = simPr(D, ...rg), hitE = n && !D.ct ? R.c.reduce((s, c, i) => s + (D.lo + i >= rg[0] && D.lo + i <= rg[1] ? c : 0), 0) / n : null; y += LH; lab('pr', x0, y, `P(${simN(rg[0])} ≤ X ≤ ${simN(rg[1])}) ${simEq(p) === '≈' ? '≈' : '='} ${simN(p)}` + (hitE === null ? '' : `　實驗 ${simN(hitE)}`), Z, 'left', IC[3], W); }
+  y += (simOn(o, 'siMv') || rg ? 65 : 30) * k;
+  const rest = y1 - y, tb = simOn(o, 'siTb'), shT = th || (x === 'dist' && !n); let cx1 = x1;
+  /* 次數表 */
+  if (tb) {
+    const mx = Math.max(8, Math.min(20, Math.floor(rest / (62 * k)) - 1)), g = Math.max(1, Math.ceil(D.m / (mx - (D.un ? 1 : 0)))), rows = [], q = D.ct ? 1 : g, N = D.ct ? Math.ceil(D.m / g) : D.m, step = D.ct ? g : g, tot = R ? R.c : [], fm = v => (n ? (v / n).toFixed(3) : '');
+    for (let i = 0; i < D.m; i += step) { const e = Math.min(D.m, i + step); let c = 0; for (let j = i; j < e; j++) c += tot[j] || 0; const nm = D.ct ? `${simN(D.lo + i * D.w, 3)}～${simN(D.lo + e * D.w, 3)}` : e - i > 1 ? `${simN(D.lo + i)}～${simN(D.lo + e - 1)}` : simN(D.lo + i); let p = 0; if (D.ct) p = D.F(D.lo + e * D.w) - D.F(D.lo + i * D.w); else for (let j = i; j < e; j++) p += D.P[j]; rows.push([nm, n ? String(c) : '', fm(c), shT ? p.toFixed(3) : '']); }
+    if (D.un) { let c = 0; for (let j = D.m; j < tot.length; j++) c += tot[j]; rows.push([`＞${simN(D.hi)}`, n ? String(c) : '', fm(c), shT ? (D.ct ? 1 - D.F(D.hi) : Math.max(0, 1 - D.P.reduce((s, p) => s + p, 0))).toFixed(3) : '']); }
+    const hd = ['X', '次數', '相對次數', ...(shT ? ['理論值'] : [])], rh = Math.min(104 * k, rest / (rows.length + 1)), tz = Math.min(z, rh * 0.68), cwz = hd.map((h, j) => Math.max(nmTW(h, tz).w, ...rows.map(r => nmTW(r[j], tz).w), nmTW(j === 1 ? '00000' : '0', tz).w) + 46 * k); let tw = cwz.reduce((s, v) => s + v, 0), f = 1; if (tw > W * 0.46) { f = W * 0.46 / tw; tw *= f; }
+    const tx = x1 - tw, ty = y; cx1 = tx - 70 * k; for (let i = 0; i <= rows.length + 1; i++) line([tx, ty + i * rh, x1, ty + i * rh], 'tb', { w: i < 2 || i > rows.length ? 6 : 3.5, c: i < 2 || i > rows.length ? gr : gd });
+    [hd, ...rows].forEach((r, i) => { let a = tx; hd.forEach((_, j) => { const w = cwz[j] * f; if (r[j] !== '') txt(a + w / 2, ty + i * rh + rh / 2 + tz * f * 0.34, r[j], tz * f, 'center', j === 3 ? SIMT : !i ? gr : ink); a += w; }); });
+  }
+  /* 長條圖 */
+  const hB = lc ? rest * 0.52 : rest, by = y + hB - (95 + (lc ? 10 : 30)) * k, ty = y + 95 * k, u = D.ct ? D.w : 1, rel = i => (n && R.c[i] ? R.c[i] / n / u : 0), pk = Math.max(...(shT || !n ? (D.ct ? [D.mx] : D.P) : [0]), ...Array.from({ length: D.m }, (_, i) => rel(i))), hi = pk > 0.9 && !D.ct ? 1 : pk * 1.08 || 1, l = x0 + yW(0, hi, by - ty), Y = v => by - v / hi * (by - ty);
+  yTick(l, cx1, Y, 0, hi, by - ty); const X = D.ct ? v => l + 20 * k + (cx1 - l - 40 * k) * (v - D.lo) / (D.hi - D.lo) : v => l + (cx1 - l) * (v - D.lo + 0.5) / D.m, sl = (cx1 - l) / D.m, inR = v => !rg || (v >= rg[0] && v <= rg[1]);
+  const bar = (a, b, v, id, e) => { if (v > 0) line([a, by, a, Y(v), b, Y(v), b, by, a, by], id, e); };
+  if (D.ct) {
+    const N = 160, cv = (a, b) => { const p = []; for (let i = 0; i <= N; i++) { const v = a + (b - a) * i / N; p.push(X(v), Y(D.f(v))); } return p; };
+    if (n) for (let i = 0; i < D.m; i++) bar(X(D.lo + i * D.w), X(D.lo + (i + 1) * D.w), rel(i), 's' + i, { f: rg ? 1 : 3, w: 7, c: col });
+    if (rg && rg[1] > rg[0]) line([X(rg[0]), by, ...cv(...rg), X(rg[1]), by], 'rg', { f: 4, w: 0.5, c: IC[3] }); else if (!n) line([X(D.lo), by, ...cv(D.lo, D.hi), X(D.hi), by], 'pf', { f: 1, w: 0.5, c: SIMT });
+    if (shT || rg) { line(cv(D.lo, D.hi), 'pd', { w: 10, c: SIMT }); if (simDf(o) === 'cun') { line([X(D.lo), by, X(D.lo), Y(D.f(D.lo))], 'pd0', { w: 7, c: SIMT, d: 1 }); line([X(D.hi), by, X(D.hi), Y(D.f(D.hi))], 'pd1', { w: 7, c: SIMT, d: 1 }); } }
+  } else for (let i = 0; i < D.m; i++) {
+    const v = D.lo + i, c = X(v), sd = th === 2 && n, h = sl * (sl > 40 * k ? 0.36 : 0.45), on = inR(v), cT = rg && on ? IC[3] : SIMT, wd = Math.max(1.5, Math.min(9, sl * 0.16));
+    if (n) bar(sd ? c - h : c - h, sd ? c : c + h, rel(i), 's' + i, { f: rg && !on ? 1 : 4, w: Math.min(7, wd), c: rg && on ? IC[3] : col });
+    if (shT) { if (sd) bar(c, c + h, D.P[i], 't' + i, { f: rg && !on ? 1 : 4, w: Math.min(7, wd), c: cT }); else if (n) bar(c - h * 1.12, c + h * 1.12, D.P[i], 't' + i, { w: Math.max(3, wd), c: SIMT }); else bar(c - h, c + h, D.P[i], 't' + i, { f: rg ? (on ? 4 : 1) : 3, w: Math.min(7, wd), c: cT }); }
+  }
+  frame(l, ty - 10 * k, cx1, by, '', D.ct ? (n ? '相對次數 ÷ 組距' : '機率密度') : n ? '相對次數' : '機率');
+  if (D.ct) { const st = niceSt(D.hi - D.lo, Math.max(2, Math.min(10, Math.floor((cx1 - l) / (nmTW(simN(-D.hi, 3), z).w + 70 * k))))); for (let i = Math.ceil(D.lo / st - 1e-9); i * st <= D.hi + 1e-9; i++) { line([X(i * st), by, X(i * st), by + 14 * k], 'xt', { w: 7, c: ink }); txt(X(i * st), by + 86 * k, simN(i * st, 6), z, 'center'); } }
+  else { const w = Math.max(nmTW(simN(D.lo), z).w, nmTW(simN(D.hi), z).w) + 24 * k, e = [1, 2, 5, 10, 20, 50].find(q => q * sl >= w) || 50; for (let i = 0; i < D.m; i++) if ((D.lo + i) % e === 0 || D.m === 1) txt(X(D.lo + i), by + 86 * k, simN(D.lo + i), z, 'center'); }
+  if (n && shT) { const a = D.ct || th === 1 ? '理論值' : '理論值'; txt(cx1, ty - 32 * k, a, z, 'right', SIMT); const w = nmTW(a, z).w + 40 * k; if (cx1 - w - nmTW('實驗', z).w > l + nmTW(D.ct ? '相對次數 ÷ 組距' : '相對次數', z).w + 40 * k) txt(cx1 - w, ty - 32 * k, '實驗', z, 'right', col); }
+  if (lc) { const t0 = y + hB + 105 * k, bt = y1 - 95 * k; if (D.ct) trend(x0, t0, cx1, bt, h => h[1] / h[0], D.E, '平均'); else { const [a, b] = rg || [simEv(o, D), simEv(o, D)], F = h => { let s = 0; for (let j = a; j <= b; j++) s += h[1 + j - D.lo] || 0; return s / h[0]; }; trend(x0, t0, cx1, bt, F, simPr(D, a, b), a === b ? `X＝${simN(a)} 的相對次數` : `${simN(a)} ≤ X ≤ ${simN(b)} 的相對次數`); } }
+};
+function simPiDraw(o, V) {
+  const { x0, y0, x1, y1, W, H, k, Z, LH, lab, line, circ, trend, R, n, S, col, ink, lc } = V, q = simV(o, 'siPq'), wide = W > H * 1.15, s = wide ? Math.min(H - 20, W * 0.52) : Math.min(W, H * 0.55), a = x0 + 6, b = y0 + 10, c = a + s, d = b + s, cx = q ? a : (a + c) / 2, cy = q ? d : (b + d) / 2, r = q ? s : s / 2;
+  const m = Math.min(n, 3000), I = [], O = []; for (let i = n - m; i < n; i++) { const [u, v] = simPt(R.sd, i), X = a + u * s, Y = d - v * s, e = q ? u * u + v * v : (2 * u - 1) ** 2 + (2 * v - 1) ** 2; (e <= 1 ? I : O).push(X, Y); }
+  const pr = Math.max(5, Math.min(13, 150 / Math.sqrt(m + 1))) * Math.max(0.7, k); S.push({ d: O, r: pr, f: IC[2] }, { d: I, r: pr, f: IC[1] }); line([a, b, c, b, c, d, a, d, a, b], 'sq', { w: 9, c: ink }); if (q) { const p = []; for (let i = 0; i <= 48; i++) p.push(cx + r * Math.cos(i * Math.PI / 96), cy - r * Math.sin(i * Math.PI / 96)); line(p, 'ci', { w: 9, c: ink }); } else line(circ(cx, cy, r), 'ci', { w: 9, c: ink });
+  const L = wide ? c + 90 * k : x0, w = x1 - L; let y = wide ? y0 + 100 * k : d + 110 * k; const inn = n ? R.c[0] : 0, tw = wide || w < 1400 * k;
+  if (tw) { lab('pi1', L, y, `圓內 ${inn} 點`, Z, 'left', IC[1], w); y += LH; lab('pi2', L, y, `總數 ${n} 點`, Z, 'left', ink, w); y += LH * 1.35; } else { lab('pi1', L, y, `圓內 ${inn} 點`, Z, 'left', IC[1]); lab('pi2', L + w / 2, y, `總數 ${n} 點`, Z, 'left', ink); y += LH * 1.35; }
+  lab('pi3', L, y, n ? `π ≈ 4 × ${inn}/${n} ${simEq(4 * inn / n) === '≈' ? '≈' : '='} ${simN(4 * inn / n)}` : 'π ≈ 4 × 圓內 ÷ 總數', Z, 'left', IC[2], w); y += 60 * k;
+  if (lc && y1 - y > 330 * k) trend(L, y + 110 * k, x1, y1 - 95 * k, h => 4 * h[1] / h[0], Math.PI, 'π 的估計值', 1);
+}
+function simLotDraw(o, V) {
+  const { x0, y0, x1, y1, W, H, k, txt, lab, line, gr, gd, ink, col, S } = V, L = simLot(o), an = simAn && simAn.o === o ? simAn : null, last = L.H[L.H.length - 1], ids = an ? an.ids : last, old = an ? L.H.slice(0, -1) : L.H, A = L.A, nr = simV(o, 'siNr'), left = L.left.length + (an && nr ? an.n : 0), xb = x0 + W, z = Math.round(74 * k), lh = 112 * k, cx = (x0 + xb) / 2;
+  const Q = old.flat().map(i => A[i]).filter(v => v !== undefined); let sz = z, Ls = [];
+  /* 下面：抽過的（擺不下就縮小，再不行只留最近的） */
+  const wrap = q => { const R = []; let s = [], w = 0; Q.forEach((t, i) => { const v = nmTW(t, q).w + q * 0.75; if (w + v > W - 40 * k && s.length) { R.push(s); s = []; w = 0; } s.push([w, t]); w += v; }); if (s.length) R.push(s); return R; };
+  const room = H * 0.36; Ls = wrap(sz); while (Ls.length * sz * 1.5 > room && sz > 40 * k) { sz *= 0.9; Ls = wrap(sz); } const cut = Math.max(1, Math.floor(room / (sz * 1.5))); if (Ls.length > cut) Ls = Ls.slice(-cut);
+  const fh = lh + (Ls.length ? Ls.length * sz * 1.5 + 20 * k : 0), yb = y1 - fh; line([x0, y0, xb, y0, xb, yb, x0, yb, x0, y0], 'bx', { w: 8, c: an ? SIMT : gr });
+  /* 上面：大字 */
+  if (ids && ids.length) {
+    const T0 = ids.map(i => A[i] === undefined ? '' : A[i]), m = T0.length, bw = W - 100 * k, bh = yb - y0 - 60 * k, w1 = Math.max(...T0.map(t => nmTW(t, 100).w), 60); let best = [0, 1]; for (let c = 1; c <= m; c++) { const r = Math.ceil(m / c), q = Math.min(bw / c / (w1 / 100 + 0.45), bh / r / 1.25); if (q > best[0]) best = [q, c]; }
+    const q = Math.min(best[0], 760 * k), c = best[1], r = Math.ceil(m / c); T0.forEach((t, i) => { const ro = Math.floor(i / c), inR = ro === r - 1 ? m - ro * c : c, cw = Math.min(bw / c, q * (w1 / 100 + 1)), rh = Math.min(bh / r, q * 1.35); txt(cx + (i % c - (inR - 1) / 2) * cw, (y0 + yb) / 2 + (ro - (r - 1) / 2) * rh + q * 0.34, t, q, 'center', an ? gr : IC[2]); });
+  } else txt(cx, (y0 + yb) / 2 + 220 * k, A.length ? '?' : '輸入名單', A.length ? 620 * k : 160 * k, 'center', '#aab4bf');
+  txt(x0, yb + 88 * k, Q.length ? '已抽過' : '', z, 'left', gr); lab('ls', xb, yb + 88 * k, (o.siLm === 's' ? `${A.length} 人` : A.length > 1 ? `1～${A.length} 號` : '1 號') + (L.out.size ? `，不列入 ${L.out.size}` : '') + (nr ? `，剩 ${left}` : ''), z, 'right', gr, W * 0.78);
+  Ls.forEach((r, i) => r.forEach(([w, t]) => txt(x0 + 20 * k + w, yb + lh + (i + 0.85) * sz * 1.5, t, sz, 'left', ink)));
+}
+/* 圓形、大量的點：一次畫完 */
+{ const d0 = iDraw; iDraw = function (g, o, top) {
+  if (o.k === 'sim' && !top && !o.hid) { const L = iGeo(o).sim || []; g.save(); g.setLineDash([]); L.forEach(q => { if (q.c) q.c.forEach(([x, y, r, f, s]) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = f; g.fill(); if (s) { g.strokeStyle = s; g.lineWidth = 8; g.stroke(); } }); if (q.d && q.d.length) { g.fillStyle = q.f; g.beginPath(); for (let i = 0; i < q.d.length; i += 2) { g.moveTo(q.d[i] + q.r, q.d[i + 1]); g.arc(q.d[i], q.d[i + 1], q.r, 0, 6.2832); } g.fill(); } }); g.restore(); }
+  return d0.apply(this, arguments);
+}; }
+/* ---------- 功能表 ---------- */
+const simRow = B => ({ y: 'h', k: 'simgo', h: `<span class="ipg isg simgo">${B.map(([k, n, c]) => ipB('sim25', k, n, undefined, c ? ` class="${c}"` : '')).join('')}</span>` });
+const simBox = (o, k, nm, ph, big) => ({ y: 'h', k: 'sib' + k, h: `<label class="simtx" data-v="sib${k}"><em>${nm}</em><textarea data-sim="${k}" data-kbd="zh" data-kbdtab="${big ? 0 : 2}" rows="${big ? 4 : 1}" placeholder="${ph}" aria-label="${nm}" autocomplete="off" spellcheck="false">${esc(String(o[k] || ''))}</textarea></label>` });
+OPTX.push((o, L, api) => {
+  if (!simIs(o)) return; L.length = 0; const { n, t, T1, c } = api, x = simExp(o), zap = k => v => { o[k] = v; simClr(o); }, N = (k, nm, a, b, st, e = {}) => n(k, nm, a, b, st, { g: () => simV(o, k), s: zap(k), lim: [a, b], ...e }), P = (k, nm, e) => N(k, nm, 0, 1, 0.05, e), tg = (k, nm) => t(k, nm, { g: () => simOn(o, k), s: () => { o[k] = simOn(o, k) ? 0 : 1; } });
+  if (o.k !== 'dst') c('siX', '', Object.entries(SIMX).filter(q => q[0] !== 'dist' || x === 'dist'), { g: () => x, s: v => { o.siX = v; delete o.siEv; } });
+  if (x === 'lot') {
+    const s = o.siLm === 's', S = simLot(o); L.push(simRow([['pick', '抽', 'simbig'], ['re', '重來']]));
+    c('siLm', '', [['n', '號碼'], ['s', '名單']], { g: () => (s ? 's' : 'n'), s: v => { o.siLm = v; } });
+    if (s) L.push(simBox(o, 'siLs', '名單', '一行一個，或用逗號、空白分開', 1)); else N('siLn', '號碼 1 到', 1, 100, 1, { it: 1, s: v => { o.siLn = v; const R = o.siR && o.siR.lotn; if (R) { const d = R.d.map(g => g.filter(i => i < v)).filter(g => g.length); if (d.length) o.siR = { ...o.siR, lotn: { d } }; else simClr(o, 'lotn'); } } });
+    L.push(simBox(o, s ? 'siLy' : 'siLx', '不列入', s ? '王小明' : '5, 12, 20-22')); N('siLk', '一次抽', 1, 10, 1, { it: 1, lim: [1, 40], s: v => { o.siLk = v; }, u: '個' }); T1('siNr', '抽過不再抽', { g: () => !!simV(o, 'siNr'), s: () => { o.siNr = simV(o, 'siNr') ? 0 : 1; } }); return;
+  }
+  const D = x === 'pi' ? null : simD(o); if (x === 'dist') c('siF', '', [...(o.k === 'dst' ? [['nrm', '常態']] : []), ...Object.entries(SIMF)], { g: () => simDf(o), s: v => { if (v === 'nrm') { sw28(o, 'norm'); return; } o.siF = v; ['siEv', 'siA', 'siB'].forEach(q => delete o[q]); } });
+  L.push(simRow([1, 10, 100, 1000].map(v => [v, `${v} 次`])));
+  const evz = k => v => { o[k] = v; simClr(o); ['siEv', 'siA', 'siB'].forEach(q => delete o[q]); }, I = { it: 1 };
+  if (x === 'coin') { N('siCn', '枚數', 1, 10, 1, { ...I, s: evz('siCn') }); P('siCp', '正面機率'); }
+  if (x === 'dice') c('siDn', '', [[1, '1 顆'], [2, '2 顆'], [3, '3 顆']], { g: () => simI(o, 'siDn', 1, 3), s: evz('siDn') });
+  if (x === 'ball') { [['siBr', '紅球'], ['siBb', '藍球'], ['siBg', '綠球']].forEach(([k, m]) => N(k, m, 0, 10, 1, { ...I, lim: [0, 50], s: evz(k), g: () => simBag(o).q[['siBr', 'siBb', 'siBg'].indexOf(k)] })); const B = simBag(o); N('siBk', '抽幾顆', 1, simV(o, 'siBp') ? 10 : Math.min(10, B.N), 1, { ...I, rk: simV(o, 'siBp') + ',' + B.N, lim: [1, simV(o, 'siBp') ? 20 : Math.min(20, B.N)], g: () => simBag(o).k, s: evz('siBk') }); c('siBp', '', [[0, '不放回'], [1, '放回']], { g: () => (simV(o, 'siBp') ? 1 : 0), s: evz('siBp') }); }
+  if (x === 'pi') { c('siPq', '', [[0, '圓'], [1, '四分之一圓']], { g: () => (simV(o, 'siPq') ? 1 : 0), s: zap('siPq') }); T1('siLp', '折線圖', { g: () => !!simV(o, 'siLp'), s: () => { o.siLp = simV(o, 'siLp') ? 0 : 1; } }); }
+  if (x === 'dist') {
+    const f = simDf(o), Q = simPar(o), pg = i => ({ g: () => simPar(o)[i] });
+    if (f === 'bin') { N('siBn', '<i>n</i>', 1, 30, 1, { ...I, lim: [1, 50], s: evz('siBn') }); P('siBq', '<i>p</i>', { s: evz('siBq') }); } if (f === 'geo') N('siGp', '<i>p</i>', 0.05, 1, 0.05, { s: evz('siGp') });
+    if (f === 'hyp') { N('siHN', '全部 <i>N</i>', 1, 50, 1, { ...I, lim: [1, 200], s: evz('siHN') }); N('siHK', '特定 <i>K</i>', 0, Q[0], 1, { ...I, ...pg(1), rk: Q[0], s: evz('siHK') }); N('siHn', '取出 <i>n</i>', 1, Math.min(50, Q[0]), 1, { ...I, ...pg(2), rk: Q[0], s: evz('siHn') }); }
+    if (f === 'poi') N('siPl', '<i>λ</i>', 0.5, 15, 0.5, { lim: [0.1, 30], s: evz('siPl') });
+    if (f === 'dun') { N('siUa', '最小', 0, 20, 1, { ...I, lim: [-50, 50], s: v => { evz('siUa')(v); o.siUb = Math.min(v + 49, Math.max(v, simV(o, 'siUb'))); } }); N('siUb', '最大', 1, 30, 1, { ...I, lim: [-50, 99], ...pg(1), s: v => { evz('siUb')(v); if (o.siUa > v || simV(o, 'siUa') > v) o.siUa = Math.max(-50, v); o.siUa = Math.max(simV(o, 'siUa'), v - 49); } }); }
+    if (f === 'cun') { N('siVa', '最小', -10, 10, 0.5, { lim: [-100, 100], s: v => { evz('siVa')(v); if (simV(o, 'siVb') < v + 0.1) o.siVb = v + 1; } }); N('siVb', '最大', -10, 10, 0.5, { lim: [-99, 101], ...pg(1), s: v => { evz('siVb')(v); if (simV(o, 'siVa') > v - 0.1) o.siVa = v - 1; } }); } if (f === 'exp') N('siEl', '<i>λ</i>', 0.5, 5, 0.5, { lim: [0.05, 20], s: evz('siEl') });
+  }
+  if (D) {
+    c('siTh', '理論值', [[0, '無'], [1, '外框'], [2, '並排']].slice(0, D.ct ? 2 : 3), { g: () => (D.ct ? Math.min(1, simV(o, 'siTh')) : simV(o, 'siTh')) }); tg('siTb', '次數表'); tg('siLc', '折線圖'); tg('siMv', '平均數、變異數'); if (x === 'dist') tg('siRg', '範圍機率');
+    if (x === 'dist' && simOn(o, 'siRg')) { const st = D.ct ? simStp(D) : 1, e = { rk: D.lo + ',' + D.hi, lim: [D.lo, D.hi], ...(D.ct ? {} : I) }; n('siA', '<i>a</i>', D.lo, D.hi, st, { ...e, g: () => simAB(o, D)[0], s: v => { const b = simAB(o, D)[1]; o.siA = v; o.siB = Math.max(b, v); } }); n('siB', '<i>b</i>', D.lo, D.hi, st, { ...e, g: () => simAB(o, D)[1], s: v => { const a = simAB(o, D)[0]; o.siB = v; o.siA = Math.min(a, v); } }); }
+    else if (simOn(o, 'siLc') && !D.ct && D.m > 1) n('siEv', '看 X＝', D.lo, D.hi, 1, { it: 1, rk: D.lo + ',' + D.hi, lim: [D.lo, D.hi], g: () => simEv(o, D) });
+  }
+  if (simRes(o)) L.push({ y: 'b', k: 'siCl', n: '清除', s: () => simClr(o) });
+});
+['siX', 'sim25:*', 'siLm', 'siF', 'siPq'].forEach(k => { SKG['sim/' + k] = 'top'; }); ['siDn', 'siBp', 'sibsiLs', 'sibsiLx', 'sibsiLy', 'siNr'].forEach(k => { SKG['sim/' + k] = 'val'; });
+['siTh', 'siTb', 'siLc', 'siLp', 'siMv', 'siRg', 'ed:siEv', 'ed:siA', 'ed:siB'].forEach(k => { SKG['sim/' + k] = 'mark'; }); SKG['sim/siCl'] = 'act';
+{ const f0 = ipAct; ipAct = function (k, v) {
+  if (k !== 'sim25') { if (k === 'op' || k === 'shut') INK.simOp = 0; return f0.apply(this, arguments); } const o = INK.sel; if (!simIs(o) || o.lk) return;
+  if (v === 'pick') { simPick(o); return; } if (v === 're') { if (simAn || !simRes(o)) return; iPush(); simClr(o); iDone(); tPanel(); return; } const had = !!simRes(o); iPush(); simRun(o, Number(v)); iDone(); if (!had) tPanel();
+}; }
+/* 名單、不列入：離開輸入框就存；打字時不可翻頁、不可刪圖 */
+function simTx(x) { const o = INK && INK.sel; if (!T || !simIs(o)) return; const k = x.dataset.sim, v = x.value.slice(0, 2000); if (v === String(o[k] || '')) return; iPush(); if (k === 'siLs') simNamesSet(o, v); else if (v.trim()) o[k] = v; else delete o[k]; iDone(); }
+app.addEventListener('change', e => { const x = e.target.closest && e.target.closest('textarea[data-sim]'); if (!x) return; e.stopPropagation(); simTx(x); }, true);
+/* 點圖或別的按鈕時，面板會先重畫，所以在按下的當下就存 */
+onWin.addEventListener('pointerdown', e => { const x = document.activeElement; if (x && x.matches && x.matches('textarea[data-sim]') && e.target !== x && !(KBD.el && KBD.el.contains(e.target))) simTx(x); }, true);
+onWin.addEventListener('keydown', e => { const x = e.target.closest && e.target.closest('textarea[data-sim]'); if (!x) return; e.stopPropagation(); if (e.isComposing) return; if (e.key === 'Escape' || (e.key === 'Enter' && x.rows === 1)) { e.preventDefault(); x.blur(); } }, true);
+{ const f0 = boxInline; boxInline = function (o) { return simIs(o) ? null : f0.apply(this, arguments); }; }
+{ const f0 = iPick; iPick = function (o) { if (simIs(o) && !o.lk) { if (!ISET.op) { ISET.op = 1; INK.simOp = 1; isetSave(); } } else if (INK.simOp) { ISET.op = 0; INK.simOp = 0; isetSave(); } return f0.apply(this, arguments); }; }
+/* 點框裡任何地方都選得到 */
+{ const f0 = iDist; iDist = function (o, x, y, ed) { const d = f0.apply(this, arguments); if (!simIs(o) || ed || !T || T.tool !== 'sel') return d; const [a, b, c, e] = o.p; return x > Math.min(a, c) && x < Math.max(a, c) && y > Math.min(b, e) && y < Math.max(b, e) ? Math.min(d, 40) : d; }; }
+document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `
+html[data-sk] body #tv .simgo.simgo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; width: 100%; } html[data-sk] body #tv .simgo.simgo:has(.simbig) { grid-template-columns: 2fr 1fr !important; } html[data-sk] body #tv .simgo button { grid-column: auto !important; }
+html[data-sk] body #tv .ipg:has(> [data-v="siX|coin"]) { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } html[data-sk] body #tv [data-v^="siX|"] { grid-column: auto !important; }
+html[data-sk] body #tv .ipg:has(> [data-v="siF|bin"]) { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; } html[data-sk] body #tv [data-v^="siF|"] { grid-column: span 2 !important; } html[data-sk] body #tv :is([data-v="siF|poi"], [data-v="siF|exp"], [data-v="siF|dun"], [data-v="siF|cun"]) { grid-column: span 3 !important; } html[data-sk] body #tv .simgo button { min-width: 0; padding: 0; white-space: nowrap; } html[data-sk] body #tv .simgo .simbig { background: #2352c8; color: #fff; font-weight: 700; }
+html[data-sk] body #tv .simtx { display: flex; width: 100%; align-items: flex-start; gap: 0.4rem; } html[data-sk] body #tv .simtx em { flex: none; font-style: normal; color: var(--ink); line-height: 1.5rem; } #tv .simtx textarea { flex: 1 1 0; min-width: 0; box-sizing: border-box; min-height: 1.6rem; padding: 0.15rem 0.35rem; font: inherit; line-height: 1.3; border: 1px solid #a9b6c6; border-radius: 0.3rem; background: #fff; color: var(--ink); resize: none; user-select: text; -webkit-user-select: text; }
+` }));
+/* ===== 第二十六批：pol26 正多面體（五個工具併成一個；「對偶」是開關）＋不全等的展開圖 ===== */
+/* 一般的正多面體仍是 k: tet／cube／oct／dod／ico；打開「對偶」變成 k:'dul'（so＝哪一種），關掉再變回來。uid 不變，展開圖不會斷。
+   展開圖 net 新欄位：nd 1＝展開對偶；ni 第幾種不全等的展開圖（沒有＝課本樣子） */
+const POLK = ['tet', 'cube', 'oct', 'dod', 'ico'];
+function polIs(o) { return !!(o && (o.k === 'dul' || POLK.includes(o.k))); }
+const polKd = o => (o.k === 'dul' ? dulSo(o) : o.k);
+{ const t = ITAB.find(q => q[0] === '立體圖形'), L = t[1].filter(k => k !== 'dul'), i = L.findIndex(k => POLK.includes(k)); t[1] = L.filter(k => !POLK.includes(k)); t[1].splice(Math.max(0, i), 0, 'dul'); ISN.dul = '正多面體'; delete LAYBR['對偶多面體']; if (POLK.includes(ISET.sh)) ISET.sh = 'dul'; }
+
+/* ---------- 對偶那一個的展開：做成像一般立體的替身 ---------- */
+function polSrc(o, nd) {
+  if (!o || o.k !== 'dul') return o; const so = dulSo(o), M = dulLayers(o)[nd ? 1 : 0], T = dulFit(o), k = nd ? dulOf[so] : so, len = Q => { const e = dulEdges(Q.F)[0]; return Math.hypot(...v3.s(Q.V[e[0]], Q.V[e[1]])); };
+  const F = M.F.map(f => (v3.d(netNormal(M.V, f), dulCen(M.V, f)) < 0 ? f.slice().reverse() : f.slice())), da = (o.da || 2) * (nd ? len(M) / len(dulData(so).A) : 1);
+  return { k, p: o.p, c: nd ? (o.c === 2 ? 1 : 2) : o.c, da, lb: o.vn ? 1 : 0, _nm: i => (nd ? 'P_{' + (i + 1) + '}' : vNm(o, i)), _pl: { V: M.V, F, type: k === 'cube' ? 'box' : k === 'tet' ? 'pyd' : k, n: F[0].length, view: T.R, scale: T.s, real: false } };
+}
+/* ---------- 面編號：從一個面、一條邊開始，逆時針一圈一圈編 ---------- */
+function polLab(S, f0, j0, rev) {
+  const nb = S._nb || (S._nb = S.F.map((f, i) => f.map((a, j) => S.adj[i].find(h => h.a === a && h.b === f[(j + 1) % f.length]).f))), A = [f0], at = { [f0]: j0 };
+  for (let q = 0; q < A.length; q++) { const f = A[q], n = nb[f].length; for (let s = 0; s < n; s++) { const g = nb[f][(at[f] + (rev ? n - s : s)) % n]; if (at[g] === undefined) { at[g] = nb[g].indexOf(f); A.push(g); } } }
+  return A;
+}
+const polKey = E => E.map(([a, b]) => (a < b ? a * 32 + b : b * 32 + a)).sort((a, b) => a - b).join();
+const POLM = {};
+/* 正十二、正二十面體：挑 12 種。每一種是「編號 1、2、3…的面接在哪一個面」，36 進位 */
+const POL12 = { dod: ['6790aabbb4a', '2023a727467', '53000bb3868', '7340a72246a', '034a0a6b459', '08204ab7356', '00290122358', '20256723a67', '73006bb93b9', '0303a583449', '012507b9a48'], ico: ['000115833b56c89fbeh', '07091c8334hdi8efjei', '5099622efb56cfgaceg', '40996227fgh6cfgjcjh', '0681158e44a6iigajjg', '400a1c273g5di89fbeh', '0681b52734hdif9ajeg', '40091c83f4hdi8ejjei', '078115d744a6ciefbdg', '400962833456789jjdi', '5001628334a67f9acdh'] };
+/* 某一種正多面體全部（或挑選的）不全等展開圖：{E 接起來的邊, r 轉幾次重合, m 有沒有左右對稱} */
+function polAll(S, kind) {
+  if (POLM[kind]) return POLM[kind]; netInfo(S); const n = S.F.length, L0 = polLab(S, 0, 0), inv = []; L0.forEach((f, i) => { inv[f] = i; });
+  const G = []; [0, 1].forEach(rev => S.F.forEach((f, i) => f.forEach((_, j) => G.push([rev, polLab(S, i, j, rev).map(x => inv[x])]))));
+  const info = E => { const key = polKey(E); let r = 0, m = 0, best = null; G.forEach(([v, g]) => { const k = polKey(E.map(([a, b]) => [g[a], g[b]])); if (k === key) { if (v) m++; else r++; } if (best === null || k < best) best = k; }); return { E, r, m, key: best }; };
+  const out = [], seen = new Set(), add = E => { const q = info(E); if (seen.has(q.key)) return; seen.add(q.key); out.push(q); };
+  const B = netBook(S); if (B) add(B.T.par.map((p, i) => [i, p]).filter(q => q[1] >= 0).map(q => q.map(x => inv[x])));
+  if (n <= 8) { const Q = []; S.adj.forEach((H, i) => H.forEach(h => { if (inv[i] < inv[h.f]) Q.push([inv[i], inv[h.f]]); })); Q.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const go = (i, E, c) => { if (E.length === n - 1) { add(E.slice()); return; } if (Q.length - i < n - 1 - E.length) return; const [a, b] = Q[i]; if (c[a] !== c[b]) { E.push(Q[i]); go(i + 1, E, c.map(x => (x === c[b] ? c[a] : x))); E.pop(); } go(i + 1, E, c); }; go(0, [], seqN(n)); }
+  else (POL12[kind] || []).forEach(s => add([...s].map((c, i) => [i + 1, parseInt(c, 36)])));
+  const first = out.shift(), rank = q => (q.m ? 0 : q.r > 1 ? 1 : 2); out.sort((a, b) => rank(a) - rank(b)); return (POLM[kind] = [first, ...out]);
+}
+const polSym = q => [q.m ? '線對稱' : '', q.r > 1 ? `轉 ${360 / q.r}° 重合` : ''].filter(Boolean).join('、') || '沒有對稱';
+/* 照第 i 種攤開 */
+const POLN = new Map();
+function polNetOf(S, kind, i) {
+  const q = polAll(S, kind)[i]; if (!q) return null; const L0 = polLab(S, 0, 0), nb = S.F.map(() => []); q.E.forEach(([a, b]) => { nb[L0[a]].push(L0[b]); nb[L0[b]].push(L0[a]); });
+  const far = r => { const d = { [r]: 0 }, Q = [r]; for (let i = 0; i < Q.length; i++) nb[Q[i]].forEach(y => { if (d[y] === undefined) { d[y] = d[Q[i]] + 1; Q.push(y); } }); return [d[Q[Q.length - 1]], Q]; }; /* 從中間的面開始攤 */
+  let root = 0, bd = 99, Q0 = null; S.F.forEach((_, r) => { const [d, Q] = far(r); if (d < bd) { bd = d; root = r; Q0 = Q; } });
+  const par = [], done = new Set([root]), L = []; Q0.forEach(x => nb[x].forEach(y => { if (!done.has(y)) { done.add(y); par[y] = x; L.push([y, x]); } })); const T = netTry(S, root, L); return T && { T, ...netOrient(S, T, null) };
+}
+function polNet(src, o) {
+  if (!o.ni || !polIs(src)) return null; const S = netInfo(netPoly(src)), key = src.k + (src._pl ? 'd' : '') + o.ni; let N = POLN.get(key); if (!N) { N = polNetOf(S, src.k, o.ni); if (!N) return null; POLN.set(key, N); } return { S, N, count: 1 };
+}
+/* 小圖 */
+const POLI = {};
+function polIcon(src, i) {
+  const key = src.k + i; if (POLI[key]) return POLI[key]; const R = i ? polNet(src, { ni: i }) : netOf(src, 0); if (!R) return ''; const { S, N } = R, M = netFold(S, N.T, 1), P = S.F.map((f, k) => f.map(a => { const p = netAp(M[k], S.V[a]); return [v3.d(p, N.right), v3.d(p, N.down)]; })), b = netBB(P.flat()), w = b[2] - b[0], h = b[3] - b[1], k = Math.min(38 / w, 30 / h);
+  return (POLI[key] = `<svg class="polic" viewBox="0 0 42 34" aria-hidden="true"><path d="${P.map(q => 'M' + q.map(p => [21 + (p[0] - (b[0] + b[2]) / 2) * k, 17 + (p[1] - (b[1] + b[3]) / 2) * k].map(v => v.toFixed(1)).join(' ')).join('L') + 'z').join('')}" fill="currentColor" fill-opacity="0.13" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></svg>`);
+}
+/* 舊的「換一種展開」是第幾種 */
+function polFind(src, S, tn) { const R = netOf(src, tn); if (!R) return -1; const inv = []; polLab(S, 0, 0).forEach((f, i) => { inv[f] = i; }); const E = R.N.T.par.map((p, i) => [i, p]).filter(q => q[1] >= 0).map(q => q.map(x => inv[x])), A = polAll(S, src.k); if (!A.key) A.key = E2 => { let b = null; S.F.forEach((f, i) => f.forEach((_, j) => [0, 1].forEach(v => { const L = polLab(S, i, j, v).map(x => inv[x]), k = polKey(E2.map(([a, c]) => [L[a], L[c]])); if (b === null || k < b) b = k; }))); return b; }; const k = A.key(E); return A.findIndex(q => q.key === k); }
+/* 選哪一種（展開圖的功能表、正多面體的功能表共用） */
+function polPick(o, src, c, nm = '') {
+  const S = netInfo(netPoly(src)), A = polAll(S, src.k), i = o.ni || (o.tn ? polFind(src, S, o.tn) : 0), q = A[i];
+  c('ni', i < 0 ? '其他展開圖' : `${nm}第 ${i + 1} 種：${polSym(q)}`, A.map((_, j) => [j, String(j + 1)]), { ic: Object.fromEntries(A.map((_, j) => [j, polIcon(src, j)])), g: () => i, s: v => { delete o.tn; if (Number(v)) o.ni = Number(v); else delete o.ni; } });
+}
+/* ---------- 打開、關掉展開圖 ---------- */
+const polNets = o => netsOf(o), polOn = (o, d) => polNets(o).find(q => (q.nd ? 1 : 0) === d);
+function polSize(src) { const R = netOf(src, 0), { S, N } = R, M = netFold(S, N.T, 1), b = netBB(S.F.flatMap((f, i) => f.map(a => { const p = netAp(M[i], S.V[a]); return [v3.d(p, N.right), v3.d(p, N.down)]; }))); return [(b[2] - b[0]) * S.scale, (b[3] - b[1]) * S.scale]; }
+function polSet(o, m) { /* m：0 無、1 原來、2 對偶、3 兩個 */
+  if (o.k === 'dul' && m) o.tb = 0; /* 表格讓出位置，可以再打開 */
+  [0, 1].forEach(d => { const want = d ? m > 1 : m === 1 || m === 3, n = polOn(o, d); if (n && !want) iKill(new Set([n])); iStale(); if (!want || polOn(o, d)) return;
+    const src = polSrc(o, d); if (!o.uid) o.uid = iId(); const q = { k: 'net', ref: o.uid, p: netPlaceBox(o, ...polSize(src)), uid: iId() }; if (d) q.nd = 1; const col = d ? src.c : o.c; if (col !== undefined) q.c = col; if (o.sw) q.sw = o.sw; if (o.z5) q.z5 = o.z5; iL().push(q); iStale(); });
+}
+/* ---------- 對偶開關、換一種立體 ---------- */
+function polDual(o) {
+  if (o.k === 'dul') { polNets(o).filter(q => q.nd).forEach(q => iKill(new Set([q]))); o.lb = o.vn ? 1 : 0; const so = dulSo(o); if (o.r0) { if (JSON.stringify(o.r) === JSON.stringify(dulView[so])) delete o.r; delete o.r0; } o.k = so; delete o.so; }
+  else { o.so = o.k; o.k = 'dul'; if (!o.r) { o.r = dulView[o.so].slice(); o.r0 = 1; } if (o.lb) o.vn = 1; if (o.tb === undefined && polNets(o).length) o.tb = 0; }
+  INK.prt = null; iStale();
+}
+function polKind(o, v) { polNets(o).forEach(q => { delete q.ni; delete q.tn; }); delete o.nm; delete o.lo; o.k = v; ISET.pk = v; isetSave(); INK.prt = null; iStale(); }
+OPTX.push((o, L, api) => {
+  if (!polIs(o)) return; const { n, t, c } = api, du = o.k === 'dul', a = L.length;
+  if (!du) c('so', '', POLK.map(k => [k, dulNm[k]]), { ic: Object.fromEntries(POLK.map(k => [k, iIcon(k)])), g: () => o.k, s: v => polKind(o, v) });
+  else { const q = L.find(x => x.k === 'so'); if (q && q.s) { const f0 = q.s; q.s = v => { polNets(o).forEach(x => { delete x.ni; delete x.tn; }); ISET.pk = v; f0(v); iStale(); }; } }
+  t('dl', '對偶', { g: () => du, s: () => polDual(o) }); const b = L.length;
+  const N0 = polOn(o, 0), N1 = du && polOn(o, 1), m = (N0 ? 1 : 0) + (N1 ? 2 : 0);
+  if (du) c('nw', '展開圖', [[0, '無'], [1, '原來'], [2, '對偶'], [3, '兩個']], { g: () => m, s: v => polSet(o, Number(v)) }); else t('nw', '展開圖', { g: () => !!N0, s: () => polSet(o, N0 ? 0 : 1) });
+  if (m) {
+    const un = N0 || N1; n('un', '展開', 0, 100, 5, { u: '%', lim: [0, 100], g: () => (un.un === undefined ? 100 : un.un), s: v => [N0, N1].forEach(q => { if (q) q.un = v; }) });
+    if (m === 3) c('nq', '選哪一個的展開圖', [[0, '原來'], [1, '對偶']], { g: () => (o.nq ? 1 : 0), s: v => { if (Number(v)) o.nq = 1; else delete o.nq; } });
+    const x = m === 3 ? (o.nq ? N1 : N0) : un; polPick(x, polSrc(o, x.nd), c);
+  }
+  const net = L.splice(b), dl = L.splice(a); if (!du) L.unshift(...dl, ...net); else { const i = L.findIndex(x => x.k === 'ds'); L.splice(Math.max(0, i), 0, ...dl, ...net); }
+});
+['tet', 'cube', 'oct', 'dod', 'ico'].forEach(k => { SKG[k + '/so'] = 'top'; }); [...POLK, 'dul', 'net'].forEach(k => ['dl', 'nw', 'nq', 'ni'].forEach(q => { SKG[k + '/' + q] = 'mark'; })); [...POLK, 'dul'].forEach(k => { SKG[k + '/un'] = 'val'; });
+{ const s = document.createElement('style'), E = 'html[data-sk] body #tv#tv .ipg:has(.polic)'; s.textContent = `
+${E} { grid-template-columns: repeat(auto-fill, minmax(clamp(2.35rem, 7.6%, 5rem), 1fr)) !important; }
+${E} > button { grid-column: auto !important; height: auto !important; min-height: 0 !important; padding: 0.12rem 0.1rem !important; }
+${E} .polic { width: min(100%, 3.4rem) !important; height: auto !important; aspect-ratio: 42 / 34; display: block; margin: 0 auto; }
+`; document.head.appendChild(s); }
+/* ===== 第二十七批：sec27 功能表的分區可以縮起、展開（點「數值」「標示」…標題）。狀態記在 ISET.sec：{ 種類: '區 區' } ===== */
+const secKey = o => (!o ? '' : typeof polIs === 'function' && polIs(o) ? 'dul' : o.k + (o.t && typeof o.t === 'string' ? '.' + o.t : ''));
+const secOff = k => String((ISET.sec && ISET.sec[k]) || '').split(' ').filter(Boolean);
+function secMark(s, off) { /* s＝一區 */
+  const h = s.querySelector(':scope > .skh'); if (!h) return; const n = s.querySelectorAll('.skb [data-y="t"][aria-pressed="true"]').length;
+  s.classList.toggle('sc0', off); h.setAttribute('aria-expanded', off ? 'false' : 'true'); h.title = off ? '展開' : '縮起'; const c = h.querySelector('.scn'); c.textContent = off && n ? n : ''; c.hidden = !(off && n); if (off && n) c.setAttribute('aria-label', '已打開 ' + n + ' 項');
+}
+{ const f0 = SKD.deco; SKD.deco = function (e, S, o) {
+  const r = f0.apply(this, arguments), k = secKey(o), D = secOff(k);
+  S.forEach(s => { const h = s.el && s.el.querySelector(':scope > .skh'); if (!h || h.hidden || !h.textContent.trim()) return; const t = h.textContent; h.textContent = ''; const a = document.createElement('span'); a.textContent = t; const c = document.createElement('b'); c.className = 'scn'; h.append(a, c); h.insertAdjacentHTML('beforeend', '<svg class="sca" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.500 5.500L8 10.500l4.500-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+    h.dataset.sec = s.c; h.setAttribute('role', 'button'); h.tabIndex = 0; secMark(s.el, D.includes(s.c)); });
+  return r;
+}; }
+function secTurn(h) {
+  const c = h.dataset.sec, k = secKey(INK && INK.sel); if (!k) return; const D = secOff(k), off = !D.includes(c), N = off ? [...D, c] : D.filter(q => q !== c); ISET.sec = ISET.sec || {}; if (N.length) ISET.sec[k] = N.join(' '); else delete ISET.sec[k]; isetSave();
+  secMark(h.closest('.sks'), off); if (typeof sldAll === 'function') sldAll(); if (!off) { const b = h.closest('.sks').getBoundingClientRect(), p = h.closest('.tvo').getBoundingClientRect(); if (b.bottom > p.bottom) h.closest('.sks').scrollIntoView({ block: 'nearest' }); }
+}
+onWin.addEventListener('click', e => { const h = e.target.closest && e.target.closest('.skh[data-sec]'); if (!h) return; e.preventDefault(); e.stopPropagation(); secTurn(h); }, true);
+onWin.addEventListener('keydown', e => { const h = e.target.closest && e.target.closest('.skh[data-sec]'); if (!h || !/^( |Enter)$/.test(e.key)) return; e.preventDefault(); e.stopPropagation(); secTurn(h); }, true);
+{ const s = document.createElement('style'), E = 'html[data-sk] body #tv#tv .skh[data-sec]'; s.textContent = `
+${E} { display: flex; align-items: center; gap: 0.35em; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation; border-radius: 4px; }
+${E}:hover { background: var(--es, #dfe8fb); } ${E}:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+${E} .sca { width: 0.8em; height: 0.8em; margin-left: auto; flex: none; transition: transform 0.15s; } ${E}[aria-expanded="false"] .sca { transform: rotate(-90deg); }
+${E} .scn { min-width: 1.5em; padding: 0 0.35em; border-radius: 1em; background: var(--accent); color: #fff; font: 700 0.75em/1.5 "Noto Sans TC", sans-serif; text-align: center; } ${E} .scn[hidden] { display: none; }
+html[data-sk] body #tv#tv .sks.sc0 > .skb { display: none !important; }
+html[data-sk] body #tv#tv .tvo.sd:not(.dh) .sks.sc0 > .skh { padding-bottom: 0.15rem; }
+@media (prefers-reduced-motion: reduce) { ${E} .sca { transition: none; } }
+`; document.head.appendChild(s); }
+/* ===== 第二十七批：qcv27 二次曲線（拋物線、橢圓、雙曲線合一）＋光學性質＋變換 ===== */
+/* 欄位：qt p／e／h、qo 方向（p：r u l d；e、h：h v）、qh qk 頂點或中心、qa qb、qc 焦距；qnp 不畫坐標平面、qg 方格、qw 範圍（沒有＝自動）、qe 方程式 0 無 1 標準 2 一般 3 兩種（預設 1）
+   qnf 藏焦點、qdl 準線、qax 對稱軸、qna 藏漸近線、qct 中心頂點、qnn 藏名稱、qxy 坐標；qop 光學、qrn 條數、qrd 1 反方向、qrt 進度 0～100、qnl 切線法線、qri 第幾條
+   qs 變換步驟 [{k:'t',a,b}|{k:'s',a,b}|{k:'r',a,x,y}|{k:'m',e:'x'|'y'|'d'|'u',a,b}]、qi 選到第幾步、qp 進度（沒有＝做完）、qnh 藏原圖 */
+const QCN = { p: '拋物線', e: '橢圓', h: '雙曲線' }, QCD = { p: { qo: 'r', qc: 1 }, e: { qo: 'h', qa: 5, qb: 3 }, h: { qo: 'h', qa: 3, qb: 4 } };
+{ const t = ITAB.find(q => q[1].includes('pbl')); const i = t[1].indexOf('pbl'); t[1].splice(i, 0, 'qcv'); t[1] = t[1].filter(k => !/^(pbl|ell|hyp)$/.test(k)); if (/^(pbl|ell|hyp)$/.test(ISET.sh)) ISET.sh = 'qcv'; }
+ISN.qcv = '二次曲線'; PSZ.qcv = [2000, 1600]; NOF.qcv = 1; ICD.qcv = ['M3 1Q8 19 13 1M27 1Q17 10 27 19M2 14a5 3.200 0 1 0 10 0a5 3.200 0 1 0-10 0']; DEF.qcv = { qt: 'e', ...QCD.e };
+Object.assign(SKN, { opt: '光學性質', trf: '變換' }); SKO.splice(SKO.indexOf('mark') + 1, 0, 'opt', 'trf');
+const qcF = (v, d) => (Number.isFinite(v) ? v : d), qcN = (v, d = 2) => String(+(+v).toFixed(d) || 0).replace('-', '−'), qcL = (a, b) => [a[0] + b[0], a[1] + b[1]];
+/* ---------- 曲線：中心（頂點）O、主軸方向 u、a b c ---------- */
+function qcBase(o) {
+  const t = QCN[o.qt] ? o.qt : 'e', O = [qcF(o.qh, 0), qcF(o.qk, 0)], g = t === 'p' ? { r: 0, u: 90, l: 180, d: 270 }[o.qo] || 0 : o.qo === 'v' ? 90 : 0, u = { 0: [1, 0], 90: [0, 1], 180: [-1, 0], 270: [0, -1] }[g];
+  if (t === 'p') return { t, O, u, c: Math.max(0.05, qcF(o.qc, 1)) }; const a = Math.max(0.05, qcF(o.qa, 5)), b = Math.max(0.05, qcF(o.qb, 3)); return t === 'e' ? { t, O, u, a, b: Math.min(a, b), c: Math.sqrt(Math.max(0, a * a - Math.min(a, b) ** 2)) } : { t, O, u, a, b, c: Math.hypot(a, b) };
+}
+const qcAt = (I, x, y) => [I.O[0] + x * I.u[0] - y * I.u[1], I.O[1] + x * I.u[1] + y * I.u[0]];
+/* 仿射：[a b c d e f]，(x,y) → (ax+by+e, cx+dy+f) */
+const qcAp = (T, p) => [T[0] * p[0] + T[1] * p[1] + T[4], T[2] * p[0] + T[3] * p[1] + T[5]], qcMul = (S, T) => { const e = qcAp(S, [T[4], T[5]]); return [S[0] * T[0] + S[1] * T[2], S[0] * T[1] + S[1] * T[3], S[2] * T[0] + S[3] * T[2], S[2] * T[1] + S[3] * T[3], ...e]; };
+function qcStep(s, f = 1) { /* 做到 f（0～1）時的仿射 */
+  if (s.k === 't') return [1, 0, 0, 1, s.a * f, s.b * f];
+  if (s.k === 's') return [1 + (s.a - 1) * f, 0, 0, 1 + (s.b - 1) * f, 0, 0];
+  if (s.k === 'r') { const g = s.a * f * DEG, c = Math.cos(g), n = Math.sin(g), x = s.x || 0, y = s.y || 0; return [c, -n, n, c, x - c * x + n * y, y - n * x - c * y]; }
+  let k = f === 1 ? -1 : Math.cos(Math.PI * f); if (Math.abs(k) < 0.01) k = 0.01; const m = s.e === 'd' ? [1, 1] : s.e === 'x' ? [1, 0] : s.e === 'y' ? [0, 1] : [1, s.a || 0], l = Math.hypot(...m), p = m[0] / l, q = m[1] / l, b = s.e === 'u' ? s.b || 0 : 0; /* 沿法線方向乘 k */
+  return [p * p + k * q * q, p * q * (1 - k), p * q * (1 - k), q * q + k * p * p, -(p * q * (1 - k)) * b, b - (q * q + k * p * p) * b];
+}
+const qcSt = o => (Array.isArray(o.qs) ? o.qs : []), qcPr = o => { const n = qcSt(o).length; return Math.max(0, Math.min(n, qcF(o.qp, n))); };
+function qcAff(o) { let T = [1, 0, 0, 1, 0, 0], p = qcPr(o); qcSt(o).forEach((s, i) => { const f = Math.max(0, Math.min(1, p - i)); if (f > 0) T = qcMul(qcStep(s, f > 1 - 1e-9 ? 1 : f), T); }); return T; }
+/* 變換後仍是二次曲線：重新求主軸、a、b、焦點 */
+function qcMap(I, T) {
+  const vec = (x, y) => { const p = [x * I.u[0] - y * I.u[1], x * I.u[1] + y * I.u[0]]; return [T[0] * p[0] + T[1] * p[1], T[2] * p[0] + T[3] * p[1]]; }, dot = (a, b) => a[0] * b[0] + a[1] * b[1], O = qcAp(T, I.O), mix = (a, x, b, y) => [a[0] * x + b[0] * y, a[1] * x + b[1] * y];
+  const fix = u => { const l = Math.hypot(...u); return u.map(v => { v /= l; const r = Math.round(v); return Math.abs(v - r) < 1e-10 ? r : v; }); };
+  if (I.t === 'p') { const u = vec(1 / (4 * I.c), 0), v = vec(0, 1), s = -dot(u, v) / (2 * dot(u, u)), w = mix(v, 1, u, 2 * s); return { t: 'p', O: qcL(O, mix(v, s, u, s * s)), u: fix(u), c: dot(w, w) / Math.hypot(...u) / 4 }; }
+  const u = vec(I.a, 0), v = vec(0, I.b);
+  if (I.t === 'e') { const h = Math.atan2(2 * dot(u, v), dot(u, u) - dot(v, v)) / 2, A = mix(u, Math.cos(h), v, Math.sin(h)), B = mix(u, -Math.sin(h), v, Math.cos(h)), a = Math.hypot(...A), b = Math.hypot(...B), c = Math.sqrt(Math.max(0, a * a - b * b)); return { t: 'e', O, u: fix(A), a, b, c: c < 1e-6 * a ? 0 : c }; }
+  const h = Math.atanh(Math.max(-1 + 1e-15, Math.min(1 - 1e-15, -2 * dot(u, v) / (dot(u, u) + dot(v, v))))) / 2, A = mix(u, Math.cosh(h), v, Math.sinh(h)), B = mix(u, Math.sinh(h), v, Math.cosh(h)); return { t: 'h', O, u: fix(A), a: Math.hypot(...A), b: Math.hypot(...B), c: Math.hypot(Math.hypot(...A), Math.hypot(...B)) };
+}
+const qcFoc = I => (I.t === 'p' ? [qcAt(I, I.c, 0)] : [qcAt(I, -I.c, 0), qcAt(I, I.c, 0)]);
+/* 取樣：R 是要畫到多遠 */
+function qcPts(I, R) {
+  const N = 120, out = [];
+  if (I.t === 'e') { const q = []; for (let i = 0; i <= 2 * N; i++) { const g = Math.PI * i / N; q.push(qcAt(I, I.a * Math.cos(g), I.b * Math.sin(g))); } return [q]; }
+  if (I.t === 'p') { const S = Math.min(R, Math.sqrt(4 * I.c * R)) * 1.02, h = Math.asinh(S / (2 * I.c)), q = []; for (let i = -N; i <= N; i++) { const s = 2 * I.c * Math.sinh(h * i / N); q.push(qcAt(I, s * s / (4 * I.c), s)); } return [q]; }
+  const h = Math.min(Math.asinh(R / I.b), Math.acosh(Math.max(1.0001, R / I.a))); [1, -1].forEach(k => { const q = []; for (let i = -N; i <= N; i++) { const s = h * i / N; q.push(qcAt(I, k * I.a * Math.cosh(s), I.b * Math.sinh(s))); } out.push(q); }); return out;
+}
+/* ---------- 方程式 ---------- */
+const qcSh = (x, h) => (Math.abs(h) < 1e-9 ? x + '^{2}' : `(${x}${h > 0 ? '−' : '+'}${qcN(Math.abs(h))})^{2}`);
+function qcStd(I) {
+  const hz = Math.abs(I.u[1]) < 1e-9; if (!hz && Math.abs(I.u[0]) > 1e-9) return ''; const [h, k] = I.O, X = qcSh('x', h), Y = qcSh('y', k), q = (s, d) => (Math.abs(d - 1) < 1e-9 ? s : s + '/' + qcN(d));
+  if (I.t === 'p') { const s = hz ? I.u[0] : I.u[1], v = hz ? h : k, x = hz ? 'x' : 'y', m = 4 * I.c * s, c = Math.abs(Math.abs(m) - 1) < 1e-9 ? (m < 0 ? '−' : '') : qcN(m); return `${hz ? Y : X} = ${c}${Math.abs(v) < 1e-9 ? x : `(${x}${v > 0 ? '−' : '+'}${qcN(Math.abs(v))})`}`; }
+  const a2 = I.a * I.a, b2 = I.b * I.b; if (I.t === 'e') return Math.abs(a2 - b2) < 1e-9 ? `${X} + ${Y} = ${qcN(a2)}` : `${q(X, hz ? a2 : b2)} + ${q(Y, hz ? b2 : a2)} = 1`; return hz ? `${q(X, a2)} − ${q(Y, b2)} = 1` : `${q(Y, a2)} − ${q(X, b2)} = 1`;
+}
+function qcGen(I) { /* [A B C D E F] */
+  const [p, q] = I.u, [h, k] = I.O; let A, B, C, D = 0, E = 0, F;
+  if (I.t === 'p') { A = q * q; B = -2 * p * q; C = p * p; const m = 4 * I.c; D = -m * p; E = -m * q; F = m * (p * h + q * k); } else { const x = 1 / (I.a * I.a), y = (I.t === 'e' ? 1 : -1) / (I.b * I.b); A = p * p * x + q * q * y; B = 2 * p * q * (x - y); C = q * q * x + p * p * y; F = -1; }
+  F += A * h * h + B * h * k + C * k * k; D += -2 * A * h - B * k; E += -B * h - 2 * C * k; return [A, B, C, D, E, F];
+}
+function qcGenS(I) {
+  let V = qcGen(I); const m = Math.max(...V.slice(0, 3).map(Math.abs)); V = V.map(v => (Math.abs(v) < 1e-9 * m ? 0 : v)); const f = V.find(v => v); V = V.map(v => v / f); let S = null;
+  for (let n = 1; n <= 1500 && !S; n++) for (const [r, s] of [[1, ''], [Math.SQRT2, '√2'], [Math.sqrt(3), '√3']]) { if (r > 1 && n > 300) continue; const W = V.map(v => { const x = v * n, a = Math.round(x), b = Math.round(x / r); return Math.abs(x - a) < 1e-6 ? [a, ''] : r > 1 && Math.abs(x / r - b) < 1e-6 ? [b, s] : null; }); if (W.every(Boolean) && W.every(w => Math.abs(w[0]) < 1e5)) { S = W; break; } }
+  const ap = !S; if (!S) { const b = Math.min(...V.slice(0, 3).filter(v => v).map(Math.abs)); S = V.map(v => [Math.round(v / b * 100) / 100, '']); }
+  let out = ''; ['x^{2}', 'xy', 'y^{2}', 'x', 'y', ''].forEach((s, i) => { const [n, r] = S[i]; if (!n) return; const a = Math.abs(n), c = (a === 1 && (s || r) ? '' : qcN(a)) + r; out += (out ? (n < 0 ? ' − ' : ' + ') : n < 0 ? '−' : '') + c + s; }); return out + (ap ? ' ≈ 0' : ' = 0');
+}
+function qcEqs(o, I, pre) { const e = qcF(o.qe, 1), L = []; if (!e) return L; const s = qcStd(I); if (e & 1 && s) L.push(pre + s); if (e & 2 || !s) L.push((L.length ? '' : pre) + qcGenS(I)); return L; }
+/* ---------- 版面 ---------- */
+const QCW = [6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200]; let qcHold = null;
+function qcView(o) {
+  const [ax, ay, bx, by] = o.p, x0 = Math.min(ax, bx), x1 = Math.max(Math.max(ax, bx), x0 + 400), y0 = Math.min(ay, by), y1 = Math.max(Math.max(ay, by), y0 + 400), B = qcBase(o), n = qcSt(o).length, pr = qcPr(o), whole = Math.abs(pr - Math.round(pr)) < 1e-9, T = qcAff(o), I = n ? (whole ? qcMap(B, T) : null) : B;
+  let eq = []; if (!o.qnp) { eq = qcEqs(o, B, n ? '原來　' : '').map(s => [s, 0]); if (n && I && pr > 0) eq.push(...qcEqs(o, I, '變換後　').map(s => [s, 1])); const N = n && !(I && pr > 0) ? qcEqs(o, B, '變換後　').length : 0; for (let i = 0; i < N; i++) eq.push(['', 1]); }
+  const W = x1 - x0, H0 = y1 - y0; let k = 1, band = 0; const R = eq.map(([s, r]) => { const w = s ? nmTW(s, 84) : { w: 0, up: 70, dn: 20 }; return { s, r, w }; }); if (R.length) { k = Math.min(1, W / Math.max(...R.map(r => r.w.w), 1)); const h = R.reduce((t, r) => t + (r.s.includes('/') ? 190 : 125), 0) * k + 30; if (h > H0 * 0.42) k *= H0 * 0.42 / h; let y = y0; R.forEach(r => { const f = r.s.includes('/'); r.y = y + (f ? 118 : 92) * k; y += (f ? 190 : 125) * k; }); band = y - y0 + 30 * k; }
+  const top = y0 + band, H = y1 - top; let xw = o.qw;
+  if (qcHold && qcHold.o === o) xw = qcHold.w; else if (!xw) { /* 自動：放得下原圖、每一步的位置和焦點 */
+    const P = [], add = I => { P.push(I.O, ...qcFoc(I)); if (I.t === 'p') P.push(qcAt(I, I.c * 2, 2.9 * I.c), qcAt(I, I.c * 2, -2.9 * I.c)); else P.push(qcAt(I, I.a, 0), qcAt(I, -I.a, 0), qcAt(I, 0, I.b), qcAt(I, 0, -I.b)); }; add(B); if (o.qfd && !qcSt(o).length && B.t !== 'p') P.push(qcAt(B, 2 * B.a - B.c, 0), qcAt(B, -2 * B.a - B.c, 0), qcAt(B, -B.c, 2 * B.a), qcAt(B, -B.c, -2 * B.a)); let S = [1, 0, 0, 1, 0, 0]; qcSt(o).forEach(s => { S = qcMul(qcStep(s), S); add(qcMap(B, S)); });
+    const need = Math.max(...P.map(p => Math.max(Math.abs(p[0]) + 0.8, (Math.abs(p[1]) + 0.8) * W / H))) * 1.04; xw = QCW.find(v => v >= need) || need;
+  }
+  const u = W / 2 / xw, cx = (x0 + x1) / 2, cy = (top + y1) / 2; return { x0, x1, y0, y1, top, u, xw, B, I, T, n, pr, eq: R, ek: k, X: x => cx + x * u, Y: y => cy - y * u, iX: x => (x - cx) / u, iY: y => (cy - y) / u, lo: [-xw, -H / 2 / u], hi: [xw, H / 2 / u] };
+}
+/* ---------- 光學：每條光 {S 起點, H 反射點, E 終點, X 延長線} ---------- */
+function qcRays(o, I, V) {
+  const n = Math.max(1, Math.min(21, Math.round(qcF(o.qrn, 8)))), rev = !!o.qrd, out = [], far = Math.hypot(V.hi[0], V.hi[1]);
+  if (I.t === 'p') { const S = Math.min(4 * I.c, 0.72 * Math.min(V.hi[0], V.hi[1]), Math.sqrt(4 * I.c * 0.8 * far)), X = Math.max(S * S / (4 * I.c), I.c) + Math.max(2 * I.c, 0.45 * V.xw); for (let i = 0; i < n; i++) { const s = n === 1 ? S * 0.7 : S * (2 * i / (n - 1) - 1); out.push({ S: qcAt(I, X, s), H: qcAt(I, s * s / (4 * I.c), s), E: qcAt(I, I.c, 0) }); } }
+  else if (I.t === 'e') { const f = rev ? 1 : -1; for (let i = 0; i < n; i++) { const g = 2 * Math.PI * (i + 0.5) / n, r = I.b * I.b / (I.a - I.c * Math.cos(g)); out.push({ S: qcAt(I, f * I.c, 0), H: qcAt(I, f * (I.c - r * Math.cos(g)), r * Math.sin(g)), E: qcAt(I, -f * I.c, 0) }); } return out; }
+  else { const vm = Math.min(1.05 * I.b, 0.75 * Math.min(V.hi[0], V.hi[1])), hs = []; for (let i = 0; i < n; i++) { const y = n === 1 ? vm * 0.6 : vm * (2 * i / (n - 1) - 1); hs.push([I.a * Math.sqrt(1 + y * y / I.b / I.b), y]); } const R = Math.max(...hs.map(h => Math.hypot(h[0] - I.c, h[1]))) + Math.min(1.3 * I.a, 0.5 * V.xw); hs.forEach(([x, y]) => { const d = Math.hypot(x - I.c, y) || 1e-9; out.push({ S: qcAt(I, I.c + (x - I.c) / d * R, y / d * R), H: qcAt(I, x, y), E: qcAt(I, -I.c, 0), X: qcAt(I, I.c, 0) }); }); }
+  if (rev) out.forEach(r => { [r.S, r.E] = [r.E, r.S]; }); return out;
+}
+const qcD = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), qcM = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+function qcTan(I, H) { const x = (H[0] - I.O[0]) * I.u[0] + (H[1] - I.O[1]) * I.u[1], y = -(H[0] - I.O[0]) * I.u[1] + (H[1] - I.O[1]) * I.u[0], g = I.t === 'p' ? [-4 * I.c, 2 * y] : I.t === 'e' ? [x / I.a ** 2, y / I.b ** 2] : [x / I.a ** 2, -y / I.b ** 2], l = Math.hypot(...g) || 1, m = [g[0] / l, g[1] / l]; return [m[0] * I.u[0] - m[1] * I.u[1], m[0] * I.u[1] + m[1] * I.u[0]]; } /* 單位法線 */
+/* ---------- 畫 ---------- */
+GEOX.qcv = (o, G) => {
+  const V = qcView(o), { B, I, T } = V, ax = { w: 9, kw: 1, nk: 1, c: IC[0] }, line = (p, x = {}) => G.l.push({ p, ...x }), inV = p => p[0] >= V.x0 - 1 && p[0] <= V.x1 + 1 && p[1] >= V.top - 1 && p[1] <= V.y1 + 1, P = p => [V.X(p[0]), V.Y(p[1])], big = 3 * (V.x1 - V.x0) + 1e4;
+  const path = (Q, x) => { let cur = null; for (let i = 1; i < Q.length; i++) { const [a, b] = P(Q[i - 1]), [c, d] = P(Q[i]), k = pcvClip(V, a, b, c, d); if (!k) { cur = null; continue; } if (!cur || k[0] > 0) { cur = [a + (c - a) * k[0], b + (d - b) * k[0]]; line(cur, x); } cur.push(a + (c - a) * k[1], b + (d - b) * k[1]); if (k[1] < 1) cur = null; } }, full = (A, d, x) => path([[A[0] - d[0] * 4 * V.xw, A[1] - d[1] * 4 * V.xw], [A[0] + d[0] * 4 * V.xw, A[1] + d[1] * 4 * V.xw]], x);
+  if (!o.qnp) {
+    let sx = pcvStep(V.u, 190); const sy = pcvStep(V.u, 150), ox = V.X(0), oy = V.Y(0);
+    if (o.qg) { const s = Math.min(sx, sy); for (let i = Math.ceil(V.lo[0] / s); i * s <= V.hi[0]; i++) if (i) line([V.X(i * s), V.top, V.X(i * s), V.y1], { w: 4, kw: 1, nk: 1, c: '#c5ced8', id: 'gr' }); for (let i = Math.ceil(V.lo[1] / s); i * s <= V.hi[1]; i++) if (i) line([V.x0, V.Y(i * s), V.x1, V.Y(i * s)], { w: 4, kw: 1, nk: 1, c: '#c5ced8', id: 'gr' }); }
+    line([V.x0, oy, V.x1, oy], { ...ax, id: 'ax' }); line([ox, V.y1, ox, V.top], { ...ax, id: 'ay' }); G.a.push([V.x1, oy, 0, 9, IC[0]], [ox, V.top, -Math.PI / 2, 9, IC[0]]);
+    for (let i = Math.ceil(V.lo[0] / sx); i * sx <= V.hi[0]; i++) { const x = V.X(i * sx); if (!i || x < V.x0 + 40 || x > V.x1 - 110) continue; line([x, oy - 14, x, oy + 14], { ...ax, w: 7, id: 'tk' }); G.t.push([x, oy + 78, pcvNum(i * sx), 66, 'center']); }
+    for (let i = Math.ceil(V.lo[1] / sy); i * sy <= V.hi[1]; i++) { const y = V.Y(i * sy); if (!i || y < V.top + 90 || y > V.y1 - 30) continue; line([ox - 14, y, ox + 14, y], { ...ax, w: 7, id: 'tk' }); G.t.push([ox - 26, y + 23, pcvNum(i * sy), 66, 'right']); }
+    G.t.push([V.x1 - 8, oy - 30, 'x', 86, 'right'], [ox + 34, V.top + 60, 'y', 86, 'left'], [ox - 22, oy + 78, 'O', 70, 'right']);
+  }
+  const RB = 2.5 * V.xw + Math.hypot(...B.O), moved = V.n > 0 && V.pr > 0;
+  if (V.n && !o.qnh) qcPts(B, RB).forEach(q => path(q, { id: 'f', d: 1, w: 9, kw: 1, c: '#7d8894' }));
+  { const s = qcSt(o)[Math.min(V.n - 1, qcF(o.qi, V.n - 1))]; if (s && s.k === 'm' && !o.qnh) { const d = s.e === 'x' ? [1, 0] : s.e === 'y' ? [0, 1] : s.e === 'd' ? [1, 1] : [1, s.a || 0]; full([0, s.e === 'u' ? s.b || 0 : 0], d, { id: 'mr', d: 1, w: 9, kw: 1, c: IC[4] }); } if (s && s.k === 'r' && !o.qnh && ((s.x || 0) || (s.y || 0))) { const c = P([s.x || 0, s.y || 0]); if (inV(c)) G.q.push([...c, sizPr[2] * 0.8, IC[4]]); } }
+  if (!I) { const det = Math.abs(T[0] * T[3] - T[1] * T[2]), sc = Math.max(1, Math.min(8, Math.hypot(...T.slice(0, 4)) / Math.max(0.05, det))); qcPts(B, (RB + Math.hypot(T[4], T[5])) * sc).forEach(q => path(q.map(p => qcAp(T, p)), { id: 'c', ...(o.LS ? {} : { c: IC[2] }) })); }
+  else {
+    const R = 2.5 * V.xw + Math.hypot(...I.O), main = moved ? { id: 'c', c: IC[2] } : { id: 'c' }; if (moved && o.LS) delete main.c; const N = [-I.u[1], I.u[0]], aux = { w: 9, kw: 1, c: '#6b7785' };
+    if (o.qax) { full(I.O, I.u, { ...aux, d: 1, id: 'sx' }); if (I.t !== 'p') full(I.O, N, { ...aux, d: 1, id: 'sx' }); }
+    const lines = []; if (o.qdl) { if (I.t === 'p') lines.push([qcAt(I, -I.c, 0), 'L']); else if (I.c) lines.push([qcAt(I, -I.a * I.a / I.c, 0), 'L_{1}'], [qcAt(I, I.a * I.a / I.c, 0), 'L_{2}']); lines.forEach(([A]) => full(A, N, { ...aux, id: 'dl', c: IC[5] })); }
+    if (I.t === 'h' && !o.qna) [1, -1].forEach(k => { const l = I.c; full(I.O, [(I.a * I.u[0] - k * I.b * I.u[1]) / l, (I.a * I.u[1] + k * I.b * I.u[0]) / l], { ...aux, d: 1, id: 'as' }); });
+    qcPts(I, R).forEach(q => path(q, main));
+    /* 光線 */
+    if (o.qop) {
+      const L = qcRays(o, I, V), pr = Math.max(0, Math.min(100, qcF(o.qrt, 100))) / 100, len = r => qcD(r.S, r.H) + qcD(r.H, r.E), M = Math.max(...L.map(len)), d = pr * M, C = '#d9730d', st = { id: 'ry', w: 9, kw: 1, c: C };
+      L.forEach((r, i) => { const a = qcD(r.S, r.H), b = qcD(r.H, r.E), pick = o.qnl && i === Math.min(L.length, Math.max(1, Math.round(qcF(o.qri, 2)))) - 1, s = pick ? { ...st, w: 16 } : st, e1 = Math.min(1, a ? d / a : 1), h1 = qcM(r.S, r.H, e1); let head = h1; if (e1 > 0) path([r.S, h1], s);
+        if (d > a) { const e2 = Math.min(1, b ? (d - a) / b : 1); head = qcM(r.H, r.E, e2); path([r.H, head], s); if (r.X) path(o.qrd ? [r.H, r.X] : [r.H, r.X], { id: 'rx', d: 1, w: 7, kw: 1, c: C }); }
+        [[r.S, r.H, e1], [r.H, r.E, d > a ? Math.min(1, (d - a) / (b || 1)) : 0]].forEach(([p, q, e]) => { const A = P(p), D = P(q), k = pcvClip(V, ...A, ...D); if (!k || e < 1) return; const m = (k[0] + k[1]) / 2, x = [A[0] + (D[0] - A[0]) * m, A[1] + (D[1] - A[1]) * m]; if (Math.hypot(D[0] - A[0], D[1] - A[1]) * (k[1] - k[0]) > 150) G.a.push([...x, Math.atan2(D[1] - A[1], D[0] - A[0]), 9, C]); });
+        if (pr < 1 && inV(P(head))) G.q.push([...P(head), sizPr[2] * 0.9, C]);
+        if (pick) { const n = qcTan(I, r.H), w = 90 / V.u, ln = 330 / V.u, cl = q => { const l = qcD(q, r.H) || 1; return [(q[0] - r.H[0]) / l, (q[1] - r.H[1]) / l]; }, a1 = cl(r.S); let nn = n; if (nn[0] * a1[0] + nn[1] * a1[1] < 0) nn = [-n[0], -n[1]]; const t = [-nn[1], nn[0]], b1 = cl(r.E);
+          path([[r.H[0] - t[0] * ln, r.H[1] - t[1] * ln], [r.H[0] + t[0] * ln, r.H[1] + t[1] * ln]], { id: 'tg', w: 11, kw: 1, c: IC[1] }); path([r.H, [r.H[0] + nn[0] * ln, r.H[1] + nn[1] * ln]], { id: 'nm', d: 1, w: 9, kw: 1, c: IC[1] });
+          const ga = Math.atan2(nn[1], nn[0]), arc = v => { let x = Math.atan2(v[1], v[0]) - ga; x = Math.atan2(Math.sin(x), Math.cos(x)); const q = []; for (let j = 0; j <= 16; j++) q.push([r.H[0] + 1.6 * w * Math.cos(ga + x * j / 16), r.H[1] + 1.6 * w * Math.sin(ga + x * j / 16)]); path(q, { id: 'ag', w: 9, kw: 1, c: IC[1] }); return Math.abs(x); }, th = arc(a1); arc(b1);
+          const s = `入射角 = 反射角 = ${qcN(th / DEG, 1)}°`, z = nmTW(s, 76).w, tx = Math.max(V.x0 + 10, Math.min(V.x1 - z - 10, P(r.H)[0] - nn[0] * 90 - z / 2 - nn[0] * z / 2)), ty = Math.max(V.top + 80, Math.min(V.y1 - 20, P(r.H)[1] + nn[1] * 110 + 28)); gLb(G, o, 'ag', tx, ty, s, 76, 'left', IC[1]); } });
+    }
+    /* 點和名稱 */
+    const Q = []; if (!o.qnf) qcFoc(I).forEach((p, i) => { if (I.t === 'e' && !I.c && i) return; Q.push([p, I.t === 'p' || !I.c ? 'F' : `F_{${i + 1}}`, 'f' + i, IC[2] === main.c ? IC[2] : IC[2]]); }); if (o.qct) { if (I.t === 'p') Q.push([I.O, 'V', 'v', IC[0]]); else { Q.push([I.O, 'C', 'v', IC[0]], [qcAt(I, -I.a, 0), 'A_{1}', 'a0', IC[0]], [qcAt(I, I.a, 0), 'A_{2}', 'a1', IC[0]]); if (I.t === 'e') Q.push([qcAt(I, 0, I.b), 'B_{1}', 'b0', IC[0]], [qcAt(I, 0, -I.b), 'B_{2}', 'b1', IC[0]]); } }
+    Q.forEach(([p, nm, id, c]) => { const z = P(p); if (!inV(z)) return; G.q.push([...z, sizPr[2], c]); const s = (o.qnn ? '' : nm) + (o.qxy ? `(${qcN(p[0])}, ${qcN(p[1])})` : ''); if (s) { const w = nmTW(s, 76).w, L = z[0] + 26 + w > V.x1; gLb(G, o, id, L ? z[0] - 26 : z[0] + 26, z[1] - 34 < V.top + 60 ? z[1] + 84 : z[1] - 30, s, 76, L ? 'right' : 'left', c); } });
+    if (!o.qnn) lines.forEach(([A, s], i) => { for (const k of [1, -1]) { const e = P([A[0] + k * N[0] * 1e4, A[1] + k * N[1] * 1e4]), a = P(A), c = pcvClip(V, ...a, ...e) || (() => { const r = pcvClip(V, ...e, ...a); return r && [0, 1 - r[0]]; })(); if (!c) continue; const x = a[0] + (e[0] - a[0]) * c[1], y = a[1] + (e[1] - a[1]) * c[1]; gLb(G, o, 'L' + i, Math.max(V.x0 + 60, Math.min(V.x1 - 60, x + 40)), Math.max(V.top + 80, Math.min(V.y1 - 30, y + (y < (V.top + V.y1) / 2 ? 80 : -30))), s, 76, 'center', IC[5]); break; } });
+  }
+  V.eq.forEach((r, i) => { if (r.s) gLb(G, o, 'e' + i, V.x0, r.y, r.s, 84 * V.ek, 'left', r.r ? IC[2] : undefined); });
+};
+/* ---------- 拖：中心（頂點）、a、b、焦點 ---------- */
+function qcHs(o) { const V = qcView(o), B = V.B, H = B.t === 'p' ? [[qcAt(B, B.c, 0), 'qF'], [B.O, 'qC']] : B.t === 'e' ? [[qcAt(B, B.c, 0), 'qF'], [B.O, 'qC'], [qcAt(B, B.a, 0), 'qA'], [qcAt(B, 0, B.b), 'qB']] : [[qcAt(B, B.c, 0), 'qF'], [B.O, 'qC'], [qcAt(B, B.a, 0), 'qA']]; const S = []; H.map(([p, h]) => [V.X(p[0]), V.Y(p[1]), h]).forEach(h => { if (h[0] >= V.x0 && h[0] <= V.x1 && h[1] >= V.top && h[1] <= V.y1 && !S.some(q => iHyp(q[0], q[1], h[0], h[1]) < 40)) S.push(h); }); return S; }
+{ const f0 = iHand5; iHand5 = function (o) { if (!o || o.k !== 'qcv') return f0.apply(this, arguments); return [[o.p[0], o.p[1], 0], [o.p[2], o.p[3], 2], ...qcHs(o)]; }; }
+{ const f0 = iTurn3; iTurn3 = function (o, h, q) {
+  if (!o || o.k !== 'qcv' || !/^q[FCAB]$/.test(h)) return f0.apply(this, arguments); const V = qcView(o); if (!qcHold || qcHold.o !== o) qcHold = { o, w: V.xw }; const s = V.u < 45 ? 1 : 0.5, sn = v => Math.round(v / s) * s + 0, x = V.iX(Math.max(V.x0, Math.min(V.x1, q[0]))), y = V.iY(Math.max(V.top, Math.min(V.y1, q[1]))), B = V.B;
+  if (h === 'qC') { o.qh = sn(x); o.qk = sn(y); return true; } const X = (x - B.O[0]) * B.u[0] + (y - B.O[1]) * B.u[1], Y = -(x - B.O[0]) * B.u[1] + (y - B.O[1]) * B.u[0];
+  if (h === 'qA') { const v = Math.max(s, sn(Math.abs(X))); o.qa = B.t === 'e' ? Math.max(v, B.b) : v; } else if (h === 'qB') o.qb = Math.max(s, Math.min(B.a, sn(Math.abs(Y))));
+  else if (B.t === 'p') { const v = sn(X); if (Math.abs(v) >= s) { o.qc = Math.abs(v); if (v < 0) o.qo = { r: 'l', l: 'r', u: 'd', d: 'u' }[o.qo] || 'l'; } } else { const c = sn(Math.abs(X)); if (B.t === 'e') { if (c < B.a) o.qb = Math.sqrt(B.a * B.a - c * c); } else if (c > B.a) o.qb = Math.sqrt(c * c - B.a * B.a); }
+  return true;
+}; }
+['pointerup', 'pointercancel'].forEach(t => onWin.addEventListener(t, () => { if (!qcHold) return; setTimeout(() => { qcHold = null; if (T && INK) { iStale(); inkPaint(); } }, 0); }, true));
+/* ---------- 功能表 ---------- */
+const QCS = { t: '平移', s: '伸縮', r: '旋轉', m: '鏡射' }, QCS0 = { t: { a: 2, b: 1 }, s: { a: 2, b: 1 }, r: { a: 45, x: 0, y: 0 }, m: { e: 'd' } };
+function qcName(s) { const n = v => qcN(v || 0); if (s.k === 't') return `平移 (${n(s.a)}, ${n(s.b)})`; if (s.k === 's') return `伸縮 x ${n(s.a)} 倍、y ${n(s.b)} 倍`; if (s.k === 'r') return `旋轉 ${n(s.a)}°`; return '鏡射 ' + (s.e === 'x' ? 'x 軸' : s.e === 'y' ? 'y 軸' : s.e === 'd' ? 'y = x' : 'y = ' + (s.a === 1 ? '' : s.a === -1 ? '−' : s.a ? n(s.a) : '') + (s.a ? 'x' : '') + (s.b || !s.a ? (s.b >= 0 && s.a ? ' + ' : s.b < 0 ? ' − ' : '') + n(Math.abs(s.b || 0)) : '')); }
+{ const f0 = ipAct; ipAct = function (k, v) {
+  if (k !== 'qc') return f0.apply(this, arguments); const o = INK.sel; if (!o || o.k !== 'qcv' || o.lk) return; const [a, x] = v.split('|'), i = Number(x); if (typeof plStop === 'function') plStop();
+  if (a === 'sel') { o.qi = i; tPanel(); iStale(); inkPaint(); return; } iPush(); o.qs = qcSt(o).map(s => ({ ...s })); delete o.qp;
+  if (a === 'add') { if (o.qs.length >= 6) { toast('最多 6 步'); return; } o.qs.push({ k: x, ...QCS0[x] }); o.qi = o.qs.length - 1; } else if (a === 'del') { o.qs.splice(i, 1); o.qi = Math.max(0, Math.min(o.qs.length - 1, i <= (o.qi || 0) ? (o.qi || 0) - 1 : o.qi)); if (!o.qs.length) { delete o.qs; delete o.qi; } } else if (a === 'up' && i) { [o.qs[i - 1], o.qs[i]] = [o.qs[i], o.qs[i - 1]]; o.qi = i - 1; }
+  iStale(); iDone(); tPanel();
+}; }
+const qcTy = (o, v) => { if (v === o.qt) return; o.qt = v; ['qa', 'qb', 'qc', 'lo'].forEach(k => delete o[k]); Object.assign(o, QCD[v]); };
+const qcIc = d => `<svg viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" aria-hidden="true"><path d="${d}"/></svg>`;
+OPTX.push((o, L, api) => {
+  if (o.k !== 'qcv') return; L.length = 0; const { n, t, c } = api, B = qcBase(o), N = (k, nm, x) => t(k, nm, { g: () => !o[k], s: () => { if (o[k]) delete o[k]; else o[k] = 1; }, ...x }), Y = (k, nm) => t(k, nm, { g: () => !!o[k], s: () => { if (o[k]) delete o[k]; else o[k] = 1; } }), st = v => v;
+  c('qt', '', Object.entries(QCN), { g: () => B.t, s: v => qcTy(o, v) });
+  if (B.t === 'p') c('qo', '開口', [['r', '右'], ['l', '左'], ['u', '上'], ['d', '下']], { g: () => o.qo || 'r' }); else c('qo', B.t === 'e' ? '長軸' : '貫軸', [['h', '水平'], ['v', '鉛直']], { g: () => o.qo || 'h' });
+  const lim = { lim: [-50, 50] }; n('qh', '<i>h</i>', -10, 10, 0.5, { g: () => B.O[0], ...lim }); n('qk', '<i>k</i>', -10, 10, 0.5, { g: () => B.O[1], ...lim });
+  if (B.t === 'p') n('qc', '<i>c</i>', 0.25, 5, 0.25, { g: () => B.c, lim: [0.1, 50] }); else { n('qa', '<i>a</i>', 0.5, 10, 0.5, { g: () => B.a, lim: [0.1, 50], s: v => { o.qa = v; if (B.t === 'e' && o.qb > v) o.qb = v; } }); n('qb', '<i>b</i>', 0.5, 10, 0.5, { g: () => B.b, lim: [0.1, 50], s: v => { o.qb = v; if (B.t === 'e' && v > (o.qa || 5)) o.qa = v; } }); }
+  n('qw', '範圍', 4, 40, 1, { g: () => Math.round(qcView(o).xw * 10) / 10, lim: [2, 200] });
+  N('qnp', '坐標平面'); Y('qg', '方格'); N('qnf', '焦點'); Y('qdl', '準線'); Y('qax', '對稱軸'); if (B.t === 'h') N('qna', '漸近線'); Y('qct', B.t === 'p' ? '頂點' : '中心與頂點'); N('qnn', '名稱'); Y('qxy', '坐標');
+  c('qe', '方程式', [[0, '無'], [1, '標準式'], [2, '一般式'], [3, '兩種']], { g: () => qcF(o.qe, 1) });
+  Y('qop', '反射光線');
+  if (o.qop) {
+    c('qrd', '', B.t === 'p' ? [[0, '平行光 → 焦點'], [1, '焦點 → 平行光']] : [[0, B.t === 'e' ? 'F₁ → F₂' : '射向 F₂ → F₁'], [1, B.t === 'e' ? 'F₂ → F₁' : 'F₁ → 射離 F₂']], { g: () => (o.qrd ? 1 : 0), s: v => { if (Number(v)) o.qrd = 1; else delete o.qrd; } });
+    L.push(plRow('qrt', { lo: 0, hi: 100, sec: 5 })); n('qrt', '進度', 0, 100, 1, { g: () => Math.round(qcF(o.qrt, 100)), u: '%', lim: [0, 100] }); n('qrn', '光線', 1, 16, 1, { g: () => qcF(o.qrn, 8), u: ' 條', lim: [1, 21] });
+    Y('qnl', '切線與法線'); if (o.qnl) n('qri', '第幾條', 1, qcF(o.qrn, 8), 1, { g: () => Math.min(qcF(o.qrn, 8), qcF(o.qri, 2)), lim: [1, qcF(o.qrn, 8)] });
+  }
+  const S = qcSt(o), i = Math.max(0, Math.min(S.length - 1, qcF(o.qi, S.length - 1))), s = S[i];
+  L.push({ y: 'h', k: 'qcadd', h: `<span class="qcadd">${Object.entries(QCS).map(([k, v]) => ipB('qc', 'add|' + k, '＋' + v)).join('')}</span>` });
+  if (S.length) {
+    L.push({ y: 'h', k: 'qclist', h: `<span class="qclist">${S.map((q, j) => `<span>${ipB('qc', 'sel|' + j, `${j + 1}　${qcName(q)}`, j === i, ' class="qcs"')}${ipB('qc', 'up|' + j, '↑', undefined, ` aria-label="往前移" title="往前移"${j ? '' : ' disabled'}`)}${ipB('qc', 'del|' + j, '✕', undefined, ' aria-label="刪除這一步" title="刪除"')}</span>`).join('')}</span>` });
+    const p = (k, nm, a, b, d, x) => n('q_' + k, nm, a, b, d, { g: () => s[k] || 0, s: v => { o.qs = S.map((q, j) => (j === i ? { ...q, [k]: v } : q)); }, ...x });
+    if (s.k === 't') { p('a', '向右', -10, 10, 0.5, { lim: [-50, 50] }); p('b', '向上', -10, 10, 0.5, { lim: [-50, 50] }); }
+    else if (s.k === 's') { p('a', '<i>x</i> 倍數', 0.25, 4, 0.25, { lim: [0.1, 20] }); p('b', '<i>y</i> 倍數', 0.25, 4, 0.25, { lim: [0.1, 20] }); }
+    else if (s.k === 'r') { p('a', '角度', -180, 180, 15, { u: '°', lim: [-360, 360] }); p('x', '繞點 <i>x</i>', -10, 10, 0.5, { lim: [-50, 50] }); p('y', '繞點 <i>y</i>', -10, 10, 0.5, { lim: [-50, 50] }); }
+    else { c('q_e', '對稱於', [['x', 'x 軸'], ['y', 'y 軸'], ['d', 'y = x'], ['u', '自訂']], { g: () => s.e, s: v => { o.qs = S.map((q, j) => (j === i ? { k: 'm', e: v, ...(v === 'u' ? { a: 1, b: 1 } : {}) } : q)); } }); if (s.e === 'u') { p('a', '斜率 <i>m</i>', -5, 5, 0.5, { lim: [-50, 50] }); p('b', '截距 <i>b</i>', -10, 10, 0.5, { lim: [-50, 50] }); } }
+    L.push(plRow('qp', { lo: 0, hi: () => qcSt(o).length, sec: 1.8 * S.length })); n('qp', '進度', 0, S.length, 0.05, { g: () => Math.round(qcPr(o) * 100) / 100, lim: [0, S.length] }); N('qnh', '原圖');
+  }
+});
+{ const P = (c, s) => s.split(' ').forEach(k => { SKG['qcv/' + k] = c; }); P('top', 'qt qo'); P('val', 'qh qk qa qb qc qw ed:qh ed:qk ed:qa ed:qb ed:qc ed:qw'); P('mark', 'qnp qg qnf qdl qax qna qct qnn qxy qe'); P('opt', 'qop qrd pl24:qrt qrt ed:qrt qrn ed:qrn qnl qri ed:qri'); P('trf', 'qc:* pl24:qp qp ed:qp qnh q_a q_b q_x q_y q_e ed:q_a ed:q_b ed:q_x ed:q_y'); }
+{ const f0 = boxInline; boxInline = function (o) { return o && o.k === 'qcv' ? null : f0.apply(this, arguments); }; }
+{ const f0 = iPick; iPick = function (o) { if (o && o.k === 'qcv' && !o.lk) { if (!ISET.op) { ISET.op = 1; INK.qcvOp = 1; isetSave(); } } else if (INK.qcvOp) { ISET.op = 0; INK.qcvOp = 0; isetSave(); } return f0.apply(this, arguments); }; }
+{ const s = document.createElement('style'), E = 'html[data-sk] body #tv#tv'; s.textContent = `
+${E} .qcadd { display: grid; grid-template-columns: repeat(auto-fit, minmax(3.6rem, 1fr)); gap: 0.2rem; width: 100%; } ${E} .qclist { display: flex; flex-direction: column; gap: 0.15rem; width: 100%; }
+${E} .qclist > span { display: grid; grid-template-columns: minmax(0, 1fr) 1.5rem 1.5rem; gap: 0.12rem; } ${E} .qclist button { min-height: 1.4rem; min-width: 0; padding: 0 0.2rem; } ${E} .qclist .qcs { text-align: left; padding-left: 0.4rem; white-space: normal; line-height: 1.25; } ${E} .qclist button[disabled] { opacity: 0.35; }
+`; document.head.appendChild(s); }
+/* ===== 第二十八批：lib28 共用部分：註冊、同一個工具裡切換種類、直角坐標框 ===== */
+const AO28 = new Set(), SW28 = []; /* AO28：選到就打開右側功能表的種類；SW28：[[種類, 顯示的字]…] 共用一個選單項目 */
+/* reg28('frc', { cat: '平面圖形', n: '碎形', br: '', z: [w, h], d: {預設欄位}, i: [圖示], rot: 1, sli: 13, wide: 1 }) */
+function reg28(k, a) {
+  if (a.cat) { const t = ITAB.find(q => q[0] === a.cat); if (!t) console.error('lib28 找不到分類', a.cat); else if (!t[1].includes(k)) { const i = a.after ? t[1].indexOf(a.after) : -1; t[1].splice(i < 0 ? t[1].length : i + 1, 0, k); } }
+  ISN[k] = a.n; if (a.br) LAYBR[a.n] = a.br; DEF[k] = { ...(DEF[k] || {}), ...(a.d || {}) }; if (a.rot) ROT[k] = 1; if (a.z) PSZ[k] = a.z; if (a.i) ICD[k] = a.i; if (a.sli) SLI_W[k] = a.sli; NOF[k] = 1; AO28.add(k);
+}
+const skg28 = (k, m) => Object.entries(m).forEach(([c, s]) => s.split(' ').filter(Boolean).forEach(q => { SKG[k + '/' + q] = c; if (/^\w+$/.test(q)) SKG[k + '/ed:' + q] = c; }));
+{ const f0 = boxInline; boxInline = function (o) { return o && AO28.has(o.k) ? null : f0.apply(this, arguments); }; }
+{ const f0 = iPick; iPick = function (o) { if (o && AO28.has(o.k) && !o.lk) { if (!ISET.op) { ISET.op = 1; INK.op28 = 1; isetSave(); } } else if (INK.op28) { ISET.op = 0; INK.op28 = 0; isetSave(); } return f0.apply(this, arguments); }; }
+/* ---------- 切換種類：每一種的欄位各自記在 o.st28，切回來還在 ---------- */
+const KEEP28 = /^(k|p|uid|id|c|w|sw|ps|lk|z5|st28|r|hid|pf|vps)$/, grp28 = k => SW28.find(g => g.some(q => q[0] === k));
+function sw28(o, k) {
+  if (o.k === k) return; if (typeof plStop === 'function') plStop(); const S = { ...(o.st28 || {}) }, cur = {}, from = o.k, seen = !!S[k];
+  Object.keys(o).forEach(q => { if (!KEEP28.test(q)) { cur[q] = o[q]; delete o[q]; } }); S[from] = { ...cur, ...(ROT[from] && o.r ? { r: o.r } : {}) }; const T0 = S[k] || JSON.parse(JSON.stringify(DEF[k] || {})); delete S[k]; delete o.r; o.k = k; Object.assign(o, T0); o.st28 = S;
+  if (!seen && PSZ[k] && o.p.length === 4) { const [a, b, c, d] = o.p, W = Math.min(VU() - 40, Math.max(Math.abs(c - a), PSZ[k][0])), H = Math.max(Math.abs(d - b), PSZ[k][1]), h = iHgt(), cx = (a + c) / 2, cy = (b + d) / 2, x = Math.max(20, Math.min((VU() - 20) - W, cx - W / 2)), y = Math.max(20, Math.min(Math.max(20, h - 20 - H), cy - H / 2)); o.p = [x, y, x + W, Math.min(h - 10, y + H)]; }
+}
+OPTX.push((o, L) => { const g = grp28(o.k); if (!g) return; L.unshift({ y: 'c', k: 'sw28', n: '', a: g.map(q => [q[0], q[1]]), g: () => o.k, s: v => sw28(o, v) }); }); /* 之後的模組會清掉 L，所以各模組用 top28(o, L) 再放一次 */
+const top28 = (o, L) => { const g = grp28(o.k); if (g && !(L[0] && L[0].k === 'sw28')) L.unshift({ y: 'c', k: 'sw28', n: '', a: g.map(q => [q[0], q[1]]), g: () => o.k, s: v => sw28(o, v) }); };
+function grpAdd28(...a) { SW28.push(a); a.forEach(q => { SKG[q[0] + '/sw28'] = 'top'; }); }
+/* ---------- 直角坐標框 ----------
+   V28(框 [x0, 上, x1, 下], 範圍 [xa, xb, ya, yb], { eq: 1 兩軸同比例 }) → { x0, x1, top, y1, u, ux, uy, X, Y, iX, iY, lo, hi }（可給 pcvClip 用）
+   axis28(G, V, { xn, yn, g: 方格, xi/yi: 刻度只取整數, nx 不畫 x 刻度字 }) 畫坐標軸 */
+function V28(B, R, e = {}) {
+  const [x0, top, x1, y1] = B, W = x1 - x0, H = y1 - top; let [a, b, c, d] = R; if (!(b > a)) b = a + 1; if (!(d > c)) d = c + 1; let ux = W / (b - a), uy = H / (d - c);
+  if (e.eq) { ux = uy = Math.min(ux, uy); const mx = (a + b) / 2, my = (c + d) / 2; a = mx - W / 2 / ux; b = mx + W / 2 / ux; c = my - H / 2 / uy; d = my + H / 2 / uy; }
+  return { x0, x1, top, y1, y0: top, u: ux, ux, uy, X: x => x0 + (x - a) * ux, Y: y => y1 - (y - c) * uy, iX: q => a + (q - x0) / ux, iY: q => c + (y1 - q) / uy, lo: [a, c], hi: [b, d], in: (x, y) => x >= x0 - 1 && x <= x1 + 1 && y >= top - 1 && y <= y1 + 1 };
+}
+const n28 = (v, d = 2) => { const m = 10 ** d, r = Math.round(v * m) / m; return String(Math.abs(r) < 0.5 / m ? 0 : r).replace('-', '−'); };
+const st28 = (u, min) => { if (!(u > 0 && u < 1e12)) return 1; for (let e = 10 ** (Math.floor(Math.log10(min / u)) - 1); ; e *= 10) for (const m of [1, 2, 5]) if (m * e * u >= min * 0.999) return m * e; };
+function axis28(G, V, e = {}) {
+  const ax = { w: 9, kw: 1, nk: 1, c: IC[0] }, z = e.z || 72, line = (p, x = {}) => G.l.push({ p, ...ax, ...x }), ox = Math.max(V.x0 + (e.ed ? 0 : 130), Math.min(V.x1 - 60, V.X(0))), oy = Math.max(V.top + 60, Math.min(V.y1 - (e.ed ? 0 : 110), V.Y(0))), zx = Math.abs(ox - V.X(0)) < 1, zy = Math.abs(oy - V.Y(0)) < 1;
+  let sx = st28(V.ux, e.gx || 190), sy = st28(V.uy, e.gy || 150); if (e.xi) sx = Math.max(1, Math.round(sx)); if (e.yi) sy = Math.max(1, sy); const dg = s => Math.max(0, Math.min(6, -Math.floor(Math.log10(s) + 1e-9))); while (nmTW(n28(Math.max(Math.abs(V.lo[0]), Math.abs(V.hi[0])), dg(sx)), z).w + 30 > sx * V.ux) sx = st28(V.ux, sx * V.ux * 1.5);
+  const X = [], Y = []; for (let i = Math.ceil(V.lo[0] / sx - 1e-9); i * sx <= V.hi[0] + 1e-9; i++) X.push(i * sx); for (let i = Math.ceil(V.lo[1] / sy - 1e-9); i * sy <= V.hi[1] + 1e-9; i++) Y.push(i * sy);
+  if (e.g) { X.forEach(v => line([V.X(v), V.top, V.X(v), V.y1], { w: 5, c: '#cfd7e0', id: 'gd' })); Y.forEach(v => line([V.x0, V.Y(v), V.x1, V.Y(v)], { w: 5, c: '#cfd7e0', id: 'gd' })); } if (e.off) return { ox, oy, sx, sy };
+  line([V.x0, oy, V.x1, oy], { id: 'ax' }); line([ox, V.y1, ox, V.top], { id: 'ay' }); G.a.push([V.x1, oy, 0, 9, IC[0]], [ox, V.top, -Math.PI / 2, 9, IC[0]]);
+  X.forEach(v => { const x = V.X(v); if (Math.abs(v) < sx / 2 || x < V.x0 + 40 || x > V.x1 - 110 || Math.abs(x - ox) < 40) return; line([x, oy - 16, x, oy + 16], { w: 7, id: 'tk' }); if (!e.nx) G.t.push([x, oy + 82, n28(v, dg(sx)), z, 'center']); });
+  Y.forEach(v => { const y = V.Y(v); if (Math.abs(v) < sy / 2 || y < V.top + 100 || y > V.y1 - 30 || Math.abs(y - oy) < 40) return; line([ox - 16, y, ox + 16, y], { w: 7, id: 'tk' }); G.t.push([ox - 28, y + 25, n28(v, dg(sy)), z, 'right']); });
+  G.t.push([V.x1 - 8, oy - 34, e.xn || 'x', 90, 'right'], [ox + 36, V.top + 62, e.yn || 'y', 90, 'left']); if (zx && zy) G.t.push([ox - 24, oy + 82, 'O', 76, 'right']); return { ox, oy, sx, sy };
+}
+/* 折線裁在框內 */
+function clip28(G, V, P, x = {}) { let cur = null; for (let i = 2; i < P.length; i += 2) { const a = P[i - 2], b = P[i - 1], c = P[i], d = P[i + 1]; if (![a, b, c, d].every(Number.isFinite)) { cur = null; continue; } const k = pcvClip(V, a, b, c, d); if (!k) { cur = null; continue; } if (!cur || k[0] > 0) { cur = [a + (c - a) * k[0], b + (d - b) * k[0]]; G.l.push({ p: cur, ...x }); } cur.push(a + (c - a) * k[1], b + (d - b) * k[1]); if (k[1] < 1) cur = null; } }
+/* 塗色：多邊形裁在框內 */
+function cut28(P, V) { let Q = P; [[0, 1, V.x0], [0, -1, V.x1], [1, 1, V.top], [1, -1, V.y1]].forEach(([i, s, m]) => { const R = []; Q.forEach((a, j) => { const b = Q[(j + 1) % Q.length], u = (a[i] - m) * s, v = (b[i] - m) * s; if (u >= 0) R.push(a); if ((u >= 0) !== (v >= 0)) { const k = u / (u - v); R.push([a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]); } }); Q = R; }); return Q; }
+const box28 = (o, a = 600, b = 500) => { const x0 = Math.min(o.p[0], o.p[2]), y0 = Math.min(o.p[1], o.p[3]); return [x0, y0, Math.max(Math.max(o.p[0], o.p[2]), x0 + a), Math.max(Math.max(o.p[1], o.p[3]), y0 + b)]; };
+/* 字：放進 G.t，不當成名稱；w 是最寬 */
+function txt28(G, x, y, s, z = 76, al = 'left', c, w) { s = String(s); if (w) { const m = nmTW(s, z).w; if (m > w) z = Math.max(24, Math.floor(z * w / m)); } const t = [x, y, s, z, al, c || IC[0]]; t.nd = 1; G.t.push(t); return z; }
+/* 欄位小工具：num(o, 鍵, 預設) */
+const num28 = (o, k, d) => (Number.isFinite(o[k]) ? o[k] : d);
+/* 開關：Y 預設關、N 預設開（關掉時存 1） */
+const tog28 = (o, api) => ({ Y: (k, nm, x) => api.t(k, nm, { g: () => !!o[k], s: () => { if (o[k]) delete o[k]; else o[k] = 1; }, ...x }), N: (k, nm, x) => api.t(k, nm, { g: () => !o[k], s: () => { if (o[k]) delete o[k]; else o[k] = 1; }, ...x }) });
+/* 按鈕動作：act28.代號 = (o, v) => {}，按鈕用 ipB('a28', '代號|參數', 字) */
+const act28 = {};
+{ const f0 = ipAct; ipAct = function (k, v) { if (k !== 'a28') return f0.apply(this, arguments); const o = INK.sel, i = v.indexOf('|'), n = i < 0 ? v : v.slice(0, i); if (!o || o.lk || !act28[n]) return; if (typeof plStop === 'function') plStop(); iPush(); const r = act28[n](o, i < 0 ? '' : v.slice(i + 1)); iStale(); iDone(); if (r !== false) tPanel(); }; }
+/* 點框裡任何地方都選得到（表格、統計圖） */
+const BD28 = new Set();
+{ const f0 = iDist; iDist = function (o, x, y, ed) { const d = f0.apply(this, arguments); if (!BD28.has(o.k) || ed || !T || T.tool !== 'sel') return d; const [a, b, c, e] = o.p; return x > Math.min(a, c) && x < Math.max(a, c) && y > Math.min(b, e) && y < Math.max(b, e) ? Math.min(d, 40) : d; }; }
+document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `
+html[data-sk] body #tv .g28 { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 0.2rem; width: 100%; } html[data-sk] body #tv .g28 button { min-width: 0; padding: 0 0.2rem; }
+html[data-sk] body #tv .tx28 { display: flex; width: 100%; align-items: flex-start; gap: 0.4rem; } html[data-sk] body #tv .tx28 em { flex: none; font-style: normal; } html[data-sk] body #tv .nt28 { font-style: normal; font-size: 0.8em; color: var(--muted); text-align: right; } ` }));
+/* ===== 第二十八批：dst28 統計分布：機率模擬的「分布」獨立出來（o.k='dst'），和常態分布（o.k='norm'）放在同一個工具 ===== */
+reg28('dst', { n: '統計分布', z: [1900, 1500], d: { siF: 'bin' }, sli: 13.5 }); GEOX.dst = GEOX.sim; ISN.norm = '統計分布';
+const DSTK = [['nrm', '常態'], ...Object.entries(SIMF)];
+OPTX.push((o, L) => { if (o.k !== 'norm' || o.mu === undefined) return; L.unshift({ y: 'c', k: 'siF', n: '', a: DSTK, g: () => 'nrm', s: v => { if (v === 'nrm') return; sw28(o, 'dst'); o.siF = v; ['siEv', 'siA', 'siB'].forEach(q => delete o[q]); } }); });
+skg28('dst', { top: 'siF sim25:*', mark: 'siTh siTb siLc siMv siRg ed:siEv ed:siA ed:siB', act: 'siCl' }); SKG['norm/siF'] = 'top';
+document.head.appendChild(Object.assign(document.createElement('style'), { textContent: 'html[data-sk] body #tv .ipg.ipg:has(> [data-v="siF|nrm"]) { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } html[data-sk] body #tv .ipg.ipg:has(> [data-v="siF|nrm"]) > button[data-v^="siF|"][data-v] { grid-column: auto !important; min-width: 0; padding: 0; white-space: nowrap; }' }));
+/* ===== 第二十八批：fnx28 函數畫圖加「分段」（f='w'）、「方程式」（f='m'，隱函數）、圖形變換 y＝a·f(b(x−h))＋k（o.tf8） ===== */
+/* 分段：wn 段數、w0～w3 式子、wb0～wb2 分界、we0～we2 等號在哪邊（1 右、0 左、2 都不含）；方程式：ml＝mr */
+IFN.w = ['分段', {}]; IFN.m = ['方程式', {}];
+const WD28 = { wn: 2, w0: 'x+2', w1: 'x^2', w2: '3', w3: '-x', wb0: 1, wb1: 3, wb2: 5, we0: 1, we1: 1, we2: 1 }, MD28 = { ml: 'x^2+xy+y^2', mr: '3' };
+{ const f0 = iFnNew; iFnNew = function (f) { f0.apply(this, arguments); const o = INK.sel, D = f === 'w' ? WD28 : f === 'm' ? MD28 : null; if (D && o && o.k === 'fn' && o.f === f) { Object.assign(o, D); iStale(); inkDirty(); inkPaint(); tPanel(); } }; }
+const wn28 = o => Math.max(2, Math.min(4, Math.round(num28(o, 'wn', 2)))), wB28 = o => { const R = []; for (let i = 0; i < wn28(o) - 1; i++) R.push(Math.max(i ? R[i - 1] + 0.01 : -1e9, num28(o, 'wb' + i, WD28['wb' + i]))); return R; }, wE28 = (o, i) => (o['we' + i] === undefined ? 1 : Number(o['we' + i]));
+const wS28 = (o, i) => (o['w' + i] === undefined ? WD28['w' + i] : o['w' + i]), wF28 = o => Array.from({ length: wn28(o) }, (_, i) => exC(wS28(o, i), 'x') || (() => NaN));
+function wFn28(o) { const F = wF28(o), B = wB28(o), E = B.map((_, i) => wE28(o, i)); return x => { let i = 0; for (; i < B.length; i++) { const d = x - B[i]; if (Math.abs(d) < 1e-9) { if (E[i] === 2) return NaN; if (E[i]) continue; break; } if (d < 0) break; } const v = F[i](x); return v; }; }
+{ const f0 = ifnF0; ifnF0 = function (o) { return o.f === 'w' ? wFn28(o) : f0.apply(this, arguments); }; }
+/* ---------- 圖形變換 ---------- */
+const tfOk28 = o => !!o && o.k === 'fn' && !!o.tf8 && !fNo(o) && o.f !== 'z' && !cfPair(o), tfV28 = o => ({ a: num28(o, 'tfa', 1), b: num28(o, 'tfb', 1) || 1, h: num28(o, 'tfh', 0), k: num28(o, 'tfk', 0) });
+const ifnB28 = ifnF; /* 原圖 */
+ifnF = function (o) { const f = ifnB28(o); if (!tfOk28(o)) return f; const { a, b, h, k } = tfV28(o); return x => { const v = f(b * (x - h)); return a * v + k; }; };
+function tfDm28(o) { if (!o.dm) return {}; const { b, h } = tfV28(o), d = o.dm.map(x => x / b + h), l = o.dl ? o.dl.slice() : null; if (b < 0) { d.reverse(); if (l) l.reverse(); } return { dm: d, ...(l ? { dl: l } : {}) }; }
+{ const f0 = iFnX; iFnX = function (o, G, L, A, f, X) {
+  if (!tfOk28(o)) return f0.apply(this, arguments); const { a, b, h, k } = tfV28(o), v = { ...o.v }; if (o.f === 'v') { v.h = v.h / b + h; v.k = a * v.k + k; } const q = Object.create(o, Object.fromEntries(Object.entries({ ...tfDm28(o), v }).map(([n, w]) => [n, { value: w, enumerable: true }]))); f0.call(this, q, G, L, A, f, X);
+  if (!o.tfo) fnDraw28(o, G, A, ifnB28(o), { id: 'tf0', d: 1, w: 9, kw: 1, c: '#7b8794' }, 0);
+}; }
+{ const f0 = tdvNode; tdvNode = function (F, u, C, n) { if (!tfOk28(F)) return f0.apply(this, arguments); const { a, b, h, k } = tfV28(F), w = tdvMul(tdvN(b), tdvAdd(u, tdvN(-h))), q = f0.call(this, F, w, C, n); return q && tdvAdd(tdvMul(tdvN(a), q), tdvN(k)); }; }
+/* 式子 */
+const sg28 = v => (v < 0 ? ' − ' : ' + ') + n28(Math.abs(v), 4);
+function tfStr28(o) { const { a, b, h, k } = tfV28(o), x = h ? `x ${h > 0 ? '−' : '+'} ${n28(Math.abs(h), 4)}` : 'x', q = b === 1 ? x : (b === -1 ? '−' : n28(b, 4)) + (h ? `(${x})` : 'x'); return `y = ${a === 1 ? '' : a === -1 ? '−' : n28(a, 4)}f(${q})${k ? sg28(k) : ''}`; }
+const wR28 = (o, i) => { const B = wB28(o), n = B.length, d = num => n28(num, 4), l = i ? wE28(o, i - 1) === 1 ? '≤' : '<' : '', r = i < n ? wE28(o, i) === 0 ? '≤' : '<' : ''; return i === 0 ? `x ${r} ${d(B[0])}` : i === n ? `x ${l === '≤' ? '≥' : '>'} ${d(B[n - 1])}` : `${d(B[i - 1])} ${l} x ${r} ${d(B[i])}`; };
+{ const f0 = ifnEq; ifnEq = function (o) {
+  if (o.f === 'm') return `${exTxt(o.ml || '')} = ${exTxt(o.mr || '')}`; if (o.f === 'w') return 'y = ' + wF28(o).map((_, i) => `${exTxt(wS28(o, i))} (${wR28(o, i)})`).join('，');
+  if (tfOk28(o)) return tfStr28(o) + '，f(x) = ' + f0.apply(this, arguments).replace(/^y = /, ''); return f0.apply(this, arguments);
+}; }
+/* ---------- 畫一段一段：P＝[[從, 到, 函數]…] ---------- */
+function fnDraw28(o, G, A, f, x, pad = 1) {
+  const a = A.ox + A.nx0 * A.tk - 30, b = A.ox + A.nx1 * A.tk + 30, yt = A.oy - A.ny1 * A.tk - 40, yb = A.oy - A.ny0 * A.tk + 40, V = { x0: a, x1: b, top: yt, y1: yb }, B = o.f === 'w' ? wB28(o).map(v => A.ox + v * A.kx) : [], C = [a, ...B.filter(v => v > a && v < b), b]; if (tfOk28(o) && f !== ifnB28(o) && x.id !== 'tf0' && o.f === 'w') { const { b: q, h } = tfV28(o); C.splice(1, C.length - 2, ...wB28(o).map(v => A.ox + (v / q + h) * A.kx).filter(v => v > a && v < b).sort((m, n) => m - n)); }
+  for (let j = 1; j < C.length; j++) { const p = C[j - 1], q = C[j], n = Math.max(2, Math.ceil((q - p) / 5)), P = []; let pv = null; const fl = () => { if (P.length > 3) clip28(G, V, P.splice(0), x); P.length = 0; };
+    for (let i = 0; i <= n; i++) { const e = 1e-7 * (q - p), X = i === 0 ? p + e : i === n ? q - e : p + (q - p) * i / n, v = f((X - A.ox) / A.kx), Y = A.oy - v * A.u; if (!Number.isFinite(Y) || Math.abs(Y) > 1e7) { fl(); pv = null; continue; } if (pv && Math.abs(Y - pv[1]) > (yb - yt) * 2) { fl(); } P.push(X, Y); pv = [X, Y]; } fl(); }
+}
+{ const f0 = IGEO5; IGEO5 = function (o, L, G) {
+  if (o.k !== 'fn' || (o.f !== 'w' && o.f !== 'm')) return f0.apply(this, arguments); if (o.off) return true; const X = L.find(q => q.k === 'ax' && q.id === o.ax); if (!X) return true; const A = iAx(X), iq = iqOf(o, L), bd = iq % 2 ? { d: o.d || 1 } : {};
+  const z = 82, n0 = L.filter(q => q.k === 'fn' && q.ax === o.ax && !q.m).indexOf(o);
+  if (o.f === 'm') { im28Draw(o, A).forEach(p => G.l.push({ p, ...bd })); o.at = o.m ? o.p : [A.x1 - 30, A.y1 - (axAt(X, A).j > 0 ? 150 : 30) - 108 * n0]; G.t.push([o.at[0], o.at[1], ifnLb(o, L), z, 'right']); return true; }
+  const f = ifnF(o), t = tfOk28(o), T = t ? tfV28(o) : null; fnDraw28(o, G, A, f, bd);
+  /* 分界的點：兩邊接得起來就不畫 */
+  wB28(o).forEach((v, i) => { const F = wF28(o), l = F[i](v), r = F[i + 1](v), e = wE28(o, i), hid = o.dm && (v < o.dm[0] || v > o.dm[1]); if (hid) return; const at = y => { const x = T ? v / T.b + T.h : v, w = T ? T.a * y + T.k : y; return [A.ox + x * A.kx, A.oy - w * A.u]; }, vis = p => p.every(Number.isFinite) && p[0] > A.x0 && p[0] < A.x1 && p[1] > A.y0 && p[1] < A.y1, same = Math.abs(l - r) < 1e-9; if (same && e !== 2) return; [[l, e === 0], [r, e === 1]].slice(same ? 1 : 0).forEach(([y, on]) => { const p = at(y); if (vis(p)) G.q.push([...p, 26, undefined, on ? 0 : 1]); }); });
+  /* 式子：左大括號，一段一行 */
+  const n = wn28(o), R = Array.from({ length: n }, (_, i) => [exTxt(wS28(o, i)), wR28(o, i)]), h = 118, w0 = Math.max(...R.map(r => nmTW(r[0], z).w)), w1 = Math.max(...R.map(r => nmTW(r[1], 72).w)), sg = iq ? ['', '>', '≥', '<', '≤'][iq] : '=', hd = t ? tfStr28(o) + '，f(x) =' : 'y ' + sg, wh = nmTW(hd, z).w, W = wh + 70 + w0 + 60 + w1;
+  o.at = o.m ? o.p : [A.x1 - 30, A.y0 + 110 + (n - 1) * h]; const x0 = o.at[0] - W, y0 = o.at[1], ym = y0 - (n - 1) * h / 2, bx = x0 + wh + 18, T0 = ym - n * h / 2 + 10, T1 = ym + n * h / 2 - 34, c = (T0 + T1) / 2;
+  G.t.push([x0, c + 26, hd, z, 'left']); G.l.push({ p: [bx + 34, T0, bx + 20, T0 + 8, bx + 14, T0 + 24, bx + 14, c - 22, bx + 8, c - 8, bx, c, bx + 8, c + 8, bx + 14, c + 22, bx + 14, T1 - 24, bx + 20, T1 - 8, bx + 34, T1], w: 7, kw: 1, nk: 1, id: 'br' });
+  R.forEach((r, i) => { const y = y0 - (n - 1 - i) * h; [[bx + 50, r[0], z], [bx + 50 + w0 + 60, r[1], 72]].forEach(([x, s, q]) => { const k = [x, y, s, q, 'left']; k.nd = 1; G.t.push(k); }); });
+  iFnX(o, G, L, A, f, X); return true;
+}; }
+/* ---------- 隱函數：方格裡變號的邊連成線 ---------- */
+const im28F = o => { const a = exC(o.ml || '', 'xy'), b = exC(o.mr || '', 'xy'); return a && b ? (x, y) => a(x, y) - b(x, y) : null; }, im28M = new Map(), im28G = (k, f) => { let v = im28M.get(k); if (!v) { if (im28M.size > 40) im28M.clear(); im28M.set(k, v = f()); } return v; };
+const im28K = (o, A) => [o.ml, o.mr, A.ox, A.oy, A.kx, A.u, A.x0, A.x1, A.y0, A.y1].join('|');
+function im28Draw(o, A) {
+  const F = im28F(o); if (!F) return []; return im28G('D' + im28K(o, A), () => {
+    const a = A.ox + A.nx0 * A.tk - 30, b = A.ox + A.nx1 * A.tk + 30, c = A.oy - A.ny1 * A.tk - 40, d = A.oy - A.ny0 * A.tk + 40, st = Math.max(9, Math.min(16, Math.sqrt((b - a) * (d - c) / 42000))), nx = Math.ceil((b - a) / st), ny = Math.ceil((d - c) / st), hx = (b - a) / nx, hy = (d - c) / ny, X = i => a + (i + 0.0137) * hx, Y = j => c + (j + 0.0091) * hy, f = (x, y) => F((x - A.ox) / A.kx, (A.oy - y) / A.u);
+    const Z = []; for (let j = 0; j <= ny; j++) { const r = new Float64Array(nx + 1); for (let i = 0; i <= nx; i++) r[i] = f(X(i), Y(j)); Z.push(r); }
+    const E = new Map(), edge = (i, j, v) => { const k = (j * (nx + 1) + i) * 2 + v; if (E.has(k)) return E.get(k); let p = [X(i), Y(j)], q = v ? [X(i), Y(j + 1)] : [X(i + 1), Y(j)], u = Z[j][i], w = v ? Z[j + 1][i] : Z[j][i + 1], r = null; if (Number.isFinite(u) && Number.isFinite(w) && (u > 0) !== (w > 0)) { const m0 = Math.max(Math.abs(u), Math.abs(w)); let m, z; for (let t = 0; t < 26; t++) { m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; z = f(...m); if ((z > 0) === (u > 0)) { p = m; u = z; } else { q = m; w = z; } } if (Math.abs(z) <= m0 * 1.001 + 1e-12) r = { k, p: m }; } E.set(k, r); return r; };
+    const N = new Map(), link = (p, q) => { if (!p || !q) return; [[p, q], [q, p]].forEach(([s, t]) => { if (!N.has(s.k)) N.set(s.k, { p: s.p, n: [] }); N.get(s.k).n.push(t.k); }); };
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const s = [Z[j][i] > 0, Z[j][i + 1] > 0, Z[j + 1][i + 1] > 0, Z[j + 1][i] > 0]; if (s[0] === s[1] && s[1] === s[2] && s[2] === s[3]) continue; const e = [edge(i, j, 0), edge(i + 1, j, 1), edge(i, j + 1, 0), edge(i, j, 1)], on = e.filter(Boolean); if (on.length === 2) link(on[0], on[1]); else if (on.length === 4) { const m = f((X(i) + X(i + 1)) / 2, (Y(j) + Y(j + 1)) / 2) > 0; if (m === s[0]) { link(e[0], e[1]); link(e[2], e[3]); } else { link(e[0], e[3]); link(e[1], e[2]); } } }
+    const seen = new Set(), R = [], walk = k => { const P = [], K = []; let cur = k, pre = -1; for (;;) { seen.add(cur); K.push(cur); const q = N.get(cur); P.push(...q.p); const n = q.n.find(t => t !== pre && !seen.has(t)); if (n === undefined) { if (q.n.includes(k) && K.length > 2) P.push(...N.get(k).p); break; } pre = cur; cur = n; } if (P.length > 3) R.push(P); };
+    [...N.keys()].filter(k => N.get(k).n.length === 1).forEach(k => { if (!seen.has(k)) walk(k); }); [...N.keys()].forEach(k => { if (!seen.has(k)) walk(k); }); return R;
+  });
+}
+function im28Up(o, A, x, y) { const F = im28F(o), v = F && F((x - A.ox) / A.kx, (A.oy - y) / A.u); return v > 0 ? 1 : v < 0 ? -1 : 0; }
+/* 不等式區域：一行裡面符合的 y 範圍 */
+function im28Reg(q, A, B, u) {
+  const F = im28F(q), M = im28G('R' + im28K(q, A) + '|' + B.join() + '|' + u, () => new Map()); return { x: [], f: x => { let R = M.get(x); if (R) return R; R = []; if (F) { const n = 180, h = (B[3] - B[1]) / n, X = (x - A.ox) / A.kx, g = y => u * F(X, (A.oy - y) / A.u) > 0; let s = null, p = B[1], v = g(p); if (v) s = p; for (let i = 1; i <= n; i++) { const y = B[1] + i * h, w = g(y); if (w !== v) { let a = p, b = y; for (let k = 0; k < 18; k++) { const m = (a + b) / 2; if (g(m) === v) a = m; else b = m; } const m = (a + b) / 2; if (v) { R.push([s, m]); s = null; } else s = m; } v = w; p = y; } if (v) R.push([s, B[3]]); } M.set(x, R); return R; } };
+}
+/* ---------- 功能表 ---------- */
+const IMX28 = [['斜橢圓', 'x^2+xy+y^2', '3'], ['雙曲線', 'x^2-xy-y^2', '1'], ['葉形線', 'x^3+y^3', '3xy'], ['雙紐線', '(x^2+y^2)^2', '9(x^2-y^2)'], ['愛心', '(x^2+y^2-1)^3', 'x^2y^3'], ['圓角方形', 'x^4+y^4', '16']];
+OPTX.push((o, L, api) => {
+  if (o.k !== 'fn') return; const { n, c, t } = api, at = k => L.findIndex(d => d.k === k), drop = re => { for (let i = L.length - 1; i >= 0; i--) if (re.test(L[i].k || '')) L.splice(i, 1); }, put = (i, f) => { const m = L.length; f(); const N = L.splice(m); L.splice(i, 0, ...N); };
+  if (o.f === 'm') {
+    drop(/^(sp1|ix|inv|slo|slg|tb1|tvr|ter|dm|dm0|dm1|dmr|sxy)$/); put(1, () => { c('imx', '', IMX28.map((q, i) => [i, q[0]]), { g: () => IMX28.findIndex(q => q[1] === o.ml && q[2] === o.mr), s: v => { [, o.ml, o.mr] = IMX28[v]; } }); L.push(exRow(o, 'ml', '左邊', 'xy'), exRow(o, 'mr', '右邊', 'xy')); }); return;
+  }
+  if (o.f === 'w') {
+    const i = L.findIndex(d => d.y === 'h' && /class="ipg ipe"/.test(d.h)); if (i >= 0) L.splice(i, 1);
+    put(0, () => { for (let j = 0; j < wn28(o); j++) { if (o['w' + j] === undefined) o['w' + j] = WD28['w' + j]; L.push(exRow(o, 'w' + j, '第 ' + (j + 1) + ' 段', 'x')); } n('wn', '段數', 2, 4, 1, { it: 1, sp: 1, lim: [2, 4], g: () => wn28(o), s: v => { o.wn = v; } });
+      wB28(o).forEach((b, j) => { n('wb' + j, '分界' + (wn28(o) > 2 ? ' ' + (j + 1) : ''), -10, 10, 0.5, { g: () => wB28(o)[j], lim: [-100, 100], s: v => { const B = wB28(o); if ((j && v <= B[j - 1]) || (j < B.length - 1 && v >= B[j + 1])) return; o['wb' + j] = v; } }); c('we' + j, '等號在', [[0, '左邊'], [1, '右邊'], [2, '都不含']], { g: () => wE28(o, j), s: v => { o['we' + j] = Number(v); } }); }); });
+  }
+  if (o.f !== 'z' && !fNo(o) && !cfPair(o)) {
+    t('tf8', '圖形變換', { g: () => !!o.tf8, s: () => { if (o.tf8) delete o.tf8; else { o.tf8 = 1; if (o.tfa === undefined && o.tfh === undefined) { o.tfa = 1; o.tfb = 1; o.tfh = 2; o.tfk = 1; } } } });
+    if (o.tf8) { const V = tfV28(o), nz = k => v => { if (v) o[k] = v; }; n('tfa', '上下伸縮 <i>a</i>', -4, 4, 0.5, { g: () => V.a, lim: [-50, 50], s: nz('tfa') }); n('tfb', '左右 <i>b</i>', -4, 4, 0.5, { g: () => V.b, lim: [-50, 50], s: nz('tfb') }); n('tfh', '向右 <i>h</i>', -10, 10, 0.5, { g: () => V.h, lim: [-100, 100] }); n('tfk', '向上 <i>k</i>', -10, 10, 0.5, { g: () => V.k, lim: [-100, 100] }); t('tfo', '原圖', { g: () => !o.tfo, s: () => { if (o.tfo) delete o.tfo; else o.tfo = 1; } }); }
+  }
+});
+skg28('fn', { top: 'imx ex24:*', val: 'wn wb0 wb1 wb2 we0 we1 we2', trf: 'tf8 tfa tfb tfh tfk tfo' });
+/* ===== 第二十八批：cur28 兩曲線之間（ar 的 rm=2）、極坐標（plr）、傅立葉級數（fou）、數列（sqn） ===== */
+const simp28 = (f, a, b, n = 400) => { n += n % 2; const h = (b - a) / n; let s = 0; for (let i = 0; i <= n; i++) { const e = i === 0 ? 1e-9 : i === n ? -1e-9 : 0, v = f(a + i * h + e * (b - a)); if (!Number.isFinite(v)) return NaN; s += (i === 0 || i === n ? 1 : i % 2 ? 4 : 2) * v; } return s * h / 3; };
+/* ---------- 曲線下面積：兩曲線之間（rf2 另一條的代號、空的＝x 軸；ra2 自己定範圍；cu2 只用一色） ---------- */
+function ar2S(o, L = iL()) {
+  const F = iRef(L, o.ref), X = F && L.find(q => q.k === 'ax' && q.id === F.ax); if (!X) return null; const ot = L.filter(q => q !== F && q.k === 'fn' && q.ax === F.ax && !fNo(q) && !q.off), Q = o.rf2 === '0' ? null : (o.rf2 && ot.find(q => String(q.uid) === String(o.rf2))) || ot[0] || null, A = iAx(X), f = ifnF(F), g = Q && ot.includes(Q) ? ifnF(Q) : () => 0;
+  const lo = A.nx0 * A.tk / A.kx, hi = A.nx1 * A.tk / A.kx, R = iRoots(x => f(x) - g(x), lo, hi).filter(x => x >= lo - 1e-9 && x <= hi + 1e-9).sort((a, b) => a - b); let a, b; const au = !o.ra2 && R.length > 1; if (au) { a = R[0]; b = R[R.length - 1]; } else { a = Math.min(o.a, o.b); b = Math.max(o.a, o.b); }
+  return { F, Q: g === null ? null : Q, X, A, f, g, ot, R, a, b, au, C: [a, ...R.filter(x => x > a + 1e-9 && x < b - 1e-9), b] };
+}
+{ const f0 = IGEO5; IGEO5 = function (o, L, G) {
+  if (o.k !== 'ar' || o.rm !== 2) return f0.apply(this, arguments); const S = ar2S(o, L); if (!S) return true; const { A, f, g, C } = S, bx = [A.oy - A.ny1 * A.tk - 30, A.oy - A.ny0 * A.tk + 30], cl = v => Math.max(bx[0], Math.min(bx[1], A.oy - v * A.u)), main = o.c === undefined ? 1 : o.c; let T = 0, sg = 0; const n = 140;
+  for (let j = 1; j < C.length; j++) { const p = C[j - 1], q = C[j], up = f((p + q) / 2) >= g((p + q) / 2), U = [], D = []; for (let i = 0; i <= n; i++) { const e = i ? i === n ? -1e-9 : 0 : 1e-9, x = p + (q - p) * i / n + e * (q - p), u = f(x), v = g(x), X = A.ox + x * A.kx; if (!Number.isFinite(u) || !Number.isFinite(v)) continue; U.push([X, cl(u)]); D.push([X, cl(v)]); } if (U.length < 2) continue; const P = [...U, ...D.reverse()].flat(); G.l.push({ p: [...P, P[0], P[1]], f: 3, w: 0.01, ...(!up && !o.cu2 ? { c: IC[main === 4 ? 3 : 4] } : {}) }); const s = simp28(x => f(x) - g(x), p, q); T += Math.abs(s); sg += s; }
+  [S.a, S.b].forEach(x => { const u = f(x), v = g(x); if (Number.isFinite(u) && Number.isFinite(v) && Math.abs(cl(u) - cl(v)) > 6) G.l.push({ p: [A.ox + x * A.kx, cl(u), A.ox + x * A.kx, cl(v)], w: 9 }); }); if (S.Q || o.rf2 === '0') S.R.filter(x => x >= S.a - 1e-9 && x <= S.b + 1e-9).forEach(x => { const y = A.oy - f(x) * A.u; if (y > A.y0 && y < A.y1) G.q.push([A.ox + x * A.kx, y, 24, IC[0]]); });
+  const at = L.filter(q => q.k === 'ar' && iRef(L, q.ref) && iRef(L, q.ref).ax === S.F.ax).indexOf(o), e = v => (Math.abs(v - Math.round(v * 100) / 100) < 1e-7 ? '= ' : /[/√π]/.test(String(nice(v))) ? '= ' : '≈ ') + (/[/√π]/.test(String(nice(v))) ? nice(v) : r2(v)), pi = axPiX(S.X), y = A.y0 + 70 + at * 110; if (Number.isFinite(T)) { G.t.push([A.x0 + 20, y, '兩曲線之間的面積 ' + e(T), 78, 'left']); if (o.rg8) G.t.push([A.x0 + 20, y + 104, `從 x = ${nice(S.a, pi)} 到 x = ${nice(S.b, pi)}`, 72, 'left']); } return true;
+}; }
+OPTX.push((o, L, api) => {
+  if (o.k !== 'ar') return; const d = L.find(q => q.k === 'rm'); if (d) { d.a = [[0, '塗色'], [1, '長條'], [2, '兩曲線之間']]; const s0 = d.s; d.s = v => { s0(Number(v)); if (!o.rm) delete o.rm; }; } if (o.rm !== 2) return;
+  for (let i = L.length - 1; i >= 0; i--) if (/^(n|m)$/.test(L[i].k)) L.splice(i, 1); const S = ar2S(o); if (!S) return; const { c, t } = api, lb = q => ifnHtml(ifnLb(q, iL()).replace(/^y [=<>≤≥] /, '').replace(/，.*/, ''));
+  c('rf2', '另一條', [...S.ot.slice(0, 5).map(q => [iUid(q), q.f === 'w' ? '分段' : lb(q)]), ['0', 'x 軸']], { g: () => (S.Q ? S.Q.uid : '0'), s: v => { o.rf2 = v; } }); t('ra2', '自己定範圍', { g: () => !!o.ra2 || !S.au, s: () => { if (o.ra2) delete o.ra2; else { o.a = S.a; o.b = S.b; o.ra2 = 1; } } }); t('rg8', '標範圍', { g: () => !!o.rg8, s: () => { if (o.rg8) delete o.rg8; else o.rg8 = 1; } }); t('cu2', '分兩色', { g: () => !o.cu2, s: () => { if (o.cu2) delete o.cu2; else o.cu2 = 1; } });
+  if (S.au) for (let i = L.length - 1; i >= 0; i--) if (/^(a|b|r2ar)$/.test(L[i].k)) L.splice(i, 1);
+});
+skg28('ar', { top: 'rf2', mark: 'ra2 rg8 cu2' });
+/* ---------- 極坐標：rv 種類、rt 式子（θ）、pa pb 係數、ta tb t0（π 的倍數）、ngp 不畫極坐標方格、gax 直角坐標軸、npt 不畫點、rte 路線、cd 坐標、nq 不寫式子、pw 半徑範圍（0＝自動） ---------- */
+const pk28 = v => (Math.abs(v - 1) < 1e-9 ? '' : pcvF(v));
+const PLR28 = {
+  card: ['心臟線', [['a', 0.5, 5, 0.5, 2]], ([a]) => `${pk28(a)}(1+cosθ)`], lim: ['蚶線', [['a', 0.5, 5, 0.5, 1], ['b', 0.5, 5, 0.5, 2]], ([a, b]) => `${pcvF(a)}+${pk28(b)}cosθ`], rose: ['玫瑰線', [['n', 1, 9, 1, 3], ['a', 0.5, 5, 0.5, 3]], ([n, a]) => `${pk28(a)}cos(${pk28(n)}θ)`],
+  circ: ['圓', [['d', 0.5, 8, 0.5, 4]], ([d]) => `${pk28(d)}cosθ`], spi: ['螺線', [['a', 0.1, 2, 0.1, 0.5]], ([a]) => `${pk28(a)}θ`, 6], lem: ['雙紐線', [['a', 0.5, 5, 0.5, 3]], ([a]) => `${pk28(a)}sqrt(cos(2θ))`], con: ['圓錐曲線', [['e', 0, 3, 0.1, 0.6], ['p', 0.5, 5, 0.5, 2]], ([e, p]) => (e ? `${pcvF(p)}/(1+${pk28(e)}cosθ)` : pcvF(p)), 2, 1], lin: ['直線', [['d', 0.5, 5, 0.5, 2]], ([d]) => `${pcvF(d)}/cosθ`, 2, 1], usr: ['自訂', []]
+};
+const plrQ = o => (PLR28[o.rv] || PLR28.usr)[1].map((d, i) => { let v = num28(o, 'pa' + i, d[4]); v = Math.max(d[1], Math.min(d[2], v)); return d[3] === 1 ? Math.round(v) : v; });
+function plrSync(o) { const c = PLR28[o.rv]; if (c && c[2]) { o.rt = c[2](plrQ(o)); if (!o.tm) { o.ta = 0; o.tb = c[3] || 2; o.t0 = pcvT0(o); } } }
+const plrF = o => exC(o.rt || '', 'θ') || (() => NaN);
+function plrR(o) { if (o.pw) return o.pw; const f = plrF(o), [a, b] = pcvT(o), c = PLR28[o.rv]; if (c && c[4]) return 6; const V = []; for (let i = 0; i <= 720; i++) { const r = Math.abs(f((a + (b - a) * i / 720) * Math.PI)); if (Number.isFinite(r)) V.push(r); } if (!V.length) return 4; V.sort((p, q) => p - q); const m = V[V.length - 1], q = V[Math.round((V.length - 1) * 0.9)]; return Math.max(0.1, m > 5 * q && q > 0 ? 2 * q : m) * 1.08; }
+reg28('plr', { n: '參數方程', z: [1700, 1700], d: { rv: 'rose', pa0: 3, pa1: 3, rt: '3cos(3θ)', ta: 0, tb: 2, t0: 0.1 }, sli: 13 });
+const THL28 = [[0, '0'], [30, 'π/6'], [45, 'π/4'], [60, 'π/3'], [90, 'π/2'], [120, '2π/3'], [135, '3π/4'], [150, '5π/6'], [180, 'π'], [210, '7π/6'], [225, '5π/4'], [240, '4π/3'], [270, '3π/2'], [300, '5π/3'], [315, '7π/4'], [330, '11π/6']];
+GEOX.plr = (o, G) => {
+  const [x0, y0, x1, y1] = box28(o), eh = o.nq ? 0 : 130, top = y0 + eh, m = 110, s = Math.min(x1 - x0, y1 - top) / 2 - (o.ngp ? 40 : m), R = plrR(o), cx = (x0 + x1) / 2, cy = (top + y1) / 2, W = (x1 - x0) / 2, H = (y1 - top) / 2, u = Math.max(60, s) / R, ext = o.ngp ? 0 : m, V = { x0: cx - (o.ngp ? W : s + 20), x1: cx + (o.ngp ? W : s + 20), y0: top, top: cy - (o.ngp ? H : s + 20), y1: cy + (o.ngp ? H : s + 20), u, X: x => cx + x * u, Y: y => cy - y * u }; V.lo = [(V.x0 - cx) / u, (cy - V.y1) / u]; V.hi = [(V.x1 - cx) / u, (cy - V.top) / u]; V.ux = V.uy = u;
+  const gc = { w: 5, kw: 1, nk: 1, c: '#c3ccd6', id: 'gd' }, circ = (r, x) => { const p = []; for (let i = 0; i <= 96; i++) p.push(cx + r * Math.cos(i * Math.PI / 48), cy + r * Math.sin(i * Math.PI / 48)); G.l.push({ p, ...x }); };
+  if (!o.ngp) { const st = st28(u, Math.max(110, s / 6)), dg = Math.max(0, -Math.floor(Math.log10(st) + 1e-9)); for (let r = st; r <= R * 1.0001; r += st) circ(r * u, gc); circ(s, { ...gc, w: 8 }); for (let d = 0; d < 360; d += 15) { const a = d * DEG, z = d % 30 ? 0.12 : 0; G.l.push({ p: [cx + z * s * Math.cos(a), cy - z * s * Math.sin(a), cx + s * Math.cos(a), cy - s * Math.sin(a)], ...gc, ...(d % 30 ? { w: 3.5 } : {}) }); } G.l.push({ p: [cx, cy, V.x1 + 40, cy], w: 9, kw: 1, nk: 1, c: IC[0], id: 'ax' }); G.a.push([V.x1 + 40, cy, 0, 9, IC[0]]);
+    THL28.forEach(([d, t]) => { if (!d || d % 45 === 0 && d % 90) return; const a = d * DEG, c = Math.cos(a), n = -Math.sin(a); txt28(G, cx + (s + 64) * c, cy + (s + 64) * n + 24, t, 66, Math.abs(c) < 0.3 ? 'center' : c > 0 ? 'left' : 'right', '#556372'); }); for (let r = st, i = 1; r <= R * 0.999; r += st, i++) if (st * u > 120 || i % 2 === 0) txt28(G, cx + r * u, cy + 72, n28(r, dg), 62, 'center', '#556372'); }
+  if (o.gax) axis28(G, V); const f = plrF(o), [ta, tb] = pcvT(o), t0 = pcvT0(o) * Math.PI, P = t => { const r = f(t); return [r * Math.cos(t), r * Math.sin(t)]; }, S = pcvSample(P, ta, tb, V);
+  S.forEach(q => { const A = [], B = []; q.forEach(p => { (o.rte && p[0] > t0 ? B : A).push(p[1], p[2]); if (o.rte && B.length === 2 && A.length > 1) B.unshift(...A.slice(-2)); }); if (A.length > 3) G.l.push({ p: A, id: 'c' }); if (B.length > 3) G.l.push({ p: B, id: 'f', d: 1, c: '#9aa5b1', w: 8, kw: 1 }); });
+  if (!o.npt) { const r = f(t0), p = P(t0), X = V.X(p[0]), Y = V.Y(p[1]); if (Number.isFinite(X) && Number.isFinite(Y)) { const rr = s * 0.98, c = Math.cos(t0), n = Math.sin(t0); G.l.push({ p: [cx, cy, cx + rr * c, cy - rr * n], w: 7, kw: 1, nk: 1, d: 1, c: IC[4], id: 'ra' }); clip28(G, V, [cx, cy, X, Y], { w: 12, kw: 1, nk: 1, c: IC[2], id: 'rr' }); let t = t0 % (2 * Math.PI); const ar = []; const q = Math.min(170, s * 0.25); for (let i = 0; i <= 40; i++) ar.push(cx + q * Math.cos(t * i / 40), cy - q * Math.sin(t * i / 40)); if (Math.abs(t) > 0.02) G.l.push({ p: ar, w: 8, kw: 1, nk: 1, c: IC[4], id: 'an' });
+    if (V.x0 <= X && X <= V.x1 && V.top <= Y && Y <= V.y1) { G.q.push([X, Y, sizPr[2], IC[2]]); const b = o.cd ? `P(${n28(r)}, ${pcvPi(t0 / Math.PI)})` : 'P', w = nmTW(b, 80).w, L = X + 40 + w > x1; gLb(G, o, 'P', L ? X - 40 : X + 40, Y - 40 < V.top + 60 ? Y + 100 : Y - 40, b, 80, L ? 'right' : 'left', IC[2]); } } }
+  G.q.push([cx, cy, sizPr[2] * 0.7, IC[0]]); if (!o.nq) gLb(G, o, 'e', x0 + 10, y0 + 90, 'r = ' + exTxt(o.rt || '').replace(/√\(/g, '√('), 84, 'left'); G.l.push({ p: [cx - s - ext, cy - s, cx + s + ext, cy + s], w: 0.01, nk: 1, id: 'fr' });
+};
+OPTX.push((o, L, api) => {
+  if (o.k !== 'plr') return; L.length = 0; const { n, c } = api, { Y, N } = tog28(o, api), D = PLR28[o.rv] || PLR28.usr, Q = plrQ(o); top28(o, L);
+  c('rv', '', Object.keys(PLR28).map(k => [k, PLR28[k][0]]), { g: () => o.rv, s: v => { o.rv = v; if (v === 'usr') return; PLR28[v][1].forEach((d, i) => { o['pa' + i] = d[4]; }); delete o.tm; delete o.pw; delete o.lo; plrSync(o); o.t0 = 0.15; } });
+  L.push(exRow(o, 'rt', 'r', 'θ', q => { q.rv = 'usr'; })); D[1].forEach(([nm, a, b, s], i) => n('pa' + i, `<i>${nm}</i>`, a, b, s, { lim: [a, b], g: () => plrQ(o)[i], s: v => { o['pa' + i] = v; plrSync(o); } }));
+  n('ta', '<i>θ</i> 從', -4, 8, 0.25, { g: () => pcvT(o)[0], f: pcvPi, s: v => { o.ta = v; o.tm = 1; if (!(o.tb > v)) o.tb = v + 2; o.t0 = pcvT0(o); } }); n('tb', '<i>θ</i> 到', -4, 12, 0.25, { g: () => pcvT(o)[1], f: pcvPi, s: v => { o.tb = v; o.tm = 1; if (!(o.ta < v)) o.ta = v - 2; o.t0 = pcvT0(o); } });
+  const [a, b] = pcvT(o); if (!o.npt) n('t0', '點的 <i>θ</i>', a, b, 1 / 24, { g: () => pcvT0(o), f: pcvPi, lim: [a, b] }); n('pw', '半徑範圍', 1, 20, 0.5, { g: () => Math.round(plrR(o) * 10) / 10, lim: [0.1, 500] });
+  N('ngp', '極坐標方格'); Y('gax', '直角坐標軸'); N('npt', '點與半徑'); if (!o.npt) { Y('rte', '路線'); Y('cd', '坐標'); } N('nq', '式子');
+});
+skg28('plr', { top: 'rv ex24:*', val: 'pa0 pa1 ta tb t0 pw', mark: 'ngp gax npt rte cd nq' });
+/* ---------- 傅立葉級數：fw 波形、fon 項數、fot 角度（圈）、fnc 不畫圓、fnt 不畫目標波、fsp 各項的波、nq 不寫式子 ---------- */
+const FOU28 = { sq: ['方波', 'Σ', k => [2 * k - 1, 4 / Math.PI / (2 * k - 1)], x => { const t = ((x / Math.PI) % 2 + 2) % 2; return t < 1e-9 || Math.abs(t - 1) < 1e-9 ? 0 : t < 1 ? 1 : -1; }, '(4)/(π)'], saw: ['鋸齒波', '', k => [k, 2 / Math.PI * (k % 2 ? 1 : -1) / k], x => { const t = (((x / Math.PI + 1) % 2) + 2) % 2 - 1; return Math.abs(Math.abs(t) - 1) < 1e-9 ? 0 : t; }, '(2)/(π)'], tri: ['三角波', '', k => [2 * k - 1, 8 / Math.PI ** 2 * (k % 2 ? 1 : -1) / (2 * k - 1) ** 2], x => { const t = ((x / Math.PI / 2 + 0.25) % 1 + 1) % 1; return t < 0.5 ? 4 * t - 1 : 3 - 4 * t; }, '(8)/(π^{2})'] };
+reg28('fou', { n: '級數逼近', z: [2900, 1300], d: { fw: 'sq', fon: 3, fot: 0.7 }, sli: 13 }); ISN.tay = '級數逼近'; delete LAYBR.級數逼近;
+GEOX.fou = (o, G) => {
+  const D = FOU28[o.fw] || FOU28.sq, [x0, y0, x1, y1] = box28(o, 900, 500), eh = o.nq ? 0 : 190, W = x1 - x0, N = Math.max(1, Math.min(50, Math.round(num28(o, 'fon', 3)))), T = Array.from({ length: N }, (_, i) => D[2](i + 1)), t0 = num28(o, 'fot', 0.7) * 2 * Math.PI, circ = !o.fnc, hh = (y1 - y0 - eh), sum = T.reduce((s, t) => s + Math.abs(t[1]), 0), mx = Math.max(1.35, circ ? Math.min(1.9, Math.max(1.35, sum * 0.62)) : 1.35), cw = circ ? Math.min(W * 0.46, 3.3 * hh / 2 / mx) : 0, V = V28([x0 + cw + (circ ? 60 : 0), y0 + eh, x1, y1], [circ ? 0 : -0.6, circ ? 4 * Math.PI + 0.9 : 4 * Math.PI + 0.9, -mx, mx]);
+  if (circ) V.lo[0] = 0; const ax = { w: 9, kw: 1, nk: 1, c: IC[0] }, ox = V.X(0), oy = V.Y(0); G.l.push({ p: [V.x0, oy, V.x1, oy], ...ax, id: 'ax' }, { p: [ox, V.y1, ox, V.top], ...ax, id: 'ay' }); G.a.push([V.x1, oy, 0, 9, IC[0]], [ox, V.top, -Math.PI / 2, 9, IC[0]]); txt28(G, V.x1 - 8, oy - 34, 'x', 90, 'right'); txt28(G, ox + 34, V.top + 60, 'y', 90);
+  for (let i = 1; i <= 4; i++) { const x = V.X(i * Math.PI); G.l.push({ p: [x, oy - 16, x, oy + 16], ...ax, w: 7, id: 'tk' }); txt28(G, x, oy + 84, i === 1 ? 'π' : i + 'π', 70, 'center'); } [1, -1].forEach(v => { G.l.push({ p: [ox - 16, V.Y(v), ox + 16, V.Y(v)], ...ax, w: 7, id: 'tk' }); if (!circ) txt28(G, ox - 28, V.Y(v) + 24, n28(v), 70, 'right'); else txt28(G, ox + 26, V.Y(v) + (v > 0 ? -14 : 70), n28(v), 66); });
+  const a0 = circ ? 0 : -0.5, cv = (f, x, n = 900) => { const p = []; for (let i = 0; i <= n; i++) { const t = a0 + (4 * Math.PI + 0.3 - a0) * i / n; p.push(V.X(t), V.Y(f(t))); } clip28(G, V, p, x); };
+  if (!o.fnt) { if (o.fw === 'sq' || o.fw === 'saw') { let c = []; const fl = () => { if (c.length > 3) clip28(G, V, c, { id: 'tg', d: 1, w: 8, kw: 1, c: '#7b8794' }); c = []; }; let pv = null; for (let i = 0; i <= 2400; i++) { const t = a0 + (4 * Math.PI + 0.3 - a0) * (i + 0.37) / 2400, v = D[3](t); if (pv !== null && Math.abs(v - pv) > 0.5) fl(); c.push(V.X(t), V.Y(v)); pv = v; } fl(); } else cv(D[3], { id: 'tg', d: 1, w: 8, kw: 1, c: '#7b8794' }); }
+  if (o.fsp) T.slice(0, 8).forEach(([m, b], i) => cv(t => b * Math.sin(m * t), { id: 'p' + i, w: 6, kw: 1, c: IC[3 + i % 3] })); const F = t => T.reduce((s, [m, b]) => s + b * Math.sin(m * t), 0); cv(F, { id: 'c', c: IC[o.c || 1] }, Math.min(3000, 600 + N * 50));
+  if (circ) { const u = V.uy, cx = x0 + cw / 2, tt = ((t0 % (4 * Math.PI)) + 4 * Math.PI) % (4 * Math.PI); let px = cx, py = oy; const R = Math.min(1, (cw / 2) / (u * Math.max(1, sum * 0.75))); T.forEach(([m, b], i) => { const r = Math.abs(b) * u, a = m * tt + (b < 0 ? Math.PI : 0), c = []; if (r > 5) { for (let k = 0; k <= 72; k++) c.push(px + r * Math.cos(k * Math.PI / 36), py + r * Math.sin(k * Math.PI / 36)); G.l.push({ p: c, w: 5, kw: 1, nk: 1, c: '#a8b3bf', id: 'cc' }); } const qx = px + r * Math.cos(a), qy = py - r * Math.sin(a); G.l.push({ p: [px, py, qx, qy], w: i ? 7 : 10, kw: 1, nk: 1, c: IC[4], id: 'cr' }); px = qx; py = qy; }); const X = V.X(tt); G.l.push({ p: [px, py, X, py], w: 6, kw: 1, nk: 1, d: 1, c: IC[2], id: 'hl' }); G.q.push([px, py, sizPr[2] * 0.8, IC[2]], [X, py, sizPr[2], IC[2]], [cx, oy, sizPr[2] * 0.6, IC[0]]); }
+  if (!o.nq) { const s = T.slice(0, N > 4 ? 3 : 4).map(([m, b], i) => { const d = m === 1 ? '' : m, t = `sin ${d}x`, q = o.fw === 'tri' ? m * m : m; return (i ? (b < 0 ? ' − ' : ' + ') : '') + (q === 1 ? t : `(${t})/(${q})\u200a`); }).join('') + (N > 4 ? ` ${T[3][1] < 0 ? '−' : '+'} ⋯（${N} 項）` : ''); gLb(G, o, 'e', x0 + 10, y0 + 100, `y = ${D[4]}\u200a( ${s} )`, 80, 'left', IC[o.c || 1]); }
+};
+OPTX.push((o, L, api) => { if (o.k !== 'fou') return; L.length = 0; const { n, c } = api, { Y, N } = tog28(o, api); top28(o, L); c('fw', '', Object.entries(FOU28).map(([k, v]) => [k, v[0]]), { g: () => o.fw, s: v => { o.fw = v; } });
+  L.push(plRow('fon', { lo: 1, hi: 20, sec: 8, step: 1 })); n('fon', '項數 <i>n</i>', 1, 30, 1, { it: 1, lim: [1, 50] }); if (!o.fnc) { L.push(plRow('fot', { lo: 0, hi: 2, sec: 16, loop: 1 })); n('fot', '轉的圈數', 0, 2, 0.01, { lim: [0, 2], g: () => Math.round(num28(o, 'fot', 0.7) * 100) / 100 }); } N('fnc', '旋轉的圓'); N('fnt', '目標波形'); Y('fsp', '每一項的波'); N('nq', '式子'); });
+skg28('fou', { top: 'fw', val: 'pl24:* fon fot', mark: 'fnc fnt fsp nq' }); grpAdd28(['tay', '泰勒多項式'], ['fou', '傅立葉級數']);
+/* ---------- 數列：qm 一般項 g／遞迴 r；sqa 一般項、sqr 遞迴式（a 前一項、b 前兩項、n）、sq1 sq2 首兩項、sqN 項數、sps 部分和、sln 連線、slm 極限線、stb 列出前幾項、nq ---------- */
+const SQP28 = { g: [['2n−1', '2n-1'], ['1/n', '1/n'], ['(1/2)ⁿ', '(1/2)^n'], ['(−1)ⁿ/n', '(-1)^n/n'], ['(1+1/n)ⁿ', '(1+1/n)^n'], ['1/n²', '1/n^2']], r: [['加 2', 'a+2', 1, 1], ['乘 1/2', 'a/2', 8, 1], ['費氏數列', 'a+b', 1, 1], ['(a+2/a)/2', '(a+2/a)/2', 3, 1], ['√(2+a)', 'sqrt(2+a)', 1, 1], ['3a(1−a)', '3a(1-a)', 0.2, 1]] };
+reg28('sqn', { cat: '方程函數', n: '數列', z: [2000, 1500], d: { qm: 'g', sqa: '(1+1/n)^n', sqr: '(a+2/a)/2', sq1: 3, sq2: 1, sqN: 20, slm: 1 }, i: ['M2 18H26M4 18V2M7 15h.01M11 9h.01M15 6.500h.01M19 5.200h.01M23 4.600h.01M4 4H26'], sli: 13 });
+const sqMm28 = new Map(), sq2 = o => o.qm === 'r' && /(^|[^t])b(?!s)/.test((o.sqr || '').replace(/abs/g, ''));
+function sqD(o) {
+  const K = [o.qm, o.sqa, o.sqr, o.sq1, o.sq2].join('|'); let D = sqMm28.get(K); if (D) return D; if (sqMm28.size > 30) sqMm28.clear(); const g = o.qm !== 'r', f = exC((g ? o.sqa : o.sqr) || '', g ? 'n' : 'abn') || (() => NaN), M = g ? 100001 : 20001, a = new Float64Array(M + 1), S = new Float64Array(M + 1); if (g) for (let i = 1; i <= M; i++) a[i] = f(i); else { a[1] = num28(o, 'sq1', 1); const t = sq2(o); if (t) a[2] = num28(o, 'sq2', 1); for (let i = t ? 3 : 2; i <= M; i++) a[i] = f(a[i - 1], t ? a[i - 2] : 0, i); } for (let i = 1; i <= M; i++) S[i] = S[i - 1] + a[i];
+  const lim = v => { const N = M - 1, p = v[N / 100], q = v[N / 10], r = v[N], r1 = v[N + 1], d1 = Math.abs(q - p), d2 = Math.abs(r - q); if (![p, q, r, r1].every(Number.isFinite)) return null; const e = 1e-7 * (1 + Math.abs(r)); if (d1 < e && d2 < e && Math.abs(r1 - r) < e) return r; if (Math.abs(r1 - r) > d2 / 3 + e || d2 * 4 > d1 || d2 > 0.05 * (1 + Math.abs(r))) return null; return d2 ? r + (r - q) / (Math.max(4, d1 / d2) - 1) : r; };
+  D = { a, S, la: lim(a), ls: lim(S) }; sqMm28.set(K, D); return D;
+}
+const sqTx = s => exTxt(s).replace(/(abs|asin|acos|atan|sin|cos|tan|exp|ln|log)|([ab])/g, (m, f, v) => f || (v === 'a' ? 'a_{n−1}' : 'a_{n−2}'));
+GEOX.sqn = (o, G) => {
+  const [x0, y0, x1, y1] = box28(o, 800, 600), D = sqD(o), N = Math.max(3, Math.min(100, Math.round(num28(o, 'sqN', 20)))), g = o.qm !== 'r', c0 = IC[o.c || 1], cS = IC[4], eh = o.nq ? 0 : g || !o.sps ? 150 : 150; let xr = x1;
+  const A = Array.from({ length: N }, (_, i) => D.a[i + 1]), S = Array.from({ length: N }, (_, i) => D.S[i + 1]);
+  if (o.stb) { const n = Math.min(12, N), h = Math.min(112, (y1 - y0) / (n + 1)), z = Math.min(72, h * 0.66), cs = [['n', ...A.slice(0, n).map((_, i) => String(i + 1))], ['a_{n}', ...A.slice(0, n).map(v => sqV(v))], ...(o.sps ? [['S_{n}', ...S.slice(0, n).map(v => sqV(v))]] : [])], w = cs.map(c => Math.max(...c.map(s => nmTW(s, z).w)) + 56), W = w.reduce((a, b) => a + b, 0), x = x1 - W; for (let i = 0; i <= n + 1; i++) G.l.push({ p: [x, y0 + i * h, x1, y0 + i * h], w: i < 2 || i > n ? 6 : 3.5, kw: 1, nk: 1, c: i < 2 || i > n ? '#6b7785' : '#d3dae2', id: 'tb' }); cs.forEach((c, j) => { const a = x + w.slice(0, j).reduce((p, q) => p + q, 0); c.forEach((s, i) => txt28(G, a + w[j] / 2, y0 + i * h + h / 2 + z * 0.34, s, z, 'center', j === 2 ? cS : IC[0])); }); xr = x - 70; }
+  const fin = [...A, ...(o.sps ? S : [])].filter(Number.isFinite), so = fin.slice().sort((a, b) => a - b); let lo = so.length ? so[0] : 0, hi = so.length ? so[so.length - 1] : 1; if (o.slm) { if (D.la !== null) { lo = Math.min(lo, D.la); hi = Math.max(hi, D.la); } if (o.sps && D.ls !== null) { lo = Math.min(lo, D.ls); hi = Math.max(hi, D.ls); } } if (lo > 0 && lo < (hi - lo) * 1.5) lo = 0; if (hi < 0 && -hi < (hi - lo) * 1.5) hi = 0; const pad = (hi - lo || Math.abs(hi) || 1) * 0.1;
+  const V = V28([x0, y0 + eh, xr, y1], [-N * 0.06, N * 1.06 + 0.6, lo - pad * 1.1, hi + pad * 1.6]); const off = lo - pad > 0 || hi + pad < 0; axis28(G, V, { xn: 'n', yn: ' ', xi: 1, ed: off }); const X = i => V.X(i), pts = (v, c, id) => { const P = []; v.forEach((q, i) => { if (Number.isFinite(q) && V.Y(q) >= V.top && V.Y(q) <= V.y1) P.push([X(i + 1), V.Y(q)]); }); if (o.sln && P.length > 1) G.l.push({ p: P.flat(), w: 6, kw: 1, c, id }); P.forEach(p => G.q.push([...p, sizPr[2] * (N > 40 ? 0.6 : 0.85), c])); };
+  const lm = (v, c, s, id) => { if (v === null) return; const y = V.Y(v); if (y < V.top || y > V.y1) return; G.l.push({ p: [V.x0, y, V.x1, y], w: 8, kw: 1, d: 1, c, id }); const q = simEq(v) === '＝' ? '= ' : '≈ '; txt28(G, V.x1 - 10, y - (Math.abs(y - V.Y(0)) < 30 ? 60 : 26), `${s}${q}${sqV(v, 1)}`, 74, 'right', c); }; if (o.slm) { lm(D.la, c0, '極限 ', 'la'); if (o.sps) lm(D.ls, cS, '級數和 ', 'ls'); } pts(A, c0, 'a'); if (o.sps) pts(S, cS, 's');
+  if (!o.nq) { const s = g ? 'a_{n} = ' + exTxt(o.sqa || '') : `a_{1} = ${n28(num28(o, 'sq1', 1), 4)}，${sq2(o) ? `a_{2} = ${n28(num28(o, 'sq2', 1), 4)}，` : ''}a_{n} = ${sqTx(o.sqr || '')}`; gLb(G, o, 'e', x0 + 10, y0 + 90, s, 82, 'left', c0); if (o.sps) { const w = nmTW(s, 82).w; txt28(G, x0 + 10 + w + 80, y0 + 90, 'S_{n} = a_{1} + ⋯ + a_{n}', 74, 'left', cS, xr - x0 - w - 90); } if (o.slm && D.la === null && !(o.sps && D.ls !== null)) txt28(G, V.x1 - 10, V.top + 40, '沒有找到極限', 66, 'right', '#6b7785'); }
+};
+const sqV = (v, l) => { if (!Number.isFinite(v)) return '—'; const a = Math.abs(v); if (a >= 1e6) { const e = Math.floor(Math.log10(a)); return n28(v / 10 ** e, 2) + '×10^{' + e + '}'; } return n28(v, l ? 4 : a >= 100 ? 1 : 3); };
+OPTX.push((o, L, api) => { if (o.k !== 'sqn') return; L.length = 0; const { n, c } = api, { Y, N } = tog28(o, api), g = o.qm !== 'r', P = SQP28[g ? 'g' : 'r']; c('qm', '', [['g', '一般項'], ['r', '遞迴式']], { g: () => (g ? 'g' : 'r'), s: v => { o.qm = v; } });
+  c('sqp', '', P.map((q, i) => [i, q[0]]), { g: () => P.findIndex(q => q[1] === (g ? o.sqa : o.sqr)), s: v => { const q = P[v]; if (g) o.sqa = q[1]; else { o.sqr = q[1]; o.sq1 = q[2]; o.sq2 = q[3]; } } }); if (g) L.push(exRow(o, "sqa", "a(n)", "n")); else { { const r = exRow(o, 'sqr', '下一項', 'abn'); r.h = `<span class="pcvex">${r.h}<em class="nt28">a：前一項　b：前兩項</em></span>`; L.push(r); } n('sq1', '第 1 項', -10, 10, 0.5, { lim: [-1e4, 1e4] }); if (sq2(o)) n('sq2', '第 2 項', -10, 10, 0.5, { lim: [-1e4, 1e4] }); }
+  n('sqN', '項數', 5, 60, 1, { it: 1, lim: [3, 100] }); Y('sps', '部分和'); Y('slm', '極限線'); Y('sln', '連線'); Y('stb', '列出前幾項'); N('nq', '式子'); });
+skg28('sqn', { top: 'qm sqp ex24:* sqh', val: 'sq1 sq2 sqN', mark: 'sps slm sln stb nq' });
+/* ===== 第二十八批：srx28 空間曲線（c3d）、參數曲面（psf）、曲面的切平面／法向量／梯度／方向導數（srf） ===== */
+/* 視圖：借用 srfView，B＝[xa, xb, ya, yb, za, zb] */
+const vw28 = (o, B) => srfView({ p: o.p, r: o.r || [35, 24], k: 'srf', xa: B[0], xb: B[1], ya: B[2], yb: B[3], za: B[4], zb: B[5] });
+/* 三軸：hid(點)→被擋住；刻度只標整數 */
+function ax28(G, S, hid) {
+  const P = S.P, ink = IC[0]; [0, 1, 2].forEach(i => {
+    const e = m => [0, 1, 2].map(j => (j === i ? m : 0)), [lo, hi] = S.axr[i], end = hi + 0.6, a = P(e(lo)), b = P(e(end)), l = iHyp(...P(e(0)), ...b) || 1, lf = iHyp(...a, ...b) || 1, dx = (b[0] - a[0]) / lf, dy = (b[1] - a[1]) / lf, N = hid ? Math.max(8, Math.ceil((end - lo) * 7)) : 1; let i0 = 0, h0 = null;
+    for (let k = 0; k <= N; k++) { const h = k < N ? !!(hid && hid(e(lo + (end - lo) * (k + 0.5) / N))) : null; if (h !== h0) { if (h0 !== null) G.l.push({ p: [...P(e(lo + (end - lo) * i0 / N)), ...P(e(lo + (end - lo) * k / N))], w: 11, c: ink, nk: 1, id: 'a' + i + '_' + i0, ...(h0 ? { hd: 1 } : {}) }); i0 = k; h0 = h; } }
+    if (lf < 60) return; G.a.push([...b, Math.atan2(dy, dx), 11, ink]); G.t.push([b[0] + dx * 70, b[1] + dy * 70 + 28, 'xyz'[i], 92, 'center', ink]); const span = end - lo, gp = l / (hi + 0.6), st = span > 40 ? 10 : span > 14 ? 5 : span > 9 ? 2 : 1, ev = gp * st > 100 ? 1 : Math.ceil(120 / (gp * st || 1));
+    for (let q = Math.ceil(lo / st - 1e-9); q <= hi / st + 1e-9; q++) if (q) { const m = q * st, T = P(e(m)); G.l.push({ p: [T[0] - dy * 15, T[1] + dx * 15, T[0] + dy * 15, T[1] - dx * 15], w: 8, c: ink, nk: 1, id: 't' + i + '_' + q }); if (q % ev === 0) { const s = Math.abs(dy) > 0.8 ? [-56, 26] : dx < 0 ? [-40, -34] : [8, 88]; G.t.push([T[0] + s[0], T[1] + s[1], decT(m), 74, 'center', ink]); } }
+  }); const O = P([0, 0, 0]); G.t.push([O[0] - 48, O[1] - 20, 'O', 70, 'center', ink]);
+}
+const bnd28 = P => { const B = []; [0, 1, 2].forEach(i => { let a = Infinity, b = -Infinity; P.forEach(p => { if (Number.isFinite(p[i])) { a = Math.min(a, p[i]); b = Math.max(b, p[i]); } }); if (!(b >= a)) { a = -1; b = 1; } a = Math.max(-20, a); b = Math.min(20, b); if (b - a < 0.6) { a -= 0.3; b += 0.3; } B.push(a, b); }); return B; };
+const mm28 = new Map(), memo28 = (k, f) => { let v = mm28.get(k); if (!v) { if (mm28.size > 40) mm28.clear(); mm28.set(k, v = f()); } return v; };
+/* ---------- 空間曲線：cs 種類、c0 c1 係數、cx cy cz 式子、ta tb t0（π 的倍數）、cpj 投影、cpt 不畫點、ctg 切線方向、cd 坐標、rte 路線、cbx 外框、nq ---------- */
+const C3D28 = {
+  hel: ['螺旋線', [['a', 0.5, 5, 0.5, 2], ['b', 0.05, 1, 0.05, 0.2]], ([a, b]) => [`${pk28(a)}cos(t)`, `${pk28(a)}sin(t)`, `${pk28(b)}t`], 0, 6], cone: ['圓錐螺線', [['a', 0.05, 0.5, 0.05, 0.15]], ([a]) => [`${pk28(a)}t cos(t)`, `${pk28(a)}t sin(t)`, `${pk28(a)}t`], 0, 8], viv: ['維維安尼曲線', [['a', 0.5, 3, 0.5, 1.5]], ([a]) => [`${pk28(a)}(1+cos(t))`, `${pk28(a)}sin(t)`, `${pk28(2 * a)}sin(t/2)`], 0, 4],
+  knot: ['環面結', [['p', 1, 7, 1, 2], ['q', 1, 9, 1, 3]], ([p, q]) => [`(3+cos(${pk28(q)}t))cos(${pk28(p)}t)`, `(3+cos(${pk28(q)}t))sin(${pk28(p)}t)`, `sin(${pk28(q)}t)`], 0, 2], sph: ['球面螺線', [['n', 2, 12, 1, 6]], ([n]) => [`3sin(t)cos(${pk28(2 * n)}t)`, `3sin(t)sin(${pk28(2 * n)}t)`, '3cos(t)'], 0, 1], tw: ['三次曲線', [], () => ['t', 't^2', 't^3'], -0.5, 0.5], cir: ['斜圓', [], () => ['2cos(t)', '2sin(t)', '2cos(t)'], 0, 2], usr: ['自訂', []]
+};
+const c3Q = o => (C3D28[o.cs] || C3D28.usr)[1].map((d, i) => { const v = Math.max(d[1], Math.min(d[2], num28(o, 'c' + i, d[4]))); return d[3] === 1 ? Math.round(v) : v; }), c3Sync = o => { const D = C3D28[o.cs]; if (D && D[2]) [o.cx, o.cy, o.cz] = D[2](c3Q(o)); }, c3F = o => { const F = [o.cx, o.cy, o.cz].map(s => exC(s || '', 't') || (() => NaN)); return t => F.map(f => f(t)); };
+reg28('c3d', { n: '參數方程', z: [1800, 1700], rot: 1, d: { cs: 'hel', c0: 2, c1: 0.2, cx: '2cos(t)', cy: '2sin(t)', cz: '0.2t', ta: 0, tb: 6, t0: 3.2, r: [35, 24] }, sli: 13 });
+GEOX.c3d = (o, G) => {
+  const [ta, tb] = pcvT(o), D = memo28('c3' + [o.cx, o.cy, o.cz, ta, tb].join('|'), () => { const f = c3F(o), n = Math.min(4000, Math.max(300, Math.round((tb - ta) * 160))), P = Array.from({ length: n + 1 }, (_, i) => f((ta + (tb - ta) * i / n) * Math.PI)); return { P, n, B: bnd28(P) }; }), S = vw28(o, D.B), t0 = pcvT0(o), k0 = (t0 - ta) / (tb - ta) * D.n, zf = Math.min(D.B[4], 0);
+  const line = (Q, x) => { let c = []; const fl = () => { if (c.length > 3) G.l.push({ p: c, ...x }); c = []; }; Q.forEach(p => { if (!p.every(v => Number.isFinite(v) && Math.abs(v) < 60)) { fl(); return; } c.push(...S.P(p)); }); fl(); };
+  ax28(G, S); if (o.cbx || o.cpj) { const [a, b, c, d, e, f] = [D.B[0], D.B[1], D.B[2], D.B[3], zf, D.B[5]], q = [[a, c], [b, c], [b, d], [a, d], [a, c]]; line(q.map(v => [...v, e]), { w: 5, kw: 1, nk: 1, c: '#aab4bf', id: 'fl' }); if (o.cbx) { line(q.map(v => [...v, f]), { w: 5, kw: 1, nk: 1, c: '#aab4bf', id: 'fu' }); q.slice(0, 4).forEach(v => line([[...v, e], [...v, f]], { w: 5, kw: 1, nk: 1, c: '#aab4bf', id: 'fe' })); } }
+  if (o.cpj) line(D.P.map(p => [p[0], p[1], zf]), { w: 8, kw: 1, d: 1, c: '#7b8794', id: 'pj' }); if (o.rte) { const i = Math.floor(k0), m = c3F(o)(t0 * Math.PI); line([...D.P.slice(0, i + 1), m], { id: 'c' }); line([m, ...D.P.slice(i + 1)], { id: 'f', d: 1, w: 8, kw: 1, c: '#9aa5b1' }); } else line(D.P, { id: 'c' });
+  if (!o.cpt) { const f = c3F(o), m = f(t0 * Math.PI); if (m.every(Number.isFinite)) { const q = S.P(m), g = S.P([m[0], m[1], zf]); if (iHyp(...q, ...g) > 5) G.l.push({ p: [...q, ...g], w: 7, kw: 1, nk: 1, d: 1, c: IC[2], id: 'dr' }); if (o.cpj) G.q.push([...g, sizPr[2] * 0.7, '#7b8794']);
+    if (o.ctg) { const h = 1e-5, a = f(t0 * Math.PI - h), b = f(t0 * Math.PI + h), v = b.map((w, i) => (w - a[i]) / 2 / h), l = Math.hypot(...v); if (l > 1e-6 && Number.isFinite(l)) { const L = Math.max(D.B[1] - D.B[0], D.B[3] - D.B[2], D.B[5] - D.B[4]) * 0.32, e = S.P(m.map((w, i) => w + v[i] / l * L)); G.l.push({ p: [...q, ...e], w: 11, kw: 1, nk: 1, c: IC[3], id: 'tg' }); G.a.push([...e, Math.atan2(e[1] - q[1], e[0] - q[0]), 11, IC[3]]); } }
+    G.q.push([...q, sizPr[2], IC[2]]); gLb(G, o, 'P', q[0] + 40, q[1] - 36, 'P' + (o.cd ? `(${m.map(v => n28(v)).join(', ')})` : ''), 80, 'left', IC[2]); } }
+  if (!o.nq) { const x = Math.min(o.p[0], o.p[2]) + 10, y = Math.min(o.p[1], o.p[3]) + 80; ['cx', 'cy', 'cz'].forEach((k, i) => gLb(G, o, 'e' + i, x, y + i * 116, `${'xyz'[i]} = ${exTxt(o[k] || '')}`, 78, 'left')); }
+};
+OPTX.push((o, L, api) => { if (o.k !== 'c3d') return; L.length = 0; const { n, c } = api, { Y, N } = tog28(o, api), D = C3D28[o.cs] || C3D28.usr, us = q => { q.cs = 'usr'; }; top28(o, L);
+  c('cs', '', Object.entries(C3D28).map(([k, v]) => [k, v[0]]), { g: () => o.cs, s: v => { o.cs = v; const D = C3D28[v]; if (v === 'usr') return; D[1].forEach((d, i) => { o['c' + i] = d[4]; }); o.ta = D[3]; o.tb = D[4]; o.t0 = o.ta + (o.tb - o.ta) * 0.3; delete o.lo; c3Sync(o); } });
+  L.push({ y: 'h', k: 'c3ex', h: `<span class="pcvex">${['cx', 'cy', 'cz'].map((k, i) => exRow(o, k, 'xyz'[i] + '(t)', 't', us).h).join('')}</span>` }); D[1].forEach(([nm, a, b, s], i) => n('c' + i, `<i>${nm}</i>`, a, b, s, { lim: [a, b], g: () => c3Q(o)[i], s: v => { o['c' + i] = v; c3Sync(o); } }));
+  n('ta', '從', -8, 8, 0.25, { g: () => pcvT(o)[0], f: pcvPi, s: v => { o.ta = v; if (!(o.tb > v)) o.tb = v + 2; o.t0 = pcvT0(o); } }); n('tb', '到', -8, 16, 0.25, { g: () => pcvT(o)[1], f: pcvPi, s: v => { o.tb = v; if (!(o.ta < v)) o.ta = v - 2; o.t0 = pcvT0(o); } }); const [a, b] = pcvT(o); if (!o.cpt) n('t0', '<i>t</i>', a, b, (b - a) / 100, { g: () => pcvT0(o), f: pcvPi, lim: [a, b] });
+  N('cpt', '點 P'); if (!o.cpt) { Y('cd', '坐標'); Y('ctg', '切線方向'); Y('rte', '路線'); } Y('cpj', '投影到底面'); Y('cbx', '外框'); N('nq', '式子'); });
+skg28('c3d', { top: 'cs ex24:*', val: 'c0 c1 ta tb t0', mark: 'cpt cd ctg rte cpj cbx nq' }); grpAdd28(['pcv', '平面'], ['plr', '極坐標'], ['c3d', '空間']);
+/* ---------- 參數曲面：ps8 種類、c0 c1、cx cy cz（u、v）、ua ub va vb（π 的倍數）、gu gv 格數、nf、nax 不畫軸、nq ---------- */
+const PSF28 = {
+  tor: ['環面', [['R', 1, 5, 0.5, 2.5], ['r', 0.2, 2, 0.1, 1]], ([R, r]) => [`(${pcvF(R)}+${pk28(r)}cos(v))cos(u)`, `(${pcvF(R)}+${pk28(r)}cos(v))sin(u)`, `${pk28(r)}sin(v)`], [0, 2, 0, 2]], mob: ['莫比烏斯帶', [['w', 0.5, 3, 0.25, 1.5]], ([w]) => [`(2.5+${pk28(w / 2)}v cos(u/2))cos(u)`, `(2.5+${pk28(w / 2)}v cos(u/2))sin(u)`, `${pk28(w / 2)}v sin(u/2)`], [0, 2, -1 / Math.PI, 1 / Math.PI]],
+  kln: ['克萊因瓶', [], () => ['(2.5+cos(u/2)sin(v)-sin(u/2)sin(2v))cos(u)', '(2.5+cos(u/2)sin(v)-sin(u/2)sin(2v))sin(u)', 'sin(u/2)sin(v)+cos(u/2)sin(2v)'], [0, 2, 0, 2]], hel: ['螺旋面', [['a', 0.1, 1, 0.1, 0.4]], ([a]) => ['v cos(u)', 'v sin(u)', `${pk28(a)}u`], [-1.5, 1.5, -2 / Math.PI, 2 / Math.PI]],
+  cat: ['懸鏈面', [['a', 0.5, 2, 0.1, 1]], ([a]) => { const c = `${pk28(a / 2)}(e^(${a === 1 ? '' : pcvF(1 / a)}v)+e^(-${a === 1 ? '' : pcvF(1 / a)}v))`; return [`${c}cos(u)`, `${c}sin(u)`, 'v']; }, [0, 2, -1.6 / Math.PI, 1.6 / Math.PI]], sph: ['球面', [['r', 0.5, 5, 0.5, 3]], ([r]) => [`${pk28(r)}sin(v)cos(u)`, `${pk28(r)}sin(v)sin(u)`, `${pk28(r)}cos(v)`], [0, 2, 0, 1]],
+  hy1: ['單葉雙曲面', [['a', 0.5, 3, 0.25, 1.5]], ([a]) => [`${pk28(a)}sqrt(1+v^2)cos(u)`, `${pk28(a)}sqrt(1+v^2)sin(u)`, '2v'], [0, 2, -1.5 / Math.PI, 1.5 / Math.PI]], shl: ['貝殼', [], () => ['e^(0.12u)(1+cos(v))cos(u)/3', 'e^(0.12u)(1+cos(v))sin(u)/3', 'e^(0.12u)(sin(v)-2.2)/3+3'], [0, 6, 0, 2]], usr: ['自訂', []]
+};
+const psQ = o => (PSF28[o.ps8] || PSF28.usr)[1].map((d, i) => Math.max(d[1], Math.min(d[2], num28(o, 'c' + i, d[4])))), psSync = o => { const D = PSF28[o.ps8]; if (D && D[2]) [o.cx, o.cy, o.cz] = D[2](psQ(o)); }, psRg = o => { const a = num28(o, 'ua', 0), b = Math.max(a + 0.02, num28(o, 'ub', 2)), c = num28(o, 'va', 0), d = Math.max(c + 0.02, num28(o, 'vb', 2)); return [a, b, c, d]; };
+reg28('psf', { n: '曲面', z: [1700, 1500], rot: 1, d: { ps8: 'tor', c0: 2.5, c1: 1, cx: '(2.5+cos(v))cos(u)', cy: '(2.5+cos(v))sin(u)', cz: 'sin(v)', ua: 0, ub: 2, va: 0, vb: 2, c: 1, r: [35, 30] }, sli: 13.5 });
+function psMesh(o) { const [a, b, c, d] = psRg(o), gu = Math.max(6, Math.min(80, Math.round(num28(o, 'gu', o.ps8 === 'shl' ? 72 : 36)))), gv = Math.max(4, Math.min(60, Math.round(num28(o, 'gv', /mob|hel/.test(o.ps8) ? 8 : 20)))); return memo28('ps' + [o.cx, o.cy, o.cz, a, b, c, d, gu, gv].join('|'), () => { const F = [o.cx, o.cy, o.cz].map(s => exC(s || '', 'uv') || (() => NaN)), P = []; for (let i = 0; i <= gu; i++) { const r = []; for (let j = 0; j <= gv; j++) { const u = (a + (b - a) * i / gu) * Math.PI, v = (c + (d - c) * j / gv) * Math.PI; r.push(F.map(f => f(u, v))); } P.push(r); } const Q = []; for (let i = 0; i < gu; i++) for (let j = 0; j < gv; j++) { const q = [P[i][j], P[i + 1][j], P[i + 1][j + 1], P[i][j + 1]]; if (!q.every(p => p.every(x => Number.isFinite(x) && Math.abs(x) < 40))) continue; const n = v3.x(v3.s(q[2], q[0]), v3.s(q[3], q[1])), l = Math.hypot(...n); Q.push({ q, n: l > 1e-12 ? n.map(x => x / l) : [0, 0, 1], m: [0, 1, 2].map(k => (q[0][k] + q[1][k] + q[2][k] + q[3][k]) / 4) }); } return { Q, B: bnd28(P.flat()) }; }); }
+GEOX.psf = (o, G) => { const M = psMesh(o), S = vw28(o, M.B); G.psf = { M, S }; const B = [], [a, b, c, d, e, f] = M.B; for (let k = 0; k < 8; k++) B.push(S.P([k & 1 ? b : a, k & 2 ? d : c, k & 4 ? f : e])); const h = srfHull(B); G.psf.hull = h; G.l.push({ p: [...h.flat(), ...h[0]], w: 0.01, nk: 1, id: 'hull' }); if (!o.nax) { const T = { l: [], a: G.a, t: G.t }; ax28(T, S); G.psf.ax = 1; T.l.filter(l => /^t/.test(l.id)).forEach(l => G.l.push(l)); }
+  if (!o.nq) { const x = Math.min(o.p[0], o.p[2]) + 10, y = Math.min(o.p[1], o.p[3]) + 80; ['cx', 'cy', 'cz'].forEach((k, i) => gLb(G, o, 'e' + i, x, y + i * (/\//.test(o.cx + o.cy + o.cz) ? 170 : 112), `${'xyz'[i]} = ${exTxt(o[k] || '').replace(/e\^\{([^}]*)\}/g, 'e^{$1}')}`, 74, 'left')); } };
+function psPaint(g, o, D) {
+  const { M, S } = D, col = srfColors(IC[o.c || 1]), vw = S.vw, It = M.Q.map(q => ({ d: v3.d(q.m, vw), q })); if (D.ax) S.axr.forEach(([lo, hi], i) => { const N = Math.ceil((hi + 0.6 - lo) * 5), e = m => [0, 1, 2].map(j => (j === i ? m : 0)); for (let k = 0; k < N; k++) { const a = e(lo + (hi + 0.6 - lo) * k / N), b = e(lo + (hi + 0.6 - lo) * (k + 1) / N); It.push({ d: v3.d(v3.a(a, b).map(v => v / 2), vw), a, b }); } }); It.sort((a, b) => a.d - b.d);
+  const L = [vw[0] * 0.5 + S.sa * 0.4, vw[1] * 0.5 - S.ca * 0.4, vw[2] * 0.5 + 0.75], ll = Math.hypot(...L), lw = Math.max(3, Math.min(8, (o.sw || 9) * 0.4)); g.save(); g.lineJoin = g.lineCap = 'round'; g.setLineDash([]);
+  It.forEach(t => { if (t.a) { const a = S.P(t.a), b = S.P(t.b); g.strokeStyle = IC[0]; g.lineWidth = 11; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); return; } const q = t.q, s = v3.d(q.n, vw) < 0 ? -1 : 1, li = Math.max(0, v3.d(q.n, L) * s / ll); g.beginPath(); q.q.forEach((p, i) => { const a = S.P(p); if (i) g.lineTo(...a); else g.moveTo(...a); }); g.closePath(); g.fillStyle = o.nf ? '#fff' : (s < 0 ? col.bot : col.top)[Math.max(0, Math.min(23, Math.round(li * 20 + 2)))]; g.fill(); g.strokeStyle = o.ngl ? g.fillStyle : col.line; g.lineWidth = lw; g.stroke(); }); g.restore();
+}
+{ const d0 = iDraw; iDraw = function (g, o, top) { if (o.k === 'psf' && !top) { const D = iGeo(o).psf; if (D) psPaint(g, o, D); } return d0.apply(this, arguments); }; }
+{ const d0 = iDist; iDist = function (o, x, y, ed) { const d = d0.apply(this, arguments); if (o.k !== 'psf' || ed) return d; const D = iGeo(o).psf; return D && inPoly(D.hull.flat(), x, y) ? Math.min(d, 30) : d; }; }
+OPTX.push((o, L, api) => { if (o.k !== 'psf') return; L.length = 0; const { n, c } = api, { Y, N } = tog28(o, api), D = PSF28[o.ps8] || PSF28.usr, us = q => { q.ps8 = 'usr'; }; top28(o, L);
+  c('ps8', '', Object.entries(PSF28).map(([k, v]) => [k, v[0]]), { g: () => o.ps8, s: v => { o.ps8 = v; const D = PSF28[v]; if (v === 'usr') return; D[1].forEach((d, i) => { o['c' + i] = d[4]; }); [o.ua, o.ub, o.va, o.vb] = D[3]; delete o.gu; delete o.gv; delete o.lo; psSync(o); } });
+  L.push({ y: 'h', k: 'psex', h: `<span class="pcvex srfex">${['cx', 'cy', 'cz'].map((k, i) => exRow(o, k, 'xyz'[i], 'uv', us).h).join('')}</span>` }); D[1].forEach(([nm, a, b, s], i) => n('c' + i, `<i>${nm}</i>`, a, b, s, { lim: [a, b], g: () => psQ(o)[i], s: v => { o['c' + i] = v; psSync(o); } }));
+  const R = psRg(o), f = v => (Math.abs(v * 12 - Math.round(v * 12)) < 1e-6 ? pcvPi(v) : n28(v * Math.PI)); [['ua', '<i>u</i> 從', 0], ['ub', '<i>u</i> 到', 1], ['va', '<i>v</i> 從', 2], ['vb', '<i>v</i> 到', 3]].forEach(([k, m, i]) => n(k, m, -4, 6, 0.25, { g: () => psRg(o)[i], f, lim: [-20, 20], s: v => { if (i % 2 ? v > R[i - 1] + 0.01 : v < R[i + 1] - 0.01) o[k] = v; } })); n('gu', '<i>u</i> 格數', 6, 60, 2, { it: 1, lim: [6, 80], g: () => Math.round(num28(o, 'gu', o.ps8 === 'shl' ? 72 : 36)) }); n('gv', '<i>v</i> 格數', 4, 40, 2, { it: 1, lim: [4, 60], g: () => Math.round(num28(o, 'gv', /mob|hel/.test(o.ps8) ? 8 : 20)) });
+  N('nax', '坐標軸'); N('nf', '塗色'); N('ngl', '網格線'); N('nq', '式子'); });
+skg28('psf', { top: 'ps8 ex24:*', val: 'c0 c1 ua ub va vb gu gv', mark: 'nax nf ngl nq' }); AO28.delete('srf'); grpAdd28(['srf', 'z = f(x, y)'], ['psf', '參數曲面']);
+/* ---------- 曲面：切平面 stp、法向量 snv、梯度 sgr、方向導數 sdd（角度 sda） ---------- */
+{ const f0 = GEOX.srf; GEOX.srf = (o, G, L) => {
+  f0(o, G, L); if (!(o.stp || o.snv || o.sgr || o.sdd) || !G.srf.P) return; const { S, M } = G.srf, A = S.A, f = M.G.f, x = Math.max(A.xa, Math.min(A.xb, num28(o, 'px', 1))), y = Math.max(A.ya, Math.min(A.yb, num28(o, 'py', 1))), z = f(x, y), h = 1e-4, fx = (f(x + h, y) - f(x - h, y)) / 2 / h, fy = (f(x, y + h) - f(x, y - h)) / 2 / h; if (!Number.isFinite(fx) || !Number.isFinite(fy)) return; const sp = Math.min(A.xb - A.xa, A.yb - A.ya), P = S.P, T = [], ln = (a, b, e) => G.l.push({ p: [...P(a), ...P(b)], nk: 1, kw: 1, ...e }), arr = (a, b, w, c, id) => { ln(a, b, { w, c, id }); const s = P(a), t = P(b); if (iHyp(...s, ...t) > 20) G.a.push([...t, Math.atan2(t[1] - s[1], t[0] - s[0]), w, c]); };
+  if (o.stp) { const r = sp * 0.24, k = Math.hypot(fx, fy), c = k > 1e-6 ? [fx / k, fy / k] : [1, 0], a = r / Math.sqrt(1 + k * k), C = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([i, j]) => { const X = i * a * c[0] - j * r * c[1], Y = i * a * c[1] + j * r * c[0]; return P([x + X, y + Y, z + fx * X + fy * Y]); }); G.l.push({ p: [...C.flat(), ...C[0]], f: 3, w: 7, c: IC[5], kw: 1, nk: 1, id: 'tp' }); T.push([`切平面 z = ${srfN(z) ? n28(z) : ''}${lin28([[fx, x, 'x'], [fy, y, 'y']], !srfN(z))}`, IC[5]]); }
+  if (o.snv) { const l = Math.hypot(fx, fy, 1), r = sp * 0.3; arr([x, y, z], [x - fx / l * r, y - fy / l * r, z + r / l], 12, IC[5], 'nv'); T.push([`法向量 (${n28(-fx)}, ${n28(-fy)}, 1)`, IC[5]]); }
+  if (o.sgr) { const k = Math.hypot(fx, fy); if (k > 1e-6) { const r = Math.min(sp * 0.35, k) || 0; arr([x, y, 0], [x + fx / k * r, y + fy / k * r, 0], 12, IC[3], 'gr'); } T.push([`梯度 (${n28(fx)}, ${n28(fy)})`, IC[3]]); }
+  if (o.sdd) { const a = num28(o, 'sda', 30) * DEG, c = Math.cos(a), s = Math.sin(a), d = fx * c + fy * s, r = sp * 0.28, q = r / Math.sqrt(1 + d * d); arr([x, y, 0], [x + c * r, y + s * r, 0], 11, IC[4], 'du'); ln([x - c * q, y - s * q, z - d * q], [x + c * q, y + s * q, z + d * q], { w: 13, c: IC[4], id: 'dt' }); T.push([`方向 ${n28(num28(o, 'sda', 30))}° 的方向導數 ${n28(d, 3)}`, IC[4]]); }
+  const X = Math.min(o.p[0], o.p[2]), Y = Math.max(o.p[1], o.p[3]); T.forEach((t, i) => gLb(G, o, 'T' + i, X, Y - 20 + i * 104, t[0], 76, 'left', t[1]));
+}; }
+const lin28 = (T, first) => { let s = ''; T.forEach(([m, a, v]) => { const c = srfN(m); if (!c) return; const k = Math.abs(c), b = srfN(a) ? `(${v} ${a > 0 ? '−' : '+'} ${n28(Math.abs(a))})` : v; s += (s || !first ? (c < 0 ? ' − ' : ' + ') : c < 0 ? '−' : '') + (k === 1 ? '' : n28(k)) + b; }); return s || (first ? '0' : ''); };
+OPTX.push((o, L, api) => { if (o.k !== 'srf') return; const { Y } = tog28(o, api), i = L.findIndex(d => d.k === 'pt'); if (i < 0) return; const m = L.length; if (o.pt) { Y('stp', '切平面'); Y('snv', '法向量'); Y('sgr', '梯度'); Y('sdd', '方向導數'); if (o.sdd) api.n('sda', '方向', 0, 360, 15, { u: '°', wr: 1, g: () => num28(o, 'sda', 30), lim: [-360, 360] }); } const N = L.splice(m); L.splice(i + 1, 0, ...N); });
+skg28('srf', { mark: 'stp snv sgr sdd sda' });
+/* ===== 第二十八批：pln28 軌跡與包絡線（線上的點）、圖形交集聯集差集（bop）、二次曲線的摺紙、碎形（frc）、連桿機構（lnk） ===== */
+/* ---------- 軌跡、包絡線：點 o.lc8＝[跟著動的圖的代號…]；線族 o.lcf ---------- */
+let lcBusy28 = false; const lcMem28 = new WeakMap(), lcOn28 = o => !!(o && o.k === 'pt' && o.fx && o.fx.t === 'on'), lcRefs28 = q => [...(q.fx ? q.fx.a.map(a => a && a.r) : []), ...(q.b ? Object.values(q.b).map(a => a && a.r) : []), ...(q.er ? [q.er.r] : [])];
+function lcDep28(o, L = iL()) { const S = new Set([o.uid]); let ch = !!o.uid; while (ch) { ch = false; L.forEach(q => { if (q.uid && S.has(q.uid)) return; if (lcRefs28(q).some(r => r && S.has(r))) { S.add(iUid(q)); ch = true; } }); } return L.filter(q => q !== o && S.has(q.uid) && (q.k === 'pt' || LINES[q.k] || q.k === 'circ')); }
+const lcRng28 = o => { const C = rCv(o.fx.a[0]); if (!C) return null; if (C.ci) return C.arc ? [-C.arc.t0 - C.arc.g, -C.arc.t0].sort((a, b) => a - b) : [0, 2 * Math.PI]; if (C.ln) { const n = iHyp(...C.ln) || 1; return C.ty === 'seg' ? [0, 1] : C.ty === 'ray' ? [0, 6000 / n] : [-5000 / n, 5000 / n]; } return [C.A.nx0 * C.A.tk / C.A.kx, C.A.nx1 * C.A.tk / C.A.kx]; };
+function lcSig28(o, L) { const D = new Set(lcDep28(o, L)); return JSON.stringify([o.lc8, L.filter(q => q.k !== 'p' && q.k !== 'h').map(q => (q === o ? ['o', q.fx.a, q.fx.t] : D.has(q) ? [q.k, q.uid, q.fx && [q.fx.t, q.fx.a, q.fx.s, q.fx.i], q.b, q.fx || q.b ? (q.b ? q.p.map((v, i) => (q.b[i] || q.b[i - 1] ? 0 : v)) : 0) : q.p] : [q.k, q.uid, q.p, q.v, q.f, q.fx && q.fx.s, q.tf8 && [q.tfa, q.tfb, q.tfh, q.tfk]]))]); }
+function lcRun28(o, L) {
+  const R = lcRng28(o), T = (o.lc8 || []).map(u => iRef(L, u)).filter(Boolean); if (!R || !T.length) return []; const N = L.length > 60 ? 120 : 240, sv = L.map(q => [q, q.p, q.hid, q.tr]), s0 = o.fx.s, out = T.map(t => ({ u: t.uid, line: !!LINES[t.k], c: t.c, P: [] }));
+  L.forEach(q => { q.p = q.p ? q.p.slice() : q.p; delete q.tr; }); lcBusy28 = true;
+  try { for (let i = 0; i <= N; i++) { o.fx.s = R[0] + (R[1] - R[0]) * (i + (i === N ? -1e-6 : i ? 0 : 1e-6)) / N; IGC = new WeakMap(); iSync(); T.forEach((t, j) => out[j].P.push(t.hid || !t.p.slice(0, 4).every(Number.isFinite) ? null : t.p.slice(0, 4))); } } finally { o.fx.s = s0; sv.forEach(([q, p, h, t]) => { q.p = p; if (h === undefined) delete q.hid; else q.hid = h; if (t) q.tr = t; }); lcBusy28 = false; IGC = new WeakMap(); }
+  return out;
+}
+{ const f0 = iStale; iStale = () => { f0(); if (lcBusy28 || !T || !INK) return; const L = iL(); if (!L) return; L.forEach(o => { if (!o.lc8 || !lcOn28(o)) return; const g = lcSig28(o, L), m = lcMem28.get(o); if (m && m.g === g) return; lcMem28.set(o, { g, R: lcRun28(o, L) }); IGC = new WeakMap(); }); }; }
+/* 相鄰兩條直線的交點就是包絡線上的點 */
+function env28(P) { const Q = []; for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i]; if (!a || !b || iHyp(...a) < 1 || iHyp(...b) < 1) { Q.push(null); continue; } const u = [a[2] - a[0], a[3] - a[1]], v = [b[2] - b[0], b[3] - b[1]], D = u[0] * v[1] - u[1] * v[0], n = Math.hypot(...u) * Math.hypot(...v); if (Math.abs(D) < 1e-7 * n) { Q.push(null); continue; } const t = ((b[0] - a[0]) * v[1] - (b[1] - a[1]) * v[0]) / D; Q.push([a[0] + t * u[0], a[1] + t * u[1]]); } return Q; }
+{ const f0 = iDeco; iDeco = function (o, L, G) { f0.apply(this, arguments); if (!lcOn28(o) || !o.lc8) return; const M = lcMem28.get(o); if (!M) return; const V = { x0: -400, x1: 5200, top: -400, y1: iHgt() + 400 };
+  M.R.forEach((r, j) => { const c = r.c ? IC[r.c] : [IC[2], IC[4], IC[5], IC[3]][j % 4], line = (P, x) => { let q = [], pv = null; const fl = () => { if (q.length > 3) clip28(G, V, q, x); q = []; }; P.forEach(p => { if (!p || Math.abs(p[0]) > 3e4 || Math.abs(p[1]) > 3e4 || (pv && iHyp(pv[0], pv[1], p[0], p[1]) > 900)) fl(); if (p && Math.abs(p[0]) < 3e4 && Math.abs(p[1]) < 3e4) { q.push(p[0], p[1]); pv = p; } else pv = null; }); fl(); };
+    if (r.line) { if (o.lcf !== 0) r.P.forEach((p, i) => { if (p && i % 8 === 0) { const n = iHyp(...p) || 1, x = (p[2] - p[0]) / n * 7000, y = (p[3] - p[1]) / n * 7000; clip28(G, V, [p[0] - x, p[1] - y, p[2] + x, p[3] + y], { w: 4, kw: 1, nk: 1, c: '#b4bec9', id: 'lf' }); } }); line(env28(r.P), { w: 14, kw: 1, nk: 1, c, id: 'lc' + j }); } else line(r.P, { w: 12, kw: 1, nk: 1, c, id: 'lc' + j }); });
+}; }
+OPTX.push((o, L, api) => { if (!lcOn28(o)) return; const A = iL(), D = lcDep28(o, A); if (!D.length) return; const cnt = {}; D.slice(0, 8).forEach(q => { const nm = q.k === 'pt' ? q.t || '' : q.lab || '', ty = q.k === 'pt' ? '點' : ISN[q.k] || '線', i = (cnt[ty] = (cnt[ty] || 0) + 1), on = (o.lc8 || []).includes(q.uid); api.t('lc' + q.uid, (LINES[q.k] ? '包絡線：' : '軌跡：') + (nm ? `${ty} ${nm}` : `第 ${i} ${LINES[q.k] ? "條" : "個"}${ty}`), { g: () => on, s: () => { const S = (o.lc8 || []).filter(u => u !== q.uid && iRef(A, u)); if (!on) S.push(q.uid); if (S.length) o.lc8 = S; else delete o.lc8; } }); }); if ((o.lc8 || []).some(u => { const q = iRef(A, u); return q && LINES[q.k]; })) api.t('lcf', '畫出直線族', { g: () => o.lcf !== 0, s: () => { o.lcf = o.lcf === 0 ? 1 : 0; } }); });
+/* ---------- 圖形交集、聯集、差集：bop { a, b 兩圖代號, op: i 交 u 聯 d 差 x 只在其中一個, ar 面積 } ---------- */
+const BOPN28 = { i: '交集', u: '聯集', d: '差集', x: '對稱差' };
+function bopSh28(q) { /* 圖形 → [[x, y…]…] 封閉折線；不能用就 null */
+  if (!q || q.hid) return null; if (q.k === 'bop') { const g = iGeo(q); return g.bop && g.bop.length ? g.bop : null; } if (POLYK[q.k]) { const V = iVx(q); return V && V.length > 2 ? [V.flat()] : null; } if (q.k === 'circ') { if (cArc(q)) return null; const r = iHyp(...q.p), P = []; for (let i = 0; i < 180; i++) P.push(q.p[0] + r * Math.cos(i * Math.PI / 90), q.p[1] + r * Math.sin(i * Math.PI / 90)); return [P]; }
+  if (!FILLK[q.k] && !q.cl) return null; const l = iGeo(q).l.find(l => l.p.length > 7); if (!l) return null; const P = l.p.slice(); while (P.length > 6 && iHyp(P[0], P[1], P[P.length - 2], P[P.length - 1]) < 0.5) P.length -= 2; return P.length > 5 ? [P] : null;
+}
+const bopOk28 = q => !!q && !q.lk && (FILLK[q.k] || q.k === 'bop' || !!q.cl) && q.k !== 'ext' && !!bopSh28(q);
+const in28 = (S, x, y) => { let c = false; S.forEach(P => { for (let i = 0, j = P.length - 2; i < P.length; j = i, i += 2) if ((P[i + 1] > y) !== (P[j + 1] > y) && x < (P[j] - P[i]) * (y - P[i + 1]) / (P[j + 1] - P[i + 1]) + P[i]) c = !c; }); return c; };
+function bopRun28(A, B, op) {
+  const E = []; [A, B].forEach(S => S.forEach(P => { for (let i = 0; i < P.length; i += 2) { const j = (i + 2) % P.length; if (iHyp(P[i], P[i + 1], P[j], P[j + 1]) > 1e-6) E.push([P[i], P[i + 1], P[j], P[j + 1]]); } })); const sp = E.map(() => [0, 1]);
+  for (let i = 0; i < E.length; i++) for (let j = i + 1; j < E.length; j++) { const a = E[i], b = E[j]; if (Math.max(a[0], a[2]) < Math.min(b[0], b[2]) - 0.01 || Math.max(b[0], b[2]) < Math.min(a[0], a[2]) - 0.01 || Math.max(a[1], a[3]) < Math.min(b[1], b[3]) - 0.01 || Math.max(b[1], b[3]) < Math.min(a[1], a[3]) - 0.01) continue; const u = [a[2] - a[0], a[3] - a[1]], v = [b[2] - b[0], b[3] - b[1]], D = u[0] * v[1] - u[1] * v[0], lu = Math.hypot(...u), lv = Math.hypot(...v);
+    if (Math.abs(D) > 1e-9 * lu * lv) { const s = ((b[0] - a[0]) * v[1] - (b[1] - a[1]) * v[0]) / D, t = ((b[0] - a[0]) * u[1] - (b[1] - a[1]) * u[0]) / D, eu = 0.01 / lu, ev = 0.01 / lv; if (s > -eu && s < 1 + eu && t > -ev && t < 1 + ev) { if (s > 0 && s < 1) sp[i].push(s); if (t > 0 && t < 1) sp[j].push(t); } }
+    else if (Math.abs((b[0] - a[0]) * u[1] - (b[1] - a[1]) * u[0]) / lu < 0.02) { const on = (p, x, y, d, l) => ((x - p[0]) * d[0] + (y - p[1]) * d[1]) / l / l; [[b[0], b[1]], [b[2], b[3]]].forEach(q => { const s = on(a, ...q, u, lu); if (s > 0 && s < 1) sp[i].push(s); }); [[a[0], a[1]], [a[2], a[3]]].forEach(q => { const s = on(b, ...q, v, lv); if (s > 0 && s < 1) sp[j].push(s); }); } }
+  const W = { i: (a, b) => a && b, u: (a, b) => a || b, d: (a, b) => a && !b, x: (a, b) => a !== b }[op], R = new Map(), k = (x, y) => Math.round(x * 20) + ',' + Math.round(y * 20);
+  E.forEach((e, i) => { const S = sp[i].sort((a, b) => a - b); for (let j = 1; j < S.length; j++) { const p = [e[0] + (e[2] - e[0]) * S[j - 1], e[1] + (e[3] - e[1]) * S[j - 1]], q = [e[0] + (e[2] - e[0]) * S[j], e[1] + (e[3] - e[1]) * S[j]], a = k(...p), b = k(...q); if (a === b) continue; const id = a < b ? a + '|' + b : b + '|' + a; if (R.has(id)) continue; const n = iHyp(...p, ...q) || 1, h = Math.min(0.06, n * 0.05), mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, nx = -(q[1] - p[1]) / n * h, ny = (q[0] - p[0]) / n * h, l = W(in28(A, mx + nx, my + ny), in28(B, mx + nx, my + ny)), r = W(in28(A, mx - nx, my - ny), in28(B, mx - nx, my - ny)); R.set(id, l === r ? null : l ? [a, b, p, q] : [b, a, q, p]); } });
+  const M = new Map(); [...R.values()].filter(Boolean).forEach(e => { if (!M.has(e[0])) M.set(e[0], []); M.get(e[0]).push(e); }); const Z = []; for (const [s0, L0] of M) while (L0.length) { const P = []; let cur = s0, d = null, g = 0; while (g++ < 1e4) { const L = M.get(cur); if (!L || !L.length) break; let b = 0; if (L.length > 1 && d) { let m = -9; L.forEach((e, i) => { const v = [e[3][0] - e[2][0], e[3][1] - e[2][1]], t = Math.atan2(d[0] * v[1] - d[1] * v[0], d[0] * v[0] + d[1] * v[1]); if (t > m) { m = t; b = i; } }); } const e = L.splice(b, 1)[0]; P.push(...e[2]); d = [e[3][0] - e[2][0], e[3][1] - e[2][1]]; cur = e[1]; if (cur === s0) break; } if (P.length > 5) Z.push(P); } return Z;
+}
+LINKED.bop = 1; ISN.bop = '圖形運算'; DEF.bop = {}; AO28.add('bop'); const ar28 = P => { let s = 0; for (let i = 0, j = P.length - 2; i < P.length; j = i, i += 2) s += P[j] * P[i + 1] - P[i] * P[j + 1]; return s / 2; };
+GEOX.bop = (o, G, L) => { const A = bopSh28(iRef(L, o.a8)), B = bopSh28(iRef(L, o.b8)); G.bop = []; if (!A || !B) return; const Z = memo28('b' + o.op + JSON.stringify([A, B]).length + '|' + A.flat().reduce((s, v, i) => s + v * (i + 1), 0) + '|' + B.flat().reduce((s, v, i) => s + v * (i + 1), 0), () => ({ Z: bopRun28(A, B, o.op) })).Z; G.bop = Z; if (!Z.length) { return; } const c = Z.map(P => [...P, P[0], P[1]]); G.l.push({ p: c[0], f: 4, w: 0.01, subs: c.slice(1) }); c.forEach((p, i) => G.l.push({ p, w: 14, id: 'e' + i }));
+  if (o.ar8) { const S = Math.abs(Z.reduce((s, P) => s + ar28(P), 0)), b = Z.reduce((m, P) => (Math.abs(ar28(P)) > Math.abs(ar28(m)) ? P : m)); let x = 0, y = 0, a = 0; for (let i = 0, j = b.length - 2; i < b.length; j = i, i += 2) { const k = b[j] * b[i + 1] - b[i] * b[j + 1]; a += k; x += (b[j] + b[i]) * k; y += (b[j + 1] + b[i + 1]) * k; } x /= 3 * a; y /= 3 * a; const m = mUnit(x, y); gLb(G, o, 'ar', x, y + 28, '面積 ' + r2(S / m.kx / m.ky), 82, 'center'); } };
+{ const f0 = iKill; iKill = function () { const r = f0.apply(this, arguments), L = iL(); for (let i = L.length - 1; i >= 0; i--) if (L[i].k === 'bop' && !(iRef(L, L[i].a8) && iRef(L, L[i].b8))) L.splice(i, 1); return r; }; }
+OPTX.push((o, L, api) => { if (o.k !== 'bop') return; L.length = 0; api.c('op8', '', Object.entries(BOPN28), { g: () => o.op, s: v => { o.op = v; } }); if (o.op === 'd') api.b('sw8', '前後交換', () => { [o.a8, o.b8] = [o.b8, o.a8]; }); api.t('ar8', '面積'); }); skg28('bop', { top: 'op8 sw8', mark: 'ar8' });
+{ const f0 = mulBar; mulBar = function (e) { f0.apply(this, arguments); const M = INK.ms || []; if (M.length !== 2 || !M.every(bopOk28)) return; const d = document.createElement('div'); d.className = 'mnr bop28'; d.innerHTML = Object.entries(BOPN28).slice(0, 3).map(([k, n]) => ipB('bop28', k, n)).join(''); e.appendChild(d); }; }
+{ const f0 = ipAct; ipAct = function (k, v) { if (k !== 'bop28') return f0.apply(this, arguments); const M = INK.ms || []; if (M.length !== 2) return; iPush(); const o = { k: 'bop', a8: iUid(M[0]), b8: iUid(M[1]), op: v, c: 3, w: 1, sw: 9, p: [0, 0, 0, 0] }; iUid(o); iL().push(o); INK.ms = null; iStale(); if (!iGeo(o).bop.length) { iL().pop(); iStale(); toast(v === 'i' ? '兩個圖形沒有重疊' : '沒有剩下的部分'); inkPaint(); tPanel(); return; } iDone(); iPick(o); }; }
+/* ---------- 二次曲線：摺紙 qfd、摺痕數 qfn、目前摺到哪裡 qfs ---------- */
+{ const f0 = GEOX.qcv; GEOX.qcv = (o, G, L) => {
+  f0(o, G, L); if (!o.qfd || qcSt(o).length) return; const V = qcView(o), B = V.B, P = q => [V.X(q[0]), V.Y(q[1])], n = Math.max(6, Math.min(90, Math.round(num28(o, 'qfn', 30)))), F = qcAt(B, B.c, 0), D = s => (B.t === 'p' ? qcAt(B, -B.c, s) : qcAt(B, -B.c + 2 * B.a * Math.cos(s), 2 * B.a * Math.sin(s))), W = (V.hi[1] - V.lo[1] + V.hi[0] - V.lo[0]) * 0.55, S = i => (B.t === 'p' ? -W + 2 * W * i : 2 * Math.PI * i + 1e-4), clip = (Q, x) => clip28(G, V, Q.flatMap(P), x), fold = (d, x) => { const m = [(d[0] + F[0]) / 2, (d[1] + F[1]) / 2], u = [-(d[1] - F[1]), d[0] - F[0]], l = Math.hypot(...u); if (l < 1e-9) return; const k = 1e3 / l; clip([[m[0] - u[0] * k, m[1] - u[1] * k], [m[0] + u[0] * k, m[1] + u[1] * k]], x); };
+  for (let i = 0; i <= n; i++) fold(D(S(i / n)), { w: 4.5, kw: 1, nk: 1, c: '#a9b4c0', id: 'fd' }); if (B.t === 'p') clip([D(-1e3), D(1e3)], { w: 11, kw: 1, nk: 1, c: IC[3], id: 'fr' }); else { const Q = []; for (let i = 0; i <= 120; i++) Q.push(D(i * Math.PI / 60)); clip(Q, { w: 11, kw: 1, nk: 1, c: IC[3], id: 'fr' }); }
+  const d = D(B.t === 'p' ? (num28(o, 'qfs', 35) - 50) / 50 * W * 0.6 : S(num28(o, 'qfs', 35) / 100)); fold(d, { w: 12, kw: 1, nk: 1, c: IC[2], id: 'f1' }); clip([d, F], { w: 7, kw: 1, nk: 1, d: 1, c: IC[2], id: 'f2' }); const q = P(d); if (q[0] >= V.x0 && q[0] <= V.x1 && q[1] >= V.top && q[1] <= V.y1) { G.q.push([...q, sizPr[2], IC[2]]); if (!o.qnn) txt28(G, q[0] + 28, q[1] - 28, 'D', 76, 'left', IC[2]); } }; }
+OPTX.push((o, L, api) => { if (o.k !== 'qcv') return; const i = L.findIndex(d => d.k === 'qcadd'), m = L.length, no = qcSt(o).length; api.t('qfd', '摺紙', { g: () => !!o.qfd && !no, s: () => { if (no) { toast('先刪掉變換，才能顯示摺紙'); return; } if (o.qfd) delete o.qfd; else o.qfd = 1; } }); if (o.qfd && !no) { api.n('qfn', '摺痕', 6, 60, 2, { it: 1, g: () => num28(o, 'qfn', 30), lim: [6, 90], u: ' 條' }); api.n('qfs', '摺的位置', 0, 100, 1, { g: () => num28(o, 'qfs', 35), lim: [0, 100] }); } const N = L.splice(m); L.splice(i < 0 ? L.length : i, 0, ...N); }); skg28('qcv', { opt: 'qfd qfn qfs' });
+/* ---------- 碎形：fr 種類、fln 層數、fga 畢氏樹角度、fif 說明 ---------- */
+const FRC28 = { koch: ['科赫雪花', 6], sier: ['謝爾賓斯基三角形', 7], carp: ['謝爾賓斯基地毯', 4], tree: ['畢氏樹', 10], drag: ['龍形曲線', 14], cant: ['康托集', 7] };
+reg28('frc', { cat: '平面圖形', n: '碎形', z: [1500, 1400], d: { fr: 'koch', fln: 3, fif: 1, c: 1 }, i: ['M14 2L18 9H26L22 13L26 17H18L14 19L10 17H2L6 13L2 9H10z'], sli: 12.5 });
+GEOX.frc = (o, G) => {
+  const [x0, y0, x1, y1] = box28(o, 300, 300), D = FRC28[o.fr] || FRC28.koch, n = Math.max(0, Math.min(D[1], Math.round(num28(o, 'fln', 3)))), tx = o.fif ? 210 : 0, H = y1 - y0 - tx, W = x1 - x0, cx = (x0 + x1) / 2, cy = y0 + H / 2, sq = Math.sqrt(3); let s = '', s2 = ''; const pw = (b, e) => (e === 0 ? '1' : `${b}^{${e}}`);
+  G.l.push({ p: [x0, y0, x1, y1], w: 0.01, nk: 1, id: 'fm' }); const fillA = (Z, f = 4) => { if (Z.length) G.l.push({ p: Z[0], f, w: 0.01, subs: Z.slice(1), id: 'fa' }); };
+  if (o.fr === 'koch') { const a = Math.min(W, H * sq / 2), r = a / sq; let P = [90, 210, 330].map(t => [cx + r * Math.cos(t * DEG), cy - r * Math.sin(t * DEG)]).reverse(); for (let k = 0; k < n; k++) { const Q = []; P.forEach((p, i) => { const q = P[(i + 1) % P.length], d = [(q[0] - p[0]) / 3, (q[1] - p[1]) / 3], u = [p[0] + d[0], p[1] + d[1]], v = [p[0] + 2 * d[0], p[1] + 2 * d[1]]; Q.push(p, u, [u[0] + d[0] / 2 + d[1] * sq / 2, u[1] + d[1] / 2 - d[0] * sq / 2], v); }); P = Q; } const p = [...P.flat(), ...P[0]]; G.l.push({ p, f: 3, w: Math.max(5, 14 - n * 1.6), id: 'k' }); s = `邊數 3 × ${pw(4, n)} = ${3 * 4 ** n}，周長變為 ${n ? `((4)/(3))^{${n}}` : 1} 倍`; s2 = `面積變為 ${n28(1 + 0.6 * (1 - (4 / 9) ** n), 4)} 倍（越來越接近 1.6 倍）`; }
+  else if (o.fr === 'sier') { const a = Math.min(W, H * 2 / sq), h = a * sq / 2; let T = [[cx - a / 2, cy + h / 2, a]]; for (let k = 0; k < n; k++) T = T.flatMap(([x, y, b]) => [[x, y, b / 2], [x + b / 2, y, b / 2], [x + b / 4, y - b * sq / 4, b / 2]]); fillA(T.map(([x, y, b]) => [x, y, x + b, y, x + b / 2, y - b * sq / 2])); G.l.push({ p: [cx - a / 2, cy + h / 2, cx + a / 2, cy + h / 2, cx, cy - h / 2, cx - a / 2, cy + h / 2], w: 7, id: 'k' }); s = `小三角形 ${pw(3, n)} = ${3 ** n} 個`; s2 = `面積剩下 ${n ? `((3)/(4))^{${n}}` : '1'} ${n ? '≈ ' + n28(0.75 ** n, 4) : ''}`; }
+  else if (o.fr === 'carp') { const a = Math.min(W, H); let T = [[cx - a / 2, cy - a / 2, a]]; for (let k = 0; k < n; k++) T = T.flatMap(([x, y, b]) => { const c = b / 3, R = []; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) if (i !== 1 || j !== 1) R.push([x + i * c, y + j * c, c]); return R; }); fillA(T.map(([x, y, b]) => [x, y, x + b, y, x + b, y + b, x, y + b])); G.l.push({ p: [cx - a / 2, cy - a / 2, cx + a / 2, cy - a / 2, cx + a / 2, cy + a / 2, cx - a / 2, cy + a / 2, cx - a / 2, cy - a / 2], w: 7, id: 'k' }); s = `小正方形 ${pw(8, n)} = ${8 ** n} 個`; s2 = `面積剩下 ${n ? `((8)/(9))^{${n}} ≈ ${n28((8 / 9) ** n, 4)}` : '1'}`; }
+  else if (o.fr === 'tree') { const g = Math.max(20, Math.min(70, num28(o, 'fga', 45))) * DEG, Z = []; let T = [[0, 0, 1, 0, 0]]; for (let k = 0; k <= n; k++) { const N = []; T.forEach(([x, y, a, t, l]) => { const c = Math.cos(t), q = Math.sin(t), A = [x, y], B = [x + a * c, y + a * q], C = [B[0] - a * q, B[1] + a * c], E = [x - a * q, y + a * c]; Z.push([A, B, C, E, k]); if (k < n) { const b = a * Math.cos(g), d = a * Math.sin(g); N.push([...E, b, t + g], [E[0] + b * Math.cos(t + g), E[1] + b * Math.sin(t + g), d, t + g - Math.PI / 2]); } }); T = N; } const X = Z.flatMap(z => z.slice(0, 4).map(p => p[0])), Y = Z.flatMap(z => z.slice(0, 4).map(p => p[1])), a = Math.min(...X), b = Math.max(...X), c = Math.min(...Y), d = Math.max(...Y), u = Math.min(W / (b - a), H / (d - c)), M = p => [cx + (p[0] - (a + b) / 2) * u, y0 + H - (p[1] - c) * u]; const Q = Z.map(z => z.slice(0, 4).flatMap(M)); fillA(Q, 3); if (Q.length < 1100) Q.forEach((p, i) => G.l.push({ p: [...p, p[0], p[1]], w: Math.max(3, 11 - Z[i][4]), id: 'k', nk: 1 })); s = `正方形共 2^{${n + 1}} − 1 = ${2 ** (n + 1) - 1} 個`; s2 = '每一層的面積和都一樣（畢氏定理）'; }
+  else if (o.fr === 'drag') { let P = [[0, 0], [1, 0]]; for (let k = 0; k < n; k++) { const e = P[P.length - 1]; P = [...P, ...P.slice(0, -1).reverse().map(p => [e[0] + (p[1] - e[1]), e[1] - (p[0] - e[0])])]; } const t = -n * Math.PI / 4, c = Math.cos(t), q = Math.sin(t); P = P.map(p => [p[0] * c + p[1] * q, -p[0] * q + p[1] * c]); const X = P.map(p => p[0]), Y = P.map(p => p[1]), mn = (A, f) => A.reduce((a, b) => f(a, b)), a = mn(X, Math.min), b = mn(X, Math.max), l = mn(Y, Math.min), d = mn(Y, Math.max), u = Math.min(W / Math.max(b - a, 0.01), H / Math.max(d - l, 0.3)); G.l.push({ p: P.flatMap(p => [cx + (p[0] - (a + b) / 2) * u, cy + (p[1] - (l + d) / 2) * u]), w: Math.max(4, Math.min(14, u * 0.25)), id: 'k' }); s = `對摺 ${n} 次，線段 ${pw(2, n)} = ${2 ** n} 段`; }
+  else { const h = H / (n + 1); let T = [[x0, W]]; for (let k = 0; k <= n; k++) { const y = y0 + k * h, b = Math.min(90, h * 0.5); fillA(T.map(([x, w]) => [x, y, x + w, y, x + w, y + b, x, y + b])); if (k < n) T = T.flatMap(([x, w]) => [[x, w / 3], [x + 2 * w / 3, w / 3]]); } s = `第 ${n} 層有 ${pw(2, n)} = ${2 ** n} 段`; s2 = `總長剩下 ${n ? `((2)/(3))^{${n}} ≈ ${n28((2 / 3) ** n, 4)}` : 1}`; }
+  if (o.fif) { gLb(G, o, 'i1', cx, y1 - 110, s, 72, 'center'); if (s2) gLb(G, o, 'i2', cx, y1 + 10, s2, 72, 'center'); }
+};
+OPTX.push((o, L, api) => { if (o.k !== 'frc') return; L.length = 0; const D = FRC28[o.fr] || FRC28.koch; api.c('fr', '', Object.entries(FRC28).map(([k, v]) => [k, v[0]]), { g: () => o.fr, s: v => { o.fr = v; o.fln = { koch: 3, sier: 5, carp: 3, tree: 7, drag: 10, cant: 5 }[v]; } }); api.n('fln', '層數', 0, D[1], 1, { it: 1, rk: o.fr, lim: [0, D[1]], g: () => Math.min(D[1], num28(o, 'fln', 3)) }); if (o.fr === 'tree') api.n('fga', '角度', 20, 70, 5, { u: '°', lim: [20, 70], g: () => num28(o, 'fga', 45) }); api.t('fif', '說明'); }); skg28('frc', { top: 'fr', val: 'fln fga', mark: 'fif' });
+/* ---------- 連桿機構：ln8 種類、la lb lc ld 桿長、lt 角度、lx ly 描點位置、npl 不畫路徑、nln 不標長度 ---------- */
+const LNK28 = {
+  four: ['四連桿', [['a', '曲柄', 0.5, 6, 0.25, 2], ['b', '連桿', 1, 10, 0.25, 6], ['c', '搖桿', 1, 10, 0.25, 5], ['d', '固定桿', 1, 10, 0.25, 7], ['x', '描點位置', -1, 2, 0.05, 0.5], ['y', '描點高度', -4, 4, 0.25, 2]]], sld: ['曲柄滑塊', [['a', '曲柄', 0.5, 4, 0.25, 2], ['b', '連桿', 1, 10, 0.25, 6], ['c', '滑道高度', -3, 3, 0.25, 0], ['x', '描點位置', 0, 1.5, 0.05, 0.5]]],
+  pan: ['縮放尺', [['a', '倍率', 1.25, 4, 0.25, 2], ['b', '桿長', 3, 8, 0.25, 5]]], chb: ['近似直線機構', []]
+};
+reg28('lnk', { cat: '平面圖形', n: '連桿機構', br: '連桿<wbr>機構', z: [2200, 1500], d: { ln8: 'four', la: 2, lb: 6, lc: 5, ld: 7, lx: 0.5, ly: 2, lt: 60 }, i: ['M4 17L9 6L22 3L24 17M1 19H7M21 19H27'], sli: 13.5 });
+const lkQ28 = o => { const R = {}; (LNK28[o.ln8] || LNK28.four)[1].forEach(([k, , a, b, , d]) => { R[k] = Math.max(a, Math.min(b, num28(o, 'l' + k, d))); }); return R; }, cc28 = (A, a, B, b, sg) => { const d = Math.hypot(B[0] - A[0], B[1] - A[1]); if (d < 1e-9 || d > a + b + 1e-9 || d < Math.abs(a - b) - 1e-9) return null; const m = (d * d + a * a - b * b) / 2 / d, h = Math.sqrt(Math.max(0, a * a - m * m)), u = [(B[0] - A[0]) / d, (B[1] - A[1]) / d]; return [A[0] + m * u[0] - sg * h * u[1], A[1] + m * u[1] + sg * h * u[0]]; };
+/* 描的圖案（縮放尺）：愛心 */
+const panF28 = t => [0.055 * 16 * Math.sin(t) ** 3, 0.055 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))];
+function lkPos28(o, deg) { /* {B 桿 [[點…]…], J 關節, F 固定點, T 描點, S 描圖點, sl 滑塊} 或 null */
+  const Q = lkQ28(o), t = deg * DEG; if (o.ln8 === 'sld') { const A = [0, 0], B = [Q.a * Math.cos(t), Q.a * Math.sin(t)], h = Q.c - B[1]; if (Math.abs(h) > Q.b) return null; const C = [B[0] + Math.sqrt(Q.b * Q.b - h * h), Q.c]; return { B: [[A, B], [B, C]], J: [A, B, C], F: [A], sl: C, T: [B[0] + (C[0] - B[0]) * Q.x, B[1] + (C[1] - B[1]) * Q.x], nm: ['a', 'b'], ln: [Q.a, Q.b] }; }
+  if (o.ln8 === 'pan') { const k = Q.a, l = Q.b, O = [0, 0], p = panF28(t), r = 0.78 * 2 * l / k, S = [r * 0.72 + p[0] * r * 0.16, p[1] * r * 0.16 + r * 0.1], P = [S[0] * k, S[1] * k], A = cc28(O, l, P, l, 1); if (!A) return null; const D = [A[0] / k, A[1] / k], E = [P[0] + (A[0] - P[0]) * (1 - 1 / k), P[1] + (A[1] - P[1]) * (1 - 1 / k)]; const B2 = [D[0] + (P[0] - A[0]) / k, D[1] + (P[1] - A[1]) / k], C = [A[0] + (P[0] - A[0]) / k * 0, 0]; const M = [A[0] + (P[0] - A[0]) * (1 / k), A[1] + (P[1] - A[1]) * (1 / k)]; return { B: [[O, A], [A, P], [D, S], [M, S]], J: [O, A, D, M], F: [O], T: P, S, nm: [], ln: [] }; }
+  const c = o.ln8 === 'chb' ? { a: 2, b: 5, c: 5, d: 4, x: 0.5, y: 0 } : Q, A = [0, 0], D = [c.d, 0]; let B, C; if (o.ln8 === 'chb') { B = [2 * Math.cos(t), 2 * Math.sin(t)]; C = cc28(B, 5, D, 5, 1); if (!C) return null; return { B: [[A, B], [B, [2 * C[0] - B[0], 2 * C[1] - B[1]]], [D, C]], J: [A, B, C, D], F: [A, D], T: [2 * C[0] - B[0], 2 * C[1] - B[1]], nm: ['1', '5', '2.5'], ln: [2, 10, 5] }; }
+  B = [c.a * Math.cos(t), c.a * Math.sin(t)]; C = cc28(B, c.b, D, c.c, 1); if (!C) return null; const u = [(C[0] - B[0]) / c.b, (C[1] - B[1]) / c.b], X = [B[0] + u[0] * c.b * c.x - u[1] * c.y, B[1] + u[1] * c.b * c.x + u[0] * c.y]; return { B: [[A, B], [B, C], [C, D]], tri: Math.abs(c.y) > 0.01 || c.x < 0 || c.x > 1 ? [B, X, C] : null, J: [A, B, C, D], F: [A, D], T: X, nm: ['a', 'b', 'c'], ln: [c.a, c.b, c.c] };
+}
+GEOX.lnk = (o, G) => {
+  const [x0, y0, x1, y1] = box28(o, 500, 400), D = memo28('lk' + JSON.stringify([o.ln8, lkQ28(o)]), () => { const P = [], S = []; let a = 1e9, b = -1e9, c = 1e9, d = -1e9; const ad = p => { a = Math.min(a, p[0]); b = Math.max(b, p[0]); c = Math.min(c, p[1]); d = Math.max(d, p[1]); }; for (let i = 0; i <= 360; i++) { const q = lkPos28(o, i); P.push(q ? q.T : null); S.push(q ? q.S : null); if (q) { q.J.forEach(ad); q.B.flat().forEach(ad); ad(q.T); } } if (b < a) { a = -5; b = 5; c = -5; d = 5; } return { P, S, B: [a, b, c, d] }; }), [a, b, c, d] = D.B, u = Math.min((x1 - x0 - 160) / Math.max(1, b - a), (y1 - y0 - 200) / Math.max(1, d - c)), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, M = p => [cx + (p[0] - (a + b) / 2) * u, cy - (p[1] - (c + d) / 2) * u], t = ((num28(o, 'lt', 60) % 360) + 360) % 360, q = lkPos28(o, t), ink = o.c ? IC[o.c] : IC[0]; G.l.push({ p: [x0, y0, x1, y1], w: 0.01, nk: 1, id: 'fm' });
+  const path = (P, x) => { let l = []; const fl = () => { if (l.length > 3) G.l.push({ p: l, ...x }); l = []; }; P.forEach(p => { if (p) l.push(...M(p)); else fl(); }); fl(); }; if (!o.npl) { path(D.P, { w: 6, kw: 1, nk: 1, d: 1, c: '#9aa5b1', id: 'pt' }); if (q) path([...D.P.slice(0, Math.floor(t) + 1), q.T], { w: 12, kw: 1, nk: 1, c: IC[2], id: 'pd' }); if (o.ln8 === 'pan') path(D.S, { w: 8, kw: 1, nk: 1, c: IC[3], id: 'ps' }); }
+  if (!q) { gLb(G, o, 'no', cx, y0 + 90, '這個角度接不起來，換個角度或桿長', 76, 'center', IC[2]); return; } const gr = p => { const [x, y] = M(p); G.l.push({ p: [x, y, x - 46, y + 78, x + 46, y + 78, x, y], f: 1, w: 7, kw: 1, nk: 1, c: '#6b7785', id: 'gr' }, { p: [x - 70, y + 78, x + 70, y + 78], w: 9, kw: 1, nk: 1, c: '#6b7785', id: 'gr' }); }; q.F.forEach(gr);
+  if (q.sl) { const [x, y] = M(q.sl), L = M([a, q.sl[1]])[0]; G.l.push({ p: [M([Math.min(...D.P.filter(Boolean).map(p => p[0]), 0), 0])[0], y + 52, x1, y + 52], w: 7, kw: 1, nk: 1, c: '#6b7785', id: 'rl' }, { p: [x - 90, y - 50, x + 90, y - 50, x + 90, y + 50, x - 90, y + 50, x - 90, y - 50], f: 1, w: 9, kw: 1, nk: 1, c: ink, id: 'sl' }); }
+  if (q.tri) G.l.push({ p: [...q.tri.flatMap(M), ...M(q.tri[0])], f: 1, w: 9, kw: 1, nk: 1, c: ink, id: 'tr' }); q.B.forEach((e, i) => G.l.push({ p: e.flatMap(M), w: 22, c: i ? ink : IC[1], kw: 1, id: 'b' + i })); if (!o.nln && q.ln.length && o.ln8 !== 'chb') q.B.slice(0, q.ln.length).forEach((e, i) => { const p = M(e[0]), r = M(e[1]), n = iHyp(...p, ...r) || 1, sx = -(r[1] - p[1]) / n, sy = (r[0] - p[0]) / n, g = sy > 0 ? -1 : 1; gLb(G, o, 'l' + i, (p[0] + r[0]) / 2 + g * sx * 62, (p[1] + r[1]) / 2 + g * sy * 62 + 26, n28(q.ln[i]), 72, 'center', '#3b4754'); }); q.J.forEach(p => G.q.push([...M(p), 26, ink, 1])); G.q.push([...M(q.T), 26, IC[2]]); if (q.S) G.q.push([...M(q.S), 26, IC[3]]);
+};
+OPTX.push((o, L, api) => { if (o.k !== 'lnk') return; L.length = 0; const { N } = tog28(o, api); api.c('ln8', '', Object.entries(LNK28).map(([k, v]) => [k, v[0]]), { g: () => o.ln8, s: v => { o.ln8 = v; LNK28[v][1].forEach(q => { o['l' + q[0]] = q[5]; }); o.lt = v === 'pan' ? 40 : 60; } }); L.push(plRow('lt', { lo: 0, hi: 360, sec: 8, loop: 1 })); api.n('lt', '轉的角度', 0, 360, 5, { u: '°', wr: 1, g: () => Math.round(num28(o, 'lt', 60)), lim: [0, 360] }); LNK28[o.ln8][1].forEach(([k, nm, a, b, s]) => api.n('l' + k, nm, a, b, s, { rk: o.ln8, lim: [a, b], g: () => lkQ28(o)[k], s: v => { o['l' + k] = v; } })); N('npl', '路徑'); if (/four|sld/.test(o.ln8)) N('nln', '桿長'); }); skg28('lnk', { top: 'ln8', val: 'pl24:* lt la lb lc ld lx ly', mark: 'npl nln' });
+document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '#tv .tvmn .bop28 { display: grid; grid-template-columns: repeat(3, minmax(4em, 1fr)); gap: 0.2rem; margin-top: 0.15rem; padding-top: 0.15rem; border-top: 1px solid var(--line); }' }));
+/* ===== 第二十八批：spc28 三點截面（多面體）、三垂線定理（tpt）、半正多面體（smp）、透視圖（psp） ===== */
+/* ---------- 三點截面：s3 開關、s3p [[稜, 比例]×3]、s3f 攤平、s3o 攤平圖的位置、s3n 不寫名稱 ---------- */
+const s3Ok28 = o => !!o && ((PH3[o.k] && !!MOD[o.k]) || o.k === 'dul');
+function s3Src28(o) { if (o.k === 'dul') { const M = dulLayers(o)[0], T = dulFit(o); return { V: M.V, F: M.F, P: T.P, s: T.s, vw: iView(T.R) }; } const T = iFit(o); return { V: T.M.V, F: T.M.F, P: T.P, s: T.s, vw: iView(T.R) }; }
+const edg28 = F => { const S = new Map(); F.forEach(f => f.forEach((a, i) => { const b = f[(i + 1) % f.length], k = Math.min(a, b) + '_' + Math.max(a, b); if (!S.has(k)) S.set(k, [Math.min(a, b), Math.max(a, b)]); })); return [...S.values()]; };
+function s3Def28(M, E) { let best = null, m = -1; const C = [[0.5, 0.5, 0.5]]; for (let i = 0; i < E.length; i++) for (let j = i + 1; j < E.length; j++) for (let k = j + 1; k < E.length; k++) { const id = [i, j, k]; if (new Set(id.flatMap(q => E[q])).size < 6 && E.length > 8) continue; const R = s3Cut28(M, E, id.map(q => [q, 0.5])); if (!R) continue; const s = R.poly.length * 10 + R.area - (E.length < 8 ? 0 : 0); if (R.poly.length <= 6 && s > m + 1e-6) { m = s; best = id; } if (E.length > 20 && i > 2) break; } return (best || [0, 1, 2]).map(q => [q, 0.5]); }
+function s3Cut28(M, E, S) {
+  const at = ([e, t]) => { const [a, b] = E[e % E.length]; return v3.a(M.V[a], v3.s(M.V[b], M.V[a]), Math.max(0, Math.min(1, t))); }, Q = S.map(at), n = v3.x(v3.s(Q[1], Q[0]), v3.s(Q[2], Q[0])), l = Math.hypot(...n); if (l < 1e-6) return null; const N = n.map(q => q / l), d = v3.d(N, Q[0]), C = [0, 1, 2].map(i => M.V.reduce((s, v) => s + v[i], 0) / M.V.length), P = [], put = p => { if (!P.some(q => Math.hypot(...v3.s(p, q)) < 1e-6)) P.push(p); };
+  E.forEach(([a, b]) => { const u = v3.d(N, M.V[a]) - d, v = v3.d(N, M.V[b]) - d; if (Math.abs(u) < 1e-9) put(M.V[a]); if (Math.abs(v) < 1e-9) put(M.V[b]); if (u * v < -1e-18 && Math.abs(u) > 1e-9 && Math.abs(v) > 1e-9) put(v3.a(M.V[a], v3.s(M.V[b], M.V[a]), u / (u - v))); }); if (P.length < 3) return null;
+  const c = [0, 1, 2].map(i => P.reduce((s, v) => s + v[i], 0) / P.length), e1 = (w => { const k = Math.hypot(...w); return w.map(q => q / k); })(v3.s(P[0], c)), e2 = v3.x(N, e1), A = P.map(p => { const w = v3.s(p, c); return { p, x: v3.d(w, e1), y: v3.d(w, e2) }; }).sort((a, b) => Math.atan2(a.y, a.x) - Math.atan2(b.y, b.x)); let ar = 0; A.forEach((a, i) => { const b = A[(i + 1) % A.length]; ar += a.x * b.y - b.x * a.y; });
+  return { Q, N, d, C, poly: A.map(a => a.p), flat: A.map(a => [a.x, a.y]), area: Math.abs(ar) / 2 };
+}
+const s3Get28 = o => { const M = s3Src28(o), E = edg28(M.F); if (!o.s3p) o.s3p = s3Def28(M, E); return { M, E, R: s3Cut28(M, E, o.s3p) }; }, S3N28 = ['', '', '', '三角形', '四邊形', '五邊形', '六邊形', '七邊形', '八邊形', '九邊形', '十邊形'];
+function s3Kind28(F) { const n = F.length, L = F.map((a, i) => { const b = F[(i + 1) % n]; return Math.hypot(b[0] - a[0], b[1] - a[1]); }), W = F.map((a, i) => { const p = F[(i + n - 1) % n], q = F[(i + 1) % n], u = [p[0] - a[0], p[1] - a[1]], v = [q[0] - a[0], q[1] - a[1]]; return Math.acos(Math.max(-1, Math.min(1, (u[0] * v[0] + u[1] * v[1]) / Math.hypot(...u) / Math.hypot(...v)))) / DEG; }), sm = (A, e) => Math.max(...A) - Math.min(...A) < e, eL = sm(L, 1e-5 * Math.max(...L)), eW = sm(W, 1e-3);
+  if (n === 3) return eL ? '正三角形' : L.some((l, i) => Math.abs(l - L[(i + 1) % 3]) < 1e-5 * l) ? '等腰三角形' : '三角形'; if (eL && eW) return n === 4 ? '正方形' : '正' + (S3N28[n] || ' ' + n + ' 邊形'); if (n === 4) { if (eW) return '矩形'; if (eL) return '菱形'; const par = i => { const a = F[i], b = F[(i + 1) % 4], c = F[(i + 2) % 4], d = F[(i + 3) % 4], u = [b[0] - a[0], b[1] - a[1]], v = [d[0] - c[0], d[1] - c[1]]; return Math.abs(u[0] * v[1] - u[1] * v[0]) < 1e-5 * Math.hypot(...u) * Math.hypot(...v); }, p = par(0), q = par(1); if (p && q) return '平行四邊形'; if (p || q) return '梯形'; } return S3N28[n] || n + ' 邊形'; }
+{ const f0 = iDeco; iDeco = function (o, L, G) {
+  f0.apply(this, arguments); if (!o.s3 || !s3Ok28(o)) return; const { M, E, R } = s3Get28(o); if (!R) return; const P = M.P, c = IC[2]; const p = R.poly.flatMap(P); G.l.push({ p: [...p, p[0], p[1]], f: 4, w: 0.01, c, nk: 1, id: 's3f' });
+  const nf = M.F.map(f => { let n = v3.x(v3.s(M.V[f[1]], M.V[f[0]]), v3.s(M.V[f[2]], M.V[f[0]])); if (v3.d(n, v3.s(M.V[f[0]], R.C)) < 0) n = n.map(q => -q); return { n, d: v3.d(n, M.V[f[0]]), l: Math.hypot(...n) }; }), on = (f, q) => Math.abs(v3.d(f.n, q) - f.d) < 1e-6 * f.l;
+  R.poly.forEach((a, i) => { const b = R.poly[(i + 1) % R.poly.length], vis = nf.some(f => on(f, a) && on(f, b) && v3.d(f.n, M.vw) > 1e-6); G.l.push({ p: [...P(a), ...P(b)], w: 13, kw: 1, nk: 1, c, id: 's3' + i, ...(vis ? {} : { hd: 1 }) }); });
+  R.Q.forEach((q, i) => { const s = P(q); G.q.push([...s, sizPr[2] * 1.1, c]); if (!o.s3n) { const m = P(R.C), l = iHyp(...s, ...m) || 1; gLb(G, o, 's3' + i, s[0] + (s[0] - m[0]) / l * 66, s[1] + (s[1] - m[1]) / l * 66 + 26, 'KMN'[i], 78, 'center', c); } });
+  if (o.s3f) { const F = s3Flat28(o, M, R); G.l.push({ p: [...F.pts.flat(), ...F.pts[0]], f: 4, w: 14, kw: 1, nk: 1, c, id: 's3g' }); if (!o.s3n) gLb(G, o, 's3t', F.cx, F.y1 + 96, s3Kind28(R.flat), 80, 'center', c); }
+}; }
+function s3Flat28(o, M, R) { const F = R.flat, n = F.length; let b = 0, m = -1; F.forEach((a, i) => { const q = F[(i + 1) % n], l = Math.hypot(q[0] - a[0], q[1] - a[1]); if (l > m + 1e-6) { m = l; b = i; } }); const q = F[(b + 1) % n], t = Math.atan2(q[1] - F[b][1], q[0] - F[b][0]), c = Math.cos(t), s = Math.sin(t), Z = F.map(([x, y]) => [(x * c + y * s) * M.s, -(-x * s + y * c) * M.s]), X = Z.map(z => z[0]), Y = Z.map(z => z[1]), w = Math.max(...X) - Math.min(...X), h = Math.max(...Y) - Math.min(...Y), d = o.s3o || [0, 0], x1 = Math.max(o.p[0], o.p[2]), x0 = Math.min(o.p[0], o.p[2]), rt = x1 + 140 + w < (VU() - 40), cx = (rt ? x1 + 140 + w / 2 : x0 - 140 - w / 2) + d[0], cy = (o.p[1] + o.p[3]) / 2 + d[1], ox = cx - (Math.max(...X) + Math.min(...X)) / 2, oy = cy - (Math.max(...Y) + Math.min(...Y)) / 2; return { pts: Z.map(z => [z[0] + ox, z[1] + oy]), cx, cy, y1: cy + h / 2 }; }
+{ const f0 = iHand5; iHand5 = function (o) { const H = f0.apply(this, arguments); if (!o || !o.s3 || !s3Ok28(o)) return H; const { M, R } = s3Get28(o); if (!R) return H; const B = H || (() => { const k = o.s3; o.s3 = 0; try { return iHandA(o); } finally { o.s3 = k; } })(); const E = R.Q.map((q, i) => [...M.P(q), 's3p' + i]); if (o.s3f) { const F = s3Flat28(o, M, R); E.push([F.cx, F.cy, 's3m']); } return [...E, ...B]; }; }
+{ const f0 = iTurn3; iTurn3 = function (o, h, q) {
+  const m = /^s3(p(\d)|m)$/.exec(h); if (!m || !o) return f0.apply(this, arguments); if (m[1] === 'm') { const { M, R } = s3Get28(o), F = s3Flat28(o, M, R), d = o.s3o || [0, 0]; o.s3o = [d[0] + q[0] - F.cx, d[1] + q[1] - F.cy]; return true; }
+  const { M, E } = s3Get28(o), i = Number(m[2]); let b = null, bd = 1e9; E.forEach(([a, c], e) => { const p = M.P(M.V[a]), r = M.P(M.V[c]), l = iHyp(...p, ...r); if (l < 4) return; let t = Math.max(0, Math.min(1, ((q[0] - p[0]) * (r[0] - p[0]) + (q[1] - p[1]) * (r[1] - p[1])) / l / l)); const x = [p[0] + (r[0] - p[0]) * t, p[1] + (r[1] - p[1]) * t]; let d = iHyp(...x, ...q) + (o.s3p[i][0] === e ? -14 : 0); if (d < bd) { bd = d; const s = [0, 1 / 4, 1 / 3, 1 / 2, 2 / 3, 3 / 4, 1].find(v => Math.abs(v - t) * l < 16); b = [e, s === undefined ? Math.round(t * 100) / 100 : s]; } }); if (b) { const S = o.s3p.map((v, j) => (j === i ? b : v)); if (s3Cut28(M, E, S)) o.s3p = S; } return true;
+}; }
+OPTX.push((o, L, api) => { if (!s3Ok28(o)) return; const m = L.length, Y = (k, nm, f) => api.t(k, nm, { g: () => !!o[k], s: () => { if (o[k]) delete o[k]; else o[k] = 1; if (f) f(); } }); Y('s3', '三點截面', () => { if (o.s3) o.s3p = s3Def28(s3Src28(o), edg28(s3Src28(o).F)); }); if (o.s3) { Y('s3f', '攤平截面', () => { delete o.s3o; }); api.t('s3n', '截面名稱', { g: () => !o.s3n, s: () => { if (o.s3n) delete o.s3n; else o.s3n = 1; } }); } const N = L.splice(m); L.push(...N); });
+[...Object.keys(PH3), 'dul'].forEach(k => skg28(k, { mark: 's3 s3f s3n' }));
+const s3In28 = (o, q) => { if (!o.s3 || !o.s3f || !s3Ok28(o)) return false; const { M, R } = s3Get28(o); return !!R && inPoly(s3Flat28(o, M, R).pts.flat(), q[0], q[1]); }, s3Grab28 = (o, q) => (o.k === 'lgs' ? sGrab33(o, q) : o.dvt ? vtGrab31(o, q) : !o.lk && s3In28(o, q) ? 's3m' : undefined);
+{ const f0 = iDist; iDist = function (o, x, y, ed) { const d = f0.apply(this, arguments); return !ed && o.s3f && s3In28(o, [x, y]) ? Math.min(d, 30) : d; }; }
+/* ---------- 三垂線定理：th 高、td AB 長、ta L 的方向、ts 步驟 1～3、tnm 不寫名稱、tfx 不寫說明 ---------- */
+reg28('tpt', { n: '空間的線與距離', z: [1900, 1500], rot: 1, d: { th: 3, td: 2, ta: 75, ts: 3, r: [28, 22] }, sli: 13 });
+GEOX.tpt = (o, G) => {
+  const h = Math.max(0.5, num28(o, 'th', 3)), d = Math.max(0.3, num28(o, 'td', 2)), a = num28(o, 'ta', 75) * DEG, st = num28(o, 'ts', 3), R = o.r || [28, 22], [x0, y0, x1, y1] = box28(o, 500, 400), th = o.tfx ? 0 : 250, w = Math.max(2.6, d + 0.9), u = Math.min((x1 - x0 - 160) / (2.9 * w), (y1 - y0 - th - 160) / (h + 1.7 * w)), cx = (x0 + x1) / 2, cy = y0 + 80 + (y1 - y0 - th - 160 + (h - 0) * u * Math.cos(22 * DEG)) / 2 + 20, P = v => { const p = iProj(v, R); return [cx + u * p[0], cy + u * p[1]]; }, up = iView(R)[2] > 0;
+  const c = Math.cos(a), s = Math.sin(a), A = [0, 0, 0], T = [0, 0, h], B = [d * c, d * s, 0], e = [-s, c, 0], q = w * 1.05, ln = (p, r, x) => G.l.push({ p: [...P(p), ...P(r)], nk: 1, kw: 1, ...x }), rt = (O, m, n, col) => { const k = 0.32, U = v3.a(O, m, k), W = v3.a(U, n, k), Z = v3.a(O, n, k); G.l.push({ p: [...P(U), ...P(W), ...P(Z)], w: 8, kw: 1, nk: 1, c: col, id: 'rt' }); };
+  const C = [[q, q, 0], [q, -q, 0], [-q, -q, 0], [-q, q, 0]].map(P); G.l.push({ p: [...C.flat(), ...C[0]], f: 2, w: 8, c: IC[o.c || 1], id: 'E' }); ln(v3.a(B, e, -w * 0.95), v3.a(B, e, w * 0.95), { w: 13, c: IC[0], id: 'L' }); ln(A, T, { w: 13, c: IC[1], id: 'PA' }); const nA = [c, s, 0], ck = Math.hypot(d, h), nP = [-d * c / ck, -d * s / ck, h / ck];
+  if (st >= 2) { ln(A, B, { w: 13, c: IC[3], id: 'AB' }); rt(B, nA.map(v => -v), e, IC[3]); } if (st >= 3) { ln(B, T, { w: 16, c: IC[2], id: 'PB' }); rt(B, nP, e.map(v => -v), IC[2]); } rt(A, [0, 0, 1], nA, IC[1]);
+  [[A, 'A', -44, 74], [T, 'P', 0, -40], ...(st >= 2 ? [[B, 'B', 50, 74]] : [])].forEach(([p, n, x, y]) => { const z = P(p); G.q.push([...z, sizPr[2], IC[0]]); if (!o.tnm) gLb(G, o, n, z[0] + x, z[1] + y, n, 90, 'center'); }); if (!o.tnm) { const z = P(v3.a(B, e, w * 0.95)), f = C.reduce((m, p) => (p[0] < m[0] ? p : m)); gLb(G, o, 'Ln', z[0] + 34, z[1] - 10, 'L', 90, 'left'); gLb(G, o, 'En', f[0] + 120, f[1] + (up ? 40 : 40), 'E', 90, 'center', IC[o.c || 1]); }
+  if (!o.tfx) { const S = [['PA ⊥ E', IC[1]], ['AB ⊥ L', IC[3]], ['PB ⊥ L', IC[2]]]; let x = x0 + 10; S.slice(0, st).forEach(([t, k], i) => { const s0 = (i === 2 ? '所以 ' : i ? '，且 ' : '') + t; gLb(G, o, 's' + i, x, y1 - 120, s0, 84, 'left', k); x += nmTW(s0, 84).w + (i === 1 ? 60 : 20); }); if (st >= 3) { const r2v = h * h + d * d, v = Math.sqrt(r2v), nv = nice(v), ex = Math.abs(v - Math.round(v)) < 1e-9 ? ' = ' + n28(v) : Number.isInteger(r2v) ? ` = √${r2v}` : ` ≈ ${n28(v)}`; gLb(G, o, 'cal', x0 + 10, y1 - 10, `PB = √(PA^{2}+AB^{2}) = √(${n28(h)}^{2}+${n28(d)}^{2})${ex}`, 78, 'left'); } } G.l.push({ p: [x0, y0, x1, y1], w: 0.01, nk: 1, id: 'fm' });
+};
+const zkRow28 = ['pl|點到直線', 'pp|點到平面', 'll|兩平行線', 'sk|兩歪斜線', 'tt|三垂線定理'].map(s => s.split('|'));
+OPTX.push((o, L, api) => { if (o.k === 'sdl') { const d = L.find(q => q.k === 'zk'); if (d) { d.a = zkRow28; const s0 = d.s; d.s = v => { if (v === 'tt') sw28(o, 'tpt'); else s0(v); }; } return; } if (o.k !== 'tpt') return; L.length = 0; const { n, c } = api, { N } = tog28(o, api); c('zk', '', zkRow28, { g: () => 'tt', s: v => { if (v === 'tt') return; sw28(o, 'sdl'); o.zk = v; } }); c('ts', '步驟', [[1, '1'], [2, '2'], [3, '3']], { g: () => num28(o, 'ts', 3), s: v => { o.ts = Number(v); } }); n('th', 'PA 長', 1, 6, 0.5, { lim: [0.5, 12], g: () => num28(o, 'th', 3) }); n('td', 'AB 長', 0.5, 5, 0.5, { lim: [0.3, 10], g: () => num28(o, 'td', 2) }); n('ta', '<i>L</i> 的方向', 0, 345, 15, { u: '°', wr: 1, lim: [-360, 360], g: () => num28(o, 'ta', 75) }); N('tnm', '名稱'); N('tfx', '說明'); });
+skg28('tpt', { top: 'zk ts', val: 'th td ta', mark: 'tnm tfx' });
+/* ---------- 半正多面體：sm 哪一種、stc 截掉多少（0～100）、sdu 對偶（0 無 1 只看對偶 2 一起）、snt 展開圖、snf 不塗色、sif 不寫說明 ---------- */
+const PHI28 = (1 + Math.sqrt(5)) / 2;
+const SMP28 = { tT: ['截角四面體', '3.6.6', '三角化四面體', 'tet', 1 / 3], CO: ['截半立方體', '3.4.3.4', '菱形十二面體', 'cube', 0.5], tC: ['截角立方體', '3.8.8', '三角化八面體', 'cube', 1 / (2 + Math.SQRT2)], tO: ['截角八面體', '4.6.6', '四角化六面體', 'oct', 1 / 3], rC: ['小斜方截半立方體', '3.4.4.4', '鳶形二十四面體'], tCO: ['大斜方截半立方體', '4.6.8', '四角化菱形十二面體'], sC: ['扭稜立方體', '3.3.3.3.4', '五角二十四面體'], ID: ['截半十二面體', '3.5.3.5', '菱形三十面體', 'dod', 0.5], tD: ['截角十二面體', '3.10.10', '三角化二十面體', 'dod', 1 / (2 + PHI28)], tI: ['截角二十面體', '5.6.6', '五角化十二面體', 'ico', 1 / 3], rD: ['小斜方截半二十面體', '3.4.5.4', '鳶形六十面體'], tID: ['大斜方截半二十面體', '4.6.10', '四角化菱形三十面體'], sD: ['扭稜十二面體', '3.3.3.3.5', '五角六十面體'] };
+const sgn28 = L => L.flatMap(v => { let R = [[]]; v.forEach(x => { R = R.flatMap(r => (Math.abs(x) < 1e-12 ? [[...r, 0]] : [[...r, x], [...r, -x]])); }); return R; }), pm28 = (L, ev) => L.flatMap(([a, b, c]) => [[a, b, c], [b, c, a], [c, a, b], ...(ev ? [] : [[a, c, b], [c, b, a], [b, a, c]])]), uq28 = V => { const S = new Map(); V.forEach(v => { const k = v.map(x => Math.round(x * 1e5)).join(); if (!S.has(k)) S.set(k, v); }); return [...S.values()]; };
+function smV28(k) {
+  const f = PHI28, q = Math.SQRT2; if (k === 'rC') return uq28(sgn28(pm28([[1, 1, 1 + q]]))); if (k === 'tCO') return uq28(sgn28(pm28([[1, 1 + q, 1 + 2 * q]]))); if (k === 'rD') return uq28(sgn28(pm28([[1, 1, f ** 3], [f * f, f, 2 * f], [2 + f, 0, f * f]], 1))); if (k === 'tID') return uq28(sgn28(pm28([[1 / f, 1 / f, 3 + f], [2 / f, f, 1 + 2 * f], [1 / f, f * f, 3 * f - 1], [2 * f - 1, 2, 2 + f], [f, 3, 2 * f]], 1)));
+  if (k === 'sC') { const t = 1.8392867552141612, B = [1, 1 / t, t], R = []; [[[0, 1, 2], [1, 2, 0], [2, 0, 1]], [[0, 2, 1], [2, 1, 0], [1, 0, 2]]].forEach((S, odd) => S.forEach(p => { for (let m = 0; m < 8; m++) { const s = [m & 1, m & 2, m & 4].map(x => (x ? -1 : 1)), plus = s.filter(x => x > 0).length; if ((plus % 2 === 0) === !odd) R.push(p.map((i, j) => B[i] * s[j])); } })); return uq28(R); }
+  const rot = (a, t) => { const l = Math.hypot(...a), [x, y, z] = a.map(v => v / l), c = Math.cos(t), s = Math.sin(t), C = 1 - c; return v => [(c + x * x * C) * v[0] + (x * y * C - z * s) * v[1] + (x * z * C + y * s) * v[2], (y * x * C + z * s) * v[0] + (c + y * y * C) * v[1] + (y * z * C - x * s) * v[2], (z * x * C - y * s) * v[0] + (z * y * C + x * s) * v[1] + (c + z * z * C) * v[2]]; }, g = [rot([0, 1, f], 2 * Math.PI / 5), rot([f, 0, 1 + 2 * f], 2 * Math.PI / 3)]; let V = [[0.1534999943, 0.1738636052, 0.9727328506]]; for (let i = 0; i < V.length && V.length < 61; i++) g.forEach(h => { const w = h(V[i]); if (!V.some(v => Math.hypot(...v3.s(v, w)) < 1e-4)) V.push(w); }); return V;
+}
+const nc28 = v => { const l = Math.hypot(...v); return v.map(q => q / l); };
+function ord28(V, I, n) { const c = [0, 1, 2].map(j => I.reduce((s, i) => s + V[i][j], 0) / I.length), a = nc28(v3.s(V[I[0]], c)), b = v3.x(n, a); return I.map(i => { const w = v3.s(V[i], c); return [Math.atan2(v3.d(w, b), v3.d(w, a)), i]; }).sort((p, q) => p[0] - q[0]).map(q => q[1]); }
+function hul28(V) { let m = Infinity; V.slice(1).forEach(v => { m = Math.min(m, Math.hypot(...v3.s(v, V[0]))); }); const N = V.map((v, i) => V.map((w, j) => j).filter(j => j !== i && Math.hypot(...v3.s(V[j], v)) < m * 1.001)), S = new Map(); V.forEach((v, i) => N[i].forEach((a, x) => N[i].slice(x + 1).forEach(b => { let n = nc28(v3.x(v3.s(V[a], v), v3.s(V[b], v))), d = v3.d(n, v); if (d < 0) { n = n.map(q => -q); d = -d; } if (d < 1e-6 || V.some(w => v3.d(n, w) > d + 1e-5)) return; const I = V.map((w, j) => j).filter(j => Math.abs(v3.d(n, V[j]) - d) < 1e-5), k = I.join(); if (!S.has(k)) S.set(k, ord28(V, I, n)); }))); return { V, F: [...S.values()] }; }
+function trc28(X, t) { /* 每個角截掉：稜的兩端各去掉 t */
+  if (t < 0.004) return { V: X.V, F: X.F.map(f => (v3.d(netNormal(X.V, f), dulCen(X.V, f)) < 0 ? f.slice().reverse() : f.slice())) }; const V = [], K = new Map(), at = (a, b) => { const v = v3.a(X.V[a], v3.s(X.V[b], X.V[a]), t), k = v.map(x => Math.round(x * 1e6)).join(); if (!K.has(k)) { K.set(k, V.length); V.push(v); } return K.get(k); }, un = L => L.filter((v, i) => v !== L[(i + 1) % L.length]), F = [];
+  X.F.forEach(f0 => { const f = v3.d(netNormal(X.V, f0), dulCen(X.V, f0)) < 0 ? f0.slice().reverse() : f0, P = un(f.flatMap((a, i) => { const b = f[(i + 1) % f.length]; return [at(a, b), at(b, a)]; })); F.push(P); }); X.V.forEach((v, i) => { const N = new Set(); X.F.forEach(f => { const j = f.indexOf(i); if (j >= 0) { N.add(f[(j + 1) % f.length]); N.add(f[(j + f.length - 1) % f.length]); } }); const I = [...N].map(j => at(i, j)); F.push(ord28(V, I, nc28(v))); }); return { V, F };
+}
+const smBase28 = o => { const D = SMP28[o.sm] || SMP28.tI, full = !D[3] || num28(o, 'stc', 100) >= 100; return memo28('sm' + o.sm + '|' + (D[3] ? num28(o, 'stc', 100) : ''), () => { let M = D[3] ? trc28(dulData(D[3]).A, D[4] * Math.max(0, Math.min(100, num28(o, 'stc', 100))) / 100) : hul28(smV28(o.sm)); const r = Math.max(...(D[3] ? dulData(D[3]).A.V : M.V).map(v => Math.hypot(...v))); M = { V: M.V.map(v => v.map(x => x / r)), F: M.F }; const pl = dulPlanes(M), mr = edg28(M.F).reduce((m, [a, b]) => Math.min(m, Math.hypot(...v3.a(M.V[a], M.V[b]).map(x => x / 2))), 9), du = { V: pl.map(([n, d]) => n.map(x => x * mr * mr / d)), F: M.V.map((v, i) => ord28(pl.map(([n, d]) => n.map(x => x / d)), M.F.map((f, j) => (f.includes(i) ? j : -1)).filter(j => j >= 0), nc28(v))) }; return { M, du, full }; }); };
+reg28('smp', { n: '多面體', z: [1500, 1650], rot: 1, d: { sm: 'tI', stc: 100, r: [18, 16] }, sli: 13 });
+const SMC28 = { 3: 4, 4: 3, 5: 2, 6: 1, 8: 5, 10: 5 };
+/* 展開圖：一面一面攤開，碰到已放好的就換一邊 */
+function unf28(M) {
+  const n = M.F.length, E = new Map(); M.F.forEach((f, i) => f.forEach((a, j) => { const b = f[(j + 1) % f.length]; E.set(a + '_' + b, [i, j]); })); const L = M.F.map(f => { const [o, a] = [M.V[f[0]], M.V[f[1]]], x = nc28(v3.s(a, o)), nn = nc28(v3.x(v3.s(a, o), v3.s(M.V[f[2]], a))), y = v3.x(nn, x); return f.map(i => { const w = v3.s(M.V[i], o); return [v3.d(w, x), v3.d(w, y)]; }); });
+  const hit = (P, Q) => { const ax = [P, Q].flatMap(S => S.map((a, i) => { const b = S[(i + 1) % S.length]; return [-(b[1] - a[1]), b[0] - a[0]]; })); return !ax.some(([x, y]) => { const l = Math.hypot(x, y), p = P.map(v => (v[0] * x + v[1] * y) / l), q = Q.map(v => (v[0] * x + v[1] * y) / l); return Math.max(...p) < Math.min(...q) + 1e-4 || Math.max(...q) < Math.min(...p) + 1e-4; }); };
+  const roots = [...Array(n).keys()].sort((a, b) => M.F[b].length - M.F[a].length); let best = null;
+  for (let r = 0; r < Math.min(n, 12); r++) { const at = Array(n).fill(null), Q = [roots[r]], C = []; at[roots[r]] = L[roots[r]]; for (let g = 0; g < 4; g++) { for (let h = 0; h < Q.length; h++) { const i = Q[h], f = M.F[i]; f.forEach((a, j) => { const b = f[(j + 1) % f.length], e = E.get(b + '_' + a); if (!e || at[e[0]]) return; const [k, m] = e, P = at[i], u = P[j], v = P[(j + 1) % f.length], S = L[k], s = S[m], t = S[(m + 1) % S.length], an = Math.atan2(u[1] - v[1], u[0] - v[0]) - Math.atan2(t[1] - s[1], t[0] - s[0]), c = Math.cos(an), q = Math.sin(an), Z = S.map(([x, y]) => [v[0] + (x - s[0]) * c - (y - s[1]) * q, v[1] + (x - s[0]) * q + (y - s[1]) * c]); if (at.some((W, w) => W && w !== i && hit(Z, W))) return; at[k] = Z; Q.push(k); }); } if (Q.length === n) break; } if (!best || Q.length > best.c) best = { c: Q.length, at }; if (Q.length === n) break; }
+  return best;
+}
+const smNet28 = (M, k) => memo28('nt' + k, () => unf28(M));
+GEOX.smp = (o, G) => {
+  const [x0, y0, x1, y1] = box28(o, 400, 400), D = SMP28[o.sm] || SMP28.tI, { M, du, full } = smBase28(o), sd = full ? num28(o, 'sdu', 0) : 0, bt = o.sif ? 0 : 250, W = x1 - x0, H = y1 - y0 - bt, net = !!o.snt, wide = W > H, bx = net ? (wide ? [x0, y0, x0 + W * 0.42, y0 + H] : [x0, y0, x1, y0 + H * 0.45]) : [x0, y0, x1, y0 + H], nb = wide ? [x0 + W * 0.46, y0, x1, y0 + H] : [x0, y0 + H * 0.5, x1, y0 + H], rd = Math.max(1, ...(sd ? du.V.map(v => Math.hypot(...v)) : [0])), s = Math.min(bx[2] - bx[0], bx[3] - bx[1]) / 2 / rd * 0.98, cx = (bx[0] + bx[2]) / 2, cy = (bx[1] + bx[3]) / 2, R = o.r || [18, 16], w = iView(R), P = v => { const p = iProj(v, R); return [cx + s * p[0], cy + s * p[1]]; };
+  const S = sd === 1 ? [[du, 1]] : sd === 2 ? [[M, 0], [du, 1]] : [[M, 0]], PL = S.map(([Q]) => dulPlanes(Q)), hid = [], vis = []; S.forEach(([Q, k], j) => { if (!o.snf) Q.F.forEach((f, i) => { if (v3.d(PL[j][i][0], w) <= 0.004) return; const p = f.flatMap(q => P(Q.V[q])), lit = 0.5 + 0.5 * v3.d(PL[j][i][0], nc28([w[0] * 0.5, w[1] * 0.5, w[2] * 0.5 + 0.75])); G.l.push({ p: [...p, p[0], p[1]], f: k && sd === 2 ? 1 : lit > 0.82 ? 3 : 4, w: 0.01, nk: 1, c: k ? IC[5] : IC[SMC28[f.length] || 1], id: 'f' + j + '_' + i }); }); });
+  S.forEach(([Q, k], j) => dulEdges(Q.F).forEach(([a, b], i) => dulSegs(Q.V[a], Q.V[b], sd === 2 ? PL : [PL[j]], w).forEach(([u, v, h]) => { const d = v3.s(Q.V[b], Q.V[a]), l = { p: [...P(v3.a(Q.V[a], d, u)), ...P(v3.a(Q.V[a], d, v))], id: 'ab'[j] + i, ...(k ? { c: IC[5] } : {}) }; if (h) { l.hd = 1; hid.push(l); } else vis.push(l); }))); if (!o.shd) G.l.push(...hid); G.l.push(...vis);
+  if (net) { const Q = sd === 1 ? du : M, N = smNet28(Q, o.sm + sd + '|' + (D[3] ? num28(o, 'stc', 100) : '')), A = N.at.filter(Boolean).flat(), X = A.map(p => p[0]), Y = A.map(p => p[1]); let best = null; for (let t = 0; t < 12; t++) { const c = Math.cos(t * Math.PI / 12), q = Math.sin(t * Math.PI / 12), U = A.map(p => p[0] * c - p[1] * q), V = A.map(p => p[0] * q + p[1] * c), a = Math.min(...U), b = Math.max(...U), e = Math.min(...V), f = Math.max(...V), z = Math.min((nb[2] - nb[0]) / (b - a), (nb[3] - nb[1]) / (f - e)); if (!best || z > best.z) best = { z, c, q, a, b, e, f }; } const { z, c, q, a, b, e, f } = best, Z = p => [(nb[0] + nb[2]) / 2 + (p[0] * c - p[1] * q - (a + b) / 2) * z, (nb[1] + nb[3]) / 2 - (p[0] * q + p[1] * c - (e + f) / 2) * z]; N.at.forEach((g, i) => { if (!g) return; const p = g.flatMap(Z); G.l.push({ p: [...p, p[0], p[1]], ...(o.snf ? {} : { f: 3 }), w: 9, kw: 1, nk: 1, c: sd === 1 ? IC[5] : IC[SMC28[Q.F[i].length] || 1], id: 'n' + i }); }); }
+  if (!o.sif) { const Q = sd === 1 ? du : M, cnt = {}; Q.F.forEach(f => { cnt[f.length] = (cnt[f.length] || 0) + 1; }); const nn = { 3: '三角形', 4: '四邊形', 5: '五邊形', 6: '六邊形', 8: '八邊形', 10: '十邊形' }, t1 = full ? (sd === 1 ? D[2] : D[0] + (sd === 2 ? ` 與 ${D[2]}` : `（${D[1]}）`)) : `${{ tet: '正四面體', cube: '正立方體', oct: '正八面體', dod: '正十二面體', ico: '正二十面體' }[D[3]]}慢慢截角 → ${D[0]}`, t2 = `頂點 ${Q.V.length}、稜 ${dulEdges(Q.F).length}、面 ${Q.F.length}：${Object.keys(cnt).map(k => `${full && sd !== 1 ? '正' : ''}${nn[k] || k + ' 邊形'} ${cnt[k]}`).join('、')}`; gLb(G, o, 'i1', (x0 + x1) / 2, y1 - 120, t1, 84, 'center'); gLb(G, o, 'i2', (x0 + x1) / 2, y1 - 10, t2, 74, 'center'); } G.l.push({ p: [x0, y0, x1, y1], w: 0.01, nk: 1, id: 'fm' });
+};
+OPTX.push((o, L, api) => {
+  const back = () => Object.keys(o.st28 || {}).find(k => k === 'dul' || POLK.includes(k)) || 'cube'; if (polIs(o)) { L.unshift({ y: 'c', k: 'sw28', n: '', a: [['dul', '正多面體'], ['smp', '半正多面體']], g: () => 'dul', s: v => { if (v === 'smp') { delete o.net; sw28(o, 'smp'); } } }); return; } if (o.k !== 'smp') return; L.length = 0; const { n, c } = api, { Y, N } = tog28(o, api), D = SMP28[o.sm] || SMP28.tI;
+  c('sw28', '', [['dul', '正多面體'], ['smp', '半正多面體']], { g: () => 'smp', s: v => { if (v === 'dul') sw28(o, back()); } }); c('sm', '', Object.entries(SMP28).map(([k, v]) => [k, v[0]]), { g: () => o.sm, s: v => { o.sm = v; o.stc = 100; } }); if (D[3]) n('stc', '截角', 0, 100, 5, { u: '%', lim: [0, 100], g: () => num28(o, 'stc', 100) });
+  if (smBase28(o).full) c('sdu', '對偶', [[0, '無'], [1, '只看對偶'], [2, '一起看']], { g: () => num28(o, 'sdu', 0), s: v => { o.sdu = Number(v); } }); api.t('snt', '展開圖', { g: () => !!o.snt, s: () => { const [a, b, x, y] = [Math.min(o.p[0], o.p[2]), o.p[1], Math.max(o.p[0], o.p[2]), o.p[3]], W = x - a; if (o.snt) { delete o.snt; o.p = [a, b, a + W / 2.2, y]; } else { o.snt = 1; const w = Math.min((VU() - 40), W * 2.2), l = Math.max(20, Math.min(a, (VU() - 20) - w)); o.p = [l, b, l + w, y]; } } }); N('snf', '塗色'); N('shd', '看不到的稜'); N('sif', '說明'); });
+['dul', ...POLK].forEach(k => { SKG[k + '/sw28'] = 'top'; ISN[k] = k === 'dul' ? '多面體' : ISN[k]; }); skg28('smp', { top: 'sw28 sm', val: 'stc', mark: 'sdu snt snf shd sif' });
+/* ---------- 透視圖：借積木的高度 bkh；pv 1 一點、2 兩點；pe 視線高、pd 距離、px 左右、pa 轉角；pvl 不畫延長線、pvh 不畫視平線、pgl 不畫格線、nf 不塗色 ---------- */
+reg28('psp', { n: '積木與三視圖', z: [2800, 1500], d: { pv: 2, pe: 5, pd: 6, px: -2, pa: 40, c: 1 }, sli: 13.5 });
+function psp28(o) {
+  const H = blkH(o), n = H.length, m = H[0].length, h = Math.max(1, blkTopH(H)), two = num28(o, 'pv', 2) === 2, D = Math.max(1, num28(o, 'pd', 6)), ez = num28(o, 'pe', 5), ex = num28(o, 'px', -2), t = Math.max(10, Math.min(80, num28(o, 'pa', 40))) * DEG, c = Math.cos(t), s = Math.sin(t); /* 坐標：x 右、y 往裡、z 上 */
+  const W = two ? (x, y, z) => [x * c - y * s, x * s + y * c, z] : (x, y, z) => [x - m / 2 - ex, y, z], S = p => { const k = 10 / (p[1] + D); return [p[0] * k, (ez - p[2]) * k]; }, VP = two ? [[10 * c / s, 0], [-10 * s / c, 0]] : [[0, 0]], C = []; [0, m].forEach(x => [0, n].forEach(y => [0, h].forEach(z => C.push(S(W(x, y, z)))))); const A = [...C, ...VP], X = A.map(p => p[0]), Y = A.map(p => p[1]), [x0, y0, x1, y1] = box28(o, 600, 400), a = Math.min(...X), b = Math.max(...X), e = Math.min(...Y), f = Math.max(...Y), u = Math.min((x1 - x0 - 200) / Math.max(1, b - a), (y1 - y0 - 200) / Math.max(1, f - e)), ox = (x0 + x1) / 2 - (a + b) / 2 * u, oy = (y0 + y1) / 2 - (e + f) / 2 * u, P = (x, y, z) => { const q = S(W(x, y, z)); return [ox + q[0] * u, oy + q[1] * u]; };
+  const on = (x, y, z) => x >= 0 && y >= 0 && z >= 0 && x < m && y < n && z < H[n - 1 - y][x], F = [], eye = two ? null : 0; for (let x = 0; x < m; x++) for (let y = 0; y < n; y++) for (let z = 0; z < H[n - 1 - y][x]; z++) [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].forEach(d => { if (on(x + d[0], y + d[1], z + d[2])) return; const i = d.findIndex(v => v), [j, k] = [0, 1, 2].filter(v => v !== i), at = (p, q) => { const r = [x, y, z]; r[i] += d[i] > 0 ? 1 : 0; r[j] += p; r[k] += q; return r; }, Q = [at(0, 0), at(1, 0), at(1, 1), at(0, 1)], w = Q.map(q => W(...q)), ce = [0, 1, 2].map(v => w.reduce((g, q) => g + q[v], 0) / 4), nw = v3.s(W(...d), W(0, 0, 0)), E = [0, -D, ez]; if (v3.d(nw, v3.s(E, ce)) <= 1e-9) return; const cr = (g, sg) => { const q = [x, y, z]; q[g] += sg; return !(on(...q) && !on(q[0] + d[0], q[1] + d[1], q[2] + d[2])); }; F.push({ p: Q.map(q => P(...q)), g: Math.hypot(...v3.s(E, ce)), i, e: [cr(k, -1), cr(j, 1), cr(k, 1), cr(j, -1)] }); }); F.sort((p, q) => q.g - p.g);
+  return { F, P, m, n, h, VP: VP.map(v => [ox + v[0] * u, oy]), hy: oy, box: [x0, y0, x1, y1], two };
+}
+/* 延長線的起點：真的有積木的角 */
+function psL28(o, two) {
+  const H = blkH(o), n = H.length, m = H[0].length, ht = (x, y) => H[n - 1 - y][x], X = [...Array(m).keys()], Y = [...Array(n).keys()]; if (!blkTopH(H)) return []; const y0 = Y.find(y => X.some(x => ht(x, y))), R = X.filter(x => ht(x, y0)), a = R[0], b = R[R.length - 1] + 1;
+  if (!two) return [[0, [[a, y0, 0], [b, y0, 0], [a, y0, ht(a, y0)], [b, y0, ht(b - 1, y0)]]]]; const x0 = X.find(x => Y.some(y => ht(x, y))), C = Y.filter(y => ht(x0, y)), e = C[C.length - 1] + 1; return [[0, [[b, y0, 0], [b, y0, ht(b - 1, y0)]]], [1, [[x0, e, 0], [x0, e, ht(x0, e - 1)]]]];
+}
+GEOX.psp = (o, G) => { const D = psp28(o), { P, m, n, h, VP, hy } = D, [x0, y0, x1, y1] = D.box; G.psp = D; G.l.push({ p: [x0, y0, x1, y1], w: 0.01, nk: 1, id: 'fm' }); const C = [0, m].flatMap(x => [0, n].flatMap(y => [0, h].map(z => P(x, y, z)))), hu = srfHull(C); G.l.push({ p: [...hu.flat(), ...hu[0]], w: 0.01, nk: 1, id: 'hl' });
+  if (!o.pvh) { G.l.push({ p: [x0, hy, x1, hy], w: 9, kw: 1, nk: 1, c: IC[3], id: 'hz' }); gLb(G, o, 'hz', x1 - 10, hy + 80, '視平線', 72, 'right', IC[3]); } if (!o.pvl) { const L = psL28(o, D.two); L.forEach(([i, Q]) => Q.forEach(q => { const f = P(...q); G.l.push({ p: [...f, ...VP[i]], w: 6, kw: 1, nk: 1, d: 1, c: IC[2], id: 'vl' }); })); }
+  VP.forEach((v, i) => { G.q.push([...v, sizPr[2], IC[2]]); if (!o.pvh || !o.pvl) gLb(G, o, 'V' + i, Math.max(x0 + 150, Math.min(x1 - 150, v[0])), v[1] - 34, '消失點' + (D.two ? ['₂', '₁'][i] : ''), 72, 'center', IC[2]); }); };
+{ const d0 = iDraw; iDraw = function (g, o, top) { if (o.k === 'psp' && !top) { const D = iGeo(o).psp; if (D) { const col = srfColors(IC[o.c || 1]).top, sh = [8, 3, 20]; g.save(); g.lineJoin = g.lineCap = 'round'; g.setLineDash([]); D.F.forEach(f => { g.beginPath(); f.p.forEach((p, i) => (i ? g.lineTo(...p) : g.moveTo(...p))); g.closePath(); g.fillStyle = o.nf ? '#fff' : col[sh[f.i]]; g.fill(); g.strokeStyle = o.nf ? '#fff' : g.fillStyle; g.lineWidth = 2; g.stroke(); f.p.forEach((p, i) => { const q = f.p[(i + 1) % 4], b = f.e[i]; if (!b && o.pgl) return; g.strokeStyle = b ? IC[0] : '#7b8aa0'; g.lineWidth = b ? 12 : 5; g.beginPath(); g.moveTo(...p); g.lineTo(...q); g.stroke(); }); }); g.restore(); } } return d0.apply(this, arguments); }; }
+OPTX.push((o, L, api) => {
+  if (o.k === 'blk') { top28(o, L); return; } if (o.k !== 'psp') return; L.length = 0; const { n, c, h } = api, { N } = tog28(o, api), H = blkH(o), M = H[0].length; top28(o, L); c('pv', '', [[1, '一點透視'], [2, '兩點透視']], { g: () => num28(o, 'pv', 2), s: v => { o.pv = Number(v); } }); blkShp(o, c); c('bkd', '', [[0, '放上'], [1, '拿掉']]);
+  h(`<span class="ipg blkg" data-v="blkgrid" style="--bn:${H.length}"><span class="blkm" style="--bm:${M}">${H.map((R, r) => R.map((v, i) => ipB('blkc', r + '_' + i, String(v), undefined, ` class="blkb" data-h="${v}" aria-label="後往前第 ${r + 1} 排、左起第 ${i + 1} 格，高 ${v}"`)).join('')).join('')}</span><b class="blkr">右</b><b class="blkf">前</b></span>`, { k: 'blkgrid' });
+  n('pe', '視平線高', 0, 10, 0.5, { g: () => num28(o, 'pe', 5), lim: [-5, 30] }); n('pd', '距離', 2, 20, 1, { g: () => num28(o, 'pd', 6), lim: [1, 60] }); if (num28(o, 'pv', 2) === 2) n('pa', '轉的角度', 10, 80, 5, { u: '°', g: () => num28(o, 'pa', 40), lim: [10, 80] }); else n('px', '左右位置', -8, 8, 0.5, { g: () => num28(o, 'px', -2), lim: [-30, 30] }); N('pvh', '視平線'); N('pvl', '延長線'); N('pgl', '格線'); N('nf', '塗色'); });
+{ const f0 = sw28; sw28 = function (o, k) { const h = /^(blk|psp)$/.test(o.k) && /^(blk|psp)$/.test(k) ? o.bkh : null, t = o.bkt, z = o.bkz; f0(o, k); if (h) { o.bkh = h; if (z) o.bkz = z; else delete o.bkz; if (t === undefined) delete o.bkt; else o.bkt = t; } }; } skg28('psp', { top: 'pv bkx bkd blkgrid', val: 'pe pd pa px', mark: 'pvh pvl pgl nf' }); grpAdd28(['blk', '三視圖'], ['psp', '透視圖']);
+document.head.appendChild(Object.assign(document.createElement('style'), { textContent: 'html[data-sk] body #tv .ipg.ipg:has(> [data-v="sm|tT"]) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } html[data-sk] body #tv .ipg.ipg > button[data-v^="sm|"][data-v] { grid-column: auto !important; min-width: 0; padding: 0; white-space: nowrap; font-size: 0.8em; letter-spacing: -0.02em; }' }));
+/* ===== 第二十八批：sta28 盒狀圖（bxp）、累積次數折線圖（cuf）、條件機率方塊圖（cpr）、信賴區間（cin）、其他迴歸（rgl 的 rt8）、巴斯卡三角形（psc） ===== */
+const tb28 = (G, x, y, W, C, e = {}) => { /* 表格：W 各欄寬、C[列][欄]；回傳高 */ const h = e.h || 104, z = e.z || 70, tw = W.reduce((a, b) => a + b, 0), n = C.length; for (let i = 0; i <= n; i++) G.l.push({ p: [x, y + i * h, x + tw, y + i * h], w: i < 2 || i === n ? 6 : 3.5, kw: 1, nk: 1, c: i < 2 || i === n ? '#6b7785' : '#d3dae2', id: 'tb' }); C.forEach((r, i) => { let a = x; r.forEach((s, j) => { const c = Array.isArray(s) ? s[1] : !i ? '#6b7785' : IC[0], t = Array.isArray(s) ? s[0] : s; if (t !== '') txt28(G, a + W[j] / 2, y + i * h + h / 2 + z * 0.34, t, z, 'center', c, W[j] - 12); a += W[j]; }); }); return n * h; };
+const pc28 = v => n28(v * 100, 1) + '%';
+/* ---------- 盒狀圖：rows [[名稱, '1, 2, 3'], …]、bv 直立、b5 標五個數、bm 平均數、bo 離群值、bd 資料點、bi 標四分位距、br 範圍自訂 ---------- */
+const BXD28 = [['甲班', '52, 58, 61, 64, 66, 68, 70, 71, 73, 75, 78, 80, 84, 88'], ['乙班', '45, 55, 60, 62, 63, 65, 67, 69, 72, 76, 81, 90, 95']]; CHD.bxp = BXD28;
+reg28('bxp', { cat: '統計機率', n: '盒狀圖', z: [2200, 1200], d: { b5: 1 }, i: ['M3 10H8M20 10H25M8 4H20V16H8zM13 4V16M3 6V14M25 6V14'], sli: 12.5 }); BD28.add('bxp');
+const med28 = A => { const n = A.length; return n ? n % 2 ? A[(n - 1) / 2] : (A[n / 2 - 1] + A[n / 2]) / 2 : NaN; };
+function bx28(s, out) { const A = String(s || '').split(/[^\d.\-−]+/).map(v => Number(v.replace('−', '-'))).filter((v, i, a) => Number.isFinite(v)).sort((a, b) => a - b), n = A.length; const S = String(s || '').trim() ? A.filter(v => v === v) : []; if (!S.length || (n === 1 && !/\d/.test(s))) return null; const m = med28(A), h = Math.floor(n / 2), q1 = n > 1 ? med28(A.slice(0, h)) : m, q3 = n > 1 ? med28(A.slice(n - h)) : m, I = q3 - q1, lo = q1 - 1.5 * I, hi = q3 + 1.5 * I, inn = out ? A.filter(v => v >= lo - 1e-9 && v <= hi + 1e-9) : A; return { A, n, m, q1, q3, I, a: inn[0], b: inn[inn.length - 1], O: out ? A.filter(v => v < lo - 1e-9 || v > hi + 1e-9) : [], mu: A.reduce((x, y) => x + y, 0) / n }; }
+{ const f0 = bx28; bx28 = function (s, o) { return f0(String(s || '').split(/[,，、;；\s]+/).filter(t => /^[-−]?(\d+\.?\d*|\.\d+)$/.test(t)).join(','), o); }; }
+GEOX.bxp = (o, G) => {
+  const [x0, y0, x1, y1] = box28(o, 500, 400), R = (o.rows || BXD28).map(r => [r[0], bx28(r[1], o.bo)]).filter(r => r[1]), v = !!o.bv, th = o.tt ? 130 : 0; G.l.push({ p: [x0, y0, x1, y1], w: 0.01, nk: 1, id: 'fm' }); if (o.tt) txt28(G, (x0 + x1) / 2, y0 + 90, o.tt, 92, 'center'); if (!R.length) { txt28(G, (x0 + x1) / 2, (y0 + y1) / 2, '按「填表格」輸入資料', 80, 'center'); return; }
+  const all = R.flatMap(r => r[1].A); let lo = Math.min(...all), hi = Math.max(...all); const st = st28(1, (hi - lo || 1) / 8); lo = Math.floor(lo / st - 0.2) * st; hi = Math.ceil(hi / st + 0.2) * st; if (Number.isFinite(o.bx0)) lo = Math.min(o.bx0, hi - 1e-6); if (Number.isFinite(o.bx1)) hi = Math.max(o.bx1, lo + 1e-6);
+  const nw = Math.min((x1 - x0) * 0.25, Math.max(...R.map(r => nmTW(r[0], 80).w)) + 50), a0 = v ? y1 - 120 : x0 + nw, a1 = v ? y0 + th + 40 : x1 - 60, b0 = v ? x0 + 170 : y0 + th + 20, b1 = v ? x1 : y1 - 150 - (o.xn ? 90 : 0), P = t => a0 + (t - lo) / (hi - lo) * (a1 - a0), sl = (b1 - b0) / R.length, xy = (t, s) => (v ? [s, P(t)] : [P(t), s]), line = (t, s, u, w, x) => G.l.push({ p: [...xy(t, s), ...xy(u, w)], kw: 1, nk: 1, ...x }), ink = IC[0];
+  const s2 = st28(Math.abs(a1 - a0) / (hi - lo), v ? 130 : 180), base = v ? b0 : b1 + 30; for (let i = Math.ceil(lo / s2 - 1e-9); i * s2 <= hi + 1e-9; i++) { const t = i * s2; if (!o.bg) line(t, b0, t, v ? b1 : base, { w: 4, c: '#d9e0e7', id: 'gd' }); line(t, base - 12, t, base + 12, { w: 7, c: ink, id: 'tk' }); const q = xy(t, base); txt28(G, v ? q[0] - 26 : q[0], v ? q[1] + 25 : q[1] + 88, n28(t, 3), 72, v ? 'right' : 'center'); } line(lo, base, hi, base, { w: 9, c: ink, id: 'ax' }); if (o.xn) txt28(G, v ? b0 : (a0 + a1) / 2, v ? a1 - 30 : y1 - 10, o.xn, 74, 'center');
+  R.forEach(([nm, D], i) => { const c = b0 + sl * (i + 0.5), h = Math.min(sl * 0.24, 130), col = R.length > 1 ? IC[[1, 4, 3, 5, 2][i % 5]] : IC[o.c || 1], bx = [xy(D.q1, c - h), xy(D.q3, c - h), xy(D.q3, c + h), xy(D.q1, c + h)].flat(); G.l.push({ p: [...bx, bx[0], bx[1]], f: 3, w: 12, kw: 1, nk: 1, c: col, id: 'b' + i }); line(D.m, c - h, D.m, c + h, { w: 18, c: col, id: 'm' + i }); [[D.a, D.q1], [D.q3, D.b]].forEach(([p, q]) => line(p, c, q, c, { w: 11, c: col, id: 'w' + i })); [D.a, D.b].forEach(p => line(p, c - h * 0.55, p, c + h * 0.55, { w: 11, c: col, id: 'e' + i }));
+    if (v) txt28(G, c, y1 - 20, nm, 80, 'center', ink, sl - 20); else txt28(G, x0 + nw - 30, c + 27, nm, 80, 'right', ink, nw - 30); D.O.forEach(p => G.q.push([...xy(p, c), 20, col, 1])); if (o.bd) { const cnt = {}; D.A.forEach(p => { const k = (cnt[p] = (cnt[p] || 0) + 1); G.q.push([...xy(p, c + (v ? -1 : 1) * (h + 34 + (k - 1) * 30)), 12, '#4b5866']); }); } if (o.bm) { const [x, y] = xy(D.mu, c), k = 22; [[-k, -k, k, k], [-k, k, k, -k]].forEach(q => G.l.push({ p: [x + q[0], y + q[1], x + q[2], y + q[3]], w: 10, kw: 1, nk: 1, c: IC[2], id: 'mu' })); }
+    if (o.b5) { const L = [[D.a, 0], [D.q1, 0], [D.m, 0], [D.q3, 0], [D.b, 0]], z = 66; let e = -1e9; L.forEach(([t]) => { const s = n28(t, 2), w = nmTW(s, z).w, q = xy(t, v ? c + h + 22 : c - h - 22); if (v) { let y = q[1] + 22; if (e !== -1e9 && e - y < 62) y = e - 62; e = y; txt28(G, q[0], y, s, z, 'left', col); } else { let x = q[0] - w / 2; if (x < e + 16) x = e + 16; e = x + w; txt28(G, x, q[1], s, z, 'left', col); } }); }
+    if (o.bi && !v) { const y = c + h + (o.bd ? 90 : 64); txt28(G, P((D.q1 + D.q3) / 2), y + 14, `四分位距 ${n28(D.I, 2)}`, 64, 'center', col); } });
+};
+OPTX.push((o, L, api) => { if (o.k !== 'bxp') return; L.length = 0; const { Y, N } = tog28(o, api); api.c('bv', '', [[0, '橫的'], [1, '直的']], { g: () => (o.bv ? 1 : 0), s: v => { if (Number(v)) o.bv = 1; else delete o.bv; } }); api.b('tbl', '填表格', () => tbOpen(o)); Y('b5', '標五個數'); Y('bm', '平均數'); Y('bo', '離群值'); Y('bd', '資料點'); if (!o.bv) Y('bi', '四分位距'); N('bg', '格線'); });
+skg28('bxp', { top: 'bv', act: 'tbl', mark: 'b5 bm bo bd bi bg' }); document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '.tvtb .tbw input.wd.wd { width: 17em; }' }));
+/* ---------- 累積次數折線圖：rows [[從, 到, 次數]…]、cr 相對次數、cq 四分位數、cp1 看百分位、cp 第幾百分位、ct 次數表 ---------- */
+CHD.cuf = [[0, 20, 2], [20, 40, 6], [40, 60, 14], [60, 80, 12], [80, 100, 6]];
+reg28('cuf', { n: '折線圖', z: [2500, 1400], d: { ct: 1, cp: 50 }, sli: 12.5 }); BD28.add('cuf');
+function cu28(o) { const R = (o.rows || CHD.cuf).filter(r => r[1] > r[0] && r[2] >= 0).slice().sort((a, b) => a[0] - b[0]); let s = 0; const Q = R.map(r => { s += r[2]; return [...r, s]; }); return { R: Q, n: s, P: R.length ? [[R[0][0], 0], ...Q.map(r => [r[1], r[3]])] : [] }; }
+const cuAt28 = (C, p) => { const t = p / 100 * C.n; for (let i = 1; i < C.P.length; i++) { const [a, u] = C.P[i - 1], [b, v] = C.P[i]; if (t <= v + 1e-9 && v > u) return a + (b - a) * (t - u) / (v - u); } return C.P.length ? C.P[C.P.length - 1][0] : NaN; };
+GEOX.cuf = (o, G) => {
+  const [x0, y0, x1, y1] = box28(o, 600, 500), C = cu28(o), th = o.tt ? 130 : 0, rel = !!o.cr; G.l.push({ p: [x0, y0, x1, y1], w: 0.01, nk: 1, id: 'fm' }); if (o.tt) txt28(G, (x0 + x1) / 2, y0 + 90, o.tt, 92, 'center'); if (!C.n) { txt28(G, (x0 + x1) / 2, (y0 + y1) / 2, '按「填表格」輸入次數', 80, 'center'); return; } let xr = x1;
+  if (o.ct) { const hd = ['組別', '次數', '累積次數', '累積相對次數'], T = [hd, ...C.R.map(r => [`${n28(r[0], 3)}～${n28(r[1], 3)}`, n28(r[2], 3), n28(r[3], 3), pc28(r[3] / C.n)])], h = Math.min(108, (y1 - y0 - th) / T.length), z = Math.min(68, h * 0.64), W = hd.map((_, j) => Math.max(...T.map(r => nmTW(r[j], z).w)) + 50), tw = W.reduce((a, b) => a + b, 0), f = Math.min(1, (x1 - x0) * 0.48 / tw); tb28(G, x1 - tw * f, y0 + th, W.map(w => w * f), T, { h, z }); xr = x1 - tw * f - 90; }
+  const lo = C.P[0][0], hi = C.P[C.P.length - 1][0], V = V28([x0 + 190, y0 + th + 60, xr, y1 - 130], [lo - (hi - lo) * 0.03, hi + (hi - lo) * 0.08, 0, rel ? 1.08 : C.n * 1.08]), ink = IC[0], col = IC[o.c || 1], ln = (p, x) => G.l.push({ p, kw: 1, nk: 1, ...x }), Yv = t => V.Y(rel ? t / C.n : t), st = rel ? 0.2 : Math.max(1, st28(V.uy, 150)); for (let t = 0; t <= (rel ? 1 : C.n) + 1e-9; t += st) { if (t) ln([V.x0, V.Y(t), V.x1, V.Y(t)], { w: 4, c: '#d9e0e7', id: 'gd' }); txt28(G, V.x0 - 22, V.Y(t) + 25, rel ? pc28(t) : n28(t, 3), 70, 'right'); } ln([V.x0, V.y1, V.x1, V.y1], { w: 9, c: ink, id: 'ax' }); ln([V.x0, V.y1, V.x0, V.top - 20], { w: 9, c: ink, id: 'ay' });
+  const E = C.P.map(p => p[0]); let e = -1e9; E.forEach(t => { const x = V.X(t), s = n28(t, 3), w = nmTW(s, 70).w; ln([x, V.y1 - 12, x, V.y1 + 12], { w: 7, c: ink, id: 'tk' }); if (x - w / 2 > e) { txt28(G, x, V.y1 + 88, s, 70, 'center'); e = x + w / 2 + 16; } }); txt28(G, V.x0 - 60, V.top - 44, o.yn || (rel ? '累積相對次數' : '累積次數'), 68, 'left', '#6b7785'); if (o.xn) txt28(G, V.x1, V.y1 + 130, o.xn, 68, 'right', '#6b7785');
+  G.l.push({ p: C.P.flatMap(p => [V.X(p[0]), Yv(p[1])]), w: 14, c: o.c ? undefined : col, id: 'ln' }); C.P.forEach(p => G.q.push([V.X(p[0]), Yv(p[1]), sizPr[2], col]));
+  const Z = [...(o.cq ? [[25, IC[3]], [50, IC[3]], [75, IC[3]]] : []), ...(o.cp1 ? [[num28(o, 'cp', 50), IC[2]]] : [])]; let last = -1e9; Z.forEach(([p, c]) => { const x = cuAt28(C, p), X = V.X(x), Y = Yv(p / 100 * C.n); ln([V.x0, Y, X, Y, X, V.y1], { w: 8, d: 1, c, id: 'q' + p }); G.q.push([X, Y, sizPr[2] * 0.9, c]); const s = (c === IC[2] ? `P_{${n28(p)}} ≈ ` : `Q_{${p / 25}} ≈ `) + n28(x, 2); txt28(G, V.x0 + 20, Y - 20, s, 70, 'left', c); last = X; });
+};
+OPTX.push((o, L, api) => { if (o.k === 'lnc') { top28(o, L); return; } if (o.k !== 'cuf') return; L.length = 0; const { Y } = tog28(o, api); top28(o, L); api.b('tbl', '填表格', () => tbOpen(o)); Y('ct', '次數表'); Y('cr', '相對次數'); Y('cq', '四分位數'); Y('cp1', '看百分位數'); if (o.cp1) api.n('cp', '第幾百分位', 1, 99, 1, { g: () => num28(o, 'cp', 50), lim: [0, 100] }); }); skg28('cuf', { act: 'tbl', mark: 'ct cr cq cp1 cp' }); grpAdd28(['bar', '長條圖'], ['hist', '直方圖'], ['pie', '圓餅圖'], ['lnc', '折線圖'], ['cuf', '累積次數']);
+/* ---------- 條件機率方塊圖：qa P(A)、qb P(B|A)、qc P(B|A')、qg 已知（0 無、b B 發生、n B 不發生）、qt 2×2 表、qn 人數（0 不用）、qA qB 名稱 ---------- */
+reg28('cpr', { n: '樹狀圖', z: [2600, 1500], d: { qa: 0.3, qb: 0.8, qc: 0.2, qg: 'b', qt: 1, qA: 'A', qB: 'B' }, sli: 13 }); BD28.add('cpr');
+const fr28 = v => { if (Math.abs(v * 1e4 - Math.round(v * 1e4)) < 1e-9) return n28(v, 4); const r = nice(v); return /^\d+\/\d{1,4}$/.test(String(r)) ? String(r) : n28(v, 4); }, q328 = o => [['qa', 0.3], ['qb', 0.8], ['qc', 0.2]].map(([k, d]) => Math.max(0, Math.min(1, num28(o, k, d))));
+GEOX.cpr = (o, G) => {
+  const [x0, y0, x1, y1] = box28(o, 800, 500), [a, b, c] = q328(o), A = o.qA || 'A', B = o.qB || 'B', g = o.qg || 0, T = [[a * b, a * (1 - b)], [(1 - a) * c, (1 - a) * (1 - c)]], cm = s => (/^[A-Za-z]$/.test(s) ? s + "'" : '非' + s), sd = Math.min((x1 - x0) * 0.46, y1 - y0 - 260), X = x0 + 170, Y = y0 + 120, H = sd, W = sd, wa = W * a, fl = [[IC[1], IC[1]], [IC[4], IC[4]]], N = num28(o, 'qn', 0), sv = v => (N ? n28(v * N, 2) : fr28(v));
+  G.l.push({ p: [x0, y0, x1, y1], w: 0.01, nk: 1, id: 'fm' }); const cell = (x, w, y, h, on, col, id) => { if (w > 0.5 && h > 0.5) G.l.push({ p: [x, y, x + w, y, x + w, y + h, x, y + h, x, y], f: on === 2 ? 5 : on ? 3 : 1, w: 9, kw: 1, nk: 1, c: col, id }); }; const lit = i => (g === 'b' ? (i ? 0 : 2) : g === 'n' ? (i ? 2 : 0) : i ? 0 : 1);
+  [[X, wa, b, T[0], IC[1]], [X + wa, W - wa, c, T[1], IC[4]]].forEach(([x, w, p, t, col], i) => { cell(x, w, Y + H * (1 - p), H * p, lit(0), col, 'c' + i + '0'); cell(x, w, Y, H * (1 - p), lit(1), col, 'c' + i + '1'); [[p, Y + H * (1 - p / 2), t[0]], [1 - p, Y + H * (1 - p) / 2, t[1]]].forEach(([h, y, v]) => { if (h * H > 90 && w > 110) txt28(G, x + w / 2, y + 26, sv(v), 76, 'center', IC[0], w - 16); }); });
+  txt28(G, X + wa / 2, Y - 34, `${A} ${fr28(a)}`, 74, 'center', IC[1], Math.max(wa, 160)); txt28(G, X + wa + (W - wa) / 2, Y - 34, `${cm(A)} ${fr28(1 - a)}`, 74, 'center', IC[4], Math.max(W - wa, 160)); txt28(G, X - 24, Y + H * (1 - b / 2) + 26, B, 80, 'right', IC[0], 140); txt28(G, X - 24, Y + H * (1 - b) / 2 + 26, cm(B), 80, 'right', IC[0], 140); txt28(G, X + W + 24, Y + H * (1 - c / 2) + 26, fr28(c), 70, 'left', IC[4]); if (b > 0.06) txt28(G, X + 14, Y + H * (1 - b) + 70, fr28(b), 62, 'left', IC[1]);
+  const R0 = X + W + 190; let y = y0 + 40; const tot = [T[0][0] + T[1][0], T[0][1] + T[1][1]]; if (o.qt) { const cw = Math.min(330, (x1 - R0) / 4), hi = i => (g === 'b' ? i === 0 : g === 'n' ? i === 1 : 0), cc = (v, i) => [sv(v), hi(i) ? IC[2] : IC[0]]; y += tb28(G, R0, y, [cw, cw, cw, cw], [['', [A, IC[1]], [cm(A), IC[4]], '合計'], [[B, IC[0]], cc(T[0][0], 0), cc(T[1][0], 0), cc(tot[0], 0)], [[cm(B), IC[0]], cc(T[0][1], 1), cc(T[1][1], 1), cc(tot[1], 1)], [['合計', '#6b7785'], sv(a), sv(1 - a), sv(1)]], { h: 116, z: 70 }) + 40; }
+  if (g) { const i = g === 'b' ? 0 : 1, nm = i ? cm(B) : B, t = tot[i], p = [i ? 1 - b : b, i ? 1 - c : c], z = 72, w = x1 - R0; const L = [`P(${nm}) = ${fr28(a)} × ${fr28(p[0])} + ${fr28(1 - a)} × ${fr28(p[1])} = ${fr28(t)}`, t > 1e-12 ? `P(${A} | ${nm}) = (${fr28(T[0][i])})/(${fr28(t)})${/\//.test(fr28(T[0][i] / t)) ? ' = ' + fr28(T[0][i] / t) + ' ≈ ' : Math.abs(T[0][i] / t * 1e4 - Math.round(T[0][i] / t * 1e4)) < 1e-9 ? ' = ' : ' ≈ '}${n28(T[0][i] / t, 4)}` : `P(${nm}) = 0`]; L.forEach((s, j) => { txt28(G, R0, y + 90, s, z, 'left', j ? IC[2] : IC[0], w); y += j ? 190 : 170; }); }
+};
+OPTX.push((o, L, api) => { if (o.k === 'tree') { top28(o, L); return; } if (o.k !== 'cpr') return; L.length = 0; const { n, c, tx } = api, { Y } = tog28(o, api), A = esc(o.qA || 'A'), B = esc(o.qB || 'B'), I = s => (/^[A-Za-z]$/.test(s) ? `<i>${s}</i>` : s), e = k => ({ g: () => q328(o)[['qa', 'qb', 'qc'].indexOf(k)], lim: [0, 1] }); top28(o, L);
+  c('qg', '已知', [[0, '無'], ['b', (o.qB || 'B') + ' 發生'], ['n', (o.qB || 'B') + ' 不發生']], { g: () => o.qg || 0, s: v => { o.qg = v === '0' ? 0 : v; } }); n('qa', `P(${I(A)})`, 0, 1, 0.05, e('qa')); n('qb', `P(${I(B)}|${I(A)})`, 0, 1, 0.05, e('qb')); n('qc', `P(${I(B)}|非${I(A)})`, 0, 1, 0.05, e('qc')); n('qn', '總人數', 0, 10000, 100, { it: 1, g: () => num28(o, 'qn', 0), lim: [0, 1e8], f: v => (v ? String(v) : '不用') }); tx('qA', '事件一', { g: () => o.qA || 'A', s: v => { o.qA = v || 'A'; } }); tx('qB', '事件二', { g: () => o.qB || 'B', s: v => { o.qB = v || 'B'; } }); Y('qt', '2×2 表'); }); skg28('cpr', { top: 'qg', val: 'qa qb qc qn qA qB', mark: 'qt' }); grpAdd28(['tree', '樹狀圖'], ['cpr', '方塊圖']);
+/* ---------- 信賴區間：機率模擬的另一種。cip 真正的 p、cin 樣本數、cic 信心水準、ciK 每次的正面數、cis 顯示幾條 ---------- */
+reg28('cin', { n: '機率模擬', z: [2100, 1700], d: { cip: 0.5, cim: 100, cic: 95, ciK: [], cis: 0 }, sli: 13.5 }); BD28.add('cin');
+const CIZ28 = { 90: 1.645, 95: 1.96, 99: 2.576 }, ciB28 = o => { const n = Math.max(5, Math.round(num28(o, 'cim', 100))), p = num28(o, 'cip', 0.5), z = CIZ28[o.cic] || 1.96; return { n, p, z, I: (o.ciK || []).map(k => { const q = k / n, e = z * Math.sqrt(q * (1 - q) / n); return [q, q - e, q + e, p >= q - e - 1e-12 && p <= q + e + 1e-12]; }) }; };
+function ciRun28(o, m) { const D = ciB28(o), K = (o.ciK || []).slice(); if (K.length >= 1000) { toast('最多 1000 次，按「清除」重來'); return; } for (let i = 0; i < m && K.length < 1000; i++) { let s = 0; for (let j = 0; j < D.n; j++) if (simRnd() < D.p) s++; K.push(s); } o.ciK = K; o.cis = K.length; }
+GEOX.cin = (o, G) => {
+  const [x0, y0, x1, y1] = box28(o, 600, 600), D = ciB28(o), sh = Math.max(0, Math.min(D.I.length, Math.round(num28(o, 'cis', D.I.length)))), L = D.I.slice(0, sh), hit = L.filter(i => i[3]).length, vis = L.slice(-100), Z = 76; G.l.push({ p: [x0, y0, x1, y1], w: 0.01, nk: 1, id: 'fm' });
+  txt28(G, x0, y0 + 80, `每次抽 ${D.n} 個，信心水準 ${o.cic || 95}%`, Z, 'left', IC[0], x1 - x0); txt28(G, x0, y0 + 190, L.length ? `${L.length} 個區間，${hit} 個包含 p，占 ${pc28(hit / L.length)}` : '按「1 次」「10 次」「100 次」開始抽', Z, 'left', L.length ? IC[2] : '#6b7785', x1 - x0); if (o.cfx) txt28(G, x0, y0 + 300, `抽到的比例 r：r ± ${D.z} √((r(1−r))/(${D.n}))`, Z, 'left');
+  const w = Math.max(0.04, 3.2 * D.z * Math.sqrt(Math.max(0.01, D.p * (1 - D.p)) / D.n)), a = Math.max(-0.05, D.p - w), b = Math.min(1.05, D.p + w), t0 = y0 + (o.cfx ? 350 : 240), t1 = y1 - 110, X = v => x0 + 20 + (v - a) / (b - a) * (x1 - x0 - 40), st = st28((x1 - x0 - 40) / (b - a), 200), ln = (p, e) => G.l.push({ p, kw: 1, nk: 1, ...e }); ln([x0, t1, x1, t1], { w: 9, c: IC[0], id: 'ax' }); for (let i = Math.ceil(a / st - 1e-9); i * st <= b + 1e-9; i++) { ln([X(i * st), t1, X(i * st), t1 + 16], { w: 7, c: IC[0], id: 'tk' }); txt28(G, X(i * st), t1 + 92, n28(i * st, 4), 70, 'center'); }
+  const h = Math.min(60, (t1 - t0 - 20) / Math.max(20, vis.length)), cl = v => Math.max(a, Math.min(b, v)); vis.forEach((q, i) => { const y = t0 + 10 + h * (i + 0.5), c = q[3] ? IC[1] : IC[2]; ln([X(cl(q[1])), y, X(cl(q[2])), y], { w: Math.max(3.5, Math.min(12, h * 0.3)) * (q[3] ? 1 : 1.35), c, id: 'i' + i }); G.q.push([X(cl(q[0])), y, Math.max(5, Math.min(15, h * 0.32)), c]); }); ln([X(D.p), t0 - 14, X(D.p), t1], { w: 10, c: IC[3], id: 'p' }); txt28(G, X(D.p) + 18, t0 + 8, `p = ${n28(D.p, 4)}`, 70, 'left', IC[3]);
+};
+{ const f0 = OPTX.indexOf(OPTX.find(() => false)); OPTX.push((o, L, api) => {
+  const row = (g, s) => ({ y: 'c', k: 'siX', n: '', a: [...Object.entries(SIMX).filter(q => q[0] !== 'dist'), ['ci', '信賴區間']], g: () => g, s }); if (o.k === 'sim') { const d = L.find(q => q.k === 'siX'); if (d) { d.a = [...d.a, ['ci', '信賴區間']]; const s0 = d.s; d.s = v => { if (v === 'ci') sw28(o, 'cin'); else s0(v); }; } return; }
+  if (o.k !== 'cin') return; L.length = 0; const { n, c } = api, { Y } = tog28(o, api), clr = k => v => { o[k] = v; o.ciK = []; o.cis = 0; }; L.push(row('ci', v => { if (v === 'ci') return; sw28(o, 'sim'); o.siX = v; })); L.push({ y: 'h', k: 'cigo', h: `<span class="g28" style="--n:3">${[1, 10, 100].map(m => ipB('a28', 'ci|' + m, m + ' 次')).join('')}</span>` });
+  n('cip', '真正的 <i>p</i>', 0.05, 0.95, 0.05, { lim: [0.01, 0.99], g: () => num28(o, 'cip', 0.5), s: clr('cip') }); n('cim', '樣本數 <i>n</i>', 10, 1000, 10, { it: 1, lim: [5, 5000], g: () => num28(o, 'cim', 100), s: clr('cim') }); c('cic', '信心水準', [[90, '90%'], [95, '95%'], [99, '99%']], { g: () => o.cic || 95, s: v => { o.cic = Number(v); } }); const m = (o.ciK || []).length; if (m) { L.push(plRow('cis', { lo: 0, hi: () => (o.ciK || []).length, sec: Math.min(20, 3 + m / 10), step: 1 })); n('cis', '出現幾個', 0, m, 1, { it: 1, lim: [0, m], g: () => Math.round(num28(o, 'cis', m)) }); } Y('cfx', '公式'); if (m) api.b('cicl', '清除', () => { o.ciK = []; o.cis = 0; }); }); }
+act28.ci = (o, v) => { if (o.k === 'cin') ciRun28(o, Number(v)); }; skg28('cin', { top: 'siX cigo a28:*', val: 'cip cim cic pl24:* cis', mark: 'cfx', act: 'cicl' });
+/* ---------- 其他迴歸：rt8 種類 ---------- */
+const RG28 = { '': '直線', q2: '二次', q3: '三次', exp: '指數', log: '對數', pow: '乘冪', sin: '正弦' };
+function lsq28(A, y) { /* 最小平方：法方程式加樞軸 */ const n = A[0].length, M = Array.from({ length: n }, (_, i) => [...Array.from({ length: n }, (_, j) => A.reduce((s, r) => s + r[i] * r[j], 0)), A.reduce((s, r, k) => s + r[i] * y[k], 0)]); for (let i = 0; i < n; i++) { let p = i; for (let r = i + 1; r < n; r++) if (Math.abs(M[r][i]) > Math.abs(M[p][i])) p = r; [M[i], M[p]] = [M[p], M[i]]; if (Math.abs(M[i][i]) < 1e-12 * (1 + Math.abs(M[i][n]))) return null; for (let r = 0; r < n; r++) if (r !== i) { const f = M[r][i] / M[i][i]; for (let c = i; c <= n; c++) M[r][c] -= f * M[i][c]; } } return M.map((r, i) => r[n] / r[i]); }
+function rgF28(t, P, dp) {
+  const X = P.map(p => p[0]), Y = P.map(p => p[1]), N = v => rglNum(v, dp), sg = v => (v < 0 ? ' − ' : ' + ') + N(Math.abs(v)), nx = new Set(X).size; let f, s, e = '';
+  if (t === 'q2' || t === 'q3') { const d = t === 'q2' ? 2 : 3; if (nx < d + 1) return { e: `至少要 ${d + 1} 個不同的 x` }; const mx = X.reduce((a, b) => a + b, 0) / X.length, sc = Math.max(...X.map(x => Math.abs(x - mx))) || 1, c = lsq28(X.map(x => Array.from({ length: d + 1 }, (_, i) => ((x - mx) / sc) ** i)), Y); if (!c) return { e: '算不出來' }; f = x => c.reduce((s, v, i) => s + v * ((x - mx) / sc) ** i, 0); const C = Array(d + 1).fill(0), bn = [[1], [1, 1], [1, 2, 1], [1, 3, 3, 1]]; c.forEach((v, i) => { for (let j = 0; j <= i; j++) C[j] += v / sc ** i * bn[i][j] * (-mx) ** (i - j); }); s = 'y ≈ '; for (let i = d; i >= 0; i--) { const v = Math.abs(C[i]) < 1e-9 ? 0 : C[i], x = i > 1 ? `x^{${i}}` : i ? 'x' : ''; if (i === d) s += N(v) + x; else s += sg(v) + x; } }
+  else if (t === 'exp') { if (Y.some(y => y <= 0)) return { e: 'y 要都是正的' }; if (nx < 2) return { e: '至少要 2 個不同的 x' }; const c = lsq28(X.map(x => [1, x]), Y.map(Math.log)); f = x => Math.exp(c[0] + c[1] * x); s = `y ≈ ${N(Math.exp(c[0]))} × ${N(Math.exp(c[1]))}^{x}`; } else if (t === 'log') { if (X.some(x => x <= 0)) return { e: 'x 要都是正的' }; if (nx < 2) return { e: '至少要 2 個不同的 x' }; const c = lsq28(X.map(x => [1, Math.log(x)]), Y); f = x => (x > 0 ? c[0] + c[1] * Math.log(x) : NaN); s = `y ≈ ${N(c[0])}${sg(c[1])} ln x`; }
+  else if (t === 'pow') { if (X.some(x => x <= 0) || Y.some(y => y <= 0)) return { e: 'x、y 要都是正的' }; if (nx < 2) return { e: '至少要 2 個不同的 x' }; const c = lsq28(X.map(x => [1, Math.log(x)]), Y.map(Math.log)); f = x => (x > 0 ? Math.exp(c[0] + c[1] * Math.log(x)) : NaN); s = `y ≈ ${N(Math.exp(c[0]))} x^{${N(c[1])}}`; }
+  else { if (nx < 4) return { e: '至少要 4 個不同的 x' }; const W = Math.max(...X) - Math.min(...X), sX = [...new Set(X)].sort((a, b) => a - b), gp = Math.min(...sX.slice(1).map((v, i) => v - sX[i])), wm = Math.PI / gp; let b = null; const ev = w => { const c = lsq28(X.map(x => [1, Math.sin(w * x), Math.cos(w * x)]), Y); if (!c) return null; const Q = P.reduce((s, [x, y]) => s + (y - c[0] - c[1] * Math.sin(w * x) - c[2] * Math.cos(w * x)) ** 2, 0); return { w, c, Q }; }; const w0 = Math.PI / W * 0.5; for (let i = 0; i <= 800; i++) { const r = ev(w0 + (wm * 0.98 - w0) * i / 800); if (r && (!b || r.Q < b.Q * (1 - 1e-9))) b = r; } if (!b) return { e: '算不出來' }; let st = (wm - w0) / 800; for (let k = 0; k < 40; k++) { [-1, 1].forEach(q => { const r = ev(b.w + q * st); if (r && b.w + q * st > 0 && r.Q < b.Q) b = r; }); st *= 0.7; } const { w, c } = b, A = Math.hypot(c[1], c[2]), ph = Math.atan2(c[2], c[1]); f = x => c[0] + c[1] * Math.sin(w * x) + c[2] * Math.cos(w * x); s = `y ≈ ${N(A)} sin(${N(w) === '1' ? '' : N(w)}x${sg(ph)})${sg(c[0])}`; }
+  const m = Y.reduce((a, b) => a + b, 0) / Y.length, SS = Y.reduce((a, y) => a + (y - m) ** 2, 0), Q = P.reduce((a, [x, y]) => a + (y - f(x)) ** 2, 0); return { f, s, Q, R2: SS > 0 ? 1 - Q / SS : null };
+}
+{ const f0 = GEOX.rgl; GEOX.rgl = (o, G, L) => { if (!o.rt8) return f0(o, G, L); const q = Object.create(o, Object.fromEntries(['ln', 'e0', 'e1', 'e2', 'qm', 'qc', 'res', 'own'].map(k => [k, { value: 0, enumerable: true }]))); if (!o.tt) Object.defineProperty(q, 'tt', { value: ' ', enumerable: true }); f0(q, G, L); const V = rglLay(q), { R, S } = V; if (S.n < 2) return; const F = rgF28(o.rt8, S.P, o.dp === undefined ? 2 : o.dp), [a, b, c, d] = R, W = { x0: V.left, x1: V.right, top: V.top, y1: V.bottom }, X = x => V.left + (x - a) / (b - a) * (V.right - V.left), Y = y => V.bottom - (y - c) / (d - c) * (V.bottom - V.top); if (F.e) { txt28(G, V.left + 40, V.top - 60 + (o.tt ? 0 : -20), `${RG28[o.rt8]}：${F.e}`, 74, 'left', IC[2]); return; } const p = []; for (let i = 0; i <= 400; i++) { const x = a + (b - a) * i / 400; p.push(X(x), Y(F.f(x))); } clip28(G, W, p, { w: 14, kw: 1, nk: 1, c: V.lc, id: 'rg8' }); if (o.res) S.P.forEach(([x, y], i) => clip28(G, W, [X(x), Y(y), X(x), Y(F.f(x))], { w: 8, kw: 1, nk: 1, d: 1, c: V.lc, id: 'rs' + i })); gLb(G, o, 'f8', V.X0 + 10, V.Y0 + (o.tt ? 200 : 86), F.s + (o.r28 && F.R2 !== null ? `　R^{2} ≈ ${rglNum(F.R2, Math.max(3, V.dp))}` : ''), 80, 'left', V.lc); }; }
+OPTX.push((o, L, api) => { if (o.k !== 'rgl') return; L.unshift({ y: 'c', k: 'rt8', n: '', a: Object.entries(RG28), g: () => o.rt8 || '', s: v => { if (v) { o.rt8 = v; if (o.r28 === undefined) o.r28 = 1; } else delete o.rt8; } }); if (o.rt8) { for (let i = L.length - 1; i >= 0; i--) if (/^(ln|e0|e1|e2|qm|qc|own)$/.test(L[i].k)) L.splice(i, 1); api.t('r28', '決定係數 <i>R</i>²', { g: () => !!o.r28, s: () => { o.r28 = o.r28 ? 0 : 1; } }); } }); skg28('rgl', { top: 'rt8', mark: 'r28' });
+/* ---------- 巴斯卡三角形：pN 列數、pmd 幾的倍數上色（0 不用）、pfb 斜列和、ps1 選一格、pr pk、pex 組合數寫法 ---------- */
+reg28('psc', { cat: '統計機率', n: '巴斯卡三角形', br: '巴斯卡<wbr>三角形', z: [2200, 1700], d: { pN: 8, pmd: 0, ps1: 1, pr: 5, pk: 2 }, i: ['M14 3h.01M11 7h.01M17 7h.01M8 11h.01M14 11h.01M20 11h.01M5 15h.01M11 15h.01M17 15h.01M23 15h.01M14 0L27 18H1z'], sli: 12.5 }); BD28.add('psc');
+const psT28 = n => memo28('pascal' + n, () => { const R = [[1n]]; for (let i = 1; i <= n; i++) { const p = R[i - 1]; R.push(Array.from({ length: i + 1 }, (_, k) => (p[k - 1] || 0n) + (p[k] || 0n))); } return R; });
+function psV28(o) { const [x0, y0, x1, y1] = box28(o, 300, 300), N = Math.max(1, Math.min(40, Math.round(num28(o, 'pN', 8)))), fb = o.pfb ? 0.16 : 0, bt = o.ps1 ? 230 : 0, W = (x1 - x0) * (1 - fb), H = y1 - y0 - bt, dx = W / (N + 1.1), dy = Math.min(H / (N + 1.1), dx * 0.95), cx = x0 + (x1 - x0) * fb + W / 2; return { x0, y0, x1, y1, N, dx, dy, bt, at: (n, k) => [cx + (k - n / 2) * dx, y0 + dy * (n + 0.55)], r: n => { const m = Math.max(0, Math.min(N, Math.round(num28(o, 'pr', 5)))); return m; } }; }
+GEOX.psc = (o, G) => {
+  const V = psV28(o), { N, dx, dy } = V, T = psT28(N), md = Math.round(num28(o, 'pmd', 0)), rr = Math.min(dx, dy) * 0.47, big = String(T[N][N >> 1]).length, z = Math.min(84, dy * 0.6, dx * 0.92 / Math.max(1, big * 0.52)), sr = Math.max(0, Math.min(N, Math.round(num28(o, 'pr', 5)))), sk = Math.max(0, Math.min(sr, Math.round(num28(o, 'pk', 2)))); G.l.push({ p: [V.x0, V.y0, V.x1, V.y1], w: 0.01, nk: 1, id: 'fm' });
+  const hex = (x, y, r) => { const p = []; for (let i = 0; i <= 24; i++) p.push(x + r * Math.cos(i * Math.PI / 12), y + r * Math.sin(i * Math.PI / 12)); return p; }, on = [], F = [[], []]; T.forEach((R, n) => R.forEach((v, k) => { const [x, y] = V.at(n, k); if (md > 1) F[v % BigInt(md) === 0n ? 0 : 1].push(hex(x, y, rr)); if (z >= 17) { const t = [x, y + z * 0.35, String(v), z, 'center', IC[0]]; t.nd = 1; G.t.push(t); } })); if (md > 1 && F[0].length) G.l.push({ p: F[0][0], f: 5, w: 0.01, subs: F[0].slice(1), nk: 1, c: IC[4], id: 'md' }); if (md > 1 && z < 17 && F[1].length) G.l.push({ p: F[1][0], f: 1, w: 0.01, subs: F[1].slice(1), nk: 1, c: IC[1], id: 'mo' });
+  if (o.pfb) for (let n = 0; n <= N; n++) { const D = []; for (let k = 0; 2 * k <= n; k++) D.push([n - k, k]); const a = V.at(...D[0]), b = V.at(...D[D.length - 1]), s = D.reduce((q, [i, k]) => q + T[i][k], 0n), c = IC[[3, 5][n % 2]], ux = dx * 0.5 * 3 / 2, d = [a[0] - dx * 0.75, a[1] + dy * 0.5]; G.l.push({ p: [...d, b[0] + (b === a ? 0 : 0), b[1]], w: Math.max(3, Math.min(7, dy * 0.05)), kw: 1, nk: 1, c, id: 'fb' + n }); txt28(G, d[0] - 12, d[1] + z * 0.35, String(s), Math.max(22, z), 'right', c); }
+  if (o.ps1) { const [x, y] = V.at(sr, sk); G.l.push({ p: hex(x, y, rr * 1.04), w: 12, kw: 1, nk: 1, c: IC[2], id: 'sl' }); const up = sr && sk && sk < sr; if (up) [[sr - 1, sk - 1], [sr - 1, sk]].forEach(q => G.l.push({ p: hex(...V.at(...q), rr), w: 9, kw: 1, nk: 1, c: IC[3], id: 'su' })); const v = T[sr][sk], cx = (V.x0 + V.x1) / 2, C = (n, k) => `C_{${k}}^{${n}}`; gLb(G, o, 'c1', cx, V.y1 - 110, `${C(sr, sk)} = ${v}` + (up ? ` = ${C(sr - 1, sk - 1)} + ${C(sr - 1, sk)} = ${T[sr - 1][sk - 1]} + ${T[sr - 1][sk]}` : ''), 82, 'center', IC[2]); gLb(G, o, 'c2', cx, V.y1 - 5, `第 ${sr + 1} 列第 ${sk + 1} 個，也是 (x+y)^{${sr}} 裡 ${sr - sk ? 'x' + (sr - sk > 1 ? `^{${sr - sk}}` : '') : ''}${sk ? 'y' + (sk > 1 ? `^{${sk}}` : '') : ''}${sr ? '' : '常數'} 項的係數`, 68, 'center'); }
+};
+OPTX.push((o, L, api) => { if (o.k !== 'psc') return; L.length = 0; const { n } = api, { Y } = tog28(o, api), N = psV28(o).N; n('pN', '最下面 <i>n</i>', 1, 20, 1, { it: 1, lim: [1, 40], g: () => N }); n('pmd', '倍數上色', 0, 12, 1, { it: 1, lim: [0, 100], g: () => num28(o, 'pmd', 0), f: v => (v > 1 ? v + ' 的倍數' : '不用') }); Y('pfb', '斜列和（費氏數列）'); Y('ps1', '選一格'); if (o.ps1) { n('pr', '<i>n</i>', 0, N, 1, { it: 1, rk: N, lim: [0, N], g: () => Math.min(N, num28(o, 'pr', 5)), s: v => { o.pr = v; o.pk = Math.min(v, num28(o, 'pk', 2)); } }); n('pk', '<i>k</i>', 0, Math.min(N, num28(o, 'pr', 5)), 1, { it: 1, rk: o.pr, lim: [0, N], g: () => Math.min(num28(o, 'pr', 5), num28(o, 'pk', 2)) }); } }); skg28('psc', { val: 'pN pmd', mark: 'pfb ps1 pr pk' });
+{ const f0 = iHand5; iHand5 = function (o) { if (!o || o.k !== 'psc' || !o.ps1) return f0.apply(this, arguments); const V = psV28(o), n = Math.min(V.N, num28(o, 'pr', 5)); return [[o.p[0], o.p[1], 0], [o.p[2], o.p[3], 2], [...V.at(n, Math.min(n, num28(o, 'pk', 2))), 'psc']]; }; }
+{ const f0 = iTurn3; iTurn3 = function (o, h, q) { if (h !== 'psc') return f0.apply(this, arguments); const V = psV28(o), n = Math.max(0, Math.min(V.N, Math.round((q[1] - V.y0) / V.dy - 0.55))), c = V.at(n, 0)[0]; o.pr = n; o.pk = Math.max(0, Math.min(n, Math.round((q[0] - c) / V.dx))); return true; }; }
+/* ===== 第二十八批：alg28 聯立方程式與高斯消去（gau）、轉移矩陣（mkv） ===== */
+/* ---------- 聯立方程式：gn 幾元、ga 係數（列×(gn+1)）、gs 做過的列運算 [{t, i, j, k}]、gt gi gj gk 自己選的運算、gnp 不畫圖形、gsl 不寫解 ---------- */
+const GAX28 = { 2: [['恰一解', [[1, 1, 3], [2, -1, 0]]], ['無解', [[1, 2, 4], [2, 4, 2]]], ['無限多解', [[1, 2, 4], [2, 4, 8]]]], 3: [['恰一解', [[1, 1, 1, 3], [1, -1, 2, 2], [2, 1, -1, 2]]], ['無解', [[1, 1, 1, 3], [1, 1, 1, 0], [1, -1, 0, 0]]], ['一直線', [[1, 1, 1, 2], [1, -1, 0, 0], [2, 0, 1, 2]]], ['三角柱形', [[1, 0, 1, 2], [-1, 0, 1, 2], [0, 0, 1, -1]]]] };
+reg28('gau', { n: '三平面與聯立方程式', z: [2900, 1500], rot: 1, d: { gn: 2, ga: [[1, 1, 3], [2, -1, 0]], gs: [], gt: 'a', gi: 1, gj: 0, gk: '-2', r: [28, 22] }, sli: 14 }); ISN.pl3 = '三平面與聯立方程式'; LAYBR.三平面與聯立方程式 = '三平面與<wbr>聯立方程式'; BD28.add('gau');
+const F0 = {}, gQ28 = v => sdlQ(Number(v) || 0, F0), gM28 = o => { const n = o.gn === 3 ? 3 : 2; return Array.from({ length: n }, (_, i) => Array.from({ length: n + 1 }, (_, j) => gQ28(((o.ga || [])[i] || [])[j]))); };
+function gDo28(M, s) { const R = M.map(r => r.slice()), k = s.k; if (s.t === 's') [R[s.i], R[s.j]] = [R[s.j], R[s.i]]; else if (s.t === 'm') R[s.i] = R[s.i].map(v => sdlMu(v, k)); else R[s.i] = R[s.i].map((v, c) => sdlAd(v, sdlMu(M[s.j][c], k))); return R; }
+const gK28 = s => (s.t === 's' ? null : (q => { const m = /^(-?\d+)(?:\/(\d+))?$/.exec(String(s.k)); return m ? sdlR(BigInt(m[1]), BigInt(m[2] || 1)) : gQ28(s.k); })()), gAll28 = o => { let M = gM28(o); const H = [M]; (o.gs || []).forEach(s => { M = gDo28(M, { ...s, k: gK28(s) }); H.push(M); }); return H; };
+const gS28 = q => (q[0] < 0n ? '-' : '') + sdlAb(q[0]) + (q[1] > 1n ? '/' + q[1] : '');
+function gNext28(M) { /* 自動的下一步：由左到右、先變 1 再把同一行其他列變 0 */
+  const n = M.length, m = n; let r = 0; for (let c = 0; c < m && r < n; c++) { let p = -1; for (let i = r; i < n; i++) if (M[i][c][0]) { p = i; break; } if (p < 0) continue; if (!M[r][c][0]) { const q = [...Array(n).keys()].slice(r).find(i => M[i][c][0] === M[i][c][1]); return { t: 's', i: r, j: q === undefined ? p : q }; } const one = M.findIndex((R, i) => i > r && R[c][0] === R[c][1]); const v = M[r][c]; if (v[0] !== v[1]) { if (one > 0 && r < one && M.slice(0, r).every(() => true)) return { t: 's', i: r, j: one }; return { t: 'm', i: r, k: gS28(sdlDv([1n, 1n], v)) }; } for (let i = 0; i < n; i++) if (i !== r && M[i][c][0]) return { t: 'a', i, j: r, k: gS28([-M[i][c][0], M[i][c][1]]) }; r++; }
+  const l = n; for (let i = r; i < n; i++) if (M[i][l][0]) return null; return null;
+}
+const gOp28 = s => { const k = s.t === 's' ? '' : gS28(gK28(s)).replace('-', '−'), K = /\//.test(k) ? `(${k})` : k; return s.t === 's' ? `R_{${s.i + 1}} ↔ R_{${s.j + 1}}` : s.t === 'm' ? `${K === '−1' ? '−' : K} R_{${s.i + 1}}` : `R_{${s.i + 1}} ${k[0] === '−' ? '−' : '+'} ${/^−?1$/.test(k) ? '' : K.replace('−', '').replace('()', '')}R_{${s.j + 1}}`; };
+function gSol28(M) { /* 化到最簡再看解 */
+  let A = M, g = 0; for (;;) { const s = gNext28(A); if (!s || g++ > 40) break; A = gDo28(A, { ...s, k: gK28(s) }); } const n = A.length, V = n === 2 ? 'xy' : 'xyz', pv = []; let bad = false; A.forEach((r, i) => { const c = r.slice(0, n).findIndex(v => v[0]); if (c < 0) { if (r[n][0]) bad = true; } else pv.push([c, i]); });
+  if (bad) return { t: 0, s: '無解' }; if (pv.length === n) { const X = pv.sort((a, b) => a[0] - b[0]).map(([, i]) => A[i][n]); return { t: 1, X: X.map(sdlN), s: '恰一解　' + X.map((v, i) => `${V[i]} = ${sdlS(v)}`).join('，') }; }
+  const fr = [...V].map((_, i) => i).filter(i => !pv.some(p => p[0] === i)), P = ['t', 's'], E = [...V].map((v, c) => { const f = fr.indexOf(c); if (f >= 0) return `${v} = ${P[f]}`; const i = pv.find(p => p[0] === c)[1]; let s = A[i][n][0] ? sdlS(A[i][n]) : ''; fr.forEach((q, j) => { const k = A[i][q]; if (!k[0]) return; const a = sdlS([sdlAb(k[0]), k[1]]), t = (a === '1' ? '' : /\//.test(a) ? `(${a})` : a) + P[j]; s += k[0] > 0n ? (s ? ' − ' : '−') + t : (s ? ' + ' : '') + t; }); return `${v} = ${s || '0'}`; }); return { t: 2, fr, s: '無限多組解　' + E.join('，') };
+}
+const gEq28 = r => { const n = r.length - 1; let s = ''; for (let i = 0; i < n; i++) { const v = r[i]; if (!v[0]) continue; const a = sdlS([sdlAb(v[0]), v[1]]); s += (s ? (v[0] < 0n ? ' − ' : ' + ') : v[0] < 0n ? '−' : '') + (a === '1' ? '' : /\//.test(a) ? `(${a})` : a) + 'xyz'[i]; } return (s || '0') + ' = ' + sdlS(r[n]); };
+function gMat28(G, M, x, y, z, hl) { /* 增廣矩陣；回傳寬 */ const n = M.length, T = M.map(r => r.map(sdlS)), W = T[0].map((_, j) => Math.max(...T.map(r => nmTW(r[j], z).w))), g = z * 0.7, h = z * (T.flat().some(s => /\//.test(s)) ? 1.85 : 1.45), tw = W.reduce((a, b) => a + b, 0) + g * (n + 1) + z * 0.5, H = h * n; T.forEach((r, i) => { let a = x + g / 2; r.forEach((s, j) => { if (j === n) a += z * 0.5; txt28(G, a + W[j] / 2, y + h * (i + 0.5) + z * 0.35, s, z, 'center', hl && hl.includes(i) ? IC[2] : IC[0]); a += W[j] + g; }); }); const L = (p, w = 8, e = {}) => G.l.push({ p, w, kw: 1, nk: 1, c: IC[0], id: 'br', ...e }), b = z * 0.28; L([x + b, y, x, y, x, y + H, x + b, y + H]); L([x + tw - b, y, x + tw, y, x + tw, y + H, x + tw - b, y + H]); const vx = x + g / 2 + W.slice(0, n).reduce((a, b) => a + b, 0) + g * n - g / 2 + z * 0.2; L([vx, y + 6, vx, y + H - 6], 5, { d: 1, c: '#6b7785' }); return [tw, H]; }
+GEOX.gau = (o, G) => {
+  const [x0, y0, x1, y1] = box28(o, 900, 600), n = o.gn === 3 ? 3 : 2, H = gAll28(o), M = H[H.length - 1], S = o.gs || [], sol = gSol28(M), W = x1 - x0, lw = o.gnp ? W : W * 0.5, CO = [IC[1], IC[2], IC[3]]; G.l.push({ p: [x0, y0, x1, y1], w: 0.01, nk: 1, id: 'fm' });
+  const z = 78; let y = y0 + 70; M.forEach((r, i) => { txt28(G, x0 + 10, y + 20, gEq28(r), z, 'left', CO[i], lw * 0.95); y += M.some(q => q.some(v => v[1] > 1n)) ? 140 : 112; }); y += 30; const prev = H.length > 1 ? H[H.length - 2] : null, sh = prev ? S[S.length - 1] : null, hl = sh ? (sh.t === 's' ? [sh.i, sh.j] : [sh.i]) : [];
+  if (prev) { const zz = Math.min(z, 78), w0 = G.t.length; const [w1, h1] = gMat28(G, prev, x0 + 10, y, zz, []), op = gOp28(sh), ow = Math.max(nmTW(op, 62).w + 40, 150), ax = x0 + 10 + w1 + 40, ay = y + h1 / 2; G.l.push({ p: [ax, ay, ax + ow, ay], w: 9, kw: 1, nk: 1, c: IC[2], id: 'ar' }); G.a.push([ax + ow, ay, 0, 9, IC[2]]); txt28(G, ax + ow / 2 - 8, ay - 34, op, 62, 'center', IC[2]); const [w2, h2] = gMat28(G, M, ax + ow + 40, y, zz, hl); y += Math.max(h1, h2) + 50; } else { const [, h] = gMat28(G, M, x0 + 10, y, z, []); y += h + 50; }
+  txt28(G, x0 + 10, y + 50, S.length ? `已做 ${S.length} 步${gNext28(M) ? '' : '，化到最簡了'}` : '按「下一步」開始列運算', 66, 'left', '#6b7785'); if (!o.gsl) gLb(G, o, 'sol', x0 + 10, y + 160, sol.s, 76, 'left', IC[5]); if (o.gnp) return; const bx = [x0 + W * 0.54, y0 + 20, x1, y1 - 20], C = M.map(r => r.map(sdlN));
+  if (n === 2) { const p = sol.t === 1 ? sol.X : [0, 0], r = Math.max(5, Math.ceil(Math.max(...p.map(Math.abs)) * 1.35), ...C.map(c => Math.min(9, Math.abs(c[2]) / (Math.hypot(c[0], c[1]) || 1) * 1.3))), V = V28(bx, [-r, r, -r, r], { eq: 1 }); axis28(G, V); C.forEach(([a, b, c], i) => { const l = Math.hypot(a, b); if (l < 1e-12) return; const q = [a * c / l / l, b * c / l / l], u = [-b / l, a / l], k = 1e3 * r / 10, P = [q[0] - u[0] * k, q[1] - u[1] * k, q[0] + u[0] * k, q[1] + u[1] * k]; clip28(G, V, [V.X(P[0]), V.Y(P[1]), V.X(P[2]), V.Y(P[3])], { w: i ? 13 : 17, kw: 1, nk: 1, c: CO[i], id: 'L' + i, ...(i && sol.t === 2 ? { d: 1 } : {}) }); }); if (sol.t === 1) { const q = [V.X(p[0]), V.Y(p[1])]; G.q.push([...q, sizPr[2] * 1.1, IC[5]]); gLb(G, o, 'P', q[0] + 34, q[1] - 34, `(${p.map(v => n28(v)).join(', ')})`, 74, 'left', IC[5]); } return; }
+  const p = sol.t === 1 ? sol.X : [0, 0, 0], ds = C.map(c => { const l = Math.hypot(c[0], c[1], c[2]); return l > 1e-12 ? Math.abs(c[3]) / l : 0; }), r = Math.max(3, Math.max(...p.map(Math.abs)) * 1.25, Math.max(...ds) * 1.15), S3 = vw28({ p: bx, r: o.r || [28, 22] }, [-r, r, -r, r, -r, r]), P = S3.P, B = { V: [], F: [] }; for (let k = 0; k < 8; k++) B.V.push([k & 1 ? r : -r, k & 2 ? r : -r, k & 4 ? r : -r]); const E = [[0, 1], [0, 2], [0, 4], [1, 3], [1, 5], [2, 3], [2, 6], [3, 7], [4, 5], [4, 6], [5, 7], [6, 7]]; E.forEach(([a, b]) => G.l.push({ p: [...P(B.V[a]), ...P(B.V[b])], w: 3.5, kw: 1, nk: 1, c: '#c3ccd6', id: 'bx' }));
+  [0, 1, 2].forEach(i => { const e = m => [0, 1, 2].map(j => (j === i ? m : 0)), a = P(e(-r)), b = P(e(r * 1.12)); G.l.push({ p: [...a, ...b], w: 7, kw: 1, nk: 1, c: IC[0], id: 'ax' }); const t = Math.atan2(b[1] - a[1], b[0] - a[0]); if (iHyp(...a, ...b) > 60) G.a.push([...b, t, 7, IC[0]]); G.t.push([b[0] + Math.cos(t) * 56, b[1] + Math.sin(t) * 56 + 26, 'xyz'[i], 80, 'center', IC[0]]); });
+  const PL = C.map((c, i) => { const N = c.slice(0, 3), l = Math.hypot(...N); if (l < 1e-12) return null; const Q = []; E.forEach(([a, b]) => { const u = v3.d(N, B.V[a]) - c[3], v = v3.d(N, B.V[b]) - c[3]; if (Math.abs(u) < 1e-9 && Math.abs(v) < 1e-9) Q.push(B.V[a], B.V[b]); else if (u * v <= 0) Q.push(v3.a(B.V[a], v3.s(B.V[b], B.V[a]), u / (u - v))); }); const U = []; Q.forEach(q => { if (!U.some(w => Math.hypot(...v3.s(w, q)) < 1e-6)) U.push(q); }); return U.length < 3 ? null : { N: N.map(v => v / l), d: c[3] / l, F: ord28(U, U.map((_, i) => i), N.map(v => v / l)).map(i => U[i]), i }; });
+  PL.forEach(q => { if (!q) return; const f = q.F.flatMap(P); G.l.push({ p: [...f, f[0], f[1]], f: 3, w: 7, kw: 1, nk: 1, c: CO[q.i], id: 'P' + q.i }); }); for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) { const a = PL[i], b = PL[j]; if (!a || !b) continue; const u = v3.x(a.N, b.N), l = Math.hypot(...u); if (l < 1e-9) continue; const q = [0, 1, 2].map(k => (a.d * v3.x(b.N, u)[k] + b.d * v3.x(u, a.N)[k]) / l / l); let t0 = -1e9, t1 = 1e9; [0, 1, 2].forEach(k => { const w = u[k] / l; if (Math.abs(w) < 1e-9) { if (Math.abs(q[k]) > r + 1e-9) t1 = -1e9; return; } const s = [(-r - q[k]) / w, (r - q[k]) / w].sort((m, n) => m - n); t0 = Math.max(t0, s[0]); t1 = Math.min(t1, s[1]); }); if (t1 > t0) G.l.push({ p: [t0, t1].flatMap(t => P(q.map((v, k) => v + u[k] / l * t))), w: sol.t === 2 ? 15 : 10, kw: 1, nk: 1, c: sol.t === 2 ? IC[5] : '#3b4754', id: 'x' + i + j }); }
+  if (sol.t === 1) { const q = P(sol.X); G.q.push([...q, sizPr[2] * 1.2, IC[5]]); gLb(G, o, 'P', q[0] + 34, q[1] - 34, `(${sol.X.map(v => n28(v)).join(', ')})`, 74, 'left', IC[5]); }
+};
+act28.gau = (o, v) => { if (o.k !== 'gau') return; const S = (o.gs || []).slice(), H = gAll28(o), M = H[H.length - 1]; if (v === 'n') { const s = gNext28(M); if (!s) { toast('已經化到最簡了'); return; } S.push(s); } else if (v === 'b') S.pop(); else if (v === 'z') S.length = 0; else if (v === 'e') { let A = M, g = 0, s; while ((s = gNext28(A)) && g++ < 40) { S.push(s); A = gDo28(A, { ...s, k: gK28(s) }); } } else if (v === 'u') { const n = M.length, i = Math.min(n - 1, num28(o, 'gi', 1)), j = Math.min(n - 1, num28(o, 'gj', 0)), t = o.gt || 'a', k = String(o.gk === undefined ? '-2' : o.gk); if (t !== 'm' && i === j) { toast('兩列要不一樣'); return; } if (t !== 's' && !/^-?\d+(\/[1-9]\d*)?$/.test(k)) { toast('倍數打整數或分數，例如 −2、1/3'); return; } if (t === 'm' && /^-?0+(\/|$)/.test(k)) { toast('不能乘 0'); return; } S.push(t === 's' ? { t, i, j } : t === 'm' ? { t, i, k } : { t, i, j, k }); } if (S.length > 60) return; o.gs = S; };
+act28.gaux = act28.gau;
+OPTX.push((o, L, api) => {
+  if (o.k === 'pl3') { const d = L.find(q => q.k === 'ty'); if (d) d.a = [[0, '交於一點'], [1, '交於一線'], [2, '三平行線']]; top28(o, L); return; } if (o.k !== 'gau') return; L.length = 0; const { c, tx } = api, { N } = tog28(o, api), n = o.gn === 3 ? 3 : 2, X = GAX28[n], put = A => { o.ga = A.map(r => r.slice()); o.gs = []; delete o.lo; }; top28(o, L); c('gn', '', [[2, '二元'], [3, '三元']], { g: () => n, s: v => { o.gn = Number(v); put(GAX28[o.gn][0][1]); } }); c('gx', '', X.map((q, i) => [i, q[0]]), { g: () => X.findIndex(q => JSON.stringify(q[1]) === JSON.stringify(o.ga)), s: v => put(X[v][1]) });
+  for (let i = 0; i < n; i++) L.push({ y: 'pv', k: 'ge' + i, n: '式 ' + (i + 1), ends: ['', ''], st: 1, lo: -9, hi: 9, lim: [-999, 999], v: Array.from({ length: n + 1 }, (_, j) => ({ l: (j < n ? 'xyz'[j] + ' 係數' : '等號右邊'), a: (j < n ? 'xyz'[j] + ' 係數' : '等號右邊'), g: () => ((o.ga || [])[i] || [])[j] || 0, s: v => { const A = gM28(o).map(r => r.map(sdlN)); A[i][j] = v; o.ga = A; o.gs = []; } })) });
+  const R = Array.from({ length: n }, (_, i) => [i, '第 ' + (i + 1) + ' 列']); L.push({ y: 'h', k: 'gago', h: `<span class="g28" style="--n:2">${ipB('a28', 'gau|n', '下一步')}${ipB('a28', 'gau|b', '上一步')}${ipB('a28', 'gau|e', '做到底')}${ipB('a28', 'gau|z', '重來')}</span>` });
+  c('gt', '自己做', [['a', '加上幾倍'], ['m', '乘以'], ['s', '交換']], { g: () => o.gt || 'a', s: v => { o.gt = v; } }); const t = o.gt || 'a'; c('gi', t === 's' ? '這一列' : '改變', R, { g: () => num28(o, 'gi', 1), s: v => { o.gi = Number(v); } }); if (t !== 's') tx('gk', '倍數', { g: () => String(o.gk === undefined ? '-2' : o.gk).replace('-', '−'), s: v => { const s = v.replace(/[−－–]/g, '-').replace(/\s/g, ''); if (!/^-?\d+(\/[1-9]\d*)?$/.test(s)) return false; o.gk = s; return true; }, er: '打整數或分數，例如 −2、1/3' }); if (t !== 'm') c('gj', t === 's' ? '和' : '加上', R, { g: () => num28(o, 'gj', 0), s: v => { o.gj = Number(v); } }); L.push({ y: 'h', k: 'gause', h: `<span class="g28" style="--n:1">${ipB('a28', 'gaux|u', '做這個列運算')}</span>` }); N('gnp', '圖形'); N('gsl', '寫出解'); });
+skg28('gau', { top: 'gn gx a28:* gago', val: 'ge0 ge1 ge2 pv:*', act: 'a28:gaux a28:gaux|u gt gi gj gk gause', mark: 'gnp gsl' }); grpAdd28(['pl3', '三平面'], ['gau', '聯立方程式']);
+/* ---------- 轉移矩陣：mn 狀態數、mA 矩陣（直行加起來是 1）、mX 起始、mt 第幾步、mN 名稱、msd 狀態圖、mch 折線圖、mss 穩定狀態 ---------- */
+const MKX28 = [['天氣', ['晴', '雨'], [[0.8, 0.4], [0.2, 0.6]], [1, 0]], ['搬家', ['城市', '郊區'], [[0.95, 0.03], [0.05, 0.97]], [0.6, 0.4]], ['三家店', ['甲', '乙', '丙'], [[0.7, 0.2, 0.1], [0.2, 0.6, 0.3], [0.1, 0.2, 0.6]], [0.2, 0.3, 0.5]], ['輪流', ['甲', '乙'], [[0, 1], [1, 0]], [0.8, 0.2]]];
+reg28('mkv', { cat: '統計機率', n: '轉移矩陣', z: [2900, 1600], d: { mn: 2, mA: [[0.8, 0.4], [0.2, 0.6]], mX: [1, 0], mt: 0, mN: ['晴', '雨'], mss: 1 }, i: ['M10 10a4 4 0 1 1-8 0a4 4 0 1 1 8 0M26 10a4 4 0 1 1-8 0a4 4 0 1 1 8 0M9 6Q14 2 19 6M19 14Q14 18 9 14M19 6l-3-.5M19 6l.2-3M9 14l3 .5M9 14l-.2 3'], sli: 13.5 }); BD28.add('mkv');
+function mk28(o) { const n = Math.max(2, Math.min(4, Math.round(num28(o, 'mn', 2)))), A = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => { const v = ((o.mA || [])[i] || [])[j]; return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : i === j ? 1 : 0; })); for (let j = 0; j < n; j++) { let s = 0; for (let i = 0; i < n - 1; i++) { A[i][j] = Math.min(A[i][j], Math.max(0, 1 - s)); s += A[i][j]; } A[n - 1][j] = Math.max(0, Math.round((1 - s) * 1e9) / 1e9); } const X = Array.from({ length: n }, (_, i) => Math.max(0, Math.min(1, Number((o.mX || [])[i]) || 0))); let s = 0; for (let i = 0; i < n - 1; i++) { X[i] = Math.min(X[i], Math.max(0, 1 - s)); s += X[i]; } X[n - 1] = Math.max(0, Math.round((1 - s) * 1e9) / 1e9); const mul = v => A.map(r => r.reduce((t, a, j) => t + a * v[j], 0)), H = [X]; for (let k = 0; k < 30; k++) H.push(mul(H[k])); let v = X; for (let k = 0; k < 20000; k++) v = mul(v); const w = mul(v), st = v.every((t, i) => Math.abs(t - w[i]) < 1e-9) ? v : null; return { n, A, X, H, st, N: Array.from({ length: n }, (_, i) => (o.mN || [])[i] || 'ABCD'[i]) }; }
+const mkC28 = [1, 4, 3, 5];
+GEOX.mkv = (o, G) => {
+  const [x0, y0, x1, y1] = box28(o, 900, 600), D = mk28(o), { n, A, H, N } = D, t = Math.max(0, Math.min(30, Math.round(num28(o, 'mt', 0)))), W = x1 - x0, Hh = y1 - y0, dg = !o.msd, ch = !o.mch, lw = dg ? W * 0.42 : 0; G.l.push({ p: [x0, y0, x1, y1], w: 0.01, nk: 1, id: 'fm' });
+  if (dg) { const cx = x0 + lw * 0.47, cy = y0 + Math.min(Hh, lw * 1.12) * 0.5, R = Math.min(lw * 0.47, Hh * 0.5) * (n === 2 ? 0.56 : 0.7), r = R * (n === 2 ? 0.34 : 0.27), P = N.map((_, i) => { const a = n === 2 ? Math.PI * (1 - i) : -Math.PI / 2 + 2 * Math.PI * i / n + (n === 4 ? Math.PI / 4 : 0); return [cx + R * Math.cos(a), cy + R * Math.sin(a) * (n === 2 ? 0 : 1)]; }); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const v = A[i][j]; if (v < 1e-9) continue; const c = IC[mkC28[j]], w = 7 + 9 * v; if (i === j) { const d = n === 2 ? [0, -1] : [(P[i][0] - cx) / R, (P[i][1] - cy) / R], q = [P[i][0] + d[0] * r * 1.45, P[i][1] + d[1] * r * 1.45], b = Math.atan2(-d[1], -d[0]), Q = [], m = r * 0.72; for (let k = 0; k <= 40; k++) { const a = b + 0.75 + (2 * Math.PI - 1.5) * k / 40; Q.push(q[0] + m * Math.cos(a), q[1] + m * Math.sin(a)); } const e = Q.slice(-4); G.l.push({ p: Q, w, kw: 1, nk: 1, c, id: 'lp' }); G.a.push([e[2], e[3], Math.atan2(e[3] - e[1], e[2] - e[0]), w, c]); txt28(G, q[0] + d[0] * (m + 60), q[1] + d[1] * (m + 40) + 26, n28(v, 3), 70, 'center', c); }
+      else { const a = P[j], b = P[i], l = iHyp(...a, ...b), u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], nr = [u[1], -u[0]], bw = n === 2 ? 0.17 : A[j][i] > 1e-9 ? 0.09 : 0.04, M = [(a[0] + b[0]) / 2 + nr[0] * l * bw * 2, (a[1] + b[1]) / 2 + nr[1] * l * bw * 2], Q = [], f = s => [0, 1].map(k => (1 - s) ** 2 * a[k] + 2 * s * (1 - s) * M[k] + s * s * b[k]); for (let k = 0; k <= 60; k++) { const q = f(k / 60); if (iHyp(...q, ...a) > r + 8 && iHyp(...q, ...b) > r + 26) Q.push(...q); } const e = Q.slice(-4); if (Q.length > 3) { G.l.push({ p: Q, w, kw: 1, nk: 1, c, id: 'ed' }); G.a.push([e[2], e[3], Math.atan2(e[3] - e[1], e[2] - e[0]), w, c]); } const q = f(0.5); txt28(G, q[0] + nr[0] * 52, q[1] + nr[1] * 52 + 26, n28(v, 3), 70, 'center', c); } }
+    P.forEach((p, i) => { const Q = []; for (let k = 0; k <= 60; k++) Q.push(p[0] + r * Math.cos(k * Math.PI / 30), p[1] + r * Math.sin(k * Math.PI / 30)); G.l.push({ p: Q, f: 3, w: 11, kw: 1, nk: 1, c: IC[mkC28[i]], id: 'st' + i }); txt28(G, p[0], p[1] + (o.mt === undefined ? 28 : 4), N[i], 82, 'center', IC[0], r * 1.8); txt28(G, p[0], p[1] + 76, pc28(H[t][i]), 60, 'center', IC[mkC28[i]], r * 1.8); }); }
+  const rx = x0 + lw + (dg ? 60 : 0), z = Math.min(76, (x1 - rx) / 24), zz = Math.max(48, z), rh = zz * 1.4, mat = (M, x, y, id) => { const w = M[0].map((_, j) => Math.max(...M.map(r => nmTW(r[j], zz).w))), g = zz * 0.6, tw = w.reduce((a, b) => a + b, 0) + g * w.length, hh = rh * M.length; M.forEach((r, i) => { let a = x + g / 2; r.forEach((s, j) => { txt28(G, a + w[j] / 2, y + rh * (i + 0.5) + zz * 0.35, s, zz, 'center', r.length === 1 ? IC[mkC28[i]] : IC[mkC28[j]]); a += w[j] + g; }); }); const b = 20; [[x + b, y, x, y, x, y + hh, x + b, y + hh], [x + tw - b, y, x + tw, y, x + tw, y + hh, x + tw - b, y + hh]].forEach(p => G.l.push({ p, w: 7, kw: 1, nk: 1, c: IC[0], id: id })); return tw; }; let x = rx, y = y0 + 40; const my = y + rh * n / 2 + zz * 0.35, s = (q, c) => { txt28(G, x, my, q, zz, 'left', c); x += nmTW(q, zz).w + 20; }; s(`X_{${t}} = A^{${t}}X_{0} =`); const sup = 0; x += mat(A.map(r => r.map(v => n28(v, 3))), x, y, 'ma') + 8; txt28(G, x, y + 34, String(t), zz * 0.7, 'left'); x += nmTW(String(t), zz * 0.7).w + 16; x += mat(D.X.map(v => [n28(v, 3)]), x, y, 'mx') + 20; s('≈'); mat(H[t].map(v => [n28(v, 4)]), x, y, 'mr'); y += rh * n + 50;
+  if (!o.mss0 && o.mss) { txt28(G, rx, y + 70, D.st ? `長期穩定：${N.map((q, i) => `${q} ${pc28(D.st[i])}`).join('，')}` : '不會穩定下來，一直輪流變', 74, 'left', IC[2], x1 - rx); y += 130; } if (!ch) return; const V = V28([rx + 150, y + 60, x1 - 20, y1 - 110], [0, 20 > t ? 20 : 30, 0, 1.05]), ln = (p, e) => G.l.push({ p, kw: 1, nk: 1, ...e }), T = Math.round(V.hi[0]); if (V.y1 - V.top < 150) return; [0, 0.2, 0.4, 0.6, 0.8, 1].forEach(v => { if (v) ln([V.x0, V.Y(v), V.x1, V.Y(v)], { w: 4, c: '#d9e0e7', id: 'gd' }); txt28(G, V.x0 - 18, V.Y(v) + 23, pc28(v), 62, 'right'); }); ln([V.x0, V.y1, V.x1, V.y1], { w: 8, c: IC[0], id: 'ax' }); ln([V.x0, V.y1, V.x0, V.top], { w: 8, c: IC[0], id: 'ay' }); for (let k = 0; k <= T; k += 5) { ln([V.X(k), V.y1, V.X(k), V.y1 + 14], { w: 6, c: IC[0], id: 'tk' }); txt28(G, V.X(k), V.y1 + 82, String(k), 64, 'center'); } txt28(G, V.x1, V.y1 - 24, 'n', 72, 'right');
+  N.forEach((q, i) => { const c = IC[mkC28[i]], P = []; for (let k = 0; k <= T; k++) P.push(V.X(k), V.Y(H[k][i])); ln(P, { w: 5, d: 1, c, id: 'ld' + i }); if (t) ln(P.slice(0, 2 * t + 2), { w: 13, c, id: 'ls' + i }); G.q.push([V.X(t), V.Y(H[t][i]), sizPr[2], c]); });
+};
+OPTX.push((o, L, api) => { if (o.k !== 'mkv') return; L.length = 0; const { n, c, tx } = api, { N } = tog28(o, api), D = mk28(o), m = D.n; c('mex', '', MKX28.map((q, i) => [i, q[0]]), { g: () => MKX28.findIndex(q => JSON.stringify([q[1], q[2]]) === JSON.stringify([o.mN, o.mA])), s: v => { const q = MKX28[v]; o.mn = q[1].length; o.mN = q[1].slice(); o.mA = q[2].map(r => r.slice()); o.mX = q[3].slice(); o.mt = 0; } }); n('mt', '第幾步', 0, 30, 1, { it: 1, lim: [0, 30], g: () => Math.round(num28(o, 'mt', 0)) }); n('mn', '狀態數', 2, 4, 1, { it: 1, sp: 1, lim: [2, 4], g: () => m, s: v => { o.mn = v; o.mA = mk28({ ...o, mn: v }).A; o.mX = mk28({ ...o, mn: v }).X; } });
+  const cell = (nm, get, set) => ({ l: nm, a: nm, g: get, s: set }), last = i => i === m - 1; L.push({ y: 'pv', k: 'mX', n: '起始', st: 0.05, lo: 0, hi: 1, lim: [0, 1], v: D.N.slice(0, m - 1).map((q, i) => cell(q, () => mk28(o).X[i], v => { const X = mk28(o).X.slice(); const s = X.slice(0, m - 1).reduce((a, b, j) => a + (j === i ? 0 : b), 0); if (v + s > 1 + 1e-9) return false; X[i] = v; o.mX = X; })).map(q => ({ ...q, er: '加起來不能超過 1' })) }); for (let j = 0; j < m; j++) L.push({ y: 'pv', k: 'mA' + j, n: '從' + esc(D.N[j]), st: 0.05, lo: 0, hi: 1, lim: [0, 1], v: D.N.slice(0, m - 1).map((q, i) => ({ ...cell('到' + q, () => mk28(o).A[i][j], v => { const A = mk28(o).A.map(r => r.slice()), s = A.slice(0, m - 1).reduce((a, r, k) => a + (k === i ? 0 : r[j]), 0); if (v + s > 1 + 1e-9) return false; A[i][j] = v; A[m - 1][j] = Math.round((1 - s - v) * 1e9) / 1e9; o.mA = A; }), er: '加起來不能超過 1' })) });
+  D.N.forEach((q, i) => tx('mN' + i, '名稱 ' + (i + 1), { g: () => mk28(o).N[i], s: v => { const A = mk28(o).N.slice(); A[i] = v || 'ABCD'[i]; o.mN = A; } })); N('msd', '狀態圖'); N('mch', '折線圖'); api.t('mss', '長期穩定值'); }); skg28('mkv', { top: 'mex', val: 'mt mn mX mA0 mA1 mA2 mA3 mN0 mN1 mN2 mN3 pv:*', mark: 'msd mch mss' });
+/* ===== 第二十八批：par28 共用參數（方程函數類）：數值框打 a、b、c（或 2a、−a、a+1），畫面上出現同名滑桿，一拉全部跟著動 =====
+   物件 {k:'par8', n8 名稱, v 目前的值, lo8 hi8 st8, p}；被連到的圖 o.pr8＝{ 選項代號: '2a' } */
+const PAR28 = /^(fn|tg|ar|uc|qcv|lpr|pcv|plr|c3d|tay|fou|slf|sqn|srf|psf)$/, parL28 = 'abcdkmnprst', parF28 = (n, L = iL()) => L.find(q => q.k === 'par8' && q.n8 === n);
+ISN.par8 = '參數'; DEF.par8 = {}; NOF.par8 = 1; AO28.add('par8');
+/* 字 → {n 參數, f 函數, s 式子}；不是就回 null */
+function parEx28(t) { const s = String(t).trim().replace(/[−－–]/g, '-').replace(/\s/g, ''); if (!/[a-z]/.test(s) || s.length > 16) return null; const w = s.replace(/sqrt|sin|cos|tan|abs|exp|ln|log|pi/g, ''), S = [...new Set(w.match(/[a-z]/g) || [])]; if (S.length !== 1 || !parL28.includes(S[0])) return null; const f = exC(s, S[0]); return f && Number.isFinite(f(1)) ? { n: S[0], f, s } : null; }
+const parOf28 = (o, k) => { const s = o && o.pr8 && o.pr8[k], e = s && parEx28(s); return e && parF28(e.n) ? e : null; };
+const parRaw28 = { on: 0 };
+/* 把某個選項設成 v；不經過「反推參數」 */
+function parSet28(o, k, v) { const was = INK.sel; parRaw28.on++; INK.sel = o; try { const d = iOpts(o).find(q => q.k === k && q.y === 'n' && !q.dis); if (!d) return; if (d.lim) v = Math.max(d.lim[0], Math.min(d.lim[1], v)); if (d.it) v = Math.round(v); if (Math.abs(d.g() - v) > 1e-9) d.s(v); } finally { INK.sel = was; parRaw28.on--; } }
+function parRun28(n) { const P = parF28(n); if (!P) return; iL().forEach(o => { if (!o.pr8) return; Object.keys(o.pr8).forEach(k => { const e = parOf28(o, k); if (e && e.n === n) { const v = e.f(P.v); if (Number.isFinite(v)) parSet28(o, k, v); } }); }); }
+function parNew28(n, v) { const L = iL(), m = L.filter(q => q.k === 'par8').length, H = iHgt(), y = 130 + (m % 8) * 190, x = 120 + Math.floor(m / 8) * 1300; let lo = -5, hi = 5; if (v < lo || v > hi) { const r = Math.ceil(Math.abs(v) / 5) * 5; lo = v < 0 ? -r : 0; hi = v < 0 ? 0 : r; } const o = { k: 'par8', n8: n, v, lo8: lo, hi8: hi, st8: 0.5, c: [2, 1, 3, 5, 4][m % 5], w: 1, sw: 9, p: [x, Math.min(y, H - 150), x + 1150, Math.min(y, H - 150) + 130] }; iUid(o); L.push(o); return o; }
+const parStep28 = o => (o.st8 > 0 ? o.st8 : 0.5), parX28 = o => [Math.min(o.p[0], o.p[2]) + 420, Math.max(o.p[0], o.p[2]) - 30, (o.p[1] + o.p[3]) / 2];
+GEOX.par8 = (o, G) => { const [a, b, y] = parX28(o), c = IC[o.c || 2], t = Math.max(0, Math.min(1, (o.v - o.lo8) / (o.hi8 - o.lo8 || 1))), x = a + (b - a) * t, x0 = Math.min(o.p[0], o.p[2]), L = (p, w, e = {}) => G.l.push({ p, w, kw: 1, nk: 1, c, id: 'pl', ...e }); G.l.push({ p: [x0, o.p[1], Math.max(o.p[0], o.p[2]), o.p[1], Math.max(o.p[0], o.p[2]), o.p[3], x0, o.p[3], x0, o.p[1]], w: 0.01, hit: 1, nk: 1, id: 'fm' }); L([a, y, b, y], 10, { c: '#9aa5b1' }); L([a, y, x, y], 16); L([a, y - 16, a, y + 16], 8, { c: '#9aa5b1' }); L([b, y - 16, b, y + 16], 8, { c: '#9aa5b1' }); G.q.push([x, y, 44, c]); txt28(G, x0 + 20, y + 30, `${o.n8} = ${n28(o.v, 3)}`, 92, 'left', c, 390); };
+BD28.add('par8'); const par8Grab = (o, q) => { const [a, b, y] = parX28(o), x = a + (b - a) * Math.max(0, Math.min(1, (o.v - o.lo8) / (o.hi8 - o.lo8 || 1))); return !o.lk && Math.abs(q[1] - y) < 110 && Math.abs(q[0] - x) < 130 ? 'pk8' : undefined; };
+{ const f0 = iHand5; iHand5 = function (o) { if (!o || o.k !== 'par8') return f0.apply(this, arguments); const [a, b, y] = parX28(o); return [[a + (b - a) * Math.max(0, Math.min(1, (o.v - o.lo8) / (o.hi8 - o.lo8 || 1))), y, 'pk8']]; }; }
+{ const f0 = iTurn3; iTurn3 = function (o, h, q) { if (h !== 'pk8') return f0.apply(this, arguments); const [a, b] = parX28(o), s = parStep28(o), v = o.lo8 + (o.hi8 - o.lo8) * Math.max(0, Math.min(1, (q[0] - a) / (b - a))), w = Math.max(o.lo8, Math.min(o.hi8, Math.round(v / s) * s)); if (Math.abs(w - o.v) > 1e-9) { o.v = Math.round(w * 1e6) / 1e6; parRun28(o.n8); } if (INK.cur) INK.cur.mv = 2; return true; }; }
+OPTX.push((o, L, api) => { if (o.k !== 'par8') return; L.length = 0; const { n } = api; n('v8', `<i>${o.n8}</i>`, o.lo8, o.hi8, parStep28(o), { fx: 1, lim: [-1e4, 1e4], g: () => o.v, s: v => { o.v = v; if (v < o.lo8) o.lo8 = v; if (v > o.hi8) o.hi8 = v; parRun28(o.n8); } }); n('lo8', '最小', -20, 20, 1, { lim: [-1e4, 1e4], g: () => o.lo8, s: v => { if (v < o.hi8) { o.lo8 = v; if (o.v < v) { o.v = v; parRun28(o.n8); } } } }); n('hi8', '最大', -20, 20, 1, { lim: [-1e4, 1e4], g: () => o.hi8, s: v => { if (v > o.lo8) { o.hi8 = v; if (o.v > v) { o.v = v; parRun28(o.n8); } } } }); n('st8', '間隔', 0.1, 1, 0.1, { lim: [0.01, 100], g: () => parStep28(o), s: v => { o.st8 = v; } });
+  const B = []; iL().forEach(q => { if (q.pr8) Object.keys(q.pr8).forEach(k => { const e = parOf28(q, k); if (e && e.n === o.n8) B.push([q, k, e.s]); }); }); L.push({ y: 'h', k: 'pb8', h: `<em class="ihd">${B.length ? '連到 ' + B.length + ' 個數值' : '在方程函數類圖形的數值框打 ' + o.n8 + '，就會連到這裡'}</em>` }); if (B.length) api.b('pu8', '全部取消連動', () => { B.forEach(([q, k]) => { delete q.pr8[k]; if (!Object.keys(q.pr8).length) delete q.pr8; }); }); }); skg28('par8', { val: 'v8 lo8 hi8 st8', act: 'pu8' });
+/* 連動中的數值：名稱後面寫出 ＝a；拉它的滑桿＝反推參數 */
+{ const f0 = iOpts; iOpts = function (o) { const L = f0.apply(this, arguments); if (!o || !o.pr8 || parRaw28.on) return L; return L.map(d => { const e = d.y === 'n' && parOf28(o, d.k); if (!e) return d; const s0 = d.s; return { ...d, n: `${d.n}<b class="pr8">＝${exHtml(e.s).replace(new RegExp('\\b' + e.n + '\\b|(?<=\\d)' + e.n, 'g'), m => m)}</b>`, s: v => { const P = parF28(e.n), a = e.f(0), b = e.f(1), c = e.f(2); if (Math.abs(c - 2 * b + a) < 1e-9 && Math.abs(b - a) > 1e-9) { P.v = Math.round((v - a) / (b - a) * 1e6) / 1e6; if (P.v < P.lo8) P.lo8 = P.v; if (P.v > P.hi8) P.hi8 = P.v; parRun28(e.n); } else s0(v); } }; }); }; }
+/* 數值框：打字母就連動，打數字就取消連動 */
+const parCan28 = (o, key) => !!o && !o.lk && PAR28.test(o.k) && !/[~:@]/.test(key) && !INK.prt && !!iOpts(o).find(d => d.k === key && d.y === 'n' && !d.dis && !d.set);
+{ const wr = (f0, ok) => function (x) {
+  const box = x.closest('.ied'), t = x.value.trim(), o = INK && INK.sel; if (!box || !o || x.dataset.oe !== 'v' || t === x.dataset.was.trim()) return f0.apply(this, arguments); const key = box.dataset.key, can = parCan28(o, key), e = parEx28(t);
+  if (e && !can) { numBad(x, '這一格不能用參數'); return false; } if (e) { const d = iOpts(o).find(q => q.k === key), P0 = parF28(e.n); iPush(); const cur = d.g(); const P = P0 || parNew28(e.n, (() => { const a = e.f(0), b = e.f(1), c = e.f(2); return Math.abs(c - 2 * b + a) < 1e-9 && Math.abs(b - a) > 1e-9 ? Math.round((cur - a) / (b - a) * 1e6) / 1e6 : 1; })()); iUid(o); o.pr8 = { ...(o.pr8 || {}), [key]: e.s }; parRun28(P.n8); x.dataset.was = x.value; iStale(); iDone(); inkPaint(); toast(P0 ? `已連到 ${e.n}` : `${e.n} 的滑桿放在左上角，可以拖開`); return true; }
+  if (o.pr8 && o.pr8[key] && Number.isFinite(parseN(t))) { const S = o.pr8, q = { ...S }; delete q[key]; if (Object.keys(q).length) o.pr8 = q; else delete o.pr8; const r = f0.apply(this, arguments); if (!r) o.pr8 = S; return r; } return f0.apply(this, arguments);
+}; numApply = wr(numApply); numCommit = wr(numCommit); }
+/* 螢幕鍵盤：可以用參數的格子多一排 a b c */
+{ const d0 = KBD.draw; KBD.draw = function () { const r = d0.apply(this, arguments), x = KBD.inp; if (!numKb(x) || x.dataset.oe !== 'v' || !INK || !INK.sel) return r; const b = x.closest('.ied'); if (!b || !parCan28(INK.sel, b.dataset.key)) return r; const e = document.createElement('div'); e.className = 'kr par8k'; e.style.setProperty('--n', 5); e.innerHTML = '<span>參數</span>' + ['a', 'b', 'c', 'k'].map(c => `<button type="button" data-p8="${c}" aria-label="參數 ${c}"><i class="kit">${c}</i></button>`).join(''); KBD.el.appendChild(e); KBD.pos(); return r; }; }
+onWin.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('[data-p8]'); if (!b) return; e.preventDefault(); e.stopPropagation(); if (KBD.inp) KBD.put(b.dataset.p8); }, true); ['click', 'mousedown', 'mouseup', 'pointerup'].forEach(t => onWin.addEventListener(t, e => { if (e.target.closest && e.target.closest('.par8k')) { e.preventDefault(); e.stopPropagation(); } }, true));
+document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '.kbd .par8k span { align-self: center; text-align: center; font: calc(var(--k) * 0.3)/1 "Noto Sans TC", sans-serif; color: #55636f; } .kbd .par8k .kit { font-family: KaTeX_Math, serif; font-style: italic; } html[data-sk] body #tv b.pr8 { font-weight: 400; color: #b3261e; font-size: 0.85em; white-space: nowrap; }' }));
+/* 換了圖形或種類：式子鍵盤收起來 */
+{ const f0 = tPanel; tPanel = function () { if (exP && (!INK || INK.sel !== exP.o || exP.o.k !== exP.k8)) { if (exP.k8 === undefined && INK && INK.sel === exP.o) exP.k8 = exP.o.k; else { const P = exP; exP = null; P.e.remove(); } } return f0.apply(this, arguments); }; }
+{ const f0 = exOpen; exOpen = function (o) { const r = f0.apply(this, arguments); if (exP) exP.k8 = o.k; return r; }; }
+/* ===== 第二十九批：mrg29 合併選單：向量加減（va＋vs）、圓、弧與扇形（circ＋sect）、平面與兩平面（pln＋pl2）、統計圖（bar＋hist＋pie＋lnc＋cuf）；移動 nrt、con、lnk。圖的 k 不變，舊圖照舊 ===== */
+{
+  const tab = n => ITAB.find(t => t[0] === n)[1], out = k => ITAB.forEach(t => { t[1] = t[1].filter(q => q !== k); }), put = (n, k, aft) => { out(k); const L = tab(n), i = aft ? L.indexOf(aft) : -1; L.splice(i < 0 ? L.length : i + 1, 0, k); };
+  const TO = { vs: 'va', sect: 'circ', pl2: 'pln', hist: 'bar', pie: 'bar', lnc: 'bar' }; Object.keys(TO).forEach(out); if (TO[ISET.sh]) ISET.sh = TO[ISET.sh];
+  put('方程函數', 'nrt', 'uc'); put('立體圖形', 'con', 'cone'); put('立體圖形', 'ext', 'cone'); put('幾何作圖', 'lnk'); ISET.tb = Math.max(0, ITAB.findIndex(t => t[1].includes(ISET.sh)));
+  const NM = { va: '向量加減', vs: '向量加減', circ: '圓、弧與扇形', sect: '圓、弧與扇形', pln: '平面與兩平面', pl2: '平面與兩平面', bar: '統計圖', hist: '統計圖', pie: '統計圖', lnc: '統計圖', cuf: '統計圖', con: '圓錐截痕', blk: '三視圖', psp: '三視圖' }; Object.assign(ISN, NM); Object.assign(LAYBR, { 向量加減: '向量<wbr>加減', '圓、弧與扇形': '圓、弧<wbr>與扇形', 平面與兩平面: '平面與<wbr>兩平面' });
+}
+/* 有別的圖跟著這個圖時不能換種類（換了會連不上） */
+const dep29 = o => { const u = o.uid; if (!u) return false; const has = v => !!v && typeof v === 'object' && Object.values(v).some(q => q === u || has(q)); return iL().some(q => q !== o && has(q)); };
+const can29 = o => { if (!dep29(o)) return true; toast('有別的圖跟著這個圖，先刪掉那些圖才能換'); return false; };
+/* 換種類時要帶過去的東西 */
+const CHC29 = /^(bar|pie|lnc)$/, CHR29 = /^(hist|cuf)$/, num29 = v => String(Number(v)).replace('-', '−');
+function rows29(o, k) { /* 資料換成另一種圖要的樣子；換不了回傳 null */
+  const R = (o.rows || CHD[o.k]).map(r => r.slice()); if (CHC29.test(o.k) === CHC29.test(k)) return R; if (CHC29.test(k)) return R.map(r => [num29(r[0]) + '～' + num29(r[1]), r[2]]);
+  const Q = R.map(r => { const m = String(r[0]).match(/^\s*([-−]?\d+\.?\d*)\s*[~～–—]\s*([-−]?\d+\.?\d*)\s*$/); return m ? [Number(m[1].replace('−', '-')), Number(m[2].replace('−', '-')), r[1]] : null; }); return Q.every(q => q && q[1] > q[0]) ? Q : null;
+}
+{ const f0 = sw28; sw28 = function (o, k) {
+    if (o.k === k) return; const ch = q => CHC29.test(q) || CHR29.test(q);
+    if (ch(o.k) && ch(k)) {
+      const FB = o.fb29, un = FB && CHR29.test(o.k) && CHC29.test(k) && JSON.stringify(o.rows) === JSON.stringify(FB.h), R = un ? FB.c : rows29(o, k), from = o.k, was = (o.rows || CHD[o.k]).map(r => r.slice()), keep = {}; ['tt', 'xn', 'yn'].forEach(q => { keep[q] = o[q]; }); if (T.tb === o) tbClose(); f0(o, k); delete o.fb29; if (R) { o.rows = R; ['nm', 'ls', 'tp'].forEach(q => delete o[q]); if (FB && !un && CHR29.test(from) && CHR29.test(k)) o.fb29 = FB; } else { o.rows = CHD[k].map(r => r.slice()); o.fb29 = { c: was, h: o.rows.map(r => r.slice()) }; toast('名稱不是「0～10」這種範圍，換不過去，先放範例資料'); }
+      ['tt', 'xn', 'yn'].forEach(q => { if (keep[q] === undefined) delete o[q]; else o[q] = keep[q]; }); return;
+    }
+    if (/^(pln|pl2)$/.test(o.k) && /^(pln|pl2)$/.test(k)) { if (!can29(o)) return; const r = o.r; f0(o, k); if (r && !o.r) o.r = r.slice ? r.slice() : r; vtMark(o); return; }
+    return f0(o, k);
+  }; }
+grpAdd28(['pln', '一個平面'], ['pl2', '兩個平面']);
+/* ---------- 圓、圓弧、扇形、弓形 ---------- */
+const CRT29 = [['c', '圓'], ['a', '圓弧'], ['s', '扇形'], ['h', '弓形']], crt29 = o => (o.k === 'sect' ? (o.ch ? 'h' : 's') : cArc(o) ? 'a' : 'c');
+function crtSet29(o, v) {
+  const t = crt29(o); if (t === v) return; const S = o.k === 'sect', to = v === 's' || v === 'h', r = iHyp(...o.p), cb = o.b && o.b[0], bk = () => { if (cb) o.b = { 0: cb }; else delete o.b; };
+  if (S && to) { if (v === 'h') o.ch = 1; else delete o.ch; return; }
+  if (S) { if (!can29(o)) return; const a = -Math.atan2(o.p[3] - o.p[1], o.p[2] - o.p[0]) / DEG, g = o.g; sw28(o, 'circ'); bk(); delete o.rd; delete o.fx; if (v === 'a') { o.a0 = ((Math.round(a * 100) / 100) % 360 + 360) % 360; o.a1 = o.a0 + g; } else { delete o.a0; delete o.a1; } vtMark(o); return; }
+  if (!to) { if (v === 'c') { delete o.a0; delete o.a1; delete o.ep; } else { o.a0 = 0; o.a1 = 180; } return; }
+  if (o.fx) { toast('過三點的圓不能改成扇形'); return; } if (!can29(o)) return;
+  const arc = t === 'a', a = arc ? o.a0 * DEG : -Math.atan2(o.p[3] - o.p[1], o.p[2] - o.p[0]), g = arc ? Math.max(1, Math.min(359, Math.round((o.a1 - o.a0) * 100) / 100)) : 0; sw28(o, 'sect'); bk(); if (arc) o.g = g; if (v === 'h') o.ch = 1; else delete o.ch; o.p[2] = o.p[0] + r * Math.cos(a); o.p[3] = o.p[1] - r * Math.sin(a); vtMark(o);
+}
+OPTX.push((o, L) => {
+  const g = grp28(o.k); if (g && /^(pln|pl2|bar|hist|pie|lnc|cuf)$/.test(o.k)) { const i = L.findIndex(d => d.k === 'sw28'); if (i > 0) L.unshift(...L.splice(i, 1)); else if (i < 0) top28(o, L); return; }
+  if (o.k === 'vo' && /^v[as]$/.test(o.t)) { L.unshift({ y: 'c', k: 'vas', n: '', a: [['va', '相加'], ['vs', '相減']], g: () => o.t, s: v => { if (v === o.t) return; o.t = v; delete o.eps; delete o.lab; } }); return; }
+  if (o.k === 'circ' || o.k === 'sect') { ['af', 'ch'].forEach(k => { const i = L.findIndex(d => d.k === k); if (i >= 0) L.splice(i, 1); }); L.unshift({ y: 'c', k: 'crt', n: '', a: o.fx ? CRT29.slice(0, 2) : CRT29, g: () => crt29(o), s: v => crtSet29(o, v) }); }
+});
+/* 換種類那一排固定在最上面（後面的模組會再插一排） */
+{ const f0 = iOpts; iOpts = function (o) { const L = f0.apply(this, arguments); if (o && o.k === 'pl2') { const i = L.findIndex(d => d.k === 'sw28'); if (i > 0) L.unshift(...L.splice(i, 1)); } return L; }; }
+['vo/vas', 'circ/crt', 'sect/crt'].forEach(k => { SKG[k] = 'top'; }); ['bar', 'hist', 'pie', 'lnc'].forEach(k => AO28.add(k));
+{ const f0 = boxInline; boxInline = function (o) { return o && o.k === 'sect' && !o.lk && !INK.prt ? null : f0.apply(this, arguments); }; }
+document.head.appendChild(Object.assign(document.createElement('style'), { textContent: 'html[data-sk] body #tv .ipg.ipg:has(> [data-v="sw28|hist"]) { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } html[data-sk] body #tv .ipg.ipg:has(> [data-v="sw28|hist"]) > button[data-v^="sw28|"][data-v] { grid-column: auto !important; min-width: 0; padding: 0; white-space: nowrap; }' }));
+/* 填表格時也能換圖的種類 */
+{ const f0 = tbDraw; tbDraw = function () { const r = f0.apply(this, arguments), o = T.tb, e = $('tv').querySelector('.tvtb'), g = o && /^(bar|hist|pie|lnc|cuf)$/.test(o.k) && grp28(o.k); if (!g || !e || e.querySelector('.tb29')) return r; const d = document.createElement('div'); d.className = 'tb29'; d.innerHTML = g.map(q => ipBt('k:' + q[0], q[1], ` aria-pressed="${q[0] === o.k}"`)).join(''); e.querySelector('.tbh').after(d); menuApply(e); return r; }; }
+{ const f0 = tbAct; tbAct = function (k) { const o = T.tb; if (!o || !/^k:/.test(k)) return f0.apply(this, arguments); k = k.slice(2); if (k === o.k) return; iPush(); sw28(o, k); tbOpen(o); tbRe(); }; }
+document.head.appendChild(Object.assign(document.createElement('style'), { textContent: 'html[data-sk] body #tv .tvtb .tb29 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.2rem; margin: 0.3rem 0; } html[data-sk] body #tv .tvtb .tb29 button { min-width: 0; padding: 0.2rem 0; white-space: nowrap; font-size: 0.9em; } html[data-sk] body #tv .tvtb .tb29 button[aria-pressed="true"] { color: var(--accent, #1b45b8); border-color: currentColor; box-shadow: inset 0 0 0 1px currentColor; background: #dce8fc; font-weight: 700; }' }));
+/* ---------- 正射影、向量加減：點空白處就放好兩個向量和正射影；先選好兩個向量也能直接做；可前後交換 ---------- */
+function vpMk29(A, B, t = 'vp') { return vtMark({ k: 'vo', t, r1: iUid(A), r2: iUid(B), nn: 1, ...iBase(), d: 0, ...(t === 'vp' ? { ra: 4 } : {}), c: [2, 3, 29, 1, 0].find(c => c !== A.c && c !== B.c), p: [] }); }
+function vpNew29(x, y, t = 'vp') { /* 有坐標軸：起點放在格子點、終點也是整數 */
+  const ax = iAxAt(x, y), H = iHgt(); const pj = t === 'vp'; let O, a = [pj ? 1000 : 500, -800], b = [pj ? 1700 : 1300, 0];
+  if (ax) { const X = iAx(ax), kx = X.kx, ky = X.u, m = Math.max(1, Math.round(420 / kx)), n = Math.max(1, Math.round(420 / ky)); O = [X.ox + Math.round((x - X.ox) / kx / m) * m * kx, X.oy + Math.round((y - X.oy) / ky / n) * n * ky]; a = [(pj ? 2 : 1) * m * kx, -2 * n * ky]; b = [(pj ? 4 : 3) * m * kx, 0]; while (O[0] + 4 * m * kx > X.x1 + 1 && O[0] - m * kx > X.x0 - 1) O[0] -= m * kx; while (O[1] + a[1] < X.y0 - 1 && O[1] + n * ky < X.y1 + 1) O[1] += n * ky; }
+  else O = [Math.max(150, Math.min(4650 - (pj ? b[0] : a[0] + b[0]), x - (pj ? b[0] : a[0] + b[0]) / 2)), Math.max(150 - a[1], Math.min(H - 150, y - a[1] / 2))].map(Math.round);
+  const mk = v => { const p = [O[0], O[1], O[0] + v[0], O[1] + v[1]], o = iShape(p.slice(0, 2), p.slice(2), 'vec'); o.p = p; delete o.b; return o; }, A = mk(a), B = mk(b); B.b = { 0: { r: iUid(A), v: 0 } }; return [A, B, vpMk29(A, B, t)];
+}
+['vp', 'va', 'vs'].forEach(t => { const f0 = STEPX[t]; STEPX[t] = function (k, drag) {
+    if (f0 && f0.apply(this, arguments)) return true; if (drag || INK.step) return false; const [x, y] = k.q; if (iPickAt(x, y, q => q.k === 'vec')) return false;
+    const N = vpNew29(x, y, t); INK.snap = null; iPush(); N.forEach(q => iL().push(q)); iDone(); iTune(N[2]); return true;
+  }; });
+STEP.vp = ['點第一個向量；或點空白處，直接放好範例', '點第二個向量，畫出第一個在第二個上的正射影']; STEP.va = ['點第一個向量；或點空白處，直接放好範例', '點第二個向量，畫出相加的結果']; if (typeof TIPF === 'object') { delete TIPF.vp; delete TIPF.va; }
+const vps29 = () => { const M = INK.ms || []; return M.length === 2 && M.every(q => q.k === 'vec') ? M : null; };
+function vpDo29(t) { const M = vps29(); if (!M) return false; const o = vpMk29(M[0], M[1], t); iUid(o); iPush(); iL().push(o); INK.ms = null; T.pan = ''; INK.step = null; T.tool = 'sel'; iDone(); tTool('sel'); iPick(o); T.pan = 'sel'; tPanel(); tFoot(); inkPaint(); return true; }
+{ const f0 = mulBar; mulBar = function (e) { f0.apply(this, arguments); if (!vps29()) return; const d = document.createElement('div'); d.className = 'mnr bop28 vp29'; d.innerHTML = ipB('vp29', 'va', '向量加減') + ipB('vp29', 'vp', '正射影'); (e.querySelector('.mnb') || e).appendChild(d); }; }
+{ const f0 = ipAct; ipAct = function (k, v) { if (k === 'vp29' || (k === 'sh' && /^v[ap]$/.test(v) && vps29())) { vpDo29(v); return; } return f0.apply(this, arguments); }; }
+OPTX.push((o, L, api) => { if (o.k === 'vo' && /^v[asp]$/.test(o.t)) { api.b('vpx', '前後交換', () => { [o.r1, o.r2] = [o.r2, o.r1]; delete o.eps; }); if (o.t === 'va') L[L.length - 1].dis = 1; } }); SKG['vo/vpx'] = 'act';
+document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '#tv .tvmn .vp29.vp29 { grid-template-columns: 1fr 1fr; }' }));
+SLI_W.blk = SLI_W.psp; /* 三視圖和透視圖的功能框一樣寬 */
+/* ===== 第三十批：sqc30 球的坐標（o.k==='sqc'，和 sph 同一個選單項目）：球面方程式、截平面、球與平面的關係 =====
+   欄位：qC 球心、qR 半徑、qE [a,b,c,d] 平面 ax+by+cz=d、qT 相切且 d 不是分數時記 ±1（畫的時候精確算）；
+   開關（存 1 是關）：nax 坐標軸、nqs 球方程式、npl 平面、nqp 平面方程式、nci 交圓、nds 距離和直角三角形、ncd 點坐標、nrl 關係 */
+reg28('sqc', { n: '球', z: [2300, 1900], rot: 1, d: { qC: [1, 0, 1], qR: 5, qE: [1, 2, 2, 12], ncd: 1, r: [35, 20] }, sli: 13.5 });
+const sqG_30 = (o, k) => (Array.isArray(o[k]) && o[k].every(Number.isFinite) ? o[k] : DEF.sqc[k]), sqR_30 = o => (o.qR > 0 ? o.qR : 5);
+function sqSolve_30(o) {
+  const F = {}, c = sqG_30(o, 'qC'), R = sqR_30(o), e = sqG_30(o, 'qE'), C = c.map(v => sdlQ(v, F)), f0 = {}; let R1 = sdlQ(R, f0), R2 = sdlMu(R1, R1); if (f0.ap) { const f1 = {}; R2 = sdlQ(R * R, f1); if (f1.ap) F.ap = 1; }
+  const N = e.slice(0, 3).map(v => sdlQ(v, F)), nn = sdlDot(N, N), nl = Math.hypot(...e.slice(0, 3)), nc = v3.d(e.slice(0, 3), c), T = o.qT ? Math.sign(o.qT) : 0, d = T ? nc + T * R * nl : e[3], D = {};
+  Object.assign(D, { c, R, C, R2, N, e: [...e.slice(0, 3), d], n: e.slice(0, 3).map(v => v / nl), nl, nc, d, T, Rs: sdlRt(R2), ap: !!F.ap }); D.t = (d - nc) / nl; D.H = v3.a(c, D.n, D.t); D.dd = Math.abs(D.t);
+  const lead = sdlEq([...N, [0n, 1n]]).replace(/ = 0$/, '');
+  if (T) { const A = sdlDot(N, C), [s, ok] = sdlRt(sdlMu(R2, nn)); D.rel = 1; D.eq = `${lead} ${ok && !F.ap ? '=' : '≈'} ${ok && !F.ap ? (A[0] ? sdlS(A) + (T > 0 ? ' + ' : ' − ') : T > 0 ? '' : '−') + s : sdlDc(d)}`; D.Hs = `(${D.H.map(sdlDc).join(', ')})`; D.Hap = 1; D.rows = [`d(C, E) = R = ${D.Rs[0]}`]; D.dt = D.Rs[0]; return D; }
+  const f2 = {}, Dq = sdlQ(d, f2), S = sdlSolve({ zk: 'pp', zP: c, zE: [...e.slice(0, 3), d], nm: ['C'] }), q = sdlSb(R2, S.d2); D.rel = Math.abs(sdlN(q)) < (F.ap || f2.ap ? 1e-4 : 1e-12) ? 1 : q[0] > 0n ? 0 : 2; D.ap = D.ap || !!f2.ap; D.eq = f2.ap ? `${lead} ≈ ${sdlDc(d)}` : sdlEq([...N, Dq]);
+  D.d2 = S.d2; D.rows = S.rows[0]; D.dt = S.ok ? S.ds : sdlDc(S.dd); D.Hs = sdlPt(S.F1); D.Hap = D.ap; if (!D.rel) { D.q = q; D.rc = Math.sqrt(sdlN(q)); D.rs = sdlRt(q); } return D;
+}
+const sqSph_30 = D => { const p = D.C.map((v, i) => 'xyz'[i] && (v[0] ? `(${'xyz'[i]} ${v[0] < 0n ? '+' : '−'} ${sdlS([sdlAb(v[0]), v[1]])})^{2}` : `${'xyz'[i]}^{2}`)); return p.join(' + ') + (D.ap ? ' ≈ ' : ' = ') + sdlS(D.R2); };
+function sqView_30(o, D) { /* 大小只看球和坐標軸，轉動、平面移動時都不縮放；上下留給式子 */
+  const [x0, y0, x1, y1] = box28(o, 700, 900), a0 = y0 + 230, b0 = y1 - 330, m = D.R * 1.06, R = o.r || DEF.sqc.r, axr = D.c.map(v => [Math.min(0, Math.floor(Math.max(-60, v - m))), Math.max(0, Math.ceil(Math.min(60, v + m)))]), ex = [];
+  axr.forEach(([lo, hi], i) => [lo, hi + 1].forEach(w => ex.push(iProj([0, 1, 2].map(k => (k === i ? w : 0)), SRF_R)))); const q = iProj(D.c, SRF_R), k = D.R * 1.3; ex.push([q[0] - k, q[1] - k], [q[0] + k, q[1] + k]); const X = ex.map(p => p[0]), Y = ex.map(p => p[1]), u = Math.max(8, Math.min((x1 - x0 - 120) / (Math.max(...X) - Math.min(...X)), (b0 - a0) / (Math.max(...Y) - Math.min(...Y)))), M = [(Math.max(...X) + Math.min(...X)) / 2 - q[0], (Math.max(...Y) + Math.min(...Y)) / 2 - q[1]], d = iProj(D.c, R), ox = (x0 + x1) / 2 - u * (d[0] + M[0]), oy = (a0 + b0) / 2 - u * (d[1] + M[1]);
+  return { axr, u, R, vw: iView(R), P: v => { const p = iProj(v, R); return [ox + u * p[0], oy + u * p[1]]; } };
+}
+GEOX.sqc = (o, G) => {
+  const D = sqSolve_30(o), S = sqView_30(o, D), P = S.P, v = S.vw, { c, R, H } = D, ink = IC[0], cE = IC[1], cR = IC[2], cD = IC[3], [x0, y0, x1, y1] = box28(o, 700, 900), pl = !o.npl; G.sqc = { D, S };
+  G.l.push({ p: [x0, y0, x1, y1], w: 0.01, nk: 1, id: 'fm' });
+  const hid = p => { const w = v3.s(p, c), b = v3.d(w, v), q = v3.d(w, w) - R * R; return q < -1e-6 * R * R || (b < 0 && b * b - q > 1e-6 * R * R); };
+  const run = (N, at, hd, x) => { let i0 = 0, h0 = null; for (let k = 0; k <= N; k++) { const h = k < N ? !!hd(at((k + 0.5) / N)) : null; if (h === h0) continue; if (h0 !== null) { const p = []; for (let j = i0; j <= k; j++) p.push(...P(at(j / N))); G.l.push({ p, kw: 1, nk: 1, ...x, id: x.id + i0, ...(h0 ? { hd: 1 } : {}) }); } i0 = k; h0 = h; } };
+  const ln = (a, b, x) => G.l.push({ p: [...P(a), ...P(b)], kw: 1, nk: 1, ...x }), e1 = Math.hypot(D.n[0], D.n[1]) < 1e-9 ? [1, 0, 0] : [-D.n[1], D.n[0], 0].map(q => q / Math.hypot(D.n[0], D.n[1])), e2 = v3.x(D.n, e1), at = (O, r, a) => v3.a(v3.a(O, e1, r * Math.cos(a)), e2, r * Math.sin(a));
+  let V = null; if (pl) { const q = R * 1.12; V = [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([a, b]) => v3.a(v3.a(H, e1, a * q), e2, b * q)); const s = V.flatMap(P); G.l.push({ p: [...s, s[0], s[1]], f: 2, w: 0.01, nk: 1, c: cE, id: 'pf' }); if (!D.rel && !o.nci) { const p = []; for (let i = 0; i <= 96; i++) p.push(...P(at(H, D.rc, i * Math.PI / 48))); G.l.push({ p, f: 2, w: 0.01, nk: 1, c: cR, id: 'cf' }); } }
+  if (!o.nax) ax28(G, S, hid);
+  { const C = P(c), p = []; for (let i = 0; i <= 120; i++) p.push(C[0] + S.u * R * Math.cos(i * Math.PI / 60), C[1] + S.u * R * Math.sin(i * Math.PI / 60)); G.l.push({ p, id: 'sp' }); const z = Math.abs(v[2]); if (z < 0.999) run(96, t => [c[0] + R * Math.cos(t * 2 * Math.PI), c[1] + R * Math.sin(t * 2 * Math.PI), c[2]], p => v3.d(v3.s(p, c), v) < 0, { w: 6, c: '#8a97a5', id: 'eq' }); }
+  if (V) V.forEach((a, i) => { const b = V[(i + 1) % 4]; run(60, t => a.map((q, j) => q + (b[j] - q) * t), hid, { w: 9, c: cE, id: 'pe' + i + '_' }); });
+  if (V && !D.rel && !o.nci) run(120, t => at(H, D.rc, t * 2 * Math.PI), p => v3.d(v3.s(p, c), v) < -1e-9, { w: 15, c: cR, id: 'ci' });
+  const CP = P(c), HP = P(H), lab = (id, x, y, s, z, al, col) => gLb(G, o, id, x, y, s, z, al, col), mid = (a, b, k) => { const A = P(a), B = P(b), l = iHyp(...A, ...B) || 1; return [(A[0] + B[0]) / 2 - (B[1] - A[1]) / l * k, (A[1] + B[1]) / 2 + (B[0] - A[0]) / l * k + 26]; };
+  const show = V && !o.nds, side = CP[0] <= HP[0] ? 1 : -1; let Q = null;
+  if (show) {
+    if (D.dd > 1e-9) ln(c, H, { w: 13, c: cD, id: 'd', ...(D.rel < 2 ? { hd: 1 } : {}) });
+    if (!D.rel) { let b = -1; for (let i = 0; i < 72; i++) { const q = at(H, D.rc, i * Math.PI / 36), s = P(q), a = D.dd > 1e-9 ? Math.abs((HP[0] - CP[0]) * (s[1] - CP[1]) - (HP[1] - CP[1]) * (s[0] - CP[0])) : iHyp(...s, ...HP), g = a * (v3.d(v3.s(q, c), v) > 0 ? 1.15 : 1); if (g > b) { b = g; Q = q; } } ln(H, Q, { w: 13, c: cR, id: 'r', hd: 1 }); if (D.dd > 1e-9) ln(c, Q, { w: 11, c: ink, id: 'R', hd: 1 }); }
+    if (D.dd > R * 0.06) { const k = Math.min(R * 0.09, D.dd * 0.3), a = v3.s(c, H).map(q => q / D.dd * k), b = (Q ? v3.s(Q, H).map(q => q / D.rc * k) : e1.map(q => q * k)); const p = v3.a(H, a), r = v3.a(p, b), s = v3.a(H, b); G.l.push({ p: [...P(p), ...P(r), ...P(s)], w: 7, kw: 1, nk: 1, c: cD, id: 'rt' }); }
+    const put = (id, a, b, s, col, far) => { const A = mid(a, b, 52), B = mid(a, b, -52), f = P(far), g = iHyp(...A, ...f) > iHyp(...B, ...f) ? A : B; lab(id, ...g, s, 84, 'center', col); };
+    if (D.dd > R * 0.12) put('Ld', c, H, 'd', cD, Q || v3.a(c, e1, R)); if (Q) { put('Lr', H, Q, 'r', cR, c); if (D.dd > R * 0.12) put('LR', c, Q, 'R', ink, H); }
+  }
+  G.q.push([...CP, sizPr[2], ink]); const cs = o.ncd ? '' : D.ap ? `(${c.map(sdlDc).join(', ')})` : sdlPt(D.C), up = V && D.dd > 1e-9 && HP[1] < CP[1]; lab('C', CP[0] - side * 34, CP[1] + (up || !V ? 84 : -34), 'C' + cs, 80, side > 0 ? 'right' : 'left', ink);
+  if (V && ((show && D.dd > 1e-9) || D.rel === 1)) { G.q.push([...HP, sizPr[2], D.rel === 1 ? cR : cD]); lab('H', HP[0] + side * 34, HP[1] + (up ? -34 : 84), 'H' + (o.ncd ? '' : D.Hs), 80, side > 0 ? 'left' : 'right', D.rel === 1 ? cR : cD); }
+  if (V) { const s = V.map(P), g = s.reduce((m, p) => (p[0] - p[1] * 0.4 > m[0] - m[1] * 0.4 ? p : m)); lab('E', g[0] + (HP[0] - g[0]) * 0.1, g[1] + (HP[1] - g[1]) * 0.1 + 26, 'E', 90, 'center', cE); }
+  const W = x1 - x0 - 20, fit = (s, z) => Math.min(z, z * W / Math.max(1, nmTW(s, z).w)), sw = '球面 ', s1 = sqSph_30(D);
+  if (!o.nqs) lab('q1', x0 + 10, y0 + 80, sw + s1, fit(sw + s1, 82), 'left', ink); if (V && !o.nqp) lab('q2', x0 + 10, y0 + 190, '平面 E：' + D.eq, fit('平面 E：' + D.eq, 82), 'left', cE);
+  if (V && !o.nrl) { const row = D.rows.find(s => nmTW(s, 78).w <= W) || D.rows[D.rows.length - 1], ne = D.rs && D.rs[1] && !D.ap ? '=' : '≈', R2 = sdlS(D.R2), q2 = D.d2 && sdlS(D.d2);
+    const s = D.rel === 2 ? 'd > R，不相交' : D.rel === 1 ? `d = R，相切於 H${D.Hs}` : D.dd < 1e-9 ? `d = 0，平面過球心，截出大圓，r = R = ${D.Rs[0]}` : `d < R，相交於一圓，圓心 H${D.Hs}，r = √(R^{2}−d^{2}) = √(${R2}−${/\//.test(q2) ? `(${q2})` : q2}) ${ne} ${ne === '=' ? D.rs[0] : sdlDc(D.rc)}`;
+    lab('q3', x0 + 10, y1 - 130, row, fit(row, 78), 'left', cD); lab('q4', x0 + 10, y1 - 10, s, fit(s, 78), 'left', cR); }
+};
+function sqOff_30(o) { if (o.qT) { const e = sqG_30(o, 'qE').slice(); e[3] = Math.round(sqSolve_30(o).d * 10) / 10; o.qE = e; delete o.qT; } }
+function sqRg_30(o) { /* 平行移動的滑桿：兩邊都超過相切 */ const D = sqSolve_30(o), h = D.R * D.nl * 1.4, st = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50].find(s => 2 * h / s <= 60) || 100; return { D, st, lo: Math.floor((D.nc - h) / st) * st, hi: Math.ceil((D.nc + h) / st) * st }; }
+function sqMove_30(o, x) { const { D, st } = sqRg_30(o), e = sqG_30(o, 'qE').slice(); delete o.qT; let r = Math.round(x * 1e6) / 1e6; for (const s of [1, -1]) { const t = D.nc + s * D.R * D.nl; if (Math.abs(x - t) <= st / 2 + 1e-9) { r = Math.round(t * 1e6) / 1e6; const f = {}; sdlQ(t, f); if (f.ap) o.qT = s; else r = sdlN(sdlQ(t, {})); break; } } e[3] = r; o.qE = e; }
+OPTX.push((o, L, api) => {
+  if (o.k !== 'sqc') return; L.length = 0; const { n } = api, { N } = tog28(o, api), set = (k, i, w, er) => { const a = sqG_30(o, k).slice(); a[i] = w; if (er && a.slice(0, 3).every(q => Math.abs(q) < 1e-6)) return false; sqOff_30(o); if (k === 'qE' && i < 3) a[3] = sqG_30(o, 'qE')[3]; o[k] = a; }, vn = s => `<i class="mv">${s}</i>`, q = !!o.npl, g = sqRg_30(o);
+  top28(o, L);
+  L.push({ y: 'pv', k: 'qC', n: '球心', st: 1, lo: -5, hi: 5, lim: [-50, 50], v: [0, 1, 2].map(i => ({ l: '球心 ' + 'xyz'[i], g: () => sqG_30(o, 'qC')[i], s: w => set('qC', i, w) })) });
+  n('qR', '半徑 <i>R</i>', 1, 10, 1, { lim: [0.1, 50], g: () => sqR_30(o), s: w => { if (w > 0) { sqOff_30(o); o.qR = w; } } });
+  L.push({ y: 'h', k: 'qEh', h: `<em class="ihd">平面 ${vn('ax')}＋${vn('by')}＋${vn('cz')}＝${vn('d')}</em>` }, { y: 'pv', k: 'qE', n: '係數', ends: ['', ''], st: 1, lo: -8, hi: 8, lim: [-999, 999], v: [0, 1, 2, 3].map(i => ({ n: 'abcd'[i], l: ['x 係數', 'y 係數', 'z 係數', '常數'][i], a: ['x 係數', 'y 係數', 'z 係數', '等號右邊的常數'][i], ...(i === 3 ? { lo: -30, hi: 30 } : {}), g: () => (i === 3 ? Math.round(sqSolve_30(o).d * 100) / 100 : sqG_30(o, 'qE')[i]), s: w => set('qE', i, w, 1), er: 'x、y、z 的係數不能都是 0' })) });
+  n('qm', '平行移動', g.lo, g.hi, g.st, { lim: [-1e6, 1e6], ro: 1, fx: 1, na: 1, dis: q, g: () => g.D.d, f: w => sdlDc(w), s: w => sqMove_30(o, w) });
+  N('nax', '坐標軸'); N('nqs', '球方程式'); N('npl', '平面'); N('nqp', '平面方程式', { dis: q }); N('nci', '交圓', { dis: q }); N('nds', '距離', { dis: q }); N('ncd', '點坐標'); N('nrl', '關係', { dis: q });
+});
+skg28('sqc', { top: 'sw28', val: 'qC qR qEh qE qm pv:*', mark: 'nax nqs npl nqp nci nds ncd nrl' }); grpAdd28(['sph', '圖形'], ['sqc', '坐標']);
+{ const f0 = iOpts; iOpts = function (o) { const L = f0.apply(this, arguments); if (o && o.k === 'sph' && !o.lk) { const i = L.findIndex(d => d.k === 'sw28'); if (i > 0) L.unshift(...L.splice(i, 1)); else if (i < 0) top28(o, L); } return L; }; }
+{ const f0 = sw28; sw28 = function (o, k) { if (/^(sph|sqc)$/.test(o.k) && o.k !== k && !can29(o)) return; return f0.apply(this, arguments); }; }
+{ const L = ITAB.find(t => t[0] === '空間坐標')[1], put = (k, a) => { ITAB.forEach(t => { t[1] = t[1].filter(q => q !== k); }); const M = ITAB.find(t => t[0] === '空間坐標')[1]; M.splice(M.indexOf(a), 0, k); }; put('sph', 'earth'); put('rvs', 'sdl'); ISET.tb = Math.max(0, ITAB.findIndex(t => t[1].includes(ISET.sh))); }
+SLI_W.sph = SLI_W.sqc;
+/* ===== 第三十一批：tmd31 共用小工具、三角測量（tsv，在三角形裡切換）、點圖與標準差（dtp，在盒狀圖裡切換） ===== */
+const bx31 = (o, G, a = 700, b = 600) => { const q = box28(o, a, b); G.l.push({ p: q.slice(), w: 0.01, nk: 1, id: 'fm' }); return q; };
+const ln31 = G => (p, x = {}) => G.l.push({ p: p.flat(), kw: 1, nk: 1, w: 10, ...x });
+const arc31 = (G, c, r, a, b, x = {}) => { const n = Math.max(6, Math.ceil(Math.abs(b - a) / 4)), p = []; for (let i = 0; i <= n; i++) { const t = (a + (b - a) * i / n) * DEG; p.push(c[0] + r * Math.cos(t), c[1] - r * Math.sin(t)); } G.l.push({ p, kw: 1, nk: 1, w: 8, ...x }); return t => { const m = (a + b) / 2 * DEG; return [c[0] + (r + t) * Math.cos(m), c[1] - (r + t) * Math.sin(m) + 26]; }; };
+/* 值 → '= 5√3'、'≈ 3.14' */
+const eq31 = (v, d = 2) => { if (!Number.isFinite(v)) return '不存在'; const s = String(nice(v)); return /[√π]/.test(s) || (/^[−\-]?\d+\/\d{1,3}$/.test(s) && Math.abs(v) < 100) ? '= ' + s : (Math.abs(v * 10 ** d - Math.round(v * 10 ** d)) < 1e-7 ? '= ' : '≈ ') + n28(v, d); }, sup31 = v => eq31(v).slice(2);
+const dec31 = (v, d = 2) => (Math.abs(v * 10 ** d - Math.round(v * 10 ** d)) < 1e-7 ? '= ' : '≈ ') + n28(v, d);
+/* 57.74 → '= (100√3)/(3) ≈ 57.74'；整數就只寫整數 */
+const rt31 = v => { if (Math.abs(v - Math.round(v)) < 1e-9) return '= ' + n28(v); for (const k of [2, 3, 5, 6]) { const w = v / Math.sqrt(k); for (let q = 1; q <= 12; q++) if (Math.abs(w * q - Math.round(w * q)) < 1e-9 * Math.max(1, w) && Math.round(w * q)) { const p = Math.round(w * q), t = (p === 1 ? '' : p) + '√' + k; return `= ${q > 1 ? `(${t})/(${q})` : t} ≈ ${n28(v)}`; } } return dec31(v); };
+const row31 = (o, G, L, x, y, w, h = 112, z = 80) => L.forEach(([id, s, c], i) => { const k = nmTW(s, z).w; gLb(G, o, id, x, y + i * h, s, k > w ? Math.max(30, z * w / k) : z, 'left', c || IC[0]); });
+/* 三角形、單位圓、數線不是框框：換種類時記住原來的點 */
+const NP31 = { poly: 1, uc: 1 }, BX31 = { tsv: 'poly', sup: 'uc', sad: 'uc' };
+{ const f0 = sw28; sw28 = function (o, k) {
+    if (o.k === k || !(NP31[o.k] || NP31[k])) return f0.apply(this, arguments); if (!can29(o)) return; const fr = o.k, sp = o.sp31, p = o.p.slice(), b = iBox(o);
+    f0(o, k); if (NP31[k]) { delete o.sp31; if (sp && sp.k === k) o.p = sp.p.slice(); else { const [x, y, z, w] = p, cx = Math.round((x + z) / 2), cy = Math.round((y + w) / 2); o.p = k === 'poly' ? [x + 200, w - 200, z - 200, w - 200, cx, y + 200] : k === 'uc' ? [cx, cy, cx + 500, cy] : [x, cy, z, cy, cx]; } if (k === 'poly') o.cl = o.cl === undefined ? 1 : o.cl; if (k === 'nl' && o.u === undefined) o.u = ISET.un || 1; vtMark(o); return; }
+    const [W, H] = PSZ[k], cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, hh = iHgt(), x = Math.max(40, Math.min((VU() - 40) - W, cx - W / 2)), y = Math.max(40, Math.min(Math.max(40, hh - 40 - H), cy - H / 2)); o.p = [x, y, x + W, Math.min(hh - 20, y + H)].map(Math.round); o.sp31 = { k: fr, p }; delete o.b;
+  }; }
+/* ---------- 三角測量：tm 種類（u 仰角、d 俯角、2 兩次仰角、b 方位）、td 已知長、ta tb 角度、tnq 不寫算式、tnv 圖上不寫答案、tnl 不寫點名 ---------- */
+reg28('tsv', { n: '三角形', z: [2300, 1700], d: { tm: 'u', td: 100, ta: 30, tb: 60 }, sli: 13 });
+const TM31 = [['u', '仰角'], ['d', '俯角'], ['2', '兩次仰角'], ['b', '方位']];
+function ts31(o) { /* 解：回傳各長度 */
+  const m = o.tm || 'u', d = Math.max(0.1, num28(o, 'td', 100)); let a = Math.max(1, Math.min(89, num28(o, 'ta', 30))), b = Math.max(1, Math.min(89, num28(o, 'tb', 60))); if (m === '2' && b <= a) b = Math.min(89.5, a + 1);
+  const t = v => Math.tan(v * DEG), s = v => Math.sin(v * DEG); if (m === 'u') return { m, d, a, b, h: d * t(a) }; if (m === 'd') return { m, d, a, b, x: d / t(a) }; if (m === '2') { const h = d / (1 / t(a) - 1 / t(b)); return { m, d, a, b, h, x: h / t(b) }; }
+  const A = 90 - a, B = 90 - b, C = a + b; return { m, d, a, b, A, B, C, ac: d * s(B) / s(C), bc: d * s(A) / s(C) };
+}
+GEOX.tsv = (o, G) => {
+  const [x0, y0, x1, y1] = bx31(o, G), S = ts31(o), { m, d, a, b } = S, ln = ln31(G), ink = IC[0], cA = IC[1], cR = IC[2], cG = IC[3], q = o.tnq ? 40 : m === 'b' ? 380 : 270, X0 = x0 + 160, X1 = x1 - 260, Y0 = y0 + 130, Y1 = y1 - q - 110, W = X1 - X0, H = Y1 - Y0, num = n28(d), ex = Math.PI, show = !o.tnv;
+  const dot = (p, n, dx, dy) => { G.q.push([...p, sizPr[2], ink]); if (!o.tnl) gLb(G, o, 'P' + n, p[0] + dx, p[1] + dy, n, 88, 'center'); }, rt = (p, sx, sy) => ln([p[0] + sx * 46, p[1], p[0] + sx * 46, p[1] + sy * 46, p[0], p[1] + sy * 46], { w: 7, c: ink, id: 'rt' }), dim = (p, r, s, c, id, y) => { ln([p[0], y, r[0], y], { w: 7, c, id }); [p, r].forEach((t, i) => G.a.push([t[0], y, i ? 0 : Math.PI, 7, c])); gLb(G, o, id, (p[0] + r[0]) / 2, y + 88, s, 80, 'center', c); }, R = [];
+  if (m === 'u' || m === 'd') {
+    const w = m === 'u' ? d : S.x, h = m === 'u' ? S.h : d, u = Math.min(W / w, H / h), ox = X0 + (W - w * u) / 2, A = [ox, Y1], B = [ox + w * u, Y1], C = [ox + w * u, Y1 - h * u], r = Math.min(260, w * u * 0.35, Math.hypot(w, h) * u * 0.3);
+    ln([A[0] - 120, Y1, B[0] + 160, Y1], { w: 9, id: 'g' }); ln([...B, ...C], { w: 20, c: m === 'u' ? cR : cA, id: 'h' }); ln([...A, ...C], { w: 11, d: 1, c: cG, id: 's' }); rt(B, -1, -1);
+    if (m === 'u') { const at = arc31(G, A, r, 0, a, { c: cG, id: 'an' }), p = at(70); gLb(G, o, 'an', p[0] + 20, p[1], n28(a) + '°', 78, 'center', cG); dim(A, B, num, cA, 'dd', Y1 + 60); gLb(G, o, 'hh', C[0] + 40, (B[1] + C[1]) / 2 + 26, 'h' + (show ? ' ' + dec31(S.h) : ''), 80, 'left', cR); R.push(['q1', `tan ${n28(a)}° = (h)/(${num})`, cG], ['q2', `h = ${num} tan ${n28(a)}° ${rt31(S.h)}`, cR]); }
+    else { ln([C[0], C[1], C[0] - Math.max(420, w * u * 0.6), C[1]], { w: 8, d: 1, c: '#8a97a5', id: 'hz' }); const at = arc31(G, C, Math.max(r, 150), 180, 180 + a, { c: cG, id: 'an' }), p = at(80); gLb(G, o, 'an', p[0] - 10, p[1], n28(a) + '°', 78, 'center', cG); gLb(G, o, 'hh', C[0] + 40, (B[1] + C[1]) / 2 + 26, num, 80, 'left', cA); dim(A, B, 'x' + (show ? ' ' + dec31(S.x) : ''), cR, 'dd', Y1 + 60); R.push(['q1', `tan ${n28(a)}° = (${num})/(x)`, cG], ['q2', `x = (${num})/(tan ${n28(a)}°) ${rt31(S.x)}`, cR]); }
+    dot(A, 'A', -40, 84); dot(B, 'B', 56, m === 'u' ? 86 : 86); dot(C, 'C', 0, -40);
+  } else if (m === '2') {
+    const w = d + S.x, h = S.h, u = Math.min(W / w, H / h), ox = X0 + (W - w * u) / 2, A = [ox, Y1], B = [ox + d * u, Y1], D = [ox + w * u, Y1], C = [ox + w * u, Y1 - h * u], r = Math.min(240, d * u * 0.55), r2 = Math.min(200, S.x * u * 0.6, h * u * 0.5);
+    ln([A[0] - 120, Y1, D[0] + 160, Y1], { w: 9, id: 'g' }); ln([...D, ...C], { w: 20, c: cR, id: 'h' }); ln([...A, ...C], { w: 11, d: 1, c: cG, id: 's' }); ln([...B, ...C], { w: 11, d: 1, c: IC[5], id: 's2' }); rt(D, -1, -1); const p = arc31(G, A, r, 0, a, { c: cG, id: 'an' })(80), k = arc31(G, B, Math.max(70, r2), 0, b, { c: IC[5], id: 'bn' })(70); gLb(G, o, 'an', p[0] + 10, p[1], n28(a) + '°', 78, 'center', cG); gLb(G, o, 'bn', k[0], k[1], n28(b) + '°', 78, 'center', IC[5]);
+    dim(A, B, num, cA, 'dd', Y1 + 60); gLb(G, o, 'hh', C[0] + 40, (D[1] + C[1]) / 2 + 26, 'h' + (show ? ' ' + dec31(h) : ''), 80, 'left', cR); dot(A, 'A', -40, 84); dot(B, 'B', 30, -30); dot(D, 'D', 56, 86); dot(C, 'C', 0, -40);
+    R.push(['q1', `(h)/(tan ${n28(a)}°) − (h)/(tan ${n28(b)}°) = ${num}`, cG], ['q2', `h ${rt31(h)}`, cR]);
+  } else {
+    const cx = S.ac * Math.sin(a * DEG), cy = S.ac * Math.cos(a * DEG), u = Math.min(W / d, H / cy), ox = X0 + (W - d * u) / 2, A = [ox, Y1], B = [ox + d * u, Y1], C = [ox + cx * u, Y1 - cy * u], N = Math.min(430, H * 0.62), r = Math.min(210, N * 0.6);
+    [[A, 'NA'], [B, 'NB']].forEach(([p, id]) => { ln([p[0], p[1], p[0], p[1] - N], { w: 7, c: '#8a97a5', id }); G.a.push([p[0], p[1] - N, -Math.PI / 2, 7, '#8a97a5']); gLb(G, o, id, p[0], p[1] - N - 34, '北', 70, 'center', '#6b7785'); }); ln([...A, ...B], { w: 13, c: cA, id: 'g' }); ln([...A, ...C], { w: 13, c: cR, id: 'ac' }); ln([...B, ...C], { w: 13, c: IC[5], id: 'bc' });
+    const p = arc31(G, A, r, 90 - a, 90, { c: cG, id: 'an' })(66), k = arc31(G, B, r, 90, 90 + b, { c: cG, id: 'bn' })(66); gLb(G, o, 'an', p[0], p[1], n28(a) + '°', 74, 'center', cG); gLb(G, o, 'bn', k[0], k[1], n28(b) + '°', 74, 'center', cG); dim(A, B, num, cA, 'dd', Y1 + 60); dot(A, 'A', -56, 40); dot(B, 'B', 56, 40); dot(C, 'C', 0, -40); if (show) { const M = (P, Q, s, id, c, al, dx) => gLb(G, o, id, (P[0] + Q[0]) / 2 + dx, (P[1] + Q[1]) / 2, s, 76, al, c); M(A, C, dec31(S.ac).slice(2), 'lac', cR, 'left', 50); M(B, C, dec31(S.bc).slice(2), 'lbc', IC[5], 'right', -50); }
+    R.push(['q0', `A 看 C：北偏東 ${n28(a)}°，B 看 C：北偏西 ${n28(b)}°`, cG], ['q1', `∠A = ${n28(S.A)}°，∠B = ${n28(S.B)}°，∠C = ${n28(S.C)}°`, ink], ['q2', `AC = (${num} sin ${n28(S.B)}°)/(sin ${n28(S.C)}°) ${rt31(S.ac)}`, cR]);
+  }
+  if (!o.tnq) row31(o, G, R, x0 + 10, y1 - (R.length - 1) * 124 - 10, x1 - x0 - 20, 124);
+};
+OPTX.push((o, L, api) => { if (o.k !== 'tsv') return; L.length = 0; const { n, c } = api, { N } = tog28(o, api), m = o.tm || 'u'; L.push(rw31(o)); c('tm', '', TM31, { g: () => m, s: v => { o.tm = v; if (v === '2' && !(num28(o, 'tb', 60) > num28(o, 'ta', 30))) { o.ta = 30; o.tb = 60; } } });
+  n('td', m === 'd' ? '高度' : '距離', 10, 200, 10, { lim: [0.1, 1e5], g: () => num28(o, 'td', 100) }); n('ta', m === 'b' ? 'A 北偏東' : m === 'd' ? '俯角' : m === '2' ? '遠處仰角' : '仰角', 5, 85, 5, { u: '°', lim: [1, 89], g: () => ts31(o).a, s: v => { o.ta = v; } }); n('tb', m === 'b' ? 'B 北偏西' : '近處仰角', 5, 85, 5, { u: '°', lim: [1, 89], g: () => ts31(o).b, s: v => { o.tb = v; }, dis: m !== '2' && m !== 'b' }); N('tnv', '答案'); N('tnq', '算式'); N('tnl', '點名稱'); });
+const rw31 = o => ({ y: 'c', k: 'sw28', n: '', a: [['poly', '三角形'], ['tsv', '三角測量']], g: () => o.k, s: v => sw28(o, v) }); skg28('tsv', { top: 'sw28 tm', val: 'td ta tb', mark: 'tnv tnq tnl' }); SKG['poly/sw28'] = 'top';
+{ const f0 = iOpts; iOpts = function (o) { const L = f0.apply(this, arguments); if (o && !o.lk && tcTri(o) && !o.fx && !o.er) L.unshift(rw31(o)); return L; }; }
+/* ---------- 點圖：和盒狀圖共用資料；dg 第幾組、dv 變換後 y＝ax＋b、da db、dm 平均數、ds 標準差、dq 式子（存 1 是關） ---------- */
+CHD.dtp = BXD28; reg28('dtp', { n: '盒狀圖', z: [2300, 1700], d: { da: 2, db: 10, dy: 1 }, sli: 12.5 }); BD28.add('dtp');
+GEOX.dtp = (o, G) => {
+  const [x0, y0, x1, y1] = bx31(o, G), R = o.rows || BXD28, g = Math.max(0, Math.min(R.length - 1, Math.round(num28(o, 'dg', 1)) - 1)), B = R[g] && bx28(R[g][1]), ln = ln31(G); if (!B) { txt28(G, (x0 + x1) / 2, (y0 + y1) / 2, '按「填表格」輸入資料', 80, 'center'); return; }
+  const a = num28(o, 'da', 2), b = num28(o, 'db', 10), T = !!o.dy, D = B.A, E = D.map(v => a * v + b), st = A => { const m = A.reduce((s, v) => s + v, 0) / A.length; return { m, s: Math.sqrt(A.reduce((s, v) => s + (v - m) ** 2, 0) / A.length) }; }, P = st(D), Q = st(E), all = [...D, ...(T ? E : []), ...(o.ds ? [] : [P.m - P.s, P.m + P.s, ...(T ? [Q.m - Q.s, Q.m + Q.s] : [])])], sp = Math.max(...all) - Math.min(...all) || 1, lo = Math.min(...all) - sp * 0.05, hi = Math.max(...all) + sp * 0.05, X = v => x0 + 60 + (v - lo) / (hi - lo) * (x1 - x0 - 120), tx = o.dq ? 0 : T ? 330 : 220, H = (y1 - y0 - tx) / (T ? 2 : 1), s2 = st28((x1 - x0 - 120) / (hi - lo), 190);
+  const one = (A, S, top, col, nm, id) => {
+    const y = top + H - 250, cnt = {}; ln([x0, y, x1, y], { w: 9, id: id + 'x' }); for (let i = Math.ceil(lo / s2 - 1e-9); i * s2 <= hi + 1e-9; i++) { ln([X(i * s2), y - 13, X(i * s2), y + 13], { w: 7, id: id + 't' }); txt28(G, X(i * s2), y + 86, n28(i * s2, 3), 68, 'center'); } const mx = Math.max(...A.map(v => (cnt[v.toFixed(6)] = (cnt[v.toFixed(6)] || 0) + 1))), h = Math.min(46, (H - 330) / Math.max(1, mx)), k = {}; A.forEach(v => { const j = k[v.toFixed(6)] = (k[v.toFixed(6)] || 0) + 1; G.q.push([X(v), y - 30 - (j - 1) * h, Math.min(17, h * 0.42), col]); });
+    txt28(G, x0, top + 66, nm, 76, 'left', col); if (!o.dm) { ln([X(S.m), y + 100, X(S.m), top + 110], { w: 9, c: IC[2], d: 1, id: id + 'm' }); txt28(G, X(S.m) + 16, top + 128, (id === 'p' ? 'μ_{x} ' : 'μ_{y} ') + dec31(S.m), 68, 'left', IC[2]); }
+    if (!o.ds && S.s > 1e-9) { const q = y + 150; [-1, 1].forEach(e => { ln([X(S.m), q, X(S.m + e * S.s), q], { w: 8, c: IC[3], id: id + 's' }); G.a.push([X(S.m + e * S.s), q, e > 0 ? 0 : Math.PI, 8, IC[3]]); ln([X(S.m + e * S.s), y, X(S.m + e * S.s), q + 24], { w: 6, d: 1, c: IC[3], id: id + 'd' }); }); txt28(G, X(S.m) + 20, q + 82, (id === 'p' ? 'σ_{x} ' : 'σ_{y} ') + dec31(S.s), 68, 'left', IC[3]); }
+  };
+  const f = `y = ${a === 1 ? '' : a === -1 ? '−' : n28(a)}x${b ? (b > 0 ? ' + ' : ' − ') + n28(Math.abs(b)) : ''}`; one(D, P, y0, IC[1], 'x：' + R[g][0], 'p'); if (T) one(E, Q, y0 + H, IC[5], f, 'q');
+  if (!o.dq) row31(o, G, [['r1', `μ_{x} = (x_{1} + ⋯ + x_{n})/(n) ${dec31(P.m)}`, IC[2]], ['r2', `σ_{x} = √(((x_{1}−μ)^{2} + ⋯ + (x_{n}−μ)^{2})/(n)) ${dec31(P.s)}`, IC[3]], ...(T ? [['r3', `μ_{y} = ${n28(a)}μ_{x}${b < 0 ? ' − ' : ' + '}${n28(Math.abs(b))} ${dec31(Q.m)}，σ_{y} = |${n28(a)}|σ_{x} ${dec31(Q.s)}`, IC[5]]] : [])], x0 + 10, y1 - (T ? 240 : 130), x1 - x0 - 20, 118, 74);
+};
+OPTX.push((o, L, api) => { if (o.k !== 'dtp' && o.k !== 'bxp') return; if (o.k === 'bxp') { top28(o, L); return; } L.length = 0; const { n } = api, { Y, N } = tog28(o, api), m = (o.rows || BXD28).length; top28(o, L); api.b('tbl', '填表格', () => tbOpen(o)); n('dg', '第幾組', 1, Math.max(2, m), 1, { it: 1, lim: [1, Math.max(1, m)], g: () => Math.min(m, num28(o, 'dg', 1)), dis: m < 2 }); n('da', '乘 <i>a</i>', -3, 3, 0.5, { lim: [-100, 100], g: () => num28(o, 'da', 2), dis: !o.dy }); n('db', '加 <i>b</i>', -50, 50, 5, { lim: [-1e4, 1e4], g: () => num28(o, 'db', 10), dis: !o.dy }); Y('dy', '平移伸縮'); N('dm', '平均數'); N('ds', '標準差'); N('dq', '式子'); });
+skg28('dtp', { act: 'tbl', val: 'dg da db', mark: 'dy dm ds dq' }); grpAdd28(['bxp', '盒狀圖'], ['dtp', '點圖與標準差']); SKG['bxp/sw28'] = 'top';
+{ const f0 = sw28; sw28 = function (o, k) { const h = /^(bxp|dtp)$/.test(o.k) && /^(bxp|dtp)$/.test(k), r = o.rows, t = o.tt; if (h && T.tb === o) tbClose(); f0(o, k); if (h) { if (r) o.rows = r; else delete o.rows; if (t) o.tt = t; } }; }
+/* ===== 第三十一批：prb31 兩顆骰子樣本空間（dsp，在機率模擬裡切換）、環狀排列（crp）、隔板法（sbp）（都在樹狀圖裡切換） ===== */
+const frac31 = (a, b) => { let x = a, y = b; while (y) [x, y] = [y, x % y]; return !a ? '0' : a === b ? '1' : `(${a / x})/(${b / x})`; };
+const cmb31 = (n, k) => { if (k < 0 || k > n) return 0; let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return Math.round(r); }, fac31 = n => { let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; };
+/* ---------- 樣本空間：de 事件、dk 數字、dc 格子寫什麼（0 點數和、1 數對）、dq 不寫機率 ---------- */
+reg28('dsp', { n: '機率模擬', z: [1900, 1700], d: { de: 's', dk: 7 }, sli: 13.5 }); BD28.add('dsp');
+const DS31 = { s: ['和 ＝', 2, 12, (a, b, k) => a + b === k, k => `點數和 = ${k}`], g: ['和 ≥', 2, 12, (a, b, k) => a + b >= k, k => `點數和 ≥ ${k}`], d: ['差 ＝', 0, 5, (a, b, k) => Math.abs(a - b) === k, k => `點數差 = ${k}`], p: ['積 ＝', 1, 36, (a, b, k) => a * b === k, k => `點數積 = ${k}`], m: ['最大 ＝', 1, 6, (a, b, k) => Math.max(a, b) === k, k => `最大點數 = ${k}`], o: ['至少一顆 ＝', 1, 6, (a, b, k) => a === k || b === k, k => `至少一顆是 ${k} 點`] }, dk31 = o => { const E = DS31[o.de] || DS31.s; return Math.max(E[1], Math.min(E[2], Math.round(num28(o, 'dk', 7)))); };
+GEOX.dsp = (o, G) => {
+  const [x0, y0, x1, y1] = bx31(o, G), E = DS31[o.de] || DS31.s, k = dk31(o), q = o.dq ? 0 : 160, s = Math.min((x1 - x0) / 7.2, (y1 - y0 - q - 100) / 7), X = x0 + (x1 - x0 - 7.2 * s) / 2 + 1.2 * s, Y = y0 + 100 + s, z = s * 0.42; let c = 0;
+  txt28(G, X + 3 * s, y0 + 76, '第二顆', 74, 'center', IC[3]); txt28(G, X - s * 1.12, Y + 3 * s + 26, '第一顆', 74, 'center', IC[2]);
+  for (let i = 0; i < 6; i++) { txt28(G, X + (i + 0.5) * s, Y - s * 0.3, i + 1, z, 'center', IC[3]); txt28(G, X - s * 0.34, Y + (i + 0.5) * s + z * 0.35, i + 1, z, 'center', IC[2]); for (let j = 0; j < 6; j++) { const a = i + 1, b = j + 1, on = E[3](a, b, k), x = X + j * s, y = Y + i * s; if (on) { c++; G.l.push({ p: [x, y, x + s, y, x + s, y + s, x, y + s, x, y], f: 4, w: 0.01, nk: 1, c: IC[o.c || 1], id: 'f' + i + j }); } txt28(G, x + s / 2, y + s / 2 + z * 0.35, o.dc ? `(${a},${b})` : /^[sg]$/.test(o.de || 's') ? a + b : o.de === 'd' ? Math.abs(a - b) : o.de === 'p' ? a * b : o.de === 'm' ? Math.max(a, b) : `(${a},${b})`, z, 'center', on ? IC[0] : '#8a97a5', s * 0.92); } }
+  for (let i = 0; i <= 6; i++) G.l.push({ p: [X + i * s, Y, X + i * s, Y + 6 * s], w: i % 6 ? 5 : 10, kw: 1, nk: 1, c: i % 6 ? '#aab4bf' : IC[0], id: 'v' }, { p: [X, Y + i * s, X + 6 * s, Y + i * s], w: i % 6 ? 5 : 10, kw: 1, nk: 1, c: i % 6 ? '#aab4bf' : IC[0], id: 'h' });
+  if (!o.dq) row31(o, G, [['q', `${E[4](k)}：36 格中有 ${c} 格，機率 = (${c})/(36)${frac31(c, 36) === `(${c})/(36)` ? '' : ' = ' + frac31(c, 36)}`, IC[o.c || 1]]], x0 + 10, y1 - 30, x1 - x0 - 20);
+};
+OPTX.push((o, L, api) => {
+  if (o.k === 'sim' || o.k === 'cin') { const d = L.find(q => q.k === 'siX'); if (d) { d.a = [...d.a, ['ds', '樣本空間']]; const s0 = d.s; d.s = v => { if (v === 'ds') sw28(o, 'dsp'); else s0(v); }; } return; } if (o.k !== 'dsp') return; L.length = 0; const { n, c } = api, { N } = tog28(o, api), E = DS31[o.de] || DS31.s;
+  L.push({ y: 'c', k: 'siX', n: '', a: [...Object.entries(SIMX).filter(q => q[0] !== 'dist'), ['ci', '信賴區間'], ['ds', '樣本空間']], g: () => 'ds', s: v => { if (v === 'ds') return; if (v === 'ci') { sw28(o, 'cin'); return; } sw28(o, 'sim'); o.siX = v; } });
+  c('de', '', Object.entries(DS31).map(([k, v]) => [k, v[0]]), { g: () => o.de || 's', s: v => { o.de = v; o.dk = dk31(o); } }); n('dk', '數字', E[1], E[2], 1, { it: 1, lim: [E[1], E[2]], rk: o.de, g: () => dk31(o) }); c('dc', '', [[0, '寫結果'], [1, '寫數對']], { g: () => o.dc || 0, s: v => { if (Number(v)) o.dc = 1; else delete o.dc; } }); N('dq', '機率');
+}); skg28('dsp', { top: 'siX de', val: 'dk', mark: 'dc dq' });
+/* ---------- 環狀排列：cn 人數、ct 轉幾格、cs 不列全部轉法、cf 可以翻面（項鍊）、cq 不寫算式 ---------- */
+reg28('crp', { n: '樹狀圖', z: [2500, 1700], d: { cn: 4, ct: 0 }, sli: 13 }); BD28.add('crp');
+GEOX.crp = (o, G) => {
+  const [x0, y0, x1, y1] = bx31(o, G), n = Math.max(3, Math.min(8, Math.round(num28(o, 'cn', 4)))), t = ((Math.round(num28(o, 'ct', 0)) % n) + n) % n, q = o.cq ? 0 : 280, H = y1 - y0 - q, big = o.cs ? x1 - x0 : (x1 - x0) * 0.45, C = IC[o.c || 1];
+  const ring = (cx, cy, R, k, on, id) => { const p = []; for (let i = 0; i <= 72; i++) p.push(cx + R * Math.cos(i * Math.PI / 36), cy + R * Math.sin(i * Math.PI / 36)); G.l.push({ p, w: on ? 12 : 7, kw: 1, nk: 1, c: on ? C : '#8a97a5', id }); for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (i + k) * 2 * Math.PI / n, r = Math.min(R * 0.3, R * Math.sin(Math.PI / n) * 0.72), x = cx + R * Math.cos(a), y = cy + R * Math.sin(a), s = []; for (let j = 0; j <= 28; j++) s.push(x + r * Math.cos(j * Math.PI / 14), y + r * Math.sin(j * Math.PI / 14)); G.l.push({ p: s, w: 0.01, nk: 1, wf: 1, f: 4, c: IC[[1, 2, 3, 4, 5, 9, 8, 10][i]] || C, id: id + 'd' }); txt28(G, x, y + r * 0.42, 'ABCDEFGH'[i], r * 1.15, 'center', IC[0]); } };
+  const R = Math.min(big / 2, H / 2) * 0.72; ring(x0 + big / 2, y0 + H / 2, R, t, 1, 'm');
+  if (!o.cs) { const W = x1 - x0 - big, cols = n <= 4 ? 2 : 3, rows = Math.ceil(n / cols), s = Math.min(W / cols, H / rows); for (let i = 0; i < n; i++) ring(x0 + big + (i % cols + 0.5) * W / cols, y0 + (Math.floor(i / cols) + 0.5) * H / rows, s * 0.33, i, i === t, 's' + i); }
+  if (!o.cq) { const f = fac31(n - 1); row31(o, G, [['q1', `${n} 個人排成一列有 ${n}! = ${fac31(n)} 種，轉一圈的 ${n} 種算同一種`, IC[0]], ['q2', o.cf ? `(${n}!)/(${n}×2) = ${f / 2}，可以翻面，再除以 2` : `(${n}!)/(${n}) = (${n}−1)! = ${f}`, C]], x0 + 10, y1 - 150, x1 - x0 - 20, 130); }
+};
+/* ---------- 隔板法：sm 幾個人、sn 幾個、s1 每人至少一個、si 看第幾種、sq 不寫算式 ---------- */
+reg28('sbp', { n: '樹狀圖', z: [2500, 1300], d: { sm: 3, sn: 7, s1: 1, si: 1 }, sli: 13 }); BD28.add('sbp');
+const sb31 = o => { const m = Math.max(2, Math.min(5, Math.round(num28(o, 'sm', 3)))), one = !!o.s1, n = Math.max(one ? m : 1, Math.min(12, Math.round(num28(o, 'sn', 7)))), w = (r, c) => (one ? cmb31(r - 1, c - 1) : cmb31(r + c - 1, c - 1)), T = w(n, m), k = Math.max(1, Math.min(T, Math.round(num28(o, 'si', 1)))); let r = n, i = k - 1; const A = []; for (let j = 0; j < m - 1; j++) for (let v = r - (one ? m - 1 - j : 0); ; v--) { const c = m - 1 - j, q = one ? cmb31(r - v - 1, c - 1) : cmb31(r - v + c - 1, c - 1); if (i < q) { A.push(v); r -= v; break; } i -= q; } A.push(r); return { m, n, one, T, k, A }; };
+GEOX.sbp = (o, G) => {
+  const [x0, y0, x1, y1] = bx31(o, G), { m, n, one, T, k, A } = sb31(o), q = o.sq ? 0 : 290, W = x1 - x0, slots = one ? n : n + m - 1, s = Math.min(W / slots, 260), X = x0 + (W - s * slots) / 2, cy = y0 + (y1 - y0 - q) * 0.4, r = s * 0.33, col = [1, 2, 3, 4, 5], ln = ln31(G); let x = X; const nm = 'xyzuv';
+  A.forEach((v, j) => { const a = x; for (let i = 0; i < v; i++) { const p = [], cx = x + s / 2; for (let t = 0; t <= 32; t++) p.push(cx + r * Math.cos(t * Math.PI / 16), cy + r * Math.sin(t * Math.PI / 16)); G.l.push({ p, f: 4, w: 9, kw: 1, nk: 1, c: IC[col[j]], id: 'b' + j }); x += s; } const mid = v ? (a + x) / 2 : a + 0, y = cy + r + 150; if (v) ln([a + s * 0.12, y - 90, a + s * 0.12, y - 60, x - s * 0.12, y - 60, x - s * 0.12, y - 90], { w: 7, c: IC[col[j]], id: 'k' + j }); gLb(G, o, 'n' + j, v ? mid : a + (j === m - 1 ? s * 0.35 : -s * 0.0), y + 30 + (v ? 0 : 80), `${nm[j]} = ${v}`, 80, 'center', IC[col[j]]); if (j < m - 1) { const bx = one ? x : x + s / 2; ln([bx, cy - r - 90, bx, cy + r + 40], { w: 18, c: IC[0], id: 'bar' }); if (!one) x += s; } });
+  if (one && !o.sq) for (let i = 1; i < n; i++) txt28(G, X + i * s, cy - r - 110, '↓', 60, 'center', '#8a97a5');
+  if (!o.sq) row31(o, G, [['q1', `${[...nm].slice(0, m).join(' + ')} = ${n}，${one ? '每個 ≥ 1' : '每個 ≥ 0'}（第 ${k} 種，共 ${T} 種）`, IC[0]], ['q2', one ? `${n - 1} 個空隙選 ${m - 1} 個放隔板：C(${n - 1}, ${m - 1}) = ${T}` : `${n} 個球和 ${m - 1} 個隔板排列：C(${n + m - 1}, ${m - 1}) = ${T}`, IC[o.c || 1]]], x0 + 10, y1 - 140, x1 - x0 - 20, 124);
+};
+OPTX.push((o, L, api) => {
+  if (o.k !== 'crp' && o.k !== 'sbp') return; L.length = 0; const { n, c } = api, { Y, N } = tog28(o, api); top28(o, L);
+  if (o.k === 'crp') { n('cn', '人數', 3, 8, 1, { it: 1, lim: [3, 8], g: () => num28(o, 'cn', 4), s: v => { o.cn = v; o.ct = 0; } }); const m = Math.round(num28(o, 'cn', 4)); n('ct', '轉幾格', 0, m - 1, 1, { it: 1, rk: m, lim: [0, m - 1], g: () => num28(o, 'ct', 0) % m }); N('cs', '全部轉法'); Y('cf', '可以翻面'); N('cq', '算式'); return; }
+  const S = sb31(o); c('s1', '', [[1, '每個至少 1'], [0, '可以是 0']], { g: () => (o.s1 ? 1 : 0), s: v => { if (Number(v)) o.s1 = 1; else delete o.s1; o.si = 1; } }); n('sm', '分給幾個', 2, 5, 1, { it: 1, lim: [2, 5], g: () => S.m, s: v => { o.sm = v; o.si = 1; } }); n('sn', '總數', 1, 12, 1, { it: 1, lim: [1, 12], g: () => S.n, s: v => { o.sn = v; o.si = 1; } }); n('si', '第幾種', 1, S.T, 1, { it: 1, fx: 1, rk: S.T, lim: [1, S.T], g: () => S.k, dis: S.T < 2 }); N('sq', '算式');
+});
+skg28('crp', { val: 'cn ct', mark: 'cs cf cq' }); skg28('sbp', { top: 's1', val: 'sm sn si', mark: 'sq' });
+{ const g = SW28.find(q => q[0][0] === 'tree'); g.push(['crp', '環狀排列'], ['sbp', '隔板法']); ['crp', 'sbp'].forEach(k => { SKG[k + '/sw28'] = 'top'; }); }
+/* ===== 第三十一批：trg31 疊合（sup）、和差角圖解（sad）（在單位圓裡切換）；對數尺（lgs，自己一個工具） ===== */
+const rect31 = (x, y, w, h) => [x, y, x + w, y, x + w, y + h, x, y + h, x, y], swr31 = (o, A) => ({ y: 'c', k: 'sw28', n: '', a: A, g: () => o.k, s: v => sw28(o, v) }), UCR31 = [['uc', '單位圓'], ['sup', '疊合'], ['sad', '和差角']];
+{ const f0 = iOpts; iOpts = function (o) { const L = f0.apply(this, arguments); if (o && !o.lk && o.k === 'uc') L.unshift(swr31(o, UCR31)); return L; }; } ['uc', 'sup', 'sad'].forEach(k => { SKG[k + '/sw28'] = 'top'; });
+/* ---------- 疊合：ga sin 的係數、gb cos 的係數、g2 不畫分開的兩條、gm 不標最大最小、gt 不畫三角形、gq 不寫式子 ---------- */
+reg28('sup', { n: '單位圓', z: [2700, 1500], d: { ga: 1, gb: 1.7320508075688772 }, sli: 13 });
+const phi31 = p => { const k = p / Math.PI * 12; return Math.abs(k - Math.round(k)) < 1e-7 ? pcvPi(Math.round(k) / 12) : null; };
+GEOX.sup = (o, G) => {
+  const [x0, y0, x1, y1] = bx31(o, G, 900, 600), a = num28(o, 'ga', 1), b = num28(o, 'gb', 1), R = Math.hypot(a, b), f = Math.atan2(b, a), ph = phi31(f), q = o.gq ? 0 : 270, H = y1 - y0 - q, ln = ln31(G), cA = IC[1], cB = IC[4], cR = IC[2], cG = IC[3]; let xs = x0;
+  if (!o.gt) { const s = Math.min((x1 - x0) * 0.34, H), m = Math.max(Math.abs(a), Math.abs(b), 0.3) * 1.25, V = V28([x0, y0 + (H - s) / 2, x0 + s, y0 + (H + s) / 2], [a < 0 ? -m : -m * 0.35, a < 0 ? m * 0.35 : m, b < 0 ? -m : -m * 0.35, b < 0 ? m * 0.35 : m], { eq: 1 }); axis28(G, V, { xn: ' ', yn: ' ' }); const O = [V.X(0), V.Y(0)], P = [V.X(a), V.Y(b)], X = [V.X(a), V.Y(0)]; ln([...O, ...X], { w: 14, c: cA, id: 'a' }); ln([...X, ...P], { w: 14, c: cB, id: 'b' }); ln([...O, ...P], { w: 14, c: cR, id: 'R' }); if (R > 1e-9) { const t = arc31(G, O, Math.min(110, R * V.ux * 0.35), 0, f / DEG, { c: cG, id: 'ph' })(56); gLb(G, o, 'ph', t[0], t[1], 'φ', 76, 'center', cG); } G.q.push([...P, sizPr[2], cR]); gLb(G, o, 'P', P[0], P[1] + (b < 0 ? 90 : -36), `(${sup31(a)}, ${sup31(b)})`, 74, 'center', cR); gLb(G, o, 'lR', (O[0] + P[0]) / 2 - (a < 0 ? -50 : 50), (O[1] + P[1]) / 2 - 10, 'R', 78, 'center', cR); xs = x0 + s + 130; }
+  const M = Math.max(R, Math.abs(a), Math.abs(b), 0.2) * 1.25, V = V28([xs, y0, x1, y0 + H], [-0.5, 2 * Math.PI + 0.5, -M, M]); axis28(G, V, { nx: 1, gx: 1e5 }); for (let k = 1; k <= 4; k++) { const x = V.X(k * Math.PI / 2); ln([x, V.Y(0) - 14, x, V.Y(0) + 14], { w: 7, id: 'tk' }); txt28(G, x, V.Y(0) + 88, pcvPi(k / 2), 68, 'center'); }
+  const cv = (g, x) => { const P = []; for (let i = 0; i <= 200; i++) { const t = -0.4 + (2 * Math.PI + 0.7) * i / 200; P.push(V.X(t), V.Y(g(t))); } clip28(G, V, P, { nk: 1, kw: 1, ...x }); }; if (!o.g2) { cv(t => a * Math.sin(t), { w: 8, c: cA, d: 1, id: 'ca' }); cv(t => b * Math.cos(t), { w: 8, c: cB, d: 1, id: 'cb' }); } cv(t => a * Math.sin(t) + b * Math.cos(t), { w: 15, c: cR, id: 'cs' });
+  if (!o.gm && R > 1e-9) [[Math.PI / 2, '最大 ', R, -40], [3 * Math.PI / 2, '最小 ', -R, 96]].forEach(([k, s, v, d], i) => { let t = k - f; while (t < 0) t += 2 * Math.PI; while (t >= 2 * Math.PI) t -= 2 * Math.PI; const p = [V.X(t), V.Y(v)]; G.q.push([...p, sizPr[2], cR]); gLb(G, o, 'm' + i, p[0], p[1] + d, s + sup31(v), 70, 'center', cR); });
+  if (!o.gq) { const c = (v, t, z) => { const s = sup31(Math.abs(v)); return (z ? (v < 0 ? ' − ' : ' + ') : v < 0 ? '−' : '') + (s === '1' ? '' : s + ' ') + t; }, Rs = eq31(R), fs = ph ? ph : n28(f / DEG) + '°', neg = /^[−-]/.test(fs); row31(o, G, [['q1', `y = ${c(a, 'sin x')}${c(b, 'cos x', 1)}`, IC[0]], ['q2', `R = √(a^{2}+b^{2}) ${Rs}，y ${ph && /^=/.test(Rs) ? '=' : '≈'} ${Rs.slice(2) === '1' ? '' : Rs.slice(2) + ' '}sin(x ${neg ? '−' : '+'} ${fs.replace(/^[−-]/, '')})`, cR]], x0 + 10, y1 - 130, x1 - x0 - 20, 122); }
+};
+/* ---------- 和差角：zm p 和角 m 差角、za zb 角度、zv 代入數字、zq 不寫式子 ---------- */
+reg28('sad', { n: '單位圓', z: [2200, 1900], d: { zm: 'p', za: 35, zb: 25 }, sli: 13 });
+GEOX.sad = (o, G) => {
+  const [x0, y0, x1, y1] = bx31(o, G), md = o.zm === 'm', ln = ln31(G), cA = IC[1], cB = IC[4], cR = IC[2], cG = IC[3], s = v => Math.sin(v * DEG), c = v => Math.cos(v * DEG), q = o.zq ? 40 : md ? 400 : 290; let a = Math.max(1, Math.min(md ? 170 : 88, num28(o, 'za', 35))), b = Math.max(1, Math.min(md ? 170 : 89 - a, num28(o, 'zb', 25)));
+  const lab = (id, p, t, dx, dy, col, al = 'center', z = 76) => gLb(G, o, id, p[0] + dx, p[1] + dy, t, z, al, col), mid = (p, r) => [(p[0] + r[0]) / 2, (p[1] + r[1]) / 2], n = v => n28(v, 3), A = n28(a) + '°', B = n28(b) + '°';
+  if (!md) {
+    const W = c(a) * c(b), H = s(a + b), u = Math.min((x1 - x0 - 900) / W, (y1 - y0 - q - 240) / H), X = x0 + (x1 - x0 - W * u) / 2, Y = y1 - q - 110, P = (x, y) => [X + x * u, Y - y * u], O = P(0, 0), E = P(W, 0), Q = P(W, s(a) * c(b)), T = P(W, H), Z = P(c(a + b), H), F = P(0, H), poly = (L, f, col, id) => G.l.push({ p: [...L.flat(), ...L[0]], f, w: 0.01, nk: 1, c: col, id });
+    poly([O, E, Q], 3, cA, 'f1'); poly([Q, T, Z], 3, cB, 'f2'); poly([O, Q, Z], 2, cR, 'f3'); ln([...O, ...E, ...T, ...F, ...O], { w: 7, c: '#8a97a5', id: 'bx' }); ln([...O, ...E], { w: 12, c: cA, id: 'oe' }); ln([...E, ...Q], { w: 12, c: cA, id: 'eq' }); ln([...Q, ...T], { w: 12, c: cB, id: 'qt' }); ln([...T, ...Z], { w: 12, c: cB, id: 'tz' }); ln([...O, ...Q], { w: 10, c: cG, id: 'oq' }); ln([...Q, ...Z], { w: 10, c: cG, id: 'qz' }); ln([...O, ...Z], { w: 15, c: cR, id: 'oz' });
+    const r = Math.min(210, u * W * 0.45), m = arc31(G, O, r, 0, a, { c: cA, id: 'an' })(56), k = arc31(G, O, r * 1.15, a, a + b, { c: cR, id: 'bn' })(56), w = arc31(G, Q, Math.min(130, u * c(a) * s(b) * 0.6), 90, 90 + a, { c: cB, id: 'cn' })(50); lab('al', m, 'α', 0, 0, cA); lab('be', k, 'β', 0, 0, cR); lab('ag', w, 'α', 0, 0, cB, 'center', 66);
+    { const t = 34, d1 = [-c(a) * t, s(a) * t], d2 = [-s(a) * t, -c(a) * t]; ln([Q[0] + d1[0], Q[1] + d1[1], Q[0] + d1[0] + d2[0], Q[1] + d1[1] + d2[1], Q[0] + d2[0], Q[1] + d2[1]], { w: 6, c: cG, id: 'rt' }); }
+    lab('l1', mid(O, E), 'cos α cos β', 0, 86, cA); lab('l2', mid(E, Q), 'sin α cos β', 34, 26, cA, 'left'); lab('l3', mid(Q, T), 'cos α sin β', 34, 26, cB, 'left'); lab('l4', mid(Z, T), 'sin α sin β', 0, -30, cB); lab('l5', mid(O, Z), '1', -44, 0, cR); lab('l6', mid(O, Q), 'cos β', 20, 76, cG, 'center', 68); lab('l7', mid(Q, Z), 'sin β', -10, 64, cG, 'right', 68); lab('l8', mid(O, F), 'sin(α+β)', -34, 26, cR, 'right');
+    if (!o.zq) row31(o, G, [['q1', 'sin(α+β) = sin α cos β + cos α sin β' + (o.zv ? `，sin ${n28(a + b)}° ≈ ${n(s(a) * c(b))} + ${n(c(a) * s(b))} ${dec31(s(a + b), 3)}` : ''), cR], ['q2', 'cos(α+β) = cos α cos β − sin α sin β' + (o.zv ? `，cos ${n28(a + b)}° ≈ ${n(c(a) * c(b))} − ${n(s(a) * s(b))} ${dec31(c(a + b), 3)}` : ''), cA]], x0 + 10, y1 - 130, x1 - x0 - 20, 120);
+  } else {
+    const up = Math.max(a, b) <= 180, u = Math.min((x1 - x0 - 700) / 2.2, (y1 - y0 - q - 200) / 1.25), O = [(x0 + x1) / 2, y1 - q - 90], P = t => [O[0] + u * c(t), O[1] - u * s(t)], K = []; for (let i = 0; i <= 90; i++) K.push(...P(i * 2)); G.l.push({ p: K, w: 9, kw: 1, nk: 1, c: '#8a97a5', id: 'cc' }); ln([O[0] - u * 1.12, O[1], O[0] + u * 1.15, O[1]], { w: 8, id: 'ax' }); ln([O[0], O[1] + 40, O[0], O[1] - u * 1.1], { w: 8, id: 'ay' }); G.a.push([O[0] + u * 1.15, O[1], 0, 8, IC[0]], [O[0], O[1] - u * 1.1, -Math.PI / 2, 8, IC[0]]);
+    const p = P(a), r = P(b); ln([...O, ...p], { w: 12, c: cA, id: 'oa' }); ln([...O, ...r], { w: 12, c: cB, id: 'ob' }); ln([...p, ...r], { w: 14, c: cR, id: 'ab' }); const m = arc31(G, O, u * 0.22, 0, a, { c: cA, id: 'an' })(52), k = arc31(G, O, u * 0.4, 0, b, { c: cB, id: 'bn' })(52); lab('al', m, 'α', 0, 0, cA); lab('be', k, 'β', 0, 0, cB); if (Math.abs(a - b) > 4) { const t = arc31(G, O, u * 0.6, Math.min(a, b), Math.max(a, b), { c: cR, id: 'dn' })(70); lab('dl', t, a > b ? 'α−β' : 'β−α', 0, 0, cR, 'center', 70); } G.q.push([...p, sizPr[2], cA], [...r, sizPr[2], cB]); lab('A', p, 'A(cos α, sin α)', c(a) < 0 ? -30 : 30, -36, cA, c(a) < 0 ? 'right' : 'left', 72); lab('B', r, 'B(cos β, sin β)', c(b) < 0 ? -36 : 36, -4, cB, c(b) < 0 ? 'right' : 'left', 72); lab('O', O, 'O', -40, 76, IC[0], 'center', 72);
+    if (!o.zq) row31(o, G, [['q1', '餘弦定理：AB^{2} = 1 + 1 − 2 cos(α−β)', cR], ['q2', '坐標：AB^{2} = (cos α−cos β)^{2} + (sin α−sin β)^{2} = 2 − 2(cos α cos β + sin α sin β)', IC[0]], ['q3', 'cos(α−β) = cos α cos β + sin α sin β' + (o.zv ? `，cos ${n28(a - b)}° ≈ ${n(c(a) * c(b))} + ${n(s(a) * s(b))} ${dec31(c(a - b), 3)}` : ''), cR]], x0 + 10, y1 - 250, x1 - x0 - 20, 120);
+  }
+};
+OPTX.push((o, L, api) => {
+  if (!/^(sup|sad)$/.test(o.k)) return; L.length = 0; const { n, c } = api, { Y, N } = tog28(o, api); L.push(swr31(o, UCR31));
+  if (o.k === 'sup') { n('ga', 'sin 係數 <i>a</i>', -5, 5, 0.5, { lim: [-50, 50], g: () => num28(o, 'ga', 1) }); n('gb', 'cos 係數 <i>b</i>', -5, 5, 0.5, { lim: [-50, 50], g: () => num28(o, 'gb', 1) }); N('gt', '三角形'); N('g2', '兩條分開畫'); N('gm', '最大最小'); N('gq', '式子'); return; }
+  const md = o.zm === 'm'; c('zm', '', [['p', '和角'], ['m', '差角']], { g: () => (md ? 'm' : 'p'), s: v => { o.zm = v; if (v === 'm') { o.za = 100; o.zb = 40; } else { o.za = 35; o.zb = 25; } } }); n('za', 'α', 5, md ? 170 : 80, 5, { u: '°', rk: o.zm, lim: [1, md ? 170 : 88], g: () => num28(o, 'za', 35), s: v => { o.za = v; if (!md && num28(o, 'zb', 25) > 89 - v) o.zb = 89 - v; } }); n('zb', 'β', 5, md ? 170 : 80, 5, { u: '°', rk: o.zm, lim: [1, md ? 170 : 88], g: () => num28(o, 'zb', 25), s: v => { o.zb = md ? v : Math.min(v, 89 - num28(o, 'za', 35)); } }); Y('zv', '代入數字'); N('zq', '式子');
+});
+skg28('sup', { val: 'ga gb', mark: 'gt g2 gm gq' }); skg28('sad', { top: 'zm', val: 'za zb', mark: 'zv zq' });
+/* ---------- 對數尺：lm a 一把尺、b 計算尺；ln 幾個 10 倍、lx 看哪個數、la lb 相乘的兩數、lq 不寫式子 ---------- */
+reg28('lgs', { cat: '方程函數', after: 'nl', n: '對數尺', i: ['M2 11H26M2 5V11M10 7V11M14 7V11M18 7V11M21 7V11M26 5V11M2 11V17M8 11V14M14 11V17M20 11V14M26 11V17'], z: [3000, 900], d: { lm: 'a', ln: 2, lx: 20, la: 2, lb: 3 }, sli: 13 }); BD28.add('lgs');
+GEOX.lgs = (o, G) => {
+  const [x0, y0, x1, y1] = bx31(o, G, 900, 400), ln = ln31(G), q = o.lq ? 0 : 150, md = o.lm === 'b', D = md ? 2 : Math.max(1, Math.min(6, Math.round(num28(o, 'ln', 2)))), X0 = x0 + 70, W = x1 - x0 - 140, u = W / D, cA = IC[1], cB = IC[4], cR = IC[2];
+  const rule = (X, d, y, up, col, id) => { const g = up ? -1 : 1; ln([X, y, X + d * u, y], { w: 10, c: col, id }); let e = -1e9; for (let k = 0; k <= d; k++) for (let m = 1; m <= 9; m++) { if (k === d && m > 1) break; const big = m === 1, x = X + (k + Math.log10(m)) * u; ln([x, y, x, y + g * (big ? 60 : m === 5 ? 46 : 34)], { w: big ? 9 : 6, c: col, id: id + 't' }); const s = String(m * 10 ** k), z = big ? 72 : 58, w = nmTW(s, z).w; if (big || (x - w / 2 > e + 14 && x + w / 2 < X + (k + 1) * u - nmTW(String(10 ** (k + 1)), 72).w / 2 - 14)) { txt28(G, x, y + (up ? -78 : 126), s, z, 'center', col); e = x + w / 2; } } if (u > 700) for (let k = 0; k < d; k++) for (let m = 1; m < 10; m++) for (let j = 1; j < (m < 3 ? 10 : 2); j++) { const v = m < 3 ? m + j / 10 : m + 0.5, x = X + (k + Math.log10(v)) * u; ln([x, y, x, y + g * (v * 10 % 5 ? 16 : 26)], { w: 4, c: col, id: id + 's' }); } };
+  if (!md) {
+    const y = y0 + (y1 - y0 - q) * 0.5, x = Math.max(1, Math.min(10 ** D, num28(o, 'lx', 20))), l = Math.log10(x); rule(X0, D, y, 1, cA, 'r'); for (let i = 0; i <= D * 10; i++) { const t = X0 + i * u / 10; ln([t, y, t, y + (i % 10 ? i % 5 ? 20 : 34 : 60)], { w: i % 10 ? 5 : 9, c: IC[3], id: 'l' }); if (!(i % 10) || (i % 5 === 0 && u > 500) || u > 1400) txt28(G, t, y + 128, n28(i / 10, 1), i % 10 ? 58 : 72, 'center', IC[3]); }
+    txt28(G, x0, y0 + 60, '真數', 66, 'left', cA); txt28(G, x0, y + 230, '對數', 66, 'left', IC[3]); ln([X0 + l * u, y - 170, X0 + l * u, y + 150], { w: 9, d: 1, c: cR, id: 'm' }); G.q.push([X0 + l * u, y, sizPr[2], cR]); if (!o.lq) row31(o, G, [['q', `log ${n28(x, 3)} ${dec31(l, 4)}`, cR]], x0 + 10, y1 - 20, W);
+  } else {
+    const a = Math.max(1, Math.min(9.99, num28(o, 'la', 2))), b = Math.max(1, Math.min(9.99, num28(o, 'lb', 3))), y = y0 + (y1 - y0 - q) * 0.52, A = Math.log10(a), B = Math.log10(b); rule(X0, 2, y + 6, 0, cA, 'r'); rule(X0 + A * u, 1, y - 6, 1, cB, 't'); [[A, a, cA], [A + B, a * b, cR]].forEach(([t, v, c], i) => ln([X0 + t * u, y - 150, X0 + t * u, y + 170], { w: 9, d: 1, c, id: 'm' + i })); G.q.push([X0 + (A + B) * u, y, sizPr[2] * 1.2, cR]);
+    const Y = y - 190; [[0, A, 'log ' + n28(a), cA], [A, A + B, 'log ' + n28(b), cB]].forEach(([p, r, s, c], i) => { if ((r - p) * u < 30) return; ln([X0 + p * u, Y, X0 + r * u, Y], { w: 8, c, id: 'd' + i }); [p, r].forEach((t, j) => G.a.push([X0 + t * u, Y, j ? 0 : Math.PI, 8, c])); gLb(G, o, 'd' + i, X0 + (p + r) / 2 * u, Y - 30, s, 70, 'center', c); }); if (!o.lq) row31(o, G, [['q', `log ${n28(a)} + log ${n28(b)} = log ${n28(a * b, 4)}，${n28(a)} × ${n28(b)} = ${n28(a * b, 4)}`, cR]], x0 + 10, y1 - 20, W);
+  }
+};
+OPTX.push((o, L, api) => { if (o.k !== 'lgs') return; L.length = 0; const { n, c } = api, { N } = tog28(o, api), b = o.lm === 'b', D = Math.round(num28(o, 'ln', 2)); c('lm', '', [['a', '對數尺'], ['b', '計算尺']], { g: () => (b ? 'b' : 'a'), s: v => { o.lm = v; } }); n('ln', '到 10 的幾次方', 1, 6, 1, { it: 1, lim: [1, 6], g: () => D, dis: b }); n('lx', '看哪個數', 1, 10 ** D, 10 ** (D - 1) / (D > 1 ? 10 : 10), { rk: D, lim: [1, 10 ** D], g: () => Math.min(10 ** D, num28(o, 'lx', 20)), dis: b }); n('la', '第一個數', 1, 9, 0.5, { lim: [1, 9.99], g: () => num28(o, 'la', 2), dis: !b }); n('lb', '第二個數', 1, 9, 0.5, { lim: [1, 9.99], g: () => num28(o, 'lb', 3), dis: !b }); N('lq', '式子'); });
+skg28('lgs', { top: 'lm', val: 'ln lx la lb', mark: 'lq' });
+/* ===== 第三十一批：srs31 級數圖解（gsr）、夾擠定理（sqz）（在數列裡切換）；圖解公式（gfm，新工具） ===== */
+/* ---------- 級數圖解：gk h 對半切、q 四等分、g 公比 r 的正方形；gn 幾項、gr 公比、gl 不寫數字、gq 不寫式子 ---------- */
+reg28('gsr', { n: '數列', z: [2300, 1900], d: { gk: 'h', gn: 5, gr: 0.6 }, sli: 13 }); BD28.add('gsr');
+const GC31 = [1, 4, 3, 2, 5, 9, 8, 10], gN31 = o => Math.max(1, Math.min(12, Math.round(num28(o, 'gn', 5)))), gR31 = o => Math.max(0.05, Math.min(0.9, num28(o, 'gr', 0.6)));
+GEOX.gsr = (o, G) => {
+  const [x0, y0, x1, y1] = bx31(o, G), k = o.gk || 'h', n = gN31(o), q = o.gq ? 40 : 290, ln = ln31(G), fill = (x, y, w, h, c, id) => G.l.push({ p: rect31(x, y, w, h), f: 4, w: 7, kw: 1, nk: 1, c: IC[c], id }), num = (x, y, s, z, w) => { if (!o.gl && w > 60) txt28(G, x, y + z * 0.36, s, z, 'center', IC[0], w * 0.86); }, H = y1 - y0 - q, R = [];
+  if (k !== 'g') {
+    const s = Math.min(x1 - x0, H), X = x0 + (x1 - x0 - s) / 2, Y = y0; ln(rect31(X, Y, s, s), { w: 11, id: 'sq' });
+    if (k === 'h') { let x = X, y = Y, w = s, h = s; for (let i = 1; i <= n; i++) { const c = GC31[(i - 1) % 8]; if (i % 2) { w /= 2; fill(x, y, w, h, c, 'p' + i); num(x + w / 2, y + h / 2, `(1)/(${2 ** i})`, Math.min(110, h * 0.26, w * 0.4), w); x += w; } else { h /= 2; fill(x, y + h, w, h, c, 'p' + i); num(x + w / 2, y + h * 1.5, `(1)/(${2 ** i})`, Math.min(110, h * 0.4, w * 0.4), w); } } const S = 1 - 2 ** -n; R.push(['q1', `(1)/(2) + (1)/(4) + (1)/(8) + ⋯ = (1)/(2) ÷ (1 − (1)/(2)) = 1`, IC[2]], ['q2', `前 ${n} 項的和 S_{${n}} = 1 − (1)/(${2 ** n}) ${eq31(S, 4)}`, IC[0]]); }
+    else { let x = X, y = Y, w = s; for (let i = 1; i <= n; i++) { w /= 2; fill(x, y + w, w, w, 1, 'a' + i); fill(x + w, y + w, w, w, 3, 'b' + i); fill(x, y, w, w, 4, 'c' + i); [[0.5, 1.5], [1.5, 1.5], [0.5, 0.5]].forEach(([a, b]) => num(x + a * w, y + b * w, `(1)/(${4 ** i})`, Math.min(100, w * 0.32), w)); x += w; } const S = (1 - 4 ** -n) / 3; R.push(['q1', '三種顏色一樣大：(1)/(4) + (1)/(16) + (1)/(64) + ⋯ = (1)/(4) ÷ (1 − (1)/(4)) = (1)/(3)', IC[2]], ['q2', `前 ${n} 項的和 S_{${n}} ${dec31(S, 5)}`, IC[0]]); }
+  } else {
+    const r = gR31(o), T = 1 / (1 - r), u = Math.min((x1 - x0 - 160) / T, (H - 130)), X = x0 + (x1 - x0 - T * u) / 2, Y = y0 + 40 + (H - 130 + u) / 2; let a = 0, w = 1; for (let i = 0; i < n; i++) { fill(X + a * u, Y - w * u, w * u, w * u, GC31[i % 8], 'p' + i); num(X + (a + w / 2) * u, Y - w * u / 2, i ? n28(w, 3) : '1', Math.min(100, w * u * 0.34), w * u); a += w; w *= r; }
+    ln([X, Y, X + T * u, Y], { w: 10, id: 'bs' }); ln([X, Y - u, X + T * u, Y], { w: 10, c: IC[2], d: 1, id: 'tp' }); G.q.push([X + T * u, Y, sizPr[2], IC[2]]); gLb(G, o, 'T', X + T * u, Y + 92, eq31(T, 3).slice(2), 78, 'center', IC[2]); gLb(G, o, 'O', X, Y + 92, '0', 78, 'center'); const S = (1 - r ** n) / (1 - r); R.push(['q1', `1 + r + r^{2} + ⋯ = (1)/(1−r) = (1)/(1−${n28(r)}) ${eq31(T, 3)}`, IC[2]], ['q2', `前 ${n} 項的和 S_{${n}} ${dec31(S, 4)}`, IC[0]]);
+  }
+  if (!o.gq) row31(o, G, R, x0 + 10, y1 - 140, x1 - x0 - 20, 130);
+};
+/* ---------- 夾擠定理：za 中間、zb 下界、zc 上界（n 的式子）；zn 幾項、zl 不畫極限線、zq 不寫式子 ---------- */
+const ZP31 = [['sin n/n', 'sin(n)/n', '-1/n', '1/n'], ['cos²n/n', 'cos(n)^2/n', '0', '1/n'], ['(2n+(−1)ⁿ)/n', '(2n+(-1)^n)/n', '(2n-1)/n', '(2n+1)/n'], ['ⁿ√(2ⁿ+3ⁿ)', '(2^n+3^n)^(1/n)', '3', '3*2^(1/n)']];
+reg28('sqz', { n: '數列', z: [2400, 1700], d: { za: 'sin(n)/n', zb: '-1/n', zc: '1/n', zn: 20 }, sli: 13 });
+const sz31 = o => memo28('sz' + [o.za, o.zb, o.zc].join('|'), () => { const [a, b, c] = [o.za, o.zb, o.zc].map(s => exC(s || '', 'n') || (() => NaN)), p = b(1e7), q = c(1e7); let L = null; if (Number.isFinite(p) && Number.isFinite(q) && Math.abs(p - q) < 1e-5 && Math.abs(b(1e6) - p) < 1e-4) { const m = (p + q) / 2; L = Math.abs(m - Math.round(m * 100) / 100) < 1e-5 ? Math.round(m * 100) / 100 : m; } return { a, b, c, L }; });
+GEOX.sqz = (o, G) => {
+  const [x0, y0, x1, y1] = bx31(o, G, 900, 700), D = sz31(o), N = Math.max(5, Math.min(60, Math.round(num28(o, 'zn', 20)))), S = [['b', D.b, IC[1]], ['c', D.c, IC[4]], ['a', D.a, IC[2]]].map(([k, f, c]) => [k, Array.from({ length: N }, (_, i) => f(i + 1)), c]), F = S.flatMap(s => s[1]).filter(Number.isFinite), q = o.zq ? 0 : 260; let lo = F.length ? Math.min(...F, D.L === null ? Infinity : D.L) : -1, hi = F.length ? Math.max(...F, D.L === null ? -Infinity : D.L) : 1; if (lo > 0 && lo < (hi - lo) * 1.5) lo = 0; const p = (hi - lo || 1) * 0.12, V = V28([x0, y0, x1, y1 - q], [-N * 0.06, N * 1.06 + 0.6, lo - p, hi + p * 1.4]); axis28(G, V, { xn: 'n', yn: ' ', xi: 1, ed: lo - p > 0 }); const X = i => V.X(i);
+  if (D.L !== null && !o.zl) { const y = V.Y(D.L); G.l.push({ p: [V.x0, y, V.x1, y], w: 9, kw: 1, nk: 1, d: 1, c: IC[3], id: 'L' }); txt28(G, V.x1 - 10, y - 90, '極限 ' + n28(D.L, 4), 74, 'right', IC[3]); }
+  S.forEach(([k, A, c]) => { const P = []; A.forEach((v, i) => { if (Number.isFinite(v)) P.push([X(i + 1), V.Y(v)]); }); if (k !== 'a' && P.length > 1) G.l.push({ p: P.flat(), w: 7, kw: 1, nk: 1, c, id: k }); P.forEach(t => G.q.push([...t, sizPr[2] * (k === 'a' ? 1.4 : 0.6), c])); });
+  const bad = S[2][1].findIndex((v, i) => !(v >= S[0][1][i] - 1e-9 && v <= S[1][1][i] + 1e-9)); if (!o.zq) row31(o, G, [['q1', `${exTxt(o.zb || '')} ≤ ${exTxt(o.za || '')} ≤ ${exTxt(o.zc || '')}`, IC[0]], ['q2', bad >= 0 ? `第 ${bad + 1} 項不在兩個數列中間，不能用夾擠定理` : D.L === null ? '兩邊的極限不相同，不能用夾擠定理' : `兩邊的極限都是 ${n28(D.L, 4)}，所以中間的極限也是 ${n28(D.L, 4)}`, bad >= 0 || D.L === null ? '#6b7785' : IC[2]]], x0 + 10, y1 - 130, x1 - x0 - 20, 122);
+};
+OPTX.push((o, L, api) => {
+  if (o.k === 'sqn') { top28(o, L); return; } if (o.k !== 'gsr' && o.k !== 'sqz') return; L.length = 0; const { n, c } = api, { N } = tog28(o, api); top28(o, L);
+  if (o.k === 'gsr') { c('gk', '', [['h', '1/2 對半'], ['q', '1/4 四等分'], ['g', '公比 r']], { g: () => o.gk || 'h', s: v => { o.gk = v; } }); n('gn', '項數', 1, 12, 1, { it: 1, lim: [1, 12], g: () => gN31(o) }); n('gr', '公比 <i>r</i>', 0.1, 0.9, 0.05, { lim: [0.05, 0.9], g: () => gR31(o), dis: o.gk !== 'g' }); N('gl', '數字'); N('gq', '式子'); return; }
+  c('zp', '', ZP31.map((q, i) => [i, q[0]]), { g: () => ZP31.findIndex(q => q[1] === o.za && q[2] === o.zb && q[3] === o.zc), s: v => { const q = ZP31[v]; [o.za, o.zb, o.zc] = q.slice(1); } }); L.push({ y: 'h', k: 'zex', h: `<span class="pcvex">${[['zc', '上界'], ['za', '中間'], ['zb', '下界']].map(([k, s]) => exRow(o, k, s, 'n').h).join('')}</span>` }); n('zn', '項數', 5, 60, 1, { it: 1, lim: [5, 60], g: () => num28(o, 'zn', 20) }); N('zl', '極限線'); N('zq', '式子');
+});
+skg28('gsr', { top: 'gk', val: 'gn gr', mark: 'gl gq' }); skg28('sqz', { top: 'zp zex ex24:*', val: 'zn', mark: 'zl zq' }); grpAdd28(['sqn', '數列'], ['gsr', '級數圖解'], ['sqz', '夾擠定理']);
+/* ---------- 圖解公式：fk 種類、fa fb 邊長、fs 螺線幾個三角形、fv 代入數字、fq 不寫式子 ---------- */
+reg28('gfm', { cat: '平面圖形', n: '圖解公式', z: [2200, 1900], d: { fk: 's', fa: 3, fb: 2, fs: 8 }, i: ['M4 2H24V18H4zM15 2V18M4 11H24'], sli: 13 }); BD28.add('gfm');
+const FK31 = [['s', '(a+b)²'], ['d', '(a−b)²'], ['m', 'a²−b²'], ['g', '算幾不等式'], ['r', '根號螺旋']];
+GEOX.gfm = (o, G) => {
+  const [x0, y0, x1, y1] = bx31(o, G), k = o.fk || 's', a0 = Math.max(0.1, num28(o, 'fa', 3)), b0 = Math.max(0.1, num28(o, 'fb', 2)), q = o.fq ? 60 : o.fv && k !== 'r' ? 330 : 210, H = y1 - y0 - q, W = x1 - x0, ln = ln31(G), cA = IC[1], cB = IC[4], cC = IC[3], cR = IC[2], box = (x, y, w, h, c, id, s) => { G.l.push({ p: rect31(x, y, w, h), f: 4, w: 9, kw: 1, nk: 1, c, id }); if (s) txt28(G, x + w / 2, y + h / 2 + 32, s, Math.min(92, h * 0.6), 'center', IC[0], w * 0.9); }, br = (p, r, s, d, id, c) => { const v = p[0] === r[0]; ln(v ? [p[0] + d, p[1], r[0] + d, r[1]] : [p[0], p[1] + d, r[0], r[1] + d], { w: 6, c, id }); [p, r].forEach((t, i) => G.a.push([v ? t[0] + d : t[0], v ? t[1] : t[1] + d, v ? (i ? 1 : -1) * Math.PI / 2 : i ? 0 : Math.PI, 6, c])); gLb(G, o, id, v ? p[0] + d + (d < 0 ? -30 : 30) : (p[0] + r[0]) / 2, v ? (p[1] + r[1]) / 2 + 26 : p[1] + d + (d < 0 ? -26 : 80), s, 80, v ? (d < 0 ? 'right' : 'left') : 'center', c); }, n = v => n28(v), R = [];
+  let a = a0, b = b0; if ((k === 'd' || k === 'm') && b >= a) b = a * 0.95; const bs = n(b);
+  if (k === 's') { const u = Math.min(W - 420, H - 220) / (a + b), X = x0 + (W - (a + b) * u) / 2, Y = y0 + 130, A = a * u, B = b * u; box(X, Y, A, A, cA, 'aa', 'a^{2}'); box(X + A, Y, B, A, cC, 'ab', 'ab'); box(X, Y + A, A, B, cC, 'ba', 'ab'); box(X + A, Y + A, B, B, cB, 'bb', 'b^{2}'); br([X, Y], [X + A, Y], 'a', -44, 't1', cA); br([X + A, Y], [X + A + B, Y], 'b', -44, 't2', cB); br([X, Y], [X, Y + A], 'a', -44, 'l1', cA); br([X, Y + A], [X, Y + A + B], 'b', -44, 'l2', cB); R.push(['q1', '(a+b)^{2} = a^{2} + 2ab + b^{2}', cR], ['q2', `(${n(a)}+${bs})^{2} = ${n(a * a)} + ${n(2 * a * b)} + ${n(b * b)} = ${n((a + b) ** 2)}`, IC[0]]); }
+  else if (k === 'd') { const u = Math.min(W - 420, H - 220) / a, X = x0 + (W - a * u) / 2, Y = y0 + 130, C = (a - b) * u, B = b * u; box(X, Y, C, C, cR, 'cc', '(a−b)^{2}'); box(X + C, Y, B, C, cC, 'r1', 'b(a−b)'); box(X, Y + C, C, B, cC, 'r2', 'b(a−b)'); box(X + C, Y + C, B, B, cB, 'bb', 'b^{2}'); br([X, Y], [X + a * u, Y], 'a', -44, 't1', cA); br([X + a * u, Y], [X + a * u, Y + C], 'a−b', 44, 'r3', cR); br([X + a * u, Y + C], [X + a * u, Y + a * u], 'b', 44, 'r4', cB); br([X, Y], [X, Y + a * u], 'a', -44, 'l1', cA); R.push(['q1', '(a−b)^{2} = a^{2} − 2ab + b^{2}（扣掉兩條 ab，b^{2} 多扣一次要加回來）', cR], ['q2', `(${n(a)}−${bs})^{2} = ${n(a * a)} − ${n(2 * a * b)} + ${n(b * b)} = ${n((a - b) ** 2)}`, IC[0]]); }
+  else if (k === 'm') { const u = Math.min((W - 700) / (2 * a + b), (H - 220) / a), X = x0 + 170 + (W - 700 - (2 * a + b) * u) / 2, Y = y0 + 130 + Math.max(0, H - 220 - a * u) / 2, A = a * u, B = b * u, C = (a - b) * u; box(X, Y, A, C, cA, 'p1', 'a(a−b)'); box(X, Y + C, C, B, cC, 'p2', 'b(a−b)'); ln(rect31(X + C, Y + C, B, B), { w: 7, d: 1, c: cB, id: 'bb' }); txt28(G, X + C + B / 2, Y + C + B / 2 + 32, 'b^{2}', Math.min(86, B * 0.6), 'center', cB, B * 0.9); br([X, Y], [X + A, Y], 'a', -44, 't1', cA); br([X, Y], [X, Y + A], 'a', -44, 'l1', cA); const Z = X + A + 330, M = Y + (A - C) / 2; txt28(G, X + A + 130, Y + A / 2 + 30, '→', 110, 'center', '#6b7785'); box(Z, M, A, C, cA, 'p3', 'a(a−b)'); box(Z + A, M, B, C, cC, 'p4', 'b(a−b)'); br([Z, M], [Z + A + B, M], 'a+b', -44, 't2', cR); br([Z + A + B, M], [Z + A + B, M + C], 'a−b', 44, 'r2', cR); R.push(['q1', 'a^{2} − b^{2} = (a+b)(a−b)', cR], ['q2', `${n(a)}^{2} − ${bs}^{2} = ${n(a + b)} × ${n(a - b)} = ${n(a * a - b * b)}`, IC[0]]); }
+  else if (k === 'g') { const u = Math.min((W - 200) / (a + b), (H - 200) / ((a + b) / 2)), r = (a + b) / 2 * u, O = [x0 + W / 2, y0 + 70 + (H - 200 - r) / 2 + r], A = [O[0] - r, O[1]], B = [O[0] + r, O[1]], C = [A[0] + a * u, O[1]], h = Math.sqrt(a * b) * u, D = [C[0], O[1] - h], T = [O[0], O[1] - r], p = []; for (let i = 0; i <= 60; i++) p.push(O[0] + r * Math.cos(i * Math.PI / 60), O[1] - r * Math.sin(i * Math.PI / 60)); G.l.push({ p, w: 10, kw: 1, nk: 1, id: 'sc' }); ln([...A, ...C], { w: 14, c: cA, id: 'a' }); ln([...C, ...B], { w: 14, c: cB, id: 'b' }); ln([...A, ...D, ...B], { w: 7, d: 1, c: '#8a97a5', id: 'tr' }); ln([...C, ...D], { w: 16, c: cC, id: 'h' }); ln([...O, ...T], { w: 14, c: cR, id: 'r' }); [A, B, C, D, T, O].forEach(t => G.q.push([...t, sizPr[2], IC[0]])); br(A, C, 'a', 60, 'la', cA); br(C, B, 'b', 60, 'lb', cB); const nr = Math.abs(C[0] - O[0]) < 130, sd = C[0] >= O[0] ? 1 : -1; gLb(G, o, 'lh', C[0] + sd * 28, O[1] - h * 0.35, '√(ab)', 80, sd > 0 ? 'left' : 'right', cC); gLb(G, o, 'lr', O[0] - sd * 28, O[1] - r * (nr ? 0.6 : 0.5), '(a+b)/(2)', 80, sd > 0 ? 'right' : 'left', cR); R.push(['q1', '(a+b)/(2) ≥ √(ab)，a = b 時相等', cR], ['q2', `(${n(a)}+${bs})/(2) ${dec31((a + b) / 2)}，√(${n(a)}×${bs}) ${dec31(Math.sqrt(a * b))}`, IC[0]]); }
+  else { const N = Math.max(1, Math.min(16, Math.round(num28(o, 'fs', 8)))), P = [[1, 0]]; for (let i = 1; i <= N; i++) { const [x, y] = P[i - 1], l = Math.hypot(x, y); P.push([x - y / l, y + x / l]); } const Q = [[0, 0], ...P], X = Q.map(p => p[0]), Y = Q.map(p => p[1]), w = Math.max(...X) - Math.min(...X), h = Math.max(...Y) - Math.min(...Y), u = Math.min((W - 300) / w, (H - 160) / h, 700), ox = x0 + W / 2 - (Math.max(...X) + Math.min(...X)) / 2 * u, oy = y0 + 60 + (H - 120) / 2 + (Math.max(...Y) + Math.min(...Y)) / 2 * u, S = p => [ox + p[0] * u, oy - p[1] * u], O = S([0, 0]);
+    for (let i = N; i >= 1; i--) { const A = S(P[i - 1]), B = S(P[i]); G.l.push({ p: [...O, ...A, ...B, ...O], f: 4, w: 8, kw: 1, nk: 1, c: IC[GC31[(i - 1) % 8]], id: 't' + i }); const t = Math.min(34, u * 0.12), d1 = [(O[0] - A[0]), (O[1] - A[1])], l1 = Math.hypot(...d1), d2 = [B[0] - A[0], B[1] - A[1]], l2 = Math.hypot(...d2) || 1, p = [A[0] + d1[0] / l1 * t, A[1] + d1[1] / l1 * t], r = [A[0] + d2[0] / l2 * t, A[1] + d2[1] / l2 * t]; ln([...p, p[0] + r[0] - A[0], p[1] + r[1] - A[1], ...r], { w: 5, id: 'rt' }); const m = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], g = Math.hypot(m[0] - O[0], m[1] - O[1]); txt28(G, m[0] + (m[0] - O[0]) / g * 46, m[1] + (m[1] - O[1]) / g * 46 + 22, '1', Math.min(70, u * 0.3), 'center', IC[0]); const e = [O[0] + (B[0] - O[0]) * 0.66, O[1] + (B[1] - O[1]) * 0.66]; txt28(G, e[0], e[1] + 22, Number.isInteger(Math.sqrt(i + 1)) ? Math.sqrt(i + 1) : '√' + (i + 1), Math.min(70, u * 0.26), 'center', cR); }
+    const A = S(P[0]); txt28(G, (O[0] + A[0]) / 2, O[1] + 70, '1', Math.min(70, u * 0.3), 'center', IC[0]); R.push(['q1', `每次直角邊加 1：√(1^{2}+1^{2}) = √2，√((√2)^{2}+1^{2}) = √3，⋯，到 √${N + 1}`, cR]); }
+  if (!o.fq) { const L = o.fv ? R : R.slice(0, 1); row31(o, G, L, x0 + 10, y1 - (L.length > 1 ? 150 : 20), W - 20, 128); }
+};
+OPTX.push((o, L, api) => { if (o.k !== 'gfm') return; L.length = 0; const { n, c } = api, { Y, N } = tog28(o, api), k = o.fk || 's', r = k === 'r'; c('fk', '', FK31, { g: () => k, s: v => { o.fk = v; } }); n('fa', '<i>a</i>', 1, 10, 0.5, { lim: [0.1, 1000], g: () => num28(o, 'fa', 3), s: v => { o.fa = v; if (/[dm]/.test(k) && o.fb >= v) o.fb = v / 2; }, dis: r }); n('fb', '<i>b</i>', 0.5, 10, 0.5, { lim: [0.1, 1000], g: () => num28(o, 'fb', 2), s: v => { o.fb = /[dm]/.test(k) && v >= o.fa ? Math.max(0.1, o.fa - 0.5) : v; }, dis: r }); n('fs', '幾個三角形', 1, 16, 1, { it: 1, lim: [1, 16], g: () => num28(o, 'fs', 8), dis: !r }); Y('fv', '代入數字', { dis: r }); N('fq', '式子'); });
+skg28('gfm', { top: 'fk', val: 'fa fb fs', mark: 'fv fq' });
+/* ===== 第三十一批：clc31 增減凹凸表與正負號表（函數切線 tg 的 dvt）、累積函數與平均值（曲線下面積 ar 的 rm=3、4）、內積與柯西（正射影的 vip vcs vth） ===== */
+/* ---------- 表：dvt 1 增減凹凸、2 正負號；dvo 移開量 ---------- */
+const vtOn31 = o => !!(o && o.k === 'tg' && o.dvt && !o.sc && !o.hid && tdvCan(o));
+function vtCols31(o, L) {
+  const q = tdvFX(o, L); if (!q) return null; const [F, X] = q, A = iAx(X), [lo, hi] = [A.nx0 * A.tk / A.kx, A.nx1 * A.tk / A.kx], N = tdvAn(F, lo, hi), D = tdvFn(F); if (!N || !D) return null; const pi = axPiX(X, L), f = N.f, e = (hi - lo) * 1e-5, inn = x => x > lo + e && x < hi - e, P = [], add = x => { if (inn(x) && !P.some(p => Math.abs(p - x) < e * 3)) P.push(tdvSnap(x)); }, val = v => { const s = String(nice(v)); return s; };
+  N.cut.forEach(c => add(c.x)); if (Number(o.dvt) === 2) iRoots(f, lo, hi).forEach(add); else { N.mono.forEach(([a, b]) => { add(a); add(b); }); N.ex.forEach(x => add(x.x)); N.ip.forEach(add); } P.sort((a, b) => a - b); const more = P.length > 9; P.length = Math.min(P.length, 9);
+  const d2 = x => { try { return D.d2(x); } catch (z) { return NaN; } }, sg = v => (Number.isFinite(v) ? (Math.abs(v) < 1e-9 ? 0 : Math.sign(v)) : null), sgn = (g, a, b) => { for (const t of [0.5, 0.37, 0.71]) { const s = sg(g(a + (b - a) * t)); if (s) return s; } return sg(g((a + b) / 2)); }, C = [], B = [lo, ...P, hi];
+  for (let i = 0; i < B.length - 1; i++) { const a = B[i], b = B[i + 1]; C.push({ iv: 1, s: sgn(f, a, b), d: sgn(N.at, a, b), c: sgn(d2, a, b), lt: i === B.length - 2, gt: i === 0 }); if (i < P.length) { const x = P[i], y = f(x), m = N.at(x), ex = N.ex.find(q => Math.abs(q.x - x) < e * 3); C.push({ x: nice(x, pi), y: Number.isFinite(y) && Math.abs(y) < 1e8 ? val(y) : null, d: Number.isFinite(m) ? (Math.abs(m) < 1e-6 ? 0 : Math.sign(m)) : null, c: sg(d2(x)), y0: Math.abs(y) < 1e-9, ex: ex ? (ex.up ? '極大' : '極小') : '', ip: N.ip.some(q => Math.abs(q - x) < e * 3) }); } }
+  while (C.length > 2 && C[0].iv && C[0].s === null) C.shift(); while (C.length > 2 && C[C.length - 1].iv && C[C.length - 1].s === null) C.pop(); /* 沒有定義的兩端不列 */
+  return { C, A, F, more, nm: (/^([fg])\(x\)/.exec(ifnLb(F, L)) || [])[1] || 'f', V: tdvOn(o) ? tdvView(o, L) : null };
+}
+function vtDraw31(o, G, L) {
+  const S = vtCols31(o, L); if (!S) return; const { C, A } = S, sgT = Number(o.dvt) === 2, z = 72, rows = sgT ? 2 : 4, h = 112, hs = [h, h, ...(sgT ? [] : [h, 190])], w0 = 230, W = C.map(c => (c.iv ? 170 : Math.max(sgT ? 130 : 180, nmTW(String(c.x), z).w + 50, sgT ? 0 : nmTW(c.y === null ? '' : c.y, z).w + 50))), tw = w0 + W.reduce((a, b) => a + b, 0), th = hs.reduce((a, b) => a + b, 0), H = iHgt(), d = o.dvo || [0, 0], bt = Math.max(A.y1, S.V ? S.V.B.y1 : 0) + 70, rt = Math.max(A.x1, S.V ? S.V.B.x1 : 0) + 90;
+  let x = A.x0, y = bt; if (bt + th > H - 20) { if (rt + tw < (VU() - 40)) { x = rt; y = A.y0 + 60; } else { x = Math.max(40, (VU() - 40) - tw); y = Math.max(40, H - th - 40); } } x = Math.max(30, Math.min((VU() - 30) - tw, x + d[0])); y = Math.max(30, Math.min(Math.max(30, H - th - 10), y + d[1]));
+  const ln = (p, w, c) => G.l.push({ p, w, kw: 1, nk: 1, c, id: 'vt', gh: 1 }), tx = (a, b, s, c, k = z, m) => txt28(G, a, b + k * 0.36, s, k, 'center', c || IC[0], m); G.l.push({ p: rect31(x, y, tw, th), f: 4, w: 0.01, nk: 1, c: '#ffffff', id: 'vtb', gh: 1 }); let yy = y; const ys = [y]; hs.forEach(v => { yy += v; ys.push(yy); }); ys.forEach((v, i) => ln([x, v, x + tw, v], i < 2 || i === ys.length - 1 ? 8 : 4, i < 2 || i === ys.length - 1 ? '#6b7785' : '#c3cdd8')); ln([x + w0, y, x + w0, y + th], 8, '#6b7785');
+  const f = S.nm; ['x', ...(sgT ? [`${f}(x)`] : [`${f}′(x)`, `${f}″(x)`, `${f}(x)`])].forEach((s, i) => tx(x + w0 / 2, (ys[i] + ys[i + 1]) / 2, s)); let a = x + w0; const sc = v => (v > 0 ? IC[TDV_C[0]] : v < 0 ? IC[TDV_C[1]] : IC[0]), ss = v => (v === null ? '×' : v > 0 ? '+' : v < 0 ? '−' : '0');
+  C.forEach((c, i) => { const w = W[i], m = a + w / 2, cy = k => (ys[k] + ys[k + 1]) / 2; if (!c.iv) { ln([a, y, a, y + th], 3, '#dde4eb'); ln([a + w, y, a + w, y + th], 3, '#dde4eb'); tx(m, cy(0), c.x); }
+    if (sgT) { if (c.iv) tx(m, cy(1), ss(c.s), sc(c.s), 88); else tx(m, cy(1), c.y === null ? '×' : c.y0 ? '0' : c.y, IC[0]); }
+    else { tx(m, cy(1), ss(c.d), sc(c.d), c.iv ? 88 : z); tx(m, cy(2), ss(c.c), sc(c.c), c.iv ? 88 : z); if (c.iv) { if (c.d) { const u = c.d > 0, bd = c.c || 0, p = [], bx = 48, by = 52; for (let k = 0; k <= 14; k++) { const t = k / 14, v = bd > 0 ? (u ? t * t : 1 - (1 - t) ** 2) : bd < 0 ? (u ? 1 - (1 - t) ** 2 : t * t) : t; p.push(m - bx + 2 * bx * t, cy(3) + (u ? 1 : -1) * (by - 2 * by * v)); } ln(p, 10, sc(c.d)); const n = p.length; G.a.push([p[n - 2], p[n - 1], Math.atan2(p[n - 1] - p[n - 3], p[n - 2] - p[n - 4]), 10, sc(c.d)]); } else if (c.d === 0) ln([m - 48, cy(3), m + 48, cy(3)], 10, IC[0]); } else { const lb = [c.ex, c.ip ? '反曲點' : ''].filter(Boolean).join('、'); tx(m, cy(3) - (lb ? 40 : 0), c.y === null ? '×' : c.y, IC[0]); if (lb) tx(m, cy(3) + 46, lb, IC[c.ex ? 4 : 5], 60, w - 10); } }
+    a += w; });
+  if (S.more) txt28(G, x + tw, y + th + 70, '只列前 9 個', 58, 'right', '#6b7785'); G.vt31 = [x, y, x + tw, y + th];
+}
+{ const f0 = IGEO0; IGEO0 = function (o, L) { const G = f0.apply(this, arguments); if (vtOn31(o)) { try { vtDraw31(o, G, L); } catch (e) { console.error(e); } } else if (o.k === 'vo' && o.t === 'vp' && !o.hid && (o.vip || o.vcs || o.vth)) { try { ip31(o, G, L); } catch (e) { console.error(e); } } return G; }; }
+let vtOff31 = [0, 0]; /* 抓在表格的哪裡 */
+function vtGrab31(o, q) { const b = !o.lk && vtOn31(o) && iGeo(o).vt31; vtOff31 = [0, 0]; if (!b || q[0] < b[0] || q[0] > b[2] || q[1] < b[1] || q[1] > b[3]) return undefined; vtOff31 = [q[0] - b[0], q[1] - b[1]]; return 'vtm'; }
+{ const f0 = iDist; iDist = function (o, x, y, ed) { const d = f0.apply(this, arguments); if (ed || !vtOn31(o)) return d; const b = iGeo(o).vt31; return b && x > b[0] && x < b[2] && y > b[1] && y < b[3] ? Math.min(d, 30) : d; }; }
+{ const f0 = iHand5; iHand5 = function (o) { const H = f0.apply(this, arguments); if (!vtOn31(o)) return H; const b = iGeo(o).vt31; if (!b) return H; const B = H || (() => { const k = o.dvt; o.dvt = 0; try { return iHandA(o); } finally { o.dvt = k; } })(); return [...B, [b[0], b[1], 'vtm']]; }; }
+{ const f0 = iTurn3; iTurn3 = function (o, h, q) { if (h !== 'vtm') return f0.apply(this, arguments); const b = iGeo(o).vt31, d = o.dvo || [0, 0]; if (b) o.dvo = [Math.round(d[0] + q[0] - vtOff31[0] - b[0]), Math.round(d[1] + q[1] - vtOff31[1] - b[1])]; iStale(); return true; }; }
+OPTX.push((o, L, api) => { if (o.k !== 'tg' || o.sc || !tdvCan(o)) return; api.c('dvt', '表格', [[0, '無'], [1, '增減凹凸'], [2, '正負號']], { g: () => Number(o.dvt) || 0, s: v => { if (Number(v)) o.dvt = Number(v); else { delete o.dvt; delete o.dvo; } } }); }); SKG['tg/dvt'] = 'mark';
+/* ---------- 曲線下面積：rm 3 累積函數（b 就是 x）、4 平均值；ac8 畫出完整的累積函數 ---------- */
+{ const f0 = IGEO5; IGEO5 = function (o, L, G) {
+  if (o.k !== 'ar' || (o.rm !== 3 && o.rm !== 4)) return f0.apply(this, arguments); const F = iRef(L, o.ref), X = F && L.find(q => q.k === 'ax' && q.id === F.ax); if (!X) return true; const A = iAx(X), f = ifnF(F), bx = [A.oy - A.ny1 * A.tk - 30, A.oy - A.ny0 * A.tk + 30], cl = v => Math.max(bx[0], Math.min(bx[1], v)), PX = x => A.ox + x * A.kx, PY = v => A.oy - v * A.u, a = o.a, b = o.b, lo = Math.min(a, b), hi = Math.max(a, b), I = Math.abs(b - a) < 1e-12 ? 0 : simp28(f, a, b), pi = axPiX(X), nm = (/^([fg])\(x\)/.exec(ifnLb(F, L)) || [])[1] || 'f', cM = IC[o.c === undefined ? 1 : o.c], cF = IC[o.c === 2 ? 1 : 2], T = [], ln = ln31(G);
+  const P = [[PX(lo), A.oy]]; for (let i = 0; i <= 160; i++) { const x = lo + (hi - lo) * i / 160, v = f(x); P.push([PX(x), Number.isFinite(v) ? cl(PY(v)) : A.oy]); } P.push([PX(hi), A.oy]); G.l.push({ p: [...P.flat(), ...P[0]], f: 3, w: 0.01 }); [lo, hi].forEach(x => { const v = f(x); if (Number.isFinite(v)) ln([PX(x), A.oy, PX(x), cl(PY(v))], { w: 9, id: 'ab' }); });
+  const at = L.filter(q => q.k === 'ar' && iRef(L, q.ref) && iRef(L, q.ref).ax === F.ax).indexOf(o), y0 = A.y0 + 80 + at * 110;
+  if (o.rm === 3) {
+    const x0 = (A.x0 + 40 - A.ox) / A.kx, x1 = (A.x1 - 70 - A.ox) / A.kx, cv = (p, q, x) => { const n = Math.max(8, Math.ceil(Math.abs(q - p) * A.kx / 25)), h = (q - p) / n; let s = p === a ? 0 : simp28(f, a, p), c = []; const fl = () => { if (c.length > 3) G.l.push({ p: c, kw: 1, nk: 1, ...x }); c = []; }; for (let i = 0; i <= n; i++) { if (i) { const u = simp28(f, p + (i - 1) * h, p + i * h, 6); s += u; } const Y = PY(s); if (Number.isFinite(Y) && Y > bx[0] - 1 && Y < bx[1] + 1) c.push(PX(p + i * h), Y); else fl(); } fl(); };
+    if (!o.ac8) { cv(a, x0, { w: 8, d: 1, c: '#9aa5b1', id: 'Fl' }); cv(a, x1, { w: 8, d: 1, c: '#9aa5b1', id: 'Fr' }); } cv(a, b, { w: 15, c: cF, id: 'F' }); if (Number.isFinite(I) && PY(I) > bx[0] && PY(I) < bx[1]) { ln([PX(b), A.oy, PX(b), PY(I)], { w: 7, d: 1, c: cF, id: 'fx' }); G.q.push([PX(b), PY(I), sizPr[2], cF]); gLb(G, o, 'FP', PX(b) + 34, PY(I) - 30, 'F(x)', 78, 'left', cF); }
+    T.push([`F(x) = ∫_{${nice(a, pi)}}^{x} ${nm}(t) dt，x = ${nice(b, pi)}`, IC[0]], [`F(x) 是塗色的面積（x 軸下方算負的）${eq31(I)}`, cF], [`F 在這裡的切線斜率 F′(x) = ${nm}(x) ${eq31(f(b))}`, cM]);
+  } else {
+    const m = I / (b - a || 1); if (Number.isFinite(m) && b !== a) { ln([PX(lo), A.oy, PX(lo), cl(PY(m)), PX(hi), cl(PY(m)), PX(hi), A.oy], { w: 13, c: cF, id: 'mv' }); G.l.push({ p: [PX(lo), A.oy, PX(lo), cl(PY(m)), PX(hi), cl(PY(m)), PX(hi), A.oy, PX(lo), A.oy], f: 2, w: 0.01, nk: 1, c: cF, id: 'mf' }); iRoots(x => f(x) - m, lo, hi).filter(x => x >= lo - 1e-9 && x <= hi + 1e-9).forEach((x, i) => { G.q.push([PX(x), PY(m), sizPr[2], cF]); ln([PX(x), PY(m), PX(x), A.oy], { w: 6, d: 1, c: cF, id: 'c' }); if (i < 4) gLb(G, o, 'c' + i, PX(x) + 24, PY(m) - 30, 'c', 78, 'left', cF); }); T.push([`${nm}(x) 在 [${nice(lo, pi)}, ${nice(hi, pi)}] 的平均值`, IC[0]], [`= (1)/(${nice(hi - lo, pi)}) ∫_{${nice(lo, pi)}}^{${nice(hi, pi)}} ${nm}(x) dx ${eq31(m)}`, cF], [`長方形面積和曲線下面積一樣 ${eq31(lo === a ? I : -I)}`, cM]); }
+  }
+  T.forEach(([s, c], i) => gLb(G, o, 't' + i, A.x0 + 20, y0 + i * 112, s, 74, 'left', c)); return true;
+}; }
+OPTX.push((o, L, api) => {
+  if (o.k !== 'ar') return; const d = L.find(q => q.k === 'rm'); if (d) d.a = [[0, '塗色'], [1, '長條'], [2, '兩曲線之間'], [3, '累積函數'], [4, '平均值']]; if (o.rm !== 3 && o.rm !== 4) return; for (let i = L.length - 1; i >= 0; i--) if (/^(n|m|r2ar)$/.test(L[i].k)) L.splice(i, 1);
+  if (o.rm === 3) { const b = L.find(q => q.k === 'b'); if (b) b.n = '到 <i>x</i>'; tog28(o, api).N('ac8', '完整的累積函數'); }
+}); SKG['ar/ac8'] = 'mark';
+/* ---------- 正射影：vip 內積、vcs 柯西不等式、vth 夾角 ---------- */
+function ip31(o, G, L) {
+  const a = iRef(L, o.r1), b = iRef(L, o.r2); if (!a || !b) return; const A = a.p, B = b.p, m = mUnit(A[0], A[1]), rd = v => { const r = Math.round(v * 10) / 10; return Object.is(r, -0) ? 0 : r; }, u = [rd((A[2] - A[0]) / m.kx), rd((A[1] - A[3]) / m.ky)], v = [rd((B[2] - B[0]) / m.kx), rd((B[1] - B[3]) / m.ky)], na = nmV(a.lab || 'a'), nb = nmV(b.lab || 'b'), d = u[0] * v[0] + u[1] * v[1], uu = u[0] ** 2 + u[1] ** 2, vv = v[0] ** 2 + v[1] ** 2, p = n => (n < 0 ? `(${n28(n)})` : n28(n)), ln = [A, B].flatMap(q => [[q[0], q[1]], [q[2], q[3]]]), ta = Math.atan2(A[1] - A[3], A[2] - A[0]), tb = Math.atan2(B[1] - B[3], B[2] - B[0]); let w = (ta - tb) / DEG; while (w > 180) w -= 360; while (w < -180) w += 360; const th = Math.abs(w);
+  if (o.vth && uu && vv) { const r = Math.min(150, iHyp(...B) * 0.3), c = [B[0], B[1]], t = arc31(G, c, r, tb / DEG, tb / DEG + w, { c: IC[3], id: 'th' })(56); gLb(G, o, 'th', t[0], t[1], 'θ', 78, 'center', IC[3]); }
+  const R = []; if (o.vip) { R.push(['i1', `${na}·${nb} = (${n28(u[0])}, ${n28(u[1])})·(${n28(v[0])}, ${n28(v[1])}) = ${p(u[0])}×${p(v[0])} + ${p(u[1])}×${p(v[1])} = ${n28(d)}`, IC[1]]); if (uu && vv) R.push(['i2', `|${na}||${nb}| cos θ ≈ ${n28(Math.sqrt(uu))} × ${n28(Math.sqrt(vv))} × cos ${n28(Math.acos(Math.max(-1, Math.min(1, d / Math.sqrt(uu * vv)))) / DEG, 1)}° ≈ ${n28(d)}`, IC[3]]); }
+  if (o.vcs) { const q = Math.abs(d * d - uu * vv) < 1e-9 * (1 + uu * vv); R.push(['c1', `柯西不等式：(${na}·${nb})^{2} ≤ |${na}|^{2}|${nb}|^{2}`, IC[0]], ['c2', `${n28(d * d)} ${q ? '=' : '≤'} ${n28(uu)} × ${n28(vv)} = ${n28(uu * vv)}${q ? '，兩向量平行' : ''}`, IC[2]]); } if (!R.length) return;
+  const x = Math.max(60, Math.min(...ln.map(q => q[0]))), b1 = Math.max(...ln.map(q => q[1])), H = iHgt(), h = R.length * 118 + 40, y = b1 + 130 + h < H + 60 ? b1 + 150 : Math.max(100, Math.min(...ln.map(q => q[1])) - h); row31(o, G, R, x, y, (VU() - 60) - x, 118, 78);
+}
+OPTX.push((o, L, api) => { if (o.k !== 'vo' || o.t !== 'vp') return; const { Y } = tog28(o, api); Y('vip', '內積'); Y('vcs', '柯西不等式'); Y('vth', '夾角'); }); ['vip', 'vcs', 'vth'].forEach(k => { SKG['vo/' + k] = 'mark'; });
+/* ===== 第三十二批：rev32 正射影功能表重排、夾角滑桿；數線改名一次不等式；圖解公式改名乘法公式並加新圖 ===== */
+ISN.nl = '一次不等式'; LAYBR.一次不等式 = '一次<wbr>不等式';
+/* ---------- 正射影：vcd 坐標、vip 內積、vcs 柯西（打開時正射影照樣畫）、vth 夾角、vsg 夾角在哪一邊 ---------- */
+const vpAB32 = (o, L) => { const a = iRef(L, o.r1), b = iRef(L, o.r2); return a && b && a.p && b.p ? [a, b] : null; }, vpHd32 = o => !!(o.vip || o.vcs);
+function vpAng32(o, L) { const R = vpAB32(o, L); if (!R) return null; const [A, B] = R.map(q => q.p), la = iHyp(...A), lb = iHyp(...B); if (la < 1 || lb < 1) return null; const ta = Math.atan2(A[1] - A[3], A[2] - A[0]), tb = Math.atan2(B[1] - B[3], B[2] - B[0]); let w = (ta - tb) / DEG; while (w > 180) w -= 360; while (w <= -180) w += 360; return { a: R[0], b: R[1], la, tb, w, th: Math.abs(w), sg: Math.abs(w) < 0.3 || Math.abs(w) > 179.7 ? o.vsg || 1 : Math.sign(w) }; }
+function vpTurn32(o, v) { const q = vpAng32(o, iL()); if (!q) return; o.vsg = q.sg; const t = q.tb + q.sg * v * DEG, p = q.a.p, r = x => Math.round(x * 1000) / 1000; p[2] = r(p[0] + q.la * Math.cos(t)); p[3] = r(p[1] - q.la * Math.sin(t)); if (q.a.b) { Object.keys(q.a.b).forEach(k => { if (k !== '0') delete q.a.b[k]; }); if (!Object.keys(q.a.b).length) delete q.a.b; } }
+ip31 = function (o, G, L) {
+  const R0 = vpAB32(o, L), q = vpAng32(o, L); if (!R0) return; const [a, b] = R0, A = a.p, B = b.p, hd = vpHd32(o), m = mUnit(A[0], A[1]), rd = v => { const r = Math.round(v * 100) / 100; return Object.is(r, -0) ? 0 : r; }, cp = p => [(p[2] - p[0]) / m.kx, (p[1] - p[3]) / m.ky], u = cp(A), v = cp(B), ex = [...u, ...v].every(t => Math.abs(t - rd(t)) < 1e-6), eq = ex ? '=' : '≈', na = nmV(a.lab || 'a'), nb = nmV(b.lab || 'b'), d = u[0] * v[0] + u[1] * v[1], uu = u[0] ** 2 + u[1] ** 2, vv = v[0] ** 2 + v[1] ** 2, n = t => n28(rd(t)), p = t => (rd(t) < 0 ? `(${n(t)})` : n(t)), pt = t => `(${n(t[0])}, ${n(t[1])})`;
+  const mid = (P, s, c, id, k) => { const l = iHyp(...P) || 1; let nx = (P[3] - P[1]) / l, ny = -(P[2] - P[0]) / l; if (k * ny < 0 || (Math.abs(ny) < 1e-6 && nx > 0)) { nx = -nx; ny = -ny; } gLb(G, o, id, (P[0] + P[2]) / 2 + nx * 70, (P[1] + P[3]) / 2 + ny * 70 + 28, s, 88, 'center', c); }, up = A[3] <= B[3] ? 1 : -1;
+  if (hd || o.vcd) { if (!a.lab) mid(A, na, IC[a.c] || IC[0], 'na', -up); if (!b.lab) mid(B, nb, IC[b.c] || IC[0], 'nb', up); }
+  if (o.vth && q) { const r = Math.min(160, iHyp(...B) * 0.3, q.la * 0.4), t = arc31(G, [B[0], B[1]], r, q.tb / DEG, q.tb / DEG + q.w, { c: IC[3], id: 'th' })(40), s = `θ = ${n28(q.th, 1)}°`, f = q.tb + q.w * DEG / 2, c = Math.cos(f); gLb(G, o, 'th', t[0] + (Math.abs(c) < 0.35 ? 0 : c > 0 ? 16 : -16), t[1], s, 78, Math.abs(c) < 0.35 ? 'center' : c > 0 ? 'left' : 'right', IC[3]); }
+  const R = [], cA = IC[a.c] || IC[0], cB = IC[b.c] || IC[0]; if (hd || o.vcd) { R.push(['i0', `${na} ${eq} ${pt(u)}，${nb} ${eq} ${pt(v)}`, IC[0]]); if (o.vcd && vv) { const t = d / vv, w = [v[0] * t, v[1] * t], e2 = w.every(z => Math.abs(z - rd(z)) < 1e-6) && ex; R.push(['pj', `${na} 在 ${nb} 上的正射影 ${e2 ? '=' : '≈'} ${pt(w)}`, IC[o.c] || IC[2]]); } }
+  if (o.vip) { R.push(['i1', `${na}·${nb} = ${p(u[0])}×${p(v[0])} + ${p(u[1])}×${p(v[1])} ${eq} ${n(d)}`, IC[1]]); if (uu && vv && q) { const th = Math.acos(Math.max(-1, Math.min(1, d / Math.sqrt(uu * vv)))) / DEG; R.push(['i2', `|${na}||${nb}| cos θ ≈ ${n28(Math.sqrt(uu))} × ${n28(Math.sqrt(vv))} × cos ${n28(th, 1)}° ≈ ${n(d)}`, IC[3]]); } }
+  if (o.vcs) { const z = Math.abs(d * d - uu * vv) < 1e-6 * (1 + uu * vv); R.push(['c1', `柯西不等式：(${na}·${nb})^{2} ≤ |${na}|^{2}|${nb}|^{2}`, IC[0]], ['c2', `${n(d)}^{2} ${eq} ${n(d * d)} ${z ? '=' : '≤'} ${n(uu)} × ${n(vv)} ${eq} ${n(uu * vv)}${z ? '，兩向量平行，等號成立' : ''}`.replace(/^(−[\d.]+)/, '($1)'), IC[2]]); }
+  if (!R.length) return; const X = [A[0], A[2], B[0], B[2]], Y = [A[1], A[3], B[1], B[3]], H = iHgt(), h = R.length * 118 + 40, y1 = Math.max(...Y), x = Math.max(60, Math.min(...X)), y = y1 + 190 + h < H + 60 ? y1 + (hd || o.vcd ? 215 : 150) : Math.max(100, Math.min(...Y) - h); row31(o, G, R, x, y, (VU() - 60) - x, 118, 78);
+};
+{ const f0 = IGEO0; IGEO0 = function (o, L) { const G = f0.apply(this, arguments); if (o.k === 'vo' && o.t === 'vp' && !o.hid && o.vcd && !(o.vip || o.vcs || o.vth)) { try { ip31(o, G, L); } catch (e) { console.error(e); } } return G; }; }
+{ const f0 = iOpts; iOpts = function (o) {
+  const L = f0.apply(this, arguments); if (!o || o.lk || o.k !== 'vo' || o.t !== 'vp') return L;
+  const q = vpAng32(o, iL()), T = (k, n, x = {}) => ({ y: 't', k, n, g: () => !!o[k], s: () => { if (o[k]) delete o[k]; else o[k] = 1; }, ...x }), D = [T('ra', '<span>直角記號</span>', { s: () => { o.ra = o.ra ? 0 : 4; } }), T('vth', '夾角'), T('vcd', '坐標'), T('vip', '內積'), T('vcs', '柯西不等式'), ...L.filter(d => d.k === 'vpx')];
+  const N = [{ y: 'n', k: 'vag', n: '夾角', u: '°', lo: 0, hi: 180, st: 5, lim: [0, 180], na: 1, g: () => (q ? Math.round(q.th * 10) / 10 : 0), s: v => vpTurn32(o, v), ...(!q || q.a.lk || q.a.fx ? { dis: 1 } : {}) }, { y: 'h', k: 'vpg', n: '標示', h: `<span class="vpg32">${D.map(d => optH(o, d)).join('')}</span>` }, ...D.map(d => ({ y: 'h', h: '', mk: 1, k: d.k, n: d.n, g: d.g || (() => 0), s: d.s }))];
+  L.length = 0; L.push(...N); return L;
+}; }
+document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '.vpg32 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.25rem; width: 100%; flex: 1 1 100%; grid-column: 1 / -1; } #tv :is(.tvo, .tvmn) .vpg32 > button { min-width: 0; width: 100%; margin: 0; white-space: nowrap; } .sdo:has(.vpg32), .mni:has(.vpg32) { min-width: 14em; }' }));
+/* ---------- 乘法公式：新加 t (a+b+c)²、c (a+b)³、3 a³+b³、l 對數螺線；fc 第三段、fe 拉開、fg 轉一圈放大幾倍、ft 轉幾圈 ---------- */
+ISN.gfm = '乘法公式'; FK31.splice(0, FK31.length, ['s', '(a+b)²'], ['t', '(a+b+c)²'], ['m', 'a²−b²'], ['c', '(a+b)³'], ['3', 'a³+b³'], ['g', '算幾不等式'], ['r', '根號螺旋'], ['l', '對數螺線']);
+const box32 = (G, P, vw, b, c, id, w = 8) => { /* 長方體：只畫看得到的三面，白底再上色，後面的會被蓋住 */
+  const [x0, y0, z0, x1, y1, z1] = b, X = vw[0] > 0 ? x1 : x0, Y = vw[1] > 0 ? y1 : y0, Z = vw[2] > 0 ? z1 : z0, F = [[[X, y0, z0], [X, y1, z0], [X, y1, z1], [X, y0, z1]], [[x0, Y, z0], [x1, Y, z0], [x1, Y, z1], [x0, Y, z1]], [[x0, y0, Z], [x1, y0, Z], [x1, y1, Z], [x0, y1, Z]]];
+  return F.map((f, i) => { const s = [...f, f[0]].flatMap(P); for (let k = 0; k < 5; k++) G.l.push({ p: s, f: 4, w: 0.01, nk: 1, c: '#ffffff', id: id + 'w' + i }); G.l.push({ p: s, f: 4, w, kw: 1, nk: 1, c, id: id + i }); const m = f.map(P); return [(m[0][0] + m[2][0]) / 2, (m[0][1] + m[2][1]) / 2, Math.min(iHyp(...m[0], ...m[1]), iHyp(...m[1], ...m[2]))]; }); };
+{ const f0 = GEOX.gfm; GEOX.gfm = (o, G) => {
+  const k = o.fk || 's'; if (!/^[tc3l]$/.test(k)) return f0(o, G); const [x0, y0, x1, y1] = bx31(o, G), W = x1 - x0, ln = ln31(G), n = v => n28(v), a = Math.max(0.1, num28(o, 'fa', 3)), b = Math.max(0.1, num28(o, 'fb', 2)), c = Math.max(0.1, num28(o, 'fc', 1)), R = [], q = o.fq ? 60 : k === '3' ? (o.fv ? 440 : 320) : o.fv || k === 'l' ? 330 : 210, H = y1 - y0 - q, cl = [IC[1], IC[4], IC[3], IC[2], IC[5]];
+  const br = (p, r, s, d, id, co) => { const v = Math.abs(p[0] - r[0]) < 1; ln(v ? [p[0] + d, p[1], r[0] + d, r[1]] : [p[0], p[1] + d, r[0], r[1] + d], { w: 6, c: co, id }); [p, r].forEach((t, i) => G.a.push([v ? t[0] + d : t[0], v ? t[1] : t[1] + d, v ? (i ? 1 : -1) * Math.PI / 2 : i ? 0 : Math.PI, 6, co])); gLb(G, o, id, v ? p[0] + d - 30 : (p[0] + r[0]) / 2, v ? (p[1] + r[1]) / 2 + 26 : p[1] + d - 26, s, 80, v ? 'right' : 'center', co); };
+  if (k === 't') {
+    const S = [a, b, c], nm = 'abc', s = a + b + c, u = Math.min(W - 420, H - 220) / s, X = x0 + (W - s * u) / 2, Y = y0 + 130, C = [0, a, a + b, s], mc = { ab: IC[3], ac: IC[5], bc: IC[9] || IC[2] };
+    for (let i = 0; i < 3; i++) { br([X + C[i] * u, Y], [X + C[i + 1] * u, Y], nm[i], -44, 't' + i, cl[[0, 1, 3][i]]); br([X, Y + C[i] * u], [X, Y + C[i + 1] * u], nm[i], -44, 'l' + i, cl[[0, 1, 3][i]]); for (let j = 0; j < 3; j++) { const w = S[j] * u, h = S[i] * u, x = X + C[j] * u, y = Y + C[i] * u, t = i === j ? nm[i] + '^{2}' : [nm[i], nm[j]].sort().join(''); G.l.push({ p: rect31(x, y, w, h), f: 4, w: 9, kw: 1, nk: 1, c: i === j ? cl[[0, 1, 3][i]] : mc[t], id: 'c' + i + j }); txt28(G, x + w / 2, y + h / 2 + 32, t, Math.min(92, h * 0.6, w * 0.6), 'center', IC[0], w * 0.9); } }
+    R.push(['q1', '(a+b+c)^{2} = a^{2} + b^{2} + c^{2} + 2ab + 2bc + 2ca', IC[2]], ['q2', `(${n(a)}+${n(b)}+${n(c)})^{2} = ${n(a * a)} + ${n(b * b)} + ${n(c * c)} + ${n(2 * a * b)} + ${n(2 * b * c)} + ${n(2 * c * a)} = ${n(s * s)}`, IC[0]]);
+  } else if (k === 'c' || k === '3') {
+    const r = [35, 24], vw = iView(r), s = a + b, e = k === 'c' ? Math.max(0, Math.min(1, num28(o, 'fe', 0.3))) * s * 0.5 : 0, T = k === 'c' ? [s + e, s + e, s + e] : [Math.max(a, b), Math.max(a, b), s], co = [[0, 0, 0], [T[0], 0, 0], [0, T[1], 0], [T[0], T[1], 0], [0, 0, T[2]], [T[0], 0, T[2]], [0, T[1], T[2]], T].map(p => iProj(p, r)), xs = co.map(p => p[0]), ys = co.map(p => p[1]), u = Math.min((W - 500) / (Math.max(...xs) - Math.min(...xs)), (H - 80) / (Math.max(...ys) - Math.min(...ys))), ox = x0 + W / 2 - (Math.max(...xs) + Math.min(...xs)) / 2 * u, oy = y0 + 30 + (H - 60) / 2 - (Math.max(...ys) + Math.min(...ys)) / 2 * u, P = p => { const t = iProj(p, r); return [ox + t[0] * u, oy + t[1] * u]; };
+    const lab = (F, i, t, id) => { const f = F[i]; if (f[2] > 60) txt28(G, f[0], f[1] + 26, t, Math.min(84, f[2] * 0.4), 'center', IC[0]); };
+    if (k === 'c') {
+      const cut = [[0, a], [a + e, s + e]], cs = []; for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) for (let m = 0; m < 2; m++) cs.push([i, j, m]); cs.sort((p, t) => p[0] + p[1] + p[2] - t[0] - t[1] - t[2]); const tx = ['a^{3}', 'a^{2}b', 'ab^{2}', 'b^{3}'], cc = [IC[1], IC[3], IC[5], IC[4]];
+      cs.forEach(([i, j, m]) => { const z = i + j + m, B = [cut[i][0], cut[j][0], cut[m][0], cut[i][1], cut[j][1], cut[m][1]]; const F = box32(G, P, vw, B, cc[z], `b${i}${j}${m}`); if (!o.fn8 && (e > 0 || m || i)) lab(F, m ? 2 : e > 0 || i ? 0 : 2, tx[z], ''); });
+      R.push(['q1', '(a+b)^{3} = a^{3} + 3a^{2}b + 3ab^{2} + b^{3}', IC[2]], ['q2', `(${n(a)}+${n(b)})^{3} = ${n(a ** 3)} + ${n(3 * a * a * b)} + ${n(3 * a * b * b)} + ${n(b ** 3)} = ${n(s ** 3)}`, IC[0]]);
+    } else {
+      const M = Math.max(a, b), m = Math.min(a, b), nM = a >= b ? 'a' : 'b', nm = a >= b ? 'b' : 'a'; [[0, 0], [M, 0], [0, M], [M, M]].forEach(([x, y], i) => ln([...P([x, y, M]), ...P([x, y, M + m])], { w: 7, d: 1, c: '#8a97a5', id: 'e' + i })); ln([[0, 0], [M, 0], [M, M], [0, M], [0, 0]].flatMap(([x, y]) => P([x, y, M + m])), { w: 7, d: 1, c: '#8a97a5', id: 'tp' });
+      const F = box32(G, P, vw, [0, 0, 0, M, M, M], IC[a >= b ? 1 : 4], 'A'), K = box32(G, P, vw, [0, 0, M, m, m, M + m], IC[a >= b ? 4 : 1], 'B'); lab(F, 0, nM + '^{3}', ''); lab(K, 0, nm + '^{3}', ''); [[M, 0], [M, M], [0, M]].forEach(([x, y], i) => ln([...P([x, y, M]), ...P([x, y, M + m])], { w: 7, d: 1, c: '#8a97a5', id: 'f' + i })); const p0 = P([M, 0, 0]), p1 = P([M, 0, M]), p2 = P([M, 0, M + m]); br(p0, p1, nM, -50, 'hM', IC[a >= b ? 1 : 4]); br(p1, p2, nm, -50, 'hm', IC[a >= b ? 4 : 1]);
+      R.push(['q1', 'a^{3} + b^{3} = (a+b)(a^{2} − ab + b^{2})', IC[2]], ['q3', `虛線的長方體 ${nM}^{2}(a+b)，少了 ${nm}(${nM}^{2}−${nm}^{2}) = (a+b)·${nm}(${nM}−${nm})`, '#6b7785'], ['q2', `${n(a)}^{3} + ${n(b)}^{3} = ${n(s)} × ${n(a * a - a * b + b * b)} = ${n(a ** 3 + b ** 3)}`, IC[0]]);
+    }
+  } else {
+    const g = Math.max(1.05, Math.min(20, num28(o, 'fg', 2))), t = Math.max(1, Math.min(6, num28(o, 'ft', 3))), B = Math.log(g) / (2 * Math.PI), N = Math.round(t * 90), E = 2 * Math.PI * t, rr = h => Math.exp(B * (h - E)), at = h => [rr(h) * Math.cos(h), -rr(h) * Math.sin(h)], S = []; for (let i = -180; i <= N; i++) { const h = i * E / N; if (rr(h) > 0.004) S.push(at(h)); } const xs = S.map(p => p[0]), ys = S.map(p => p[1]), u = Math.min((W - 300) / (Math.max(...xs) - Math.min(...xs)), (H - 200) / (Math.max(...ys) - Math.min(...ys))), ox = x0 + W / 2 - (Math.max(...xs) + Math.min(...xs)) / 2 * u, oy = y0 + 40 + (H - 80) / 2 - (Math.max(...ys) + Math.min(...ys)) / 2 * u, P = p => [ox + p[0] * u, oy + p[1] * u], O = P([0, 0]), psi = Math.atan(1 / B) / DEG;
+    ln(S.flatMap(P), { w: 15, c: IC[1], id: 'sp' }); G.q.push([...O, sizPr[2], IC[0]]); [E - 2 * Math.PI * 0.07, E - 2 * Math.PI * 0.32, E - 2 * Math.PI * 0.6].forEach((h, i) => { const p = P(at(h)), l = Math.min(330, rr(h) * u * 0.6), th = h + psi * DEG, a1 = [p[0] + l * Math.cos(th), p[1] - l * Math.sin(th)], a2 = [p[0] - l * 0.5 * Math.cos(th), p[1] + l * 0.5 * Math.sin(th)], ex = [p[0] + l * 0.7 * Math.cos(h), p[1] - l * 0.7 * Math.sin(h)]; ln([...O, ...ex], { w: 7, d: 1, c: '#8a97a5', id: 'r' + i }); ln([...a2, ...a1], { w: 10, c: IC[2], id: 't' + i }); arc31(G, p, l * 0.32, h / DEG, h / DEG + psi, { c: IC[3], id: 'a' + i }); G.q.push([...p, sizPr[2], IC[2]]); });
+    R.push(['q1', `r = a e^{bθ}，每轉一圈放大 ${n(g)} 倍`, IC[1]], ['q2', `半徑和切線的夾角固定不變 ≈ ${n28(psi, 1)}°`, IC[3]]);
+  }
+  if (!o.fq) { const L = o.fv || k === 'l' ? R : R.filter(t => t[0] !== 'q2'); row31(o, G, L, x0 + 10, y1 - 20 - (L.length - 1) * 128, W - 20, 128); }
+}; }
+OPTX.push((o, L, api) => {
+  if (o.k !== 'gfm') return; const k = o.fk || 's', { n } = api, D = [], pl = x => { const i = L.findIndex(d => d.k === x); return i >= 0 ? L.splice(i, 1)[0] : null; }, c = pl('fk'), A = pl('fa'), B = pl('fb'), S = pl('fs'), V = pl('fv'), Q = pl('fq'), sp = k === 'r' || k === 'l'; L.length = 0; A.dis = B.dis = V.dis = sp; S.dis = k !== 'r'; if (c.s) { const s0 = c.s; c.s = v => { s0(v); if (v === 'm' && num28(o, 'fb', 2) >= num28(o, 'fa', 3)) o.fb = num28(o, 'fa', 3) / 2; }; }
+  L.push(c, A, B); n('fc', '<i>c</i>', 0.5, 10, 0.5, { lim: [0.1, 1000], g: () => num28(o, 'fc', 1), dis: k !== 't' }); n('fe', '拉開', 0, 1, 0.1, { lim: [0, 1], g: () => num28(o, 'fe', 0.3), dis: k !== 'c' }); L.push(S); n('fg', '一圈放大', 1.2, 5, 0.1, { u: '倍', lim: [1.05, 20], g: () => num28(o, 'fg', 2), dis: k !== 'l' }); n('ft', '轉幾圈', 1, 6, 1, { lim: [1, 6], g: () => num28(o, 'ft', 3), dis: k !== 'l' }); L.push(V, Q);
+}); skg28('gfm', { top: 'fk', val: 'fa fb fc fe fs fg ft', mark: 'fv fq' });
+/* ===== 第三十三批：sld33 計算尺（對數尺 lgs 的 lm='b'）=====
+   lo 算什麼、la lb lc 三個數（任何正數）、lt 角度、lst 做到第幾步（沒有值＝全部）、lfr {s,c} 手拖的滑尺和游標位置；
+   lha 藏答案、lpr 寫原理、lal 全部的尺都畫、lrd 不寫讀數、lq 不寫步驟 */
+const lo33 = o => o.lop || (typeof o.lo === 'string' ? o.lo : 'mul');
+const SO33 = [['mul', '乘'], ['div', '除'], ['pro', '比例'], ['sq', '平方'], ['sr', '√'], ['cu', '立方'], ['cr', '³√'], ['inv', '倒數'], ['log', 'log'], ['sin', 'sin'], ['tan', 'tan']], lg33 = Math.log10;
+const SC33 = { /* w 在哪（u 上固定尺、s 滑尺、l 下固定尺）、n 幾個 10 倍、up 刻度朝上 */
+  K: { w: 'u', n: 3, up: 1 }, A: { w: 'u', n: 2, up: 1 }, B: { w: 's', n: 2 }, CI: { w: 's', n: 1, r: 1, up: 1 }, C: { w: 's', n: 1, up: 1 }, D: { w: 'l', n: 1 }, L: { w: 'l' }, S: { w: 'l' }, T: { w: 'l' } };
+const pos33 = (k, v) => { const q = SC33[k]; return k === 'L' ? v : k === 'S' ? 1 + lg33(Math.sin(v * DEG)) : k === 'T' ? 1 + lg33(Math.tan(v * DEG)) : q.r ? 1 - lg33(v) : lg33(v) / q.n; };
+const val33 = (k, t) => { const q = SC33[k]; if (t < -1e-9 || t > 1 + 1e-9) return null; t = Math.max(0, Math.min(1, t)); return k === 'L' ? t : k === 'S' ? Math.asin(Math.min(1, 10 ** (t - 1))) / DEG : k === 'T' ? Math.atan(10 ** (t - 1)) / DEG : q.r ? 10 ** (1 - t) : 10 ** (t * q.n); };
+const s333 = v => (v === null ? '—' : String(Number(v.toPrecision(3)))); /* 尺上讀三位 */
+const sci33 = (v, b = 1) => { let e = Math.floor(lg33(v) / b + 1e-12) * b, m = v / 10 ** e; if (m >= 10 ** b - 1e-9 * 10 ** b) { m /= 10 ** b; e += b; } if (m < 1) m = 1; return [m, e]; }, num33 = v => { const a = Math.abs(v); return a && (a >= 1e7 || a < 1e-4) ? sx33(...sci33(v)) : String(Number(v.toPrecision(7))).replace('-', '−'); }, sx33 = (m, e) => `${s333(m)}×${p10(e)}`, p10 = e => (e === 1 ? '10' : `10^{${String(e).replace('-', '−')}}`), ex33 = (v, r) => (Math.abs(Number(v.toPrecision(3)) - v) < 1e-9 * Math.abs(v) ? '=' : r || '≈');
+function op33(o) { /* 每一步的滑尺位置 s、游標位置 c、說明；ans 答案；ks 用到的尺 */
+  const k = lo33(o), P = (n, d) => Math.max(1e-9, Math.min(1e9, num28(o, n, d))), a = P('la', 2), b = P('lb', 3), c = P('lc', 4), [ma, ea] = sci33(a), [mb, eb] = sci33(b), [mc, ec] = sci33(c), la = lg33(ma), lb = lg33(mb), lc = lg33(mc), A = num33(a), B = num33(b), C = num33(c), S = [{ s: 0, c: 0, t: '' }], R = { k, S, ks: ['C', 'D'], ar: [], pr: '' }, add = (s, c, t) => S.push({ s, c, t }), rd = v => s333(v), dc = (v, w) => `${w} ${ex33(v)} ${num33(Number(v.toPrecision(3)))}`;
+  const sciT = (v, m, e) => (e ? `${A === '' ? '' : ''}${v} = ${m === undefined ? '' : ''}${sx33(m, e)}` : ''), pre = (...L) => { const t = L.filter(q => q[2]).map(q => sciT(...q)); return t.length ? t.join('，') + '；' : ''; };
+  if (k === 'mul') { const sum = la + lb, ov = sum > 1 + 1e-12, s = ov ? la - 1 : la, v = a * b, r = 10 ** (sum - (ov ? 1 : 0)), e = ea + eb + (ov ? 1 : 0); R.q = `${A} × ${B}`; R.v = v; add(s, la, `${pre([A, ma, ea], [B, mb, eb])}滑尺 C 的 ${ov ? 10 : 1} 對準 D 的 ${rd(ma)}${ov ? '（用 1 會超出尺外，改用 10）' : ''}`); add(s, s + lb, `游標移到 C 的 ${rd(mb)}`); add(s, s + lb, ['讀 D：', rd(r), e ? `，再乘 ${p10(e)}` : '']); R.ar = ov ? [[0, la, `log ${rd(ma)}`, 1], [la, s + lb, `1 − log ${rd(mb)}`, 4]] : [[0, la, `log ${rd(ma)}`, 1], [la, sum, `log ${rd(mb)}`, 4]]; R.pr = `log(ab) = log a + log b：長度相加，就是把數相乘${ov ? '；超過一把尺時退回一整把（÷10）' : ''}`; }
+  else if (k === 'div') { const s = la - lb, neg = s < -1e-12, c2 = neg ? s + 1 : s, e = ea - eb - (neg ? 1 : 0); R.q = `${A} ÷ ${B}`; R.v = a / b; add(0, la, `${pre([A, ma, ea], [B, mb, eb])}游標移到 D 的 ${rd(ma)}`); add(s, la, `滑尺 C 的 ${rd(mb)} 移到游標線`); add(s, c2, [`游標移到 C 的 ${neg ? 10 : 1}，讀 D：`, rd(10 ** c2), e ? `，再乘 ${p10(e)}` : '']); R.ar = [[0, la, `log ${rd(ma)}`, 1], [la, neg ? la - lb + 1 : la - lb, neg ? `1 − log ${rd(mb)}` : `log ${rd(mb)}`, 4]]; R.pr = `log(a/b) = log a − log b：長度相減，就是把數相除${neg ? '；不夠減時往前借一整把（×10）' : ''}`; }
+  else if (k === 'pro') { let s = lb - la, sw = 0, p = s + lc; if (p > 1 + 1e-12) { s -= 1; p -= 1; sw = 1; } else if (p < -1e-12) { s += 1; p += 1; sw = -1; } const e = eb - ea + ec + sw; R.q = `${A} : ${B} = ${C} : x`; R.x = 1; R.v = b * c / a; const c1 = Math.max(0, Math.min(1, lb)); add(lb - la, c1, `${pre([A, ma, ea], [B, mb, eb], [C, mc, ec])}滑尺 C 的 ${rd(ma)} 對準 D 的 ${rd(mb)}`); add(s, p, `${sw ? `C 的 ${rd(mc)} 在尺外，滑尺${sw > 0 ? '左' : '右'}移一整把；` : ''}游標移到 C 的 ${rd(mc)}`); add(s, p, ['讀 D：', rd(10 ** p), e ? `，再乘 ${p10(e)}` : '']); R.pr = '滑尺不動時，上下每一組數的比都相同：log D − log C 是固定的長度'; }
+  else if (k === 'sq' || k === 'cu') { const n = k === 'sq' ? 2 : 3, sc = n === 2 ? 'A' : 'K', e = n * ea; R.ks = [sc, 'C', 'D']; R.q = `${A}^{${n}}`; R.v = a ** n; add(0, la, `${pre([A, ma, ea])}游標移到 D 的 ${rd(ma)}`); add(0, la, [`讀 ${sc}：`, rd(ma ** n), e ? `，再乘 ${p10(e)}` : '']); R.pr = `${sc} 尺的刻度縮成 D 的 1/${n}：log a^{${n}} = ${n} log a`; R.ar = [[0, la, `log ${rd(ma)}`, 1]]; }
+  else if (k === 'sr' || k === 'cr') { const n = k === 'sr' ? 2 : 3, sc = n === 2 ? 'A' : 'K', [m, e] = sci33(a, n), t = lg33(m) / n, z = e / n; R.ks = [sc, 'C', 'D']; R.q = n === 2 ? `√(${A})` : `${A} 的立方根`; R.v = n === 2 ? Math.sqrt(a) : Math.cbrt(a); add(0, t, `${e ? `${A} = ${sx33(m, e)}（指數取 ${n} 的倍數）；` : ''}游標移到 ${sc} 的 ${rd(m)}`); add(0, t, ['讀 D：', rd(10 ** t), z ? `，再乘 ${p10(z)}` : '']); R.pr = `${sc} 尺的刻度縮成 D 的 1/${n}：log a 的 1/${n} 就是${n === 2 ? '平方根' : '立方根'}的對數`; R.ar = [[0, t, n === 2 ? '(log a)/(2)' : '(log a)/(3)', 1]]; }
+  else if (k === 'inv') { R.ks = ['CI', 'C', 'D']; const z = -ea - 1; R.q = `(1)/(${A})`; R.v = 1 / a; add(0, la, `${pre([A, ma, ea])}滑尺對齊，游標移到 C 的 ${rd(ma)}`); add(0, la, ['讀 CI：', rd(10 / ma), z ? `，再乘 ${p10(z)}` : '']); R.pr = 'CI 尺和 C 尺方向相反：C 和 CI 上下兩數的乘積都是 10'; R.ar = [[0, la, `log ${rd(ma)}`, 1], [la, 1, `1 − log ${rd(ma)}`, 4]]; }
+  else if (k === 'log') { R.ks = ['C', 'D', 'L']; R.q = `log ${A}`; R.v = lg33(a); add(0, la, `${pre([A, ma, ea])}游標移到 D 的 ${rd(ma)}`); add(0, la, ['讀 L：', String(Math.round(la * 1000) / 1000), ea ? `，再加指數 ${String(ea).replace('-', '−')}` : '']); R.pr = 'L 尺是平均的刻度，直接量出 log a 的長度'; R.ar = [[0, la, `log ${rd(ma)}`, 1]]; }
+  else { const t = Math.max(6, Math.min(k === 'sin' ? 90 : 84, num28(o, 'lt', 30))), T = n28(t); if (k === 'sin') { const p = pos33('S', t); R.ks = ['C', 'D', 'S']; R.q = `sin ${T}°`; R.v = Math.sin(t * DEG); add(0, p, `游標移到 S 的 ${T}°`); add(0, p, ['讀 D：', rd(10 ** p), '，再除以 10']); R.pr = 'S 尺把角度刻在 log(10 sin θ) 的位置，所以 D 讀到 10 sin θ'; R.ar = [[0, p, `log(10 sin ${T}°)`, 1]]; } else { const big = t > 45, u = big ? 90 - t : t, p = pos33('T', u); R.ks = big ? ['CI', 'C', 'D', 'T'] : ['C', 'D', 'T']; R.q = `tan ${T}°`; R.v = Math.tan(t * DEG); add(0, p, big ? `T 只到 45°，改用餘角：游標移到 T 的 ${n28(u)}°` : `游標移到 T 的 ${T}°`); add(0, p, big ? ['tan θ 是餘角 tan 的倒數，讀 CI：', rd(10 ** (1 - p)), ''] : ['讀 D：', rd(10 ** p), '，再除以 10']); R.pr = big ? 'tan θ × tan(90°−θ) = 1，所以讀倒數尺 CI' : 'T 尺把角度刻在 log(10 tan θ) 的位置，所以 D 讀到 10 tan θ'; R.ar = [[0, p, `log(10 tan ${n28(u)}°)`, 1]]; } }
+  const n = S.length - 1; R.n = n; R.i = Math.max(0, Math.min(n, o.lst === undefined ? n : Math.round(o.lst))); R.fr = o.lfr && Number.isFinite(o.lfr.s) && Number.isFinite(o.lfr.c) ? o.lfr : null; R.s = R.fr ? R.fr.s : S[R.i].s; R.c = R.fr ? R.fr.c : S[R.i].c; return R;
+}
+const tk33 = memo28 && ((k, U) => memo28('tk33' + k + Math.round(U / 20), () => { /* 刻度 [位置, 高低, 文字] */
+  const T = [], pt = (v, h, s) => T.push([pos33(k, v), h, s || '']), mn = 11; if (k === 'L') { const st = U > 1100 ? 100 : 50; for (let i = 0; i <= st; i++) pt(i / st, i % (st / 10) ? i % (st / 20) ? 1 : 2 : 3, i % (st / 10) ? '' : String(i * 10 / st / 10)); return T; }
+  if (k === 'S' || k === 'T') { const hi = k === 'S' ? 90 : 45, lab = k === 'S' ? [6, 7, 8, 9, 10, 15, 20, 25, 30, 40, 50, 60, 90] : [6, 7, 8, 9, 10, 15, 20, 25, 30, 35, 40, 45]; for (let v = 6; v <= hi; v++) { const near = Math.abs(pos33(k, v) - pos33(k, v - 1)) * U; if (lab.includes(v)) pt(v, 3, v + '°'); else if (near > mn || v % 5 === 0) pt(v, v % 5 ? 1 : 2); if (v < 20 && near > 5 * mn) for (let j = 1; j < 5; j++) if (v + j / 5 <= hi) pt(v + j / 5, 0); } return T; }
+  const n = SC33[k].n; for (let d = 0; d < n; d++) for (let m = 1; m <= 9; m++) { const f = 10 ** d, g = (lg33(m + 1) - lg33(m)) / n * U; pt(m * f, 3, String(m * f)); const N = [50, 20, 10, 5, 2].find(q => (lg33(m + 1) - lg33(m + 1 - 1 / q)) / n * U >= mn) || 1; for (let j = 1; j < N; j++) { const r = j / N; pt((m + r) * f, r === 0.5 ? 2 : Math.abs(r * 10 - Math.round(r * 10)) < 1e-9 ? 1 : 0, r === 0.5 && g > 520 ? String((m + r) * f) : ''); } } pt(10 ** n, 3, String(10 ** n)); return T;
+}));
+function lay33(o) { const R = op33(o), [x0, y0, x1, y1] = box28(o, 1400, 900), all = ['K', 'A', 'B', 'CI', 'C', 'D', 'L', 'S', 'T'], ks = o.lal ? all : all.filter(k => R.ks.includes(k)), tx = (o.lq ? 0 : (R.fr ? 2 : R.n + 1) * 112 + 40) + (o.lpr ? 250 : 0), X = x0 + 190, U = x1 - x0 - 190 - (o.lrd ? 60 : 330), h = Math.max(70, Math.min(170, (y1 - y0 - tx - 60) / ks.length)), Y = y0 + 40, row = {}; ks.forEach((k, i) => { row[k] = Y + i * h; }); const sl = ks.filter(k => SC33[k].w === 's'), a = row[sl[0]], b = row[sl[sl.length - 1]] + h; return { R, x0, y0, x1, y1, ks, X, U, h, Y, row, sl: [a, b], yb: Y + ks.length * h }; }
+{ const f0 = GEOX.lgs; GEOX.lgs = (o, G) => {
+  if (o.lm !== 'b') return f0(o, G); bx31(o, G); const V = lay33(o), { R, x0, x1, X, U, h, Y, row, yb } = V, ln = ln31(G), ov = 0.045 * U, xl = X - ov, xr = X + U + ov, cC = IC[2], fin = R.i === R.n && !R.fr, hide = o.lha && (fin || R.fr), wh = (x, y, w, z, c, id) => { G.l.push({ p: rect31(x, y, w, z), f: 4, w: 0.01, nk: 1, c, id }, { p: rect31(x, y, w, z), f: 4, w: 7, kw: 1, nk: 1, c, id: id + '2' }); ln(rect31(x, y, w, z), { w: 8, c: '#6b7785', id: id + 'b' }); }; G.sld = V;
+  if (V.sl[0] > Y) wh(xl, Y, xr - xl, V.sl[0] - Y, '#f4f6f8', 'st'); wh(xl, V.sl[1], xr - xl, yb - V.sl[1], '#f4f6f8', 'sb'); const sx = X + R.s * U, a = Math.max(xl, sx - ov), b = Math.min(xr, sx + U + ov); if (b > a) wh(a, V.sl[0], b - a, V.sl[1] - V.sl[0], '#fff3c4', 'sl');
+  const z = Math.min(58, h * 0.4), hs = [0.12, 0.18, 0.26, 0.34].map(v => v * h);
+  V.ks.forEach(k => {
+    const q = SC33[k], y = q.up ? row[k] + h : row[k], g = q.up ? -1 : 1, off = q.w === 's' ? R.s : 0, col = q.r ? IC[2] : R.ks.includes(k) ? IC[0] : '#8a97a5', p = []; let e = -1e9; const T = tk33(k, U).slice().sort((m, n) => m[0] - n[0]), vis = t => { const x = X + (t + off) * U; return x >= xl && x <= xr ? x : null; }, B = T.filter(t => t[1] === 3 && t[2]).map(t => [vis(t[0]), nmTW(t[2], z).w, t[2]]).filter(t => t[0] !== null);
+    T.forEach(t => { const x = vis(t[0]); if (x !== null) p.push(x, y, x, y + g * hs[t[1]], x, y); }); if (p.length) ln(p, { w: 5, c: col, id: 't' + k }); const put = []; B.forEach(([x, w, s], i) => { const last = i === B.length - 1, main = /^10*$/.test(s) || last; if (x - w / 2 > e + 10 || main) { while (main && put.length && x - w / 2 < put[put.length - 1][1] + 10 && !/^10*$/.test(put[put.length - 1][2])) put.pop(); put.push([x, x + w / 2, s]); e = x + w / 2; } });
+    T.filter(t => t[1] < 3 && t[2]).forEach(t => { const x = vis(t[0]), w = nmTW(t[2], z * 0.8).w; if (x !== null && put.every(q2 => Math.abs(q2[0] - x) > w / 2 + nmTW(q2[2], z).w / 2 + 12)) txt28(G, x, y + (q.up ? -hs[3] - z * 0.2 : hs[3] + z * 0.9), t[2], z * 0.8, 'center', col); }); put.forEach(([x, , s]) => txt28(G, x, y + (q.up ? -hs[3] - z * 0.2 : hs[3] + z * 0.9), s, z, 'center', col));
+    txt28(G, x0 + 4, row[k] + h * 0.62, k, z * 1.25, 'left', col); if (!o.lrd) { const v = val33(k, R.c - off), m = hide && k !== 'C' ? '？' : k === 'L' && v !== null ? String(Math.round(v * 1000) / 1000) : (/[ST]/.test(k) && v !== null ? s333(v) + '°' : s333(v)); txt28(G, x1 - 6, row[k] + h * 0.62, m, z * 1.25, 'right', R.ks.includes(k) ? cC : '#8a97a5'); }
+  });
+  const cx = X + R.c * U; G.l.push({ p: rect31(cx - 62, Y - 24, 124, yb - Y + 48), f: 1, w: 0.01, nk: 1, c: cC, id: 'cf' }); ln(rect31(cx - 62, Y - 24, 124, yb - Y + 48), { w: 6, c: '#8a97a5', id: 'cb' }); ln([cx, Y - 24, cx, yb + 24], { w: 8, c: cC, id: 'cl' }); let y = yb + 40;
+  if (o.lpr) { if (!R.fr && R.i >= Math.min(2, R.n)) R.ar.forEach(([p, q, s, c], i) => { const Z = y + 40, xa = X + p * U, xb = X + q * U; if (Math.abs(xb - xa) < 20) return; const yy = Z + (R.k === 'div' || q < p ? i * 0 : 0); ln([xa, yy, xb, yy], { w: 9, c: IC[c], id: 'ar' + i }); G.a.push([xb, yy, xb > xa ? 0 : Math.PI, 9, IC[c]]); if (q > p && i === 0 || q > p) G.a.push([xa, yy, Math.PI, 9, IC[c]]); const over = R.ar[1] && i === 1 && R.ar[1][1] < R.ar[1][0]; if (over) { G.l.pop(); G.a.pop(); ln([xa, yy + 44, xb, yy + 44], { w: 9, c: IC[c], id: 'ar' + i }); G.a.push([xb, yy + 44, Math.PI, 9, IC[c]]); txt28(G, Math.min(xa, xb) - 24, yy + 66, s, 62, 'right', IC[c]); } else txt28(G, (xa + xb) / 2, yy + (R.ar[1] && R.ar[1][1] < R.ar[1][0] ? -14 : 74), s, 62, 'center', IC[c], Math.abs(xb - xa) * 1.6); }); row31(o, G, [['pr', '原理：' + R.pr, '#6b7785']], x0 + 10, y + 215, x1 - x0 - 20, 112, 72); y += 250; }
+  if (o.lq) return; const L = []; if (R.fr) { const d = val33('D', R.s < 0 ? R.s + 1 : R.s), c = val33('C', R.c - R.s), e = val33('D', R.c), n = R.s < 0 ? 10 : 1; L.push(['f1', `C 的 ${n} 對到 D 的 ${s333(d)}`, IC[1]]); L.push(['f2', c === null ? '游標不在滑尺上' : `游標：C ${s333(c)}，D ${hide ? '？' : s333(e)}，所以 ${s333(d)} × ${s333(c)} ≈ ${hide ? '？' : s333(e * (R.s < 0 ? 10 : 1))}`, cC]); }
+  else { L.push(['q', `${R.q}${R.x ? '' : ' = ？'}`.replace(' = ？', fin && !hide ? ` ${ex33(R.v)} ${R.k === 'log' ? String(Math.round(R.v * 1000) / 1000).replace('-', '−') : num33(Number(R.v.toPrecision(3)))}` : ' = ？') + (R.x ? `，x ${fin && !hide ? ex33(R.v) + ' ' + num33(Number(R.v.toPrecision(3))) : '= ？'}` : ''), cC]); for (let i = 1; i <= R.i; i++) { const t = R.S[i].t; L.push(['s' + i, `${i}. ` + (Array.isArray(t) ? t[0] + (hide ? '？' : t[1] + t[2]) : t), IC[0]]); } }
+  row31(o, G, L, x0 + 10, y + 70, x1 - x0 - 20, 112, 76);
+}; }
+/* 手拖：游標附近拖游標，滑尺上拖滑尺 */
+let sOff33 = 0; function sGrab33(o, q) { if (o.lk || o.lm !== 'b') return undefined; const V = iGeo(o).sld; if (!V) return undefined; const cx = V.X + V.R.c * V.U; if (q[1] < V.Y - 40 || q[1] > V.yb + 40 || q[0] < V.x0 || q[0] > V.X + V.U * 1.06) return undefined; if (Math.abs(q[0] - cx) < 85) { sOff33 = q[0] - cx; return 'sldc'; } if (q[1] > V.sl[0] && q[1] < V.sl[1]) { sOff33 = q[0] - V.R.s * V.U; return 'slds'; } return undefined; }
+{ const f0 = iTurn3; iTurn3 = function (o, h, q) { if (h !== 'sldc' && h !== 'slds') return f0.apply(this, arguments); const V = lay33(o), r = v => Math.round(v * 1e5) / 1e5, f = { s: V.R.s, c: V.R.c }; if (h === 'sldc') f.c = r(Math.max(0, Math.min(1, (q[0] - sOff33 - V.X) / V.U))); else f.s = r(Math.max(-1, Math.min(1, (q[0] - sOff33) / V.U))); const nw = !o.lfr; o.lfr = f; iStale(); if (nw) tPanel(); return true; }; }
+OPTX.push((o, L, api) => {
+  if (o.k !== 'lgs') return; const lm = L.find(d => d.k === 'lm'), s0 = lm.s; lm.s = v => { s0(v); if (v === 'b' && o.p[3] - o.p[1] < 1500) { const H = iHgt(); o.p[3] = Math.min(H - 20, o.p[1] + 1600); o.p[1] = Math.max(20, Math.min(o.p[1], o.p[3] - 1600)); } }; if (o.lm !== 'b') { for (let i = L.length - 1; i >= 0; i--) if (L[i].k === 'la' || L[i].k === 'lb') L.splice(i, 1); return; }
+  L.length = 0; L.push(lm); const { n, c, b } = api, { Y, N } = tog28(o, api), k = lo33(o), R = op33(o), re = () => { delete o.lfr; }, tr = /^(sin|tan)$/.test(k), num = (f, nm, d, off) => n(f, nm, 1, 10, 0.1, { lim: [1e-9, 1e9], g: () => num28(o, f, d), s: v => { o[f] = v; re(); }, f: v => String(Number(Number(v).toPrecision(6))), dis: off });
+  c('lo', '', SO33, { g: () => k, s: v => { o.lop = v; if (typeof o.lo === 'string') delete o.lo; re(); delete o.lst; if (v === 'tan' && o.lt > 84) o.lt = 84; } }); num('la', k === 'pro' ? 'a（a:b＝c:x）' : '第一個數', 2, tr); num('lb', k === 'pro' ? 'b' : '第二個數', 3, !/^(mul|div|pro)$/.test(k)); num('lc', k === 'pro' ? 'c' : '第三個數', 4, k !== 'pro'); n('lt', '角度', 6, k === 'tan' ? 84 : 90, 1, { u: '°', rk: k, lim: [6, k === 'tan' ? 84 : 90], g: () => num28(o, 'lt', 30), s: v => { o.lt = v; re(); }, dis: !tr });
+  const st = d => () => { const i = R.fr ? (d > 0 ? 0 : R.n) : R.i; re(); o.lst = Math.max(0, Math.min(R.n, i + d)); }; b('lpv', '上一步', st(-1)); if (R.i === 0 && !R.fr) L[L.length - 1].dis = 1; b('lnx', '下一步', st(1)); if (R.i === R.n && !R.fr) L[L.length - 1].dis = 1; b('lrs', '從頭開始', () => { re(); o.lst = 0; }); b('lbk', '回到算式', () => { re(); delete o.lst; }); if (!R.fr && R.i === R.n) L[L.length - 1].dis = 1;
+  Y('lha', '藏答案'); Y('lpr', '寫原理'); Y('lal', '全部的尺'); N('lrd', '讀數'); N('lq', '步驟');
+}); skg28('lgs', { top: 'lm lo lop lpv lnx lrs lbk', val: 'ln lx la lb lc lt', mark: 'lha lpr lal lrd lq' });
+/* ===== 第三十四批：cmb34 排列組合（原樹狀圖）=====
+   樹狀圖：tree 空白（舊）、ctr（cm：mul per rep set com lim gam bin）；圖解：cbx 填格子、crp 環狀、sbp 隔板、cpt 捷徑、ccl 塗色、cgp 分組分配、cad 相鄰不相鄰、cie 取捨原理
+   共用欄位：lv 展開到第幾層（沒有值＝全部）、si 第幾種（0 不標）、ha 藏答案、hh 不寫層名、hx 不畫不合的枝、fq 不寫算式；crp sbp ccl 的 tre＝用樹狀圖畫 */
+const TM34 = [['tree', '空白'], ['mul', '乘法原理'], ['per', '直線排列'], ['rep', '重複排列'], ['set', '有相同物'], ['com', '組合'], ['lim', '有限制'], ['gam', '比賽'], ['bin', '二項式']], GM34 = [['cbx', '填格子'], ['crp', '環狀排列'], ['sbp', '隔板法'], ['cpt', '捷徑走法'], ['ccl', '塗色'], ['cgp', '分組分配'], ['cad', '相鄰問題'], ['cie', '取捨原理']];
+const GK34 = GM34.map(q => q[0]), isT34 = o => o.k === 'ctr' || (/^(crp|sbp|ccl)$/.test(o.k) && !!o.tre), GR34 = '#8a97a5';
+const nn34 = (o, k, d, a, b) => Math.max(a, Math.min(b, Math.round(num28(o, k, d)))), pr34 = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r *= n - i; return r; }, dn34 = n => Array.from({ length: n }, (_, i) => n - i).join(' × ') || '1', Cn34 = (n, k) => `C_{${k}}^{${n}}`, Pn34 = (n, k) => `P_{${k}}^{${n}}`, gcd34 = (a, b) => (b ? gcd34(b, a % b) : a), lcm34 = (a, b) => a / gcd34(a, b) * b;
+const NM34 = ['ABCDEFGH', '12345678', '甲乙丙丁戊己庚辛'], nm34 = o => NM34[o.lt] || NM34[0], cy34 = (x, y, r, n = 36) => { const p = []; for (let i = 0; i <= n; i++) p.push(x + r * Math.cos(i * 2 * Math.PI / n), y + r * Math.sin(i * 2 * Math.PI / n)); return p; };
+/* ---------- 樹的內容：{ key, D 層數, kids(p) → [{v 值, t 字, c 顏色, x 不合}], end(p), leaf(p) → [字, 灰色?, 顏色], hd 層名, rows(q, T) 算式 } ---------- */
+const CT34 = { mul: { ml: 3, m1: 3, m2: 2, m3: 2, m4: 2 }, per: { cn: 4, ck: 2 }, rep: { cn: 3, ck: 2 }, set: { ca: 2, cb: 1, cc: 1, cd: 0 }, com: { cn: 4, ck: 2 }, lim: { cn: 3, lr: 'f1' }, gam: { gw: 2, gs: 0, gt: 0 }, bin: { cn: 3 } };
+const LR34 = { f1: 'A 不排第一', fl: 'A 不排第一、B 不排最後', adj: 'A、B 相鄰', non: 'A、B 不相鄰', der: '全部錯位', z0: '0 不排首位' };
+const set34 = o => { let L = [nn34(o, 'ca', 2, 1, 5), nn34(o, 'cb', 1, 0, 4), nn34(o, 'cc', 1, 0, 3), nn34(o, 'cd', 0, 0, 2)], s = L.reduce((a, b) => a + b); for (let i = 3; i >= 0 && s > 7; i--) while (L[i] > (i ? 0 : 1) && s > 7) { L[i]--; s--; } return L; };
+const mono34 = (n, j) => { const f = (c, e) => (e ? c + (e > 1 ? `^{${e}}` : '') : ''); return f('a', n - j) + f('b', j) || '1'; };
+const nx34 = (n, s = '第', e = '個') => Array.from({ length: n }, (_, i) => `${s} ${i + 1} ${e}`);
+function sp34(o) {
+  const cm = o.k === 'ctr' ? o.cm || 'per' : o.k, J = p => p.join('');
+  if (cm === 'crp') { const n = nn34(o, 'cn', 4, 3, 8), A = 'ABCDEFGH'.slice(1, n).split(''), T = fac31(n - 1); return { key: 'crp' + n + (o.cf ? 'f' : ''), D: n - 1, root: 'A', kids: p => A.filter(a => !p.includes(a)).map(a => ({ v: a, t: a })), leaf: p => { const r = p.slice().reverse(); return o.cf && r[0] < p[0] ? [`A${J(p)}（翻面同 A${J(r)}）`, 1] : ['A' + J(p)]; }, hd: nx34(n - 1, '下', '位'), rows: q => [`固定 A，其他 ${n - 1} 個人往下排，就不會重複數到轉法`, o.cf ? `(${n}−1)! ÷ 2 = ${T} ÷ 2 = ${q(T / 2)}` : `(${n}−1)! = ${dn34(n - 1)} = ${q(T)}`] }; }
+  if (cm === 'sbp') { const { m, n, one, T } = sb31(o), a = one ? 1 : 0, sm = p => p.reduce((x, y) => x + y, 0); return { key: ['sbp', m, n, a].join(), D: m, kids: p => { const r = n - sm(p), c = m - 1 - p.length, L = []; if (!c) return [{ v: r, t: r }]; for (let v = r - a * c; v >= a; v--) L.push({ v, t: v }); return L; }, leaf: p => [`(${p.join(', ')})`], hd: 'xyzuv'.slice(0, m).split(''), rows: q => [`${'xyzuv'.slice(0, m).split('').join(' + ')} = ${n}，${one ? '每個 ≥ 1' : '每個 ≥ 0'}`, one ? `${Cn34(n - 1, m - 1)} = ${q(T)}` : `${Cn34(n + m - 1, m - 1)} = ${q(T)}`] }; }
+  if (cm === 'ccl') return ccS34(o);
+  const n = nn34(o, 'cn', 4, 1, cm === 'rep' ? 6 : cm === 'com' || cm === 'bin' || cm === 'lim' ? 6 : 8), k = Math.min(cm === 'rep' ? 5 : n, nn34(o, 'ck', 2, 1, cm === 'com' ? 4 : 5)), N = nm34(o).slice(0, n).split(''), key = [cm, n, k, o.lt || 0];
+  if (cm === 'mul') { const m = nn34(o, 'ml', 3, 1, 4), M = [3, 2, 2, 2].slice(0, m).map((d, i) => nn34(o, 'm' + (i + 1), d, 1, 6)), S = ['ABCDEF', '123456', 'abcdef', '甲乙丙丁戊己'], T = M.reduce((a, b) => a * b, 1); return { key: 'mul' + M, D: m, kids: p => S[p.length].slice(0, M[p.length]).split('').map(a => ({ v: a, t: a })), leaf: p => [J(p)], hd: M.map((_, i) => o['n' + (i + 1)] || `第 ${i + 1} 步`), rows: q => ['乘法原理：每一步的方法數相乘', `${M.join(' × ')} = ${q(T)}`] }; }
+  if (cm === 'per') { const T = pr34(n, k); return { key: key.join(), D: k, kids: p => N.filter(a => !p.includes(a)).map(a => ({ v: a, t: a })), leaf: p => [J(p)], hd: nx34(k), rows: q => [`${n} 個不同的東西取 ${k} 個排成一列，用過的不能再用`, `${n === k ? `${n}!` : Pn34(n, k)} = ${Array.from({ length: k }, (_, i) => n - i).join(' × ')} = ${q(T)}`] }; }
+  if (cm === 'rep') return { key: key.join(), D: k, kids: () => N.map(a => ({ v: a, t: a })), leaf: p => [J(p)], hd: nx34(k), rows: q => [`${n} 種東西排 ${k} 個位置，可以重複用`, `${n}^{${k}} = ${q(n ** k)}`] };
+  if (cm === 'com') { const T = cmb31(n, k), ok = p => p.every((a, i) => !i || N.indexOf(p[i - 1]) < N.indexOf(a)), st = p => p.slice().sort((a, b) => N.indexOf(a) - N.indexOf(b)); return { key: key.join() + (o.co ? 'o' : ''), D: k, kids: p => N.filter((a, i) => !p.includes(a) && (!o.co || (i > (p.length ? N.indexOf(p[p.length - 1]) : -1) && n - i >= k - p.length))).map(a => ({ v: a, t: a })), leaf: p => (ok(p) ? [`{${p.join(', ')}}`, 0, 1] : [`${J(p)}（同 ${J(st(p))}）`, 1]), hd: nx34(k), rows: q => [o.co ? '只往後面選，每一組就只出現一次' : `每一組被數了 ${k}! = ${fac31(k)} 次，所以要除以 ${k}!`, o.co ? `${Cn34(n, k)} = ${q(T)}` : `${Cn34(n, k)} = (${Pn34(n, k)})/(${k}!) = (${pr34(n, k)})/(${fac31(k)}) = ${q(T)}`] }; }
+  if (cm === 'set') { const M = set34(o), t = M.reduce((a, b) => a + b), T = M.reduce((a, b) => a / fac31(b), fac31(t)), S = nm34(o), D = M.map((c, i) => [S[i], c]).filter(q => q[1]); return { key: 'set' + M + (o.lt || 0), D: t, kids: p => D.filter(([a, c]) => p.filter(b => b === a).length < c).map(([a]) => ({ v: a, t: a })), leaf: p => [J(p)], hd: nx34(t), rows: q => [`${D.map(([a, c]) => a.repeat(c)).join('')} 排成一列，相同的字對調看起來一樣，只長一枝`, `(${t}!)/(${D.map(([, c]) => c + '!').join(' × ')}) = ${q(Math.round(T))}`] }; }
+  if (cm === 'gam') { const w = nn34(o, 'gw', 2, 1, 4), a = nn34(o, 'gs', 0, 0, w - 1), b = nn34(o, 'gt', 0, 0, w - 1), A = o.gA || '甲', B = o.gB || '乙', sc = p => [a + p.filter(v => v === 0).length, b + p.filter(v => v === 1).length], D = 2 * w - 1 - a - b, f = (x, y) => { let s = 0; for (let j = 0; j < y; j++) s += cmb31(x - 1 + j, j); return s; }, wa = f(w - a, w - b), wb = f(w - b, w - a); return { key: ['gam', w, a, b, A, B].join(), D, end: p => Math.max(...sc(p)) >= w, kids: () => [{ v: 0, t: A, c: 1 }, { v: 1, t: B, c: 4 }], leaf: p => { const s = sc(p); return [`${s[0] >= w ? A : B}勝 ${s[0]}：${s[1]}`, 0, s[0] >= w ? 1 : 4]; }, hd: Array.from({ length: D }, (_, i) => `第 ${a + b + i + 1} 局`), rows: q => [`先勝 ${w} 局${a + b ? `，目前 ${a}：${b}` : ''}；每一枝寫的是那一局誰贏`, `${A}勝 ${q(wa)} 種，${B}勝 ${q(wb)} 種，共 ${q(wa + wb)} 種`] }; }
+  if (cm === 'bin') { const C = [1, 4, 3, 5, 2, 7, 8]; return { key: 'bin' + n, D: n, kids: () => [{ v: 0, t: 'a' }, { v: 1, t: 'b' }], leaf: p => { const j = p.reduce((x, y) => x + y, 0); return [mono34(n, j), 0, C[j]]; }, hd: nx34(n, '第', '個括號'), rows: q => ['每個括號選 a 或 b 相乘，同顏色的是同類項', `(a+b)^{${n}} = ${q(Array.from({ length: n + 1 }, (_, j) => (cmb31(n, j) > 1 ? cmb31(n, j) : '') + mono34(n, j)).join(' + '))}`] }; }
+  /* 有限制的排列 */
+  const r = LR34[o.lr] ? o.lr : 'f1', m = Math.max(r === 'der' || r === 'z0' ? 2 : r === 'adj' || r === 'non' || r === 'fl' ? 2 : 2, n), z0 = r === 'z0', S = (z0 ? '01234567' : nm34(o)).slice(0, m).split(''), kk = z0 ? Math.min(m, nn34(o, 'ck', 3, 1, 5)) : m, F = fac31, a0 = S[0], b0 = S[1], ot = a => (a === a0 ? b0 : a0);
+  const bad = (p, a) => { const i = p.length, l = p[i - 1]; return r === 'f1' ? !i && a === a0 : r === 'fl' ? (!i && a === a0) || (i === m - 1 && a === b0) : r === 'der' ? S[i] === a : r === 'z0' ? !i && a === '0' : r === 'adj' ? (l === a0 || l === b0) && !p.includes(ot(l)) && a !== ot(l) : (a === a0 && l === b0) || (a === b0 && l === a0); };
+  let D0 = 1, D1 = 0; for (let i = 2; i <= m; i++) [D0, D1] = [D1, (i - 1) * (D0 + D1)];
+  const tx = { f1: q => `總數 − A 排第一 = ${m}! − ${m - 1}! = ${F(m)} − ${F(m - 1)} = ${q(F(m) - F(m - 1))}`, fl: q => `${m}! − 2 × ${m - 1}! + ${m - 2}! = ${F(m)} − ${2 * F(m - 1)} + ${F(m - 2)} = ${q(F(m) - 2 * F(m - 1) + F(m - 2))}`, adj: q => `把兩個綁在一起：${m - 1}! × 2! = ${F(m - 1)} × 2 = ${q(2 * F(m - 1))}`, non: q => `總數 − 相鄰 = ${m}! − ${m - 1}! × 2! = ${F(m)} − ${2 * F(m - 1)} = ${q(F(m) - 2 * F(m - 1))}`, der: q => `${Array.from({ length: m + 1 }, (_, j) => (j ? (j % 2 ? ' − ' : ' + ') : '') + cmb31(m, j) * F(m - j)).join('')} = ${q(D1)}`, z0: q => `首位不能是 0：${[m - 1, ...Array.from({ length: kk - 1 }, (_, i) => m - 1 - i)].join(' × ')} = ${q((m - 1) * pr34(m - 1, kk - 1))}` };
+  const nmr = LR34[r].replace(/A/g, a0).replace(/B/g, b0); return { key: ['lim', r, m, kk, o.lt || 0].join(), D: kk, lim: 1, kids: p => S.filter(a => !p.includes(a)).map(a => ({ v: a, t: a, x: bad(p, a) })), leaf: p => [J(p)], hd: nx34(kk), rows: q => [z0 ? `用 0 到 ${m - 1} 排出 ${kk} 位數，數字不重複` : r === 'der' ? `每個都不在原來的位置（${S.map((s, i) => `${s} 不排第 ${i + 1}`).slice(0, 3).join('、')}${m > 3 ? '…' : ''}）` : nmr, tx[r](q).replace('A 排第一', a0 + ' 排第一')] };
+}
+/* 數有幾種（不含不合的枝）、第 i 種是哪一條、某一枝的第一種是第幾種 */
+const ed34 = (S, p) => (S.end ? S.end(p) : p.length >= S.D), kk34 = (S, p) => S.kids(p).filter(q => !q.x);
+function ct34(S, p = []) { const M = memo28('t34' + S.key, () => new Map()), f = p => { if (ed34(S, p)) return 1; const k = p.join('|'); let v = M.get(k); if (v === undefined) { v = 0; kk34(S, p).forEach(q => { v += f([...p, q.v]); }); M.set(k, v); } return v; }; return f(p); }
+function at34(S, i) { let p = [], r = i - 1; if (r < 0 || r >= ct34(S)) return null; while (!ed34(S, p)) { let q = null; for (const a of kk34(S, p)) { const c = ct34(S, [...p, a.v]); if (r < c) { q = a; break; } r -= c; } if (!q) return null; p = [...p, q.v]; } return p; }
+function ix34(S, P) { let r = 1, p = []; for (const v of P) { for (const a of kk34(S, p)) { if (a.v === v) break; r += ct34(S, [...p, a.v]); } p = [...p, v]; } return r; }
+function lvN34(S, d) { const M = memo28('l34' + S.key, () => new Map()); if (M.has(d)) return M.get(d); const f = p => (p.length === d ? 1 : ed34(S, p) ? 0 : kk34(S, p).reduce((s, q) => s + f([...p, q.v]), 0)), v = f([]); M.set(d, v); return v; }
+const si34 = (o, T) => Math.max(0, Math.min(T, Math.round(num28(o, 'si', 0)))), lv34 = (o, D) => (Number.isFinite(o.lv) ? Math.max(0, Math.min(D, o.lv)) : D);
+function tr34(o, G, B) {
+  const [x0, y0, x1, y1] = B, S = sp34(o), T = ct34(S), si = si34(o, T), hp = si ? at34(S, si) : null, sel = hp || at34(S, 1) || [], lv = lv34(o, S.D), W = x1 - x0, q = v => (o.ha ? '？' : v), R = o.fq ? [] : S.rows(q), fh = R.length ? R.length * 135 + 40 : 0, hh = o.hh ? 20 : 120, H = Math.max(200, y1 - y0 - fh - hh), mx = Math.max(6, Math.floor(H / 63)), ln = ln31(G), C = IC[o.c || 1], kids = p => S.kids(p).filter(a => !a.x || !o.hx);
+  const root = { p: [], d: 0, a: { t: S.root || '' } }; let rows = 1, cur = [root]; const need = d => { let s = 0; for (let j = d + 1; j < sel.length; j++) s += kids(sel.slice(0, j)).length - 1; return s; }, on = p => p.every((v, i) => v === sel[i]), mk = n => { n.k = kids(n.p).map(a => ({ p: [...n.p, a.v], d: n.d + 1, a, x: a.x })); return n.k; };
+  for (let d = 0; d < S.D && cur.length; d++) { const E = cur.filter(n => !n.x && !ed34(S, n.p)), nr = rows - E.length + E.reduce((s, n) => s + Math.max(1, kids(n.p).length), 0), all = nr + need(d) <= mx, nw = []; E.forEach(n => { if (all || on(n.p)) { const k = mk(n); rows += Math.max(1, k.length) - 1; nw.push(...k); } else n.m = ct34(S, n.p); }); cur = nw; }
+  const h = Math.min(200, H / rows), z = Math.max(26, Math.min(92, h * 0.8)), L = [], walk = n => { if (n.k && n.k.length) { n.k.forEach(walk); n.y = (n.k[0].y + n.k[n.k.length - 1].y) / 2; } else { n.y = y0 + hh + (H - h * rows) / 2 + (L.length + 0.5) * h; L.push(n); } }; walk(root);
+  const lf = L.filter(n => !n.x && ed34(S, n.p)).map(n => [n, S.leaf(n.p)]), mt = L.filter(n => n.m), rw = Math.max(200, ...lf.map(([, t]) => nmTW(t[0], z).w), ...mt.map(n => nmTW(`⋯ ${n.m} 種`, z * 0.85).w)) + 110, rx = x0 + (S.root ? 60 : 30), st = Math.min(620, (W - 60 - Math.min(rw, W * 0.45)) / S.D), X = d => rx + d * st, pad = z * 0.62; G.t34 = []; const TW = s => nmTW(String(s), z).w / 2 + z * 0.24;
+  if (!o.hh) S.hd.forEach((s, i) => { if (i < lv) txt28(G, X(i + 1), y0 + 74, s, 66, 'center', GR34, st * 0.94); });
+  if (S.root) txt28(G, rx, root.y + z * 0.36, S.root, z, 'center', IC[0]); else G.q.push([rx, root.y, sizPr[2], IC[0]]);
+  const dr = (n, l) => { (n.k || []).forEach(c => { if (c.d > lv) return; const h1 = hp && c.p.every((v, i) => v === hp[i]), a = c.x ? '#aab4bf' : h1 ? IC[2] : C, x = X(c.d), y = c.y, xs = X(n.d) + (n.d || S.root ? TW(n.a.t) : 0), xe = x - TW(c.a.t); ln([xs, n.y, xe, y], { w: h1 ? 15 : 8, c: a, id: 'b' + c.p.join('_'), ...(c.x ? { d: 1 } : {}) }); txt28(G, x, y + z * 0.36, c.a.t, z, 'center', c.x ? '#aab4bf' : h1 ? IC[2] : c.a.c ? IC[c.a.c] : IC[0]); if (c.x) { const r = Math.min(30, z * 0.3), u = x + TW(c.a.t) + r + 6; ln([u - r, y - r, u + r, y + r], { w: 9, c: IC[2], id: 'x' }); ln([u - r, y + r, u + r, y - r], { w: 9, c: IC[2], id: 'x' }); } else G.t34.push([x, y, c.p, h]); if (c.m) txt28(G, x + TW(c.a.t) + 10, y + z * 0.32, `⋯ ${c.m} 種`, z * 0.85, 'left', GR34); dr(c, l); }); }; dr(root);
+  const rX = Math.min(x1 - rw + 90, X(S.D) + 130); lf.forEach(([n, t]) => { if (n.d > lv) return; const h1 = hp && n.p.length === hp.length && n.p.every((v, i) => v === hp[i]), x = X(n.d) + TW(n.a.t) + 40, u = Math.max(x, rX - 0); if (u - x > 60 && n.d < S.D) ln([x, n.y, u - 30, n.y], { w: 4, c: '#cfd7e0', id: 'dt', d: 1 }); txt28(G, u, n.y + z * 0.36, t[0], z, 'left', h1 ? IC[2] : t[1] ? '#aab4bf' : t[2] ? IC[t[2]] : IC[0], x1 - u); G.t34.push([u + 60, n.y, n.p, h]); });
+  if (R.length) { const Q = lv < S.D ? [`展開到第 ${lv} 層：共 ${lvN34(S, lv)} 枝`] : [R[0], R[1]]; if (hp && lv >= S.D) Q[0] = `第 ${si} 種：${S.leaf(hp)[0]}　（${R[0]}）`; row31(o, G, Q.map((s, i) => ['q' + i, s, i || lv < S.D ? IC[2] : IC[0]]), x0 + 20, y1 - fh + 130, W - 40, 135, 84); }
+}
+const tT34 = (o, L, api, S) => { const { n, b } = api, { Y, N } = tog28(o, api), T = ct34(S), lv = lv34(o, S.D), D = S.D, last = () => L[L.length - 1]; b('t34p', '上一層', () => { o.lv = Math.max(0, lv - 1); }); if (!lv) last().dis = 1; b('t34n', '下一層', () => { o.lv = lv + 1; if (o.lv >= D) delete o.lv; }); if (lv >= D) last().dis = 1; b('t34a', lv >= D ? '從頭展開' : '全部展開', () => { if (lv >= D) o.lv = 0; else delete o.lv; }); n('si', '標出第幾種', 0, T, 1, { it: 1, fx: 1, rk: T, lim: [0, T], g: () => si34(o, T), f: v => (Number(v) ? String(v) : '不標') }); Y('ha', '藏答案'); N('hh', '層名'); N('hx', '不合的枝'); if (!S.lim) last().dis = 1; N('fq', '算式'); };
+const TK34 = { top: 't34p t34n t34a', val: 'si', mark: 'ha hh hx fq' };
+/* ---------- ctr ---------- */
+reg28('ctr', { n: '排列組合', z: [2500, 2050], d: { cm: 'per', cn: 4, ck: 2 }, sli: 14.5 }); BD28.add('ctr'); GEOX.ctr = (o, G) => tr34(o, G, bx31(o, G, 900, 700));
+OPTX.push((o, L, api) => {
+  if (o.k !== 'ctr') return; L.length = 0; const { n, c, tx } = api, { Y } = tog28(o, api), m = o.cm || 'per', S = sp34(o), re = f => v => { o[f] = v; delete o.si; delete o.lv; }, i = (f, nm, a, b, d, x) => n(f, nm, a, b, 1, { it: 1, lim: [a, b], g: () => nn34(o, f, d, a, b), s: re(f), rk: b, ...x });
+  const N = () => c('lt', '', [[0, 'A B C'], [1, '1 2 3'], [2, '甲乙丙']], { g: () => o.lt || 0, s: v => { if (Number(v)) o.lt = Number(v); else delete o.lt; } });
+  if (m === 'mul') { i('ml', '幾個步驟', 1, 4, 3); const k = nn34(o, 'ml', 3, 1, 4); [3, 2, 2, 2].forEach((d, j) => i('m' + (j + 1), `第 ${j + 1} 步有幾種`, 1, 6, d, { dis: j >= k })); for (let j = 1; j <= 4; j++) { tx('n' + j, `第 ${j} 步名稱`, { g: () => o['n' + j] || '', s: v => { if (v) o['n' + j] = v; else delete o['n' + j]; } }); if (j > k) L[L.length - 1].dis = 1; } }
+  else if (m === 'per' || m === 'com') { i('cn', '全部幾個', 1, m === 'com' ? 6 : 8, 4); const a = nn34(o, 'cn', 4, 1, m === 'com' ? 6 : 8); i('ck', '取幾個', 1, Math.min(a, m === 'com' ? 4 : 5), 2); N(); if (m === 'com') Y('co', '只長不重複的枝', { g: () => !!o.co, s: () => { if (o.co) delete o.co; else o.co = 1; delete o.si; } }); }
+  else if (m === 'rep') { i('cn', '有幾種', 1, 6, 3); i('ck', '排幾個位置', 1, 5, 2); N(); }
+  else if (m === 'set') { const Z = nm34(o), M = set34(o); ['ca', 'cb', 'cc', 'cd'].forEach((f, j) => i(f, `${Z[j]} 有幾個`, j ? 0 : 1, [5, 4, 3, 2][j], M[j], { g: () => set34(o)[j] })); N(); }
+  else if (m === 'gam') { i('gw', '先勝幾局', 1, 4, 2); const w = nn34(o, 'gw', 2, 1, 4); i('gs', `${esc(o.gA || '甲')} 已經贏`, 0, w - 1, 0); i('gt', `${esc(o.gB || '乙')} 已經贏`, 0, w - 1, 0); tx('gA', '第一隊', { g: () => o.gA || '甲', s: v => { o.gA = v || '甲'; } }); tx('gB', '第二隊', { g: () => o.gB || '乙', s: v => { o.gB = v || '乙'; } }); }
+  else if (m === 'bin') i('cn', '幾次方', 1, 6, 3);
+  else { c('lr', '', [['f1', '首位限制'], ['fl', '首尾限制'], ['adj', '相鄰'], ['non', '不相鄰'], ['der', '全部錯位'], ['z0', '0 不首位']], { g: () => o.lr || 'f1', s: v => { o.lr = v; delete o.si; delete o.lv; } }); const z = o.lr === 'z0'; i('cn', z ? '幾個數字（從 0 起）' : '幾個排成一列', 2, 6, 3); i('ck', '排幾位', 1, Math.min(5, nn34(o, 'cn', 3, 2, 6)), 3, { dis: !z }); N(); if (z) L[L.length - 1].dis = 1; }
+  tT34(o, L, api, S);
+}); skg28('ctr', { top: 'm34 c34 lr t34p t34n t34a', val: 'ml m1 m2 m3 m4 n1 n2 n3 n4 cn ck ca cb cc cd gw gs gt gA gB si', mark: 'lt co ha hh hx fq' });
+/* ---------- 環狀、隔板加樹狀圖 ---------- */
+['crp', 'sbp'].forEach(k => { const f0 = GEOX[k]; GEOX[k] = (o, G) => (o.tre ? tr34(o, G, bx31(o, G, 900, 700)) : f0(o, G)); });
+const trT34 = (o, L, api) => { const { Y } = tog28(o, api); Y('tre', '用樹狀圖看', { g: () => !!o.tre, s: () => { if (o.tre) delete o.tre; else { o.tre = 1; if (o.p[3] - o.p[1] < 1500) { const H = iHgt(); o.p[3] = Math.min(H - 20, o.p[1] + 1900); o.p[1] = Math.max(20, Math.min(o.p[1], o.p[3] - 1900)); } } } }); };
+OPTX.push((o, L, api) => { if (o.k !== 'crp' && o.k !== 'sbp') return; if (o.tre) { const drop = /^(ct|cs|cq|sq|si)$/; for (let i = L.length - 1; i >= 0; i--) if (drop.test(L[i].k)) L.splice(i, 1); } trT34(o, L, api); if (o.tre) tT34(o, L, api, sp34(o)); });
+['crp', 'sbp'].forEach(k => { skg28(k, { top: 'm34 c34 t34p t34n t34a', mark: 'tre ha hh hx fq' }); }); skg28('crp', { val: 'si' });
+/* ---------- 填格子：bn 幾格、bc 幾種情形、br 正在改哪一種、v11… 每格幾種、bh 不寫格名 ---------- */
+reg28('cbx', { n: '排列組合', z: [2500, 1100], d: { bn: 3, bc: 1 }, sli: 13.5 }); BD28.add('cbx');
+const bx34 = o => { const n = nn34(o, 'bn', 3, 1, 6), c = nn34(o, 'bc', 1, 1, 3), M = []; for (let r = 1; r <= c; r++) M.push(Array.from({ length: n }, (_, i) => nn34(o, 'v' + r + (i + 1), Math.max(1, 5 - i), 0, 99))); return { n, c, M, P: M.map(r => r.reduce((a, b) => a * b, 1)) }; };
+GEOX.cbx = (o, G) => {
+  const [x0, y0, x1, y1] = bx31(o, G, 900, 400), { n, c, M, P } = bx34(o), q = v => (o.ha ? '？' : v), W = x1 - x0, lb = c > 1 ? 330 : 0, tw = Math.max(...P.map(v => nmTW(`= ${q(v)}`, 130).w)) + 60, H = y1 - y0 - (o.bh ? 20 : 110) - (c > 1 ? 180 : 40), s = Math.min(280, (W - lb - tw) / (n * 1.42), H / c * 0.86), rh = Math.min(H / c, s * 1.25), Y = y0 + (o.bh ? 20 : 110), w = lb + n * s * 1.42 + tw, X = x0 + Math.max(0, (W - w) / 2); G.b34 = [];
+  if (!o.bh) for (let i = 0; i < n; i++) txt28(G, X + lb + s * (i * 1.42 + 0.5), y0 + 76, o['b' + (i + 1)] || `第 ${i + 1} 格`, 74, 'center', GR34, s * 1.36);
+  M.forEach((R, r) => { const y = Y + r * rh; if (lb) txt28(G, X, y + s / 2 + 30, `情形${'一二三'[r]}`, 88, 'left', IC[[1, 4, 3][r]]); R.forEach((v, i) => { const x = X + lb + i * s * 1.42, C = IC[c > 1 ? [1, 4, 3][r] : o.c || 1], sq = rect31(x, y, s, s); G.l.push({ p: sq, f: 1, w: 12, kw: 1, nk: 1, c: C, id: 'b' + r + i }); G.b34.push([x, y, s, r]); txt28(G, x + s / 2, y + s / 2 + s * 0.2, v, s * 0.56, 'center', IC[0], s * 0.9); if (i < n - 1) txt28(G, x + s * 1.21, y + s / 2 + 36, '×', 110, 'center'); }); txt28(G, X + lb + n * s * 1.42 - s * 0.3, y + s / 2 + 45, `= ${q(P[r])}`, 130, 'left', IC[c > 1 ? 0 : 2]); });
+  if (c > 1) gLb(G, o, 'sum', X, Y + c * rh + 130, `分成 ${c} 種情形，相加：${P.join(' + ')} = ${q(P.reduce((a, b) => a + b, 0))}`, 100, 'left', IC[2]);
+};
+OPTX.push((o, L, api) => { if (o.k !== 'cbx') return; L.length = 0; const { n, c } = api, { Y, N } = tog28(o, api), B = bx34(o), r = Math.min(B.c, nn34(o, 'br', 1, 1, 3)); n('bn', '幾格', 1, 6, 1, { it: 1, lim: [1, 6], g: () => B.n }); n('bc', '分幾種情形', 1, 3, 1, { it: 1, lim: [1, 3], g: () => B.c }); c('br', '', [[1, '情形一'], [2, '情形二'], [3, '情形三']], { g: () => r, s: v => { o.br = Math.min(B.c, Number(v)); } }); if (B.c < 2) L[L.length - 1].dis = 1; for (let i = 1; i <= 6; i++) n('v' + r + i, `第 ${i} 格有幾種`, 0, 10, 1, { it: 1, lim: [0, 99], g: () => nn34(o, 'v' + r + i, Math.max(1, 6 - i), 0, 99), dis: i > B.n }); Y('ha', '藏答案'); N('bh', '格名'); }); skg28('cbx', { top: 'm34 c34 br', val: 'bn bc v11 v12 v13 v14 v15 v16 v21 v22 v23 v24 v25 v26 v31 v32 v33 v34 v35 v36', mark: 'ha bh' });
+/* ---------- 捷徑：pw ph 格數、cx 封住和必經（n,i,j 路口、h,i,j 橫路、v,i,j 直路、m,i,j 必經）、cz 點一下做什麼、pn 不寫走法數 ---------- */
+reg28('cpt', { n: '排列組合', z: [2500, 1850], d: { pw: 4, ph: 3, cz: 'x' }, sli: 13 }); BD28.add('cpt');
+function pt34(o) {
+  const w = nn34(o, 'pw', 4, 1, 8), h = nn34(o, 'ph', 3, 1, 6), X = new Set((o.cx || []).filter(s => { const [t, i, j] = s.split(','); return +i <= w - (t === 'h') && +j <= h - (t === 'v'); })), ok = (i, j) => !X.has(`n,${i},${j}`), M = [...X].filter(s => s[0] === 'm').map(s => s.split(',').slice(1).map(Number)).sort((a, b) => a[0] + a[1] - b[0] - b[1] || a[0] - b[0]);
+  const run = (a, b, on = () => true) => { const F = Array.from({ length: w + 1 }, () => Array(h + 1).fill(0)); for (let i = a[0]; i <= b[0]; i++) for (let j = a[1]; j <= b[1]; j++) { if (!ok(i, j) || !on(i, j)) continue; if (i === a[0] && j === a[1]) { F[i][j] = 1; continue; } if (i > a[0] && !X.has(`h,${i - 1},${j}`)) F[i][j] += F[i - 1][j]; if (j > a[1] && !X.has(`v,${i},${j - 1}`)) F[i][j] += F[i][j - 1]; } return F; };
+  const via = (i, j) => M.every(([a, b]) => (i <= a && j <= b) || (i >= a && j >= b)), F = run([0, 0], [w, h], via), T = F[w][h]; return { w, h, X, M, F, T, run, via, ok };
+}
+function pa34(V, k) { /* 第 k 條：從 B 往回走 */ if (k < 1 || k > V.T) return null; let i = V.w, j = V.h, r = k - 1; const P = [[i, j]]; while (i || j) { const a = i && !V.X.has(`h,${i - 1},${j}`) ? V.F[i - 1][j] : 0; if (r < a) i--; else { r -= a; j--; } P.push([i, j]); } return P.reverse(); }
+const pL34 = o => { const [x0, y0, x1, y1] = box28(o, 700, 600), w = nn34(o, 'pw', 4, 1, 8), h = nn34(o, 'ph', 3, 1, 6), f = o.fq ? 0 : 290, s = Math.min((x1 - x0 - 260) / w, (y1 - y0 - f - 230) / h), X = x0 + (x1 - x0 - s * w) / 2, Y = y0 + 110 + ((y1 - y0 - f - 230) - s * h) / 2 + s * h; return { s, at: (i, j) => [X + i * s, Y - j * s], w, h, x0, x1, y1 }; };
+GEOX.cpt = (o, G) => {
+  bx31(o, G, 700, 600); const V = pt34(o), Q = pL34(o), { s, at } = Q, { w, h, X, M, F, T } = V, ln = ln31(G), C = IC[o.c || 1], q = v => (o.ha ? '？' : v), cr = (x, y, r) => { ln([x - r, y - r, x + r, y + r], { w: 14, c: IC[2], id: 'x' }); ln([x - r, y + r, x + r, y - r], { w: 14, c: IC[2], id: 'x' }); }, dead = (i, j) => X.has(`n,${i},${j}`), si = si34(o, T), P = si ? pa34(V, si) : null;
+  for (let i = 0; i <= w; i++) for (let j = 0; j <= h; j++) [['h', i + 1, j], ['v', i, j + 1]].forEach(([t, a, b]) => { if (a > w || b > h) return; const off = X.has(`${t},${i},${j}`), p = at(i, j), r = at(a, b), g = off || dead(i, j) || dead(a, b); ln([...p, ...r], { w: g ? 6 : 12, c: g ? '#cfd7e0' : IC[0], id: t + i + '_' + j, ...(g ? { d: 1 } : {}) }); if (off) cr((p[0] + r[0]) / 2, (p[1] + r[1]) / 2, Math.min(34, s * 0.12)); });
+  if (P) { ln(P.flatMap(p => at(...p)), { w: 26, c: IC[2], id: 'pa' }); }
+  const z = Math.min(84, s * 0.3); for (let i = 0; i <= w; i++) for (let j = 0; j <= h; j++) { const [x, y] = at(i, j); if (dead(i, j)) { cr(x, y, Math.min(44, s * 0.15)); continue; } if (!o.pn && !(o.ha && i === w && j === h)) txt28(G, x - 16, y - 18, F[i][j], z, 'right', F[i][j] ? C : '#aab4bf', s * 0.8); }
+  M.forEach(([i, j], k) => { const [x, y] = at(i, j); G.q.push([x, y, sizPr[4] * 1.2, IC[3]]); txt28(G, x + 22, y + 84, 'PQRSTUVW'[k] || '', 92, 'left', IC[3]); }); [[0, 0, 'A', -1], [w, h, 'B', 1]].forEach(([i, j, t, d]) => { const [x, y] = at(i, j); G.q.push([x, y, sizPr[4], IC[0]]); txt28(G, x + (d < 0 ? -30 : 30), y + (d < 0 ? 100 : -30), t, 110, d < 0 ? 'right' : 'left', IC[0]); });
+  if (o.fq) return; const bl = [...X].some(t => t[0] !== 'm'); let a, b; if (M.length) { const N = [[0, 0], ...M, [w, h]], L = 'APQRSTUVW'.slice(0, M.length + 1) + 'B', c = N.slice(1).map((p, i) => (p[0] >= N[i][0] && p[1] >= N[i][1] ? V.run(N[i], p)[p[0]][p[1]] : 0)); a = `一定要經過 ${M.map((_, i) => 'PQRSTUVW'[i]).join('、')}：分段算再相乘`; b = c.map((v, i) => `${L[i]}→${L[i + 1]} ${v} 種`).join('，') + `：${c.join(' × ')} = ${q(T)}`; } else if (bl) { a = '每個路口的走法 = 左邊的走法 + 下面的走法，封住的不算'; b = `走到 B 共 ${q(T)} 種`; } else { a = `向右 ${w} 步、向上 ${h} 步，就是 ${w} 個「右」和 ${h} 個「上」的排列`; b = `(${w + h}!)/(${w}! × ${h}!) = ${q(T)}`; }
+  row31(o, G, [['q0', (P ? `第 ${si} 條：${P.slice(1).map((p, i) => (p[0] > P[i][0] ? '右' : '上')).join('')}　` : '') + a, IC[0]], ['q1', b, IC[2]]], Q.x0 + 20, Q.y1 - 160, Q.x1 - Q.x0 - 40, 135, 84);
+};
+OPTX.push((o, L, api) => { if (o.k !== 'cpt') return; L.length = 0; const { n, c, b } = api, { Y, N } = tog28(o, api), V = pt34(o), z = f => v => { o[f] = v; delete o.si; }; c('cz', '', [['x', '點一下封路'], ['m', '點一下設必經']], { g: () => o.cz || 'x', s: v => { o.cz = v; } }); b('cxc', '清除封路和必經', () => { delete o.cx; delete o.si; }); if (!V.X.size) L[L.length - 1].dis = 1; n('pw', '橫的幾格', 1, 8, 1, { it: 1, lim: [1, 8], g: () => V.w, s: z('pw') }); n('ph', '直的幾格', 1, 6, 1, { it: 1, lim: [1, 6], g: () => V.h, s: z('ph') }); n('si', '標出第幾條', 0, V.T, 1, { it: 1, fx: 1, rk: V.T, lim: [0, V.T], g: () => si34(o, V.T), f: v => (Number(v) ? String(v) : '不標'), dis: !V.T }); Y('ha', '藏答案'); N('pn', '走法數'); N('fq', '算式'); }); skg28('cpt', { top: 'm34 c34 cz cxc', val: 'pw ph si', mark: 'ha pn fq' });
+/* ---------- 塗色：cg 圖形、cr 幾塊、ck 幾色、ce 每種顏色都要用 ---------- */
+reg28('ccl', { n: '排列組合', z: [2500, 1900], d: { cg: 'row', cr: 4, ck: 3, si: 1 }, sli: 13.5 }); BD28.add('ccl');
+const CG34 = [['row', '一排'], ['rng', '一圈'], ['whl', '一圈加中心'], ['map', '地圖']], CC34 = [0, 1, 2, 3, 16, 5, 7];
+const cA34 = o => { const g = o.cg || 'row', c = nn34(o, 'cr', 4, g === 'row' ? 2 : 3, 6), n = g === 'map' ? 5 : g === 'whl' ? c + 1 : c, E = []; if (g === 'map') E.push([0, 1], [0, 2], [1, 2], [2, 3], [2, 4], [3, 4]); else if (g === 'row') for (let i = 1; i < n; i++) E.push([i - 1, i]); else { const s = g === 'whl' ? 1 : 0; for (let i = 0; i < c; i++) { const a = s + i, b = s + (i + 1) % c; E.push([Math.min(a, b), Math.max(a, b)]); if (s) E.push([0, a]); } } return { g, c, n, k: nn34(o, 'ck', 3, 1, 6), A: Array.from({ length: n }, (_, i) => E.filter(e => e[1] === i).map(e => e[0])) }; };
+const cN34 = (g, c, k) => (k < 1 ? 0 : g === 'row' ? k * (k - 1) ** (c - 1) : g === 'rng' ? (k - 1) ** c + (c % 2 ? -1 : 1) * (k - 1) : g === 'whl' ? k * cN34('rng', c, k - 1) : k * (k - 1) * (k - 2) * (k - 1) * (k - 2));
+function ccS34(o) { const { g, c, n, k, A } = cA34(o), e = !!o.ce, T = e ? Array.from({ length: k + 1 }, (_, j) => (j % 2 ? -1 : 1) * cmb31(k, j) * cN34(g, c, k - j)).reduce((a, b) => a + b, 0) : cN34(g, c, k), pw = (a, b) => (b === 1 ? `${a}` : `${a}^{${b}}`);
+  const f = g === 'row' ? [`第一塊 ${k} 種，後面每塊都不能和前一塊同色`, `${k} × ${pw(k - 1, c - 1)}`] : g === 'rng' ? (c === 3 ? ['三塊兩兩相鄰，顏色都不同', `${k} × ${k - 1} × ${Math.max(0, k - 2)}`] : c === 4 ? ['分成 A、C 同色和 A、C 不同色兩種情形', `${k} × ${pw(k - 1, 2)} + ${k} × ${k - 1} × ${pw(Math.max(0, k - 2), 2)}`] : [`先當一排塗，再扣掉頭尾同色的，一直往下推`, `${pw(k - 1, c)} ${c % 2 ? '−' : '+'} ${k - 1}`]) : g === 'whl' ? [`中心先塗 ${k} 種，外圈用剩下的 ${k - 1} 色`, `${k} × ${cN34('rng', c, k - 1)}`] : ['照 A、B、C、D、E 的順序塗，每塊扣掉已經塗過的鄰居', `${k} × ${k - 1} × ${Math.max(0, k - 2)} × ${k - 1} × ${Math.max(0, k - 2)}`];
+  const R = e ? ['每種顏色都要用到：全部扣掉少用顏色的', Array.from({ length: k + 1 }, (_, j) => [j, cN34(g, c, k - j)]).filter(q => q[1] || !q[0]).map(([j, v]) => (j ? (j % 2 ? ' − ' : ' + ') + `${Cn34(k, j)} × ` : '') + v).join('')] : f;
+  return { key: ['ccl', g, n, k, e].join(), T, D: n, kids: p => { const i = p.length, L = []; for (let v = 1; v <= k; v++) { if (A[i].some(a => p[a] === v)) continue; if (e && k - new Set([...p, v]).size > n - i - 1) continue; L.push({ v, t: v, c: CC34[v] }); } return L; }, leaf: p => [p.join('')], hd: 'ABCDEFG'.slice(0, n).split(''), rows: q => [R[0], `${R[1]} = ${q(T)}`] }; }
+GEOX.ccl = (o, G) => {
+  const B = bx31(o, G, 900, 700); if (o.tre) { tr34(o, G, B); return; } const [x0, y0, x1, y1] = B, S = ccS34(o), { g, c, n } = cA34(o), T = ct34(S), si = si34(o, T), P = si ? at34(S, si) : null, f = o.fq ? 0 : 290, H = y1 - y0 - f, W = x1 - x0, cx = (x0 + x1) / 2, cy = y0 + H / 2, z = Math.min(130, H * 0.12), reg = (i, p, x, y) => { G.l.push({ p, f: P ? 4 : 0, w: P ? 0.01 : 0.01, nk: 1, c: P ? IC[CC34[P[i]]] : '#ffffff', id: 'r' + i }, { p, w: 14, kw: 1, nk: 1, c: IC[0], id: 'e' + i }); txt28(G, x, y + z * 0.1, 'ABCDEFG'[i], z, 'center', IC[0]); if (P) txt28(G, x, y + z * 1.05, P[i], z * 0.8, 'center', IC[0]); };
+  if (g === 'row') { const s = Math.min(W / n, H * 0.6, 460), X = cx - s * n / 2; for (let i = 0; i < n; i++) reg(i, rect31(X + i * s, cy - s / 2, s, s), X + (i + 0.5) * s, cy); }
+  else if (g === 'map') { const w = Math.min(W, H * 1.5), h = Math.min(H * 0.94, w / 1.5), X = cx - w / 2, Y = cy - h / 2; [[0, 0, 0.58, 0.34], [0.58, 0, 0.42, 0.34], [0, 0.34, 1, 0.3], [0, 0.64, 0.4, 0.36], [0.4, 0.64, 0.6, 0.36]].forEach(([a, b, u, v], i) => reg(i, rect31(X + a * w, Y + b * h, u * w, v * h), X + (a + u / 2) * w, Y + (b + v / 2) * h)); }
+  else { const R = Math.min(W, H) * 0.47, r = R * 0.42, s = g === 'whl' ? 1 : 0; for (let i = 0; i < c; i++) { const a = -Math.PI / 2 + (i - 0.5) * 2 * Math.PI / c, b = a + 2 * Math.PI / c, p = [], m = (a + b) / 2, t = (R + r) / 2; for (let j = 0; j <= 24; j++) { const u = a + (b - a) * j / 24; p.push(cx + R * Math.cos(u), cy + R * Math.sin(u)); } for (let j = 24; j >= 0; j--) { const u = a + (b - a) * j / 24; p.push(cx + r * Math.cos(u), cy + r * Math.sin(u)); } p.push(p[0], p[1]); reg(i + s, p, cx + t * Math.cos(m), cy + t * Math.sin(m)); } if (s) reg(0, cy34(cx, cy, r, 48), cx, cy); }
+  if (f) { const Q = S.rows(v => (o.ha ? '？' : v)); row31(o, G, [['q0', (P ? `第 ${si} 種　` : '') + Q[0], IC[0]], ['q1', Q[1], IC[2]]], x0 + 20, y1 - 160, W - 40, 135, 84); }
+};
+OPTX.push((o, L, api) => { if (o.k !== 'ccl') return; L.length = 0; const { n, c } = api, { Y, N } = tog28(o, api), V = cA34(o), re = f => v => { o[f] = v; o.si = 1; delete o.lv; }, T = ct34(ccS34(o)); c('cg', '', CG34, { g: () => V.g, s: re('cg') }); n('cr', V.g === 'whl' ? '外圈幾塊' : '幾塊', V.g === 'row' ? 2 : 3, 6, 1, { it: 1, rk: V.g, lim: [V.g === 'row' ? 2 : 3, 6], g: () => (V.g === 'map' ? 5 : V.c), s: re('cr'), dis: V.g === 'map' }); n('ck', '幾種顏色', 1, 6, 1, { it: 1, lim: [1, 6], g: () => V.k, s: re('ck') }); Y('ce', '每種顏色都要用', { g: () => !!o.ce, s: () => { if (o.ce) delete o.ce; else o.ce = 1; o.si = 1; } }); trT34(o, L, api); if (o.tre) { tT34(o, L, api, ccS34(o)); return; } n('si', '標出第幾種', 0, T, 1, { it: 1, fx: 1, rk: T, lim: [0, T], g: () => si34(o, T), f: v => (Number(v) ? String(v) : '不塗'), dis: !T }); Y('ha', '藏答案'); N('fq', '算式'); }); skg28('ccl', { top: 'm34 c34 cg t34p t34n t34a', val: 'cr ck si', mark: 'ce tre ha hh hx fq' });
+/* ---------- 分組分配：gm 幾堆、g1…g4 每堆幾個、gk 0 分堆 1 指定誰拿幾個 2 不指定 ---------- */
+reg28('cgp', { n: '排列組合', z: [2500, 1500], d: { gm: 3, g1: 2, g2: 2, g3: 2, g4: 1, gk: 0, si: 1 }, sli: 13.5 }); BD28.add('cgp');
+function gp34(o) {
+  const m = nn34(o, 'gm', 3, 2, 4), Z = Array.from({ length: m }, (_, i) => nn34(o, 'g' + (i + 1), 2, 1, 5)); for (let i = m - 1; i >= 0; i--) while (Z.reduce((a, b) => a + b) > 8 && Z[i] > 1) Z[i]--; const n = Z.reduce((a, b) => a + b), gk = nn34(o, 'gk', 0, 0, 2), cnt = {}; Z.forEach(z => { cnt[z] = (cnt[z] || 0) + 1; }); const same = Object.values(cnt).filter(c => c > 1), sf = same.reduce((a, c) => a * fac31(c), 1), base = Z.reduce((a, z) => a / fac31(z), fac31(n)), T = Math.round(gk === 1 ? base : gk ? base * fac31(m) / sf : base / sf);
+  const A = memo28('g34' + Z + gk, () => { const R = [], N = 'ABCDEFGH'.slice(0, n).split(''), pick = (L, k) => (k === 0 ? [[]] : L.flatMap((a, i) => pick(L.slice(i + 1), k - 1).map(r => [a, ...r]))), run = (S, un) => { const f = (i, L, P) => { if (i === S.length) { R.push(P); return; } pick(L, S[i]).forEach(q => { if (un) for (let j = 0; j < i; j++) if (S[j] === S[i] && P[j][0] > q[0]) return; f(i + 1, L.filter(a => !q.includes(a)), [...P, q]); }); }; f(0, N, []); }; if (gk < 2) run(Z, !gk); else { const seen = new Set(), pm = (L, P) => { if (!L.length) { const k = P.join(); if (!seen.has(k)) { seen.add(k); run(P, 0); } return; } L.forEach((a, i) => pm(L.filter((_, j) => j !== i), [...P, a])); }; pm(Z, []); } return R; });
+  return { m, Z, n, gk, same, sf, base: Math.round(base), T, A };
+}
+GEOX.cgp = (o, G) => {
+  const [x0, y0, x1, y1] = bx31(o, G, 900, 500), V = gp34(o), { m, Z, n, gk, same, sf, T } = V, si = Math.max(1, si34(o, T)), P = V.A[si - 1], f = o.fq ? 0 : 290, W = x1 - x0, H = y1 - y0 - f, ex = !gk && same.length && !o.gx, h = Math.min(H - (ex ? 270 : 130), 520), gap = 60, u = (W - gap * (m - 1)) / m, Y = y0 + 110; const nm = '甲乙丙丁';
+  P.forEach((g, i) => { const w = Math.min(u, 700), x = x0 + W / 2 + (i - m / 2) * (w + gap) + gap / 2, C = IC[[1, 4, 3, 5][i]], r = Math.min(w, h) * 0.18, p = [], arc = (cx, cy, a) => { for (let j = 0; j <= 8; j++) { const t = a + j * Math.PI / 16; p.push(cx + r * Math.cos(t), cy + r * Math.sin(t)); } }; arc(x + w - r, Y + r, -Math.PI / 2); arc(x + w - r, Y + h - r, 0); arc(x + r, Y + h - r, Math.PI / 2); arc(x + r, Y + r, Math.PI); p.push(p[0], p[1]); G.l.push({ p, f: 1, w: 13, kw: 1, nk: 1, c: C, id: 'g' + i }); txt28(G, x + w / 2, Y - 30, gk ? `${nm[i]}（${g.length} 個）` : `${g.length} 個一堆`, 84, 'center', C, w); const cl = g.length > 3 ? 3 : Math.min(2, g.length), rw = Math.ceil(g.length / cl), z = Math.min(w / cl, h / rw) * 0.62; g.forEach((a, j) => txt28(G, x + w * ((j % cl) + 0.5) / cl, Y + h * (Math.floor(j / cl) + 0.5) / rw + z * 0.36, a, Math.min(z, 210), 'center', IC[0])); });
+  if (ex) { const S = Z.map((z, i) => i), pm = (i, L) => (i === m ? [L] : S.filter(j => !L.includes(j) && Z[j] === Z[i]).flatMap(j => pm(i + 1, [...L, j]))), Q = pm(0, []).map(L => L.map(j => P[j].join('')).join('｜')); gLb(G, o, 'ex', x0 + W / 2, Y + h + 120, `${Q.slice(0, 6).join('　')}${Q.length > 6 ? '　⋯' : ''}`, Math.min(78, 78 * W / Math.max(W, nmTW(Q.slice(0, 6).join('　') + '　⋯', 78).w)), 'center', GR34); }
+  if (!f) return; let r = n; const C = Z.map(z => { const s = Cn34(r, z); r -= z; return s; }), q = v => (o.ha ? '？' : v), sm = same.map(c => c + '!').join(' × '), a = gk === 1 ? `${Z.map((z, i) => `${nm[i]}拿 ${z} 個`).join('、')}，一個一個選` : gk ? (sf === 1 ? `先分堆，再把 ${m} 堆分給 ${m} 個人（×${m}!）` : `先分堆（一樣大的堆除以 ${sm}），再分給 ${m} 個人（×${m}!）`) : same.length ? `一樣大的堆對調，算同一種，所以除以 ${sm}` : '每堆個數都不同，不會重複', b = C.join(' × '), e = gk === 1 || (!gk && !same.length) ? `${b} = ${q(T)}` : gk ? `${sf === 1 ? b : `(${b})/(${sm})`} × ${m}! = ${q(T)}` : `(${b})/(${sm}) = (${V.base})/(${sf}) = ${q(T)}`;
+  row31(o, G, [['q0', `第 ${si} 種　${a}`, IC[0]], ['q1', e, IC[2]]], x0 + 20, y1 - 160, W - 40, 135, 84);
+};
+OPTX.push((o, L, api) => { if (o.k !== 'cgp') return; L.length = 0; const { n, c } = api, { Y, N } = tog28(o, api), V = gp34(o), re = f => v => { o[f] = v; o.si = 1; }; c('gk', '', [[0, '分堆'], [1, '指定誰拿幾個'], [2, '不指定誰拿']], { g: () => V.gk, s: v => { o.gk = Number(v); o.si = 1; } }); n('gm', '幾堆', 2, 4, 1, { it: 1, lim: [2, 4], g: () => V.m, s: re('gm') }); for (let i = 0; i < 4; i++) n('g' + (i + 1), `第 ${i + 1} 堆幾個`, 1, 5, 1, { it: 1, lim: [1, 5], g: () => (i < V.m ? V.Z[i] : nn34(o, 'g' + (i + 1), 1, 1, 5)), s: re('g' + (i + 1)), dis: i >= V.m }); n('si', '第幾種', 1, V.T, 1, { it: 1, fx: 1, rk: V.T, lim: [1, V.T], g: () => Math.max(1, si34(o, V.T)), dis: V.T < 2 }); Y('ha', '藏答案'); N('gx', '列出重複的'); if (V.gk || !V.same.length) L[L.length - 1].dis = 1; N('fq', '算式'); }); skg28('cgp', { top: 'm34 c34 gk', val: 'gm g1 g2 g3 g4 si', mark: 'ha gx fq' });
+/* ---------- 相鄰（捆綁）與不相鄰（插空）：an 全部、am 特別的幾個、ak b/g ---------- */
+reg28('cad', { n: '排列組合', z: [2500, 1250], d: { an: 5, am: 2, ak: 'b', si: 1 }, sli: 13.5 }); BD28.add('cad');
+function ad34(o) {
+  const n = nn34(o, 'an', 5, 3, 7), g = o.ak === 'g', m = nn34(o, 'am', 2, 2, g ? Math.floor((n + 1) / 2) : Math.min(4, n - 1)), T = g ? fac31(n - m) * pr34(n - m + 1, m) : fac31(n - m + 1) * fac31(m);
+  const A = memo28(['a34', n, m, g].join(), () => { const R = [], f = (P, u) => { if (P.length === n) { R.push(P); return; } const l = P[P.length - 1], sp = P.filter(a => a < m).length; for (let a = 0; a < n; a++) { if (u >> a & 1) continue; const s = a < m; if (g) { if (s && P.length && l < m) continue; if (m - sp - s > Math.ceil((n - P.length - 1 + (s ? 0 : 1)) / 2)) continue; } else { if (s && sp && l >= m) continue; if (!s && sp && sp < m) continue; } f([...P, a], u | 1 << a); } }; f([], 0); return R; }); return { n, g, m, T, A };
+}
+GEOX.cad = (o, G) => {
+  const [x0, y0, x1, y1] = bx31(o, G, 900, 450), { n, g, m, T, A } = ad34(o), si = Math.max(1, si34(o, T)), P = A[si - 1], f = o.fq ? 0 : 290, W = x1 - x0, H = y1 - y0 - f, ln = ln31(G), N = 'ABCDEFG', ball = (x, y, r, a) => { const C = IC[a < m ? 2 : o.c || 1]; G.l.push({ p: cy34(x, y, r), f: 2, w: 12, kw: 1, nk: 1, c: C, id: 'b' + a }); txt28(G, x, y + r * 0.42, N[a], r * 1.2, 'center', IC[0]); };
+  if (g) { const k = n - m, s = Math.min(W / (2 * k + 1), 330, H * 0.42), r = s * 0.42, X = x0 + (W - s * (2 * k + 1)) / 2 + s / 2, y = y0 + H * 0.68, yu = y - s * 1.0; let j = 0; const gp = {}; P.forEach(a => { if (a < m) gp[j] = a; else { ball(X + (2 * j + 1) * s, y, r, a); j++; } }); for (let i = 0; i <= k; i++) { const x = X + 2 * i * s; ln([x, yu + r + 16, x, y + r * 0.6], { w: 8, c: gp[i] === undefined ? '#aab4bf' : IC[2], id: 'ar' + i }); G.a.push([x, y + r * 0.6, Math.PI / 2, 9, gp[i] === undefined ? '#aab4bf' : IC[2]]); if (gp[i] === undefined) ln(cy34(x, yu, r), { w: 7, d: 1, c: '#aab4bf', id: 'e' + i }); else ball(x, yu, r, gp[i]); } }
+  else { const s = Math.min(W / (n + 0.6), 330, H * 0.7), r = s * 0.42, X = x0 + (W - s * n) / 2 + s / 2, y = y0 + H * 0.5, a = P.findIndex(v => v < m); G.l.push({ p: rect31(X + (a - 0.5) * s + 4, y - s * 0.56, m * s - 8, s * 1.12), w: 14, kw: 1, nk: 1, d: 1, c: IC[2], id: 'bx' }); P.forEach((v, i) => ball(X + i * s, y, r * 0.95, v)); txt28(G, X + (a + (m - 1) / 2) * s, y - s * 0.56 - 24, '捆成一個', 76, 'center', IC[2]); }
+  if (!f) return; const q = v => (o.ha ? '？' : v), S = N.slice(0, m).split('').join('、'), k = n - m; row31(o, G, [['q0', `第 ${si} 種　` + (g ? `${S} 不相鄰：先排其他 ${k} 個，再放進 ${k + 1} 個空隙` : `${S} 相鄰：捆成一個，和其他 ${k} 個一起排，裡面再排`), IC[0]], ['q1', g ? `${k}! × ${Pn34(k + 1, m)} = ${fac31(k)} × ${pr34(k + 1, m)} = ${q(T)}` : `${k + 1}! × ${m}! = ${fac31(k + 1)} × ${fac31(m)} = ${q(T)}`, IC[2]]], x0 + 20, y1 - 160, W - 40, 135, 84);
+};
+OPTX.push((o, L, api) => { if (o.k !== 'cad') return; L.length = 0; const { n, c } = api, { Y, N } = tog28(o, api), V = ad34(o), re = f => v => { o[f] = v; o.si = 1; }, mx = V.g ? Math.floor((V.n + 1) / 2) : Math.min(4, V.n - 1); c('ak', '', [['b', '相鄰（捆綁）'], ['g', '不相鄰（插空）']], { g: () => (V.g ? 'g' : 'b'), s: re('ak') }); n('an', '全部幾個', 3, 7, 1, { it: 1, lim: [3, 7], g: () => V.n, s: re('an') }); n('am', '特別的幾個', 2, mx, 1, { it: 1, rk: mx, lim: [2, mx], g: () => V.m, s: re('am'), dis: mx < 3 }); n('si', '第幾種', 1, V.T, 1, { it: 1, fx: 1, rk: V.T, lim: [1, V.T], g: () => Math.max(1, si34(o, V.T)) }); Y('ha', '藏答案'); N('fq', '算式'); }); skg28('cad', { top: 'm34 c34 ak', val: 'an am si', mark: 'ha fq' });
+/* ---------- 取捨原理：is 2 或 3 個集合、ik 0 自己填 1 倍數、ia ib ic iab ibc ica it 個數、iu 全部（0 不用）；iN ip iq ir ---------- */
+reg28('cie', { n: '排列組合', z: [2500, 1900], d: { is: 3, ik: 1, iN: 100, ip: 2, iq: 3, ir: 5 }, sli: 13.5 }); BD28.add('cie');
+const IE34 = { ia: 12, ib: 10, ic: 8, iab: 4, ibc: 3, ica: 2, it: 1, iu: 30 };
+function ie34(o) { const s = nn34(o, 'is', 3, 2, 3), k = o.ik ? 1 : 0; let N, S, nm; if (k) { N = nn34(o, 'iN', 100, 1, 100000); const p = ['ip', 'iq', 'ir'].map((f, i) => nn34(o, f, [2, 3, 5][i], 1, 1000)), f = (...a) => Math.floor(N / a.reduce(lcm34, 1)); S = [f(p[0]), f(p[1]), f(p[2]), f(p[0], p[1]), f(p[1], p[2]), f(p[2], p[0]), f(...p)]; nm = p.map(v => v + ' 的倍數'); } else { S = ['ia', 'ib', 'ic', 'iab', 'ibc', 'ica', 'it'].map(f => nn34(o, f, IE34[f], 0, 100000)); N = nn34(o, 'iu', 30, 0, 1000000); nm = ['A', 'B', 'C']; } if (s === 2) { S[2] = S[4] = S[5] = S[6] = 0; } const [a, b, c, d, e, f, t] = S, R = { a: a - d - f + t, b: b - d - e + t, c: c - e - f + t, ab: d - t, bc: e - t, ca: f - t, t }, U = a + b + c - d - e - f + t; return { s, k, N, S, nm, R, U, O: N ? N - U : null, bad: Object.values(R).some(v => v < 0) || (N > 0 && N < U) }; }
+GEOX.cie = (o, G) => {
+  const [x0, y0, x1, y1] = bx31(o, G, 900, 700), V = ie34(o), { s, N, S, R, U, O } = V, f = o.fq ? 0 : 420, H = y1 - y0 - f, W = x1 - x0, q = v => (o.ha ? '？' : v), r = Math.min(W * 0.24, s === 3 ? H * 0.29 : H * 0.36), cx = (x0 + x1) / 2, cy = y0 + H * 0.5 + 20, d = r * 0.62, z = Math.min(100, r * 0.24), Q = s === 3 ? [[-d, -d * 0.58], [d, -d * 0.58], [0, d * 1.05]] : [[-d, 0], [d, 0]], T = (x, y, v, c) => txt28(G, cx + x, cy + y + z * 0.36, v, z, 'center', c || (v < 0 ? IC[2] : IC[0]));
+  if (N) { G.l.push({ p: rect31(x0 + 20, y0 + 20, W - 40, H - 30), w: 11, kw: 1, nk: 1, c: IC[0], id: 'u' }); txt28(G, x0 + 50, y0 + 110, V.k ? `1～${N}` : `全部 ${N}`, 84, 'left', IC[0]); txt28(G, x1 - 60, y0 + H - 60, `都不是 ${q(O)}`, 84, 'right', IC[4]); }
+  Q.forEach(([x, y], i) => { const C = IC[[1, 2, 3][i]]; G.l.push({ p: cy34(cx + x, cy + y, r, 72), f: 1, w: 13, kw: 1, nk: 1, c: C, id: 'c' + i }); const a = s === 3 ? [[-r * 0.95, -r * 0.72, 'right'], [r * 0.95, -r * 0.72, 'left'], [r * 0.92, r * 0.62, 'left']][i] : [[-r * 0.8, -r * 0.78, 'right'], [r * 0.8, -r * 0.78, 'left']][i]; txt28(G, cx + x + a[0], cy + y + a[1], `${V.nm[i]} ${S[i]}`, 80, a[2], C, W / 2 - d - 60); });
+  if (s === 3) { T(-d * 1.5, -d * 0.95, R.a); T(d * 1.5, -d * 0.95, R.b); T(0, d * 1.75, R.c); T(0, -d * 0.95, R.ab); T(d * 0.88, d * 0.42, R.bc); T(-d * 0.88, d * 0.42, R.ca); T(0, -d * 0.05, R.t); } else { T(-d * 1.35, 0, R.a); T(d * 1.35, 0, R.b); T(0, 0, R.ab); }
+  if (!f) return; const L = V.bad ? [['q0', '這些數字不可能：有一塊算出負數，請檢查', IC[2]]] : [['q0', `至少一種 = 單獨相加 − 兩個的重複${s === 3 ? ' + 三個的重複' : ''}`, IC[0]], ['q1', s === 3 ? `${S[0]} + ${S[1]} + ${S[2]} − ${S[3]} − ${S[4]} − ${S[5]} + ${S[6]} = ${q(U)}` : `${S[0]} + ${S[1]} − ${S[3]} = ${q(U)}`, IC[2]], ...(N ? [['q2', `都不是 = ${N} − ${q(U)} = ${q(O)}`, IC[4]]] : [])]; row31(o, G, L, x0 + 20, y1 - f + 130, W - 40, 130, 84);
+};
+OPTX.push((o, L, api) => { if (o.k !== 'cie') return; L.length = 0; const { n, c } = api, { Y, N } = tog28(o, api), V = ie34(o), i = (f, nm, h, d, x = {}) => n(f, nm, x.lo || 0, h, 1, { it: 1, lim: [x.lo || 0, 100000], g: () => nn34(o, f, d, x.lo || 0, 1e6), ...x }); c('is', '', [[2, '兩個集合'], [3, '三個集合']], { g: () => V.s, s: v => { o.is = Number(v); } }); c('ik', '', [[1, '倍數'], [0, '自己填']], { g: () => V.k, s: v => { o.ik = Number(v); } }); const t = V.s < 3;
+  if (V.k) { i('iN', '1 到', 1000, 100, { lo: 1 }); i('ip', '第一個數', 20, 2, { lo: 1 }); i('iq', '第二個數', 20, 3, { lo: 1 }); i('ir', '第三個數', 20, 5, { lo: 1, dis: t }); } else { [['ia', 'A'], ['ib', 'B'], ['iab', 'A 且 B'], ['ic', 'C'], ['ibc', 'B 且 C'], ['ica', 'C 且 A'], ['it', '三個都是'], ['iu', '全部']].forEach(([f, m], j) => i(f, m, f === 'iu' ? 200 : 50, IE34[f], { dis: t && j > 2 && j < 7, ...(f === 'iu' ? { f: v => (Number(v) ? String(v) : '不用') } : {}) })); } Y('ha', '藏答案'); N('fq', '算式'); }); skg28('cie', { top: 'm34 c34 is ik', val: 'iN ip iq ir ia ib iab ic ibc ica it iu', mark: 'ha fq' });
+/* ---------- 點一下：樹枝標出那一條；捷徑封路或必經；填格子換情形 ---------- */
+function tap34(o, q) {
+  const G = iGeo(o), near = (a, b, r) => iHyp(q[0] - 0, q[1] - 0, a, b) < r;
+  if (isT34(o)) { if (!G.t34) return false; let b = null, m = 170; G.t34.forEach(t => { const dy = Math.abs(q[1] - t[1]), dx = Math.abs(q[0] - t[0]), d = dx + dy * 1.6; if (dy < Math.max(45, t[3] * 0.6) && d < m) { m = d; b = t; } }); if (!b) return false; const S = sp34(o), i = ix34(S, b[2]); if (!ct34(S, b[2])) return false; iPush(); o.si = o.si === i ? 0 : i; return true; }
+  if (o.k === 'cpt') { const Q = pL34(o), s = Q.s, A = Q.at(0, 0), u = (q[0] - A[0]) / s, v = (A[1] - q[1]) / s; if (u < -0.3 || v < -0.3 || u > Q.w + 0.3 || v > Q.h + 0.3) return false; const i = Math.round(u), j = Math.round(v), fu = Math.abs(u - i), fv = Math.abs(v - j), end = (!i && !j) || (i === Q.w && j === Q.h), mu = o.cz === 'm'; let k = null; if (mu ? fu < 0.45 && fv < 0.45 : fu < 0.28 && fv < 0.28) { if (end) return false; k = `${mu ? 'm' : 'n'},${i},${j}`; } else if (!mu && fv < 0.25 && Math.floor(u) >= 0 && Math.floor(u) < Q.w) k = `h,${Math.floor(u)},${j}`; else if (!mu && fu < 0.25 && Math.floor(v) >= 0 && Math.floor(v) < Q.h) k = `v,${i},${Math.floor(v)}`; if (!k) return false; iPush(); const X = new Set(o.cx || []); if (X.has(k)) X.delete(k); else { X.add(k); X.delete((k[0] === 'm' ? 'n' : k[0] === 'n' ? 'm' : '-') + k.slice(1)); } o.cx = [...X]; if (!o.cx.length) delete o.cx; delete o.si; return true; }
+  if (o.k === 'cbx' && num28(o, 'bc', 1) > 1) { const b = (G.b34 || []).find(b => q[0] > b[0] && q[0] < b[0] + b[2] && q[1] > b[1] && q[1] < b[1] + b[2]); if (!b || nn34(o, 'br', 1, 1, 3) === b[3] + 1) return false; iPush(); o.br = b[3] + 1; return true; } return false;
+}
+{ const f0 = iPart; iPart = function (k) { const o = INK.sel; if (o && !o.lk && (isT34(o) || o.k === 'cpt' || o.k === 'cbx') && tap34(o, k.q)) { iStale(); iDone(); tPanel(); return; } return f0.apply(this, arguments); }; }
+/* ---------- 名稱、圖標、上方的大類和模型 ---------- */
+['tree', 'crp', 'sbp'].forEach(k => { ISN[k] = '排列組合'; SKG[k + '/m34'] = SKG[k + '/c34'] = 'top'; }); { const t = ISH.find(q => q[0] === 'tree'); if (t) t[1] = '排列組合'; }
+ICD.tree = ['M3 10L11 4.500M3 10L11 15.500M13 1.500H19V7.500H13zM21 1.500H27V7.500H21zM13 12.500H19V18.500H13zM21 12.500H27V18.500H21z', [3, 10], '', 'M13 1.500H19V7.500H13zM21 12.500H27V18.500H21z']; if (typeof ICC === 'object') delete ICC.tree;
+{ const i = SW28.findIndex(q => q[0][0] === 'tree'); if (i >= 0) SW28.splice(i, 1); }
+function go34(o, k) { const t = TM34.some(q => q[0] === k); if (!t) { sw28(o, k); return; } if (k === 'tree') { sw28(o, 'tree'); return; } if (o.k !== 'ctr') sw28(o, 'ctr'); if (o.cm === k) return; const F = Object.keys(CT34[k]); o.cm = k; F.forEach(f => { if (f === 'cn' || f === 'ck') o[f] = CT34[k][f]; else if (o[f] === undefined) o[f] = CT34[k][f]; }); delete o.si; delete o.lv; }
+OPTX.push((o, L) => {
+  const k = o.k === 'ctr' ? o.cm || 'per' : o.k, t = TM34.some(q => q[0] === k); if (!t && !GK34.includes(k)) return; for (let i = L.length - 1; i >= 0; i--) if (L[i].k === 'sw28') L.splice(i, 1);
+  L.unshift({ y: 'c', k: 'c34', n: '', a: [['t', '樹狀圖'], ['g', '圖解']], g: () => (t ? 't' : 'g'), s: v => { if ((v === 't') === t) return; const S = Object.keys(o.st28 || {}); if (v === 't') { if (S.includes('ctr') || !S.includes('tree')) sw28(o, 'ctr'); else sw28(o, 'tree'); } else sw28(o, S.filter(q => GK34.includes(q)).pop() || 'cbx'); } }, { y: 'c', k: 'm34', n: '', a: t ? TM34 : GM34, g: () => k, s: v => go34(o, v) });
+});
+/* ---------- 條件機率：移到機率模擬，qm 1＝樹狀圖 ---------- */
+ISN.cpr = '機率模擬';
+{ const f0 = GEOX.cpr; GEOX.cpr = (o, G) => {
+  if (!o.qm) return f0(o, G); const [x0, y0, x1, y1] = bx31(o, G, 1100, 800), [a, b, c] = q328(o), A = o.qA || 'A', B = o.qB || 'B', g = o.qg || 0, cm = s => (/^[A-Za-z]$/.test(s) ? s + "'" : '非' + s), N = num28(o, 'qn', 0), ln = ln31(G), W = x1 - x0, f = g ? 330 : 40, H = y1 - y0 - f, T = [a * b, a * (1 - b), (1 - a) * c, (1 - a) * (1 - c)], z = Math.min(92, H * 0.1), X = [x0 + 30, x0 + W * 0.3, x0 + W * 0.58], Y = i => y0 + H * (i + 0.5) / 4, my = [(Y(0) + Y(1)) / 2, (Y(2) + Y(3)) / 2], wA = Math.max(nmTW(A, z).w, nmTW(cm(A), z).w) / 2 + 30, wB = Math.max(nmTW(B, z).w, nmTW(cm(B), z).w) / 2 + 30, lit = i => (g === 'b' ? i % 2 === 0 : g === 'n' ? i % 2 === 1 : 0), br = (p, q, t, C, w) => { ln([...p, ...q], { w, c: C, id: 'b' }); txt28(G, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2 + (q[1] < p[1] ? -34 : 92), t, z * 0.86, 'center', C); };
+  G.q.push([X[0], (my[0] + my[1]) / 2, sizPr[2], IC[0]]); [[A, a, 1], [cm(A), 1 - a, 4]].forEach(([s, p, C], i) => { br([X[0], (my[0] + my[1]) / 2], [X[1] - wA, my[i]], fr28(p), IC[C], 10); txt28(G, X[1], my[i] + z * 0.36, s, z, 'center', IC[C]); [[B, i ? c : b], [cm(B), 1 - (i ? c : b)]].forEach(([t, r], j) => { const k = 2 * i + j, on = lit(k); br([X[1] + wA, my[i]], [X[2] - wB, Y(k)], fr28(r), on ? IC[2] : IC[C], on ? 15 : 10); txt28(G, X[2], Y(k) + z * 0.36, t, z, 'center', on ? IC[2] : IC[C]); txt28(G, X[2] + wB + 50, Y(k) + z * 0.36, `${fr28(p)} × ${fr28(r)} = ${fr28(T[k])}${N ? `（${n28(T[k] * N, 2)} 人）` : ''}`, z, 'left', on ? IC[2] : IC[0], x1 - X[2] - wB - 60); }); });
+  if (g) { const j = g === 'b' ? 0 : 1, nm = j ? cm(B) : B, t = T[j] + T[2 + j], r = t > 1e-12 ? T[j] / t : 0, ex = Math.abs(r * 1e4 - Math.round(r * 1e4)) < 1e-9; row31(o, G, [['q0', `P(${nm}) = ${fr28(T[j])} + ${fr28(T[2 + j])} = ${fr28(t)}`, IC[0]], ['q1', t > 1e-12 ? `P(${A} | ${nm}) = (${fr28(T[j])})/(${fr28(t)}) ${ex ? '=' : '≈'} ${n28(r, 4)}` : `P(${nm}) = 0`, IC[2]]], x0 + 20, y1 - f + 130, W - 40, 150, 86); }
+}; }
+OPTX.push((o, L, api) => {
+  if (!/^(sim|cin|dsp|cpr)$/.test(o.k)) return; const go = v => { if (v === 'ci') sw28(o, 'cin'); else if (v === 'ds') sw28(o, 'dsp'); else if (v !== 'cp') { sw28(o, 'sim'); o.siX = v; } };
+  if (o.k === 'cpr') { for (let i = L.length - 1; i >= 0; i--) if (L[i].k === 'sw28') L.splice(i, 1); L.unshift({ y: 'c', k: 'siX', n: '', a: [...Object.entries(SIMX).filter(q => q[0] !== 'dist'), ['ci', '信賴區間'], ['ds', '樣本空間'], ['cp', '條件機率']], g: () => 'cp', s: go }, { y: 'c', k: 'qm', n: '', a: [[0, '方塊圖'], [1, '樹狀圖']], g: () => (o.qm ? 1 : 0), s: v => { if (Number(v)) o.qm = 1; else delete o.qm; } }); const t = L.find(d => d.k === 'qt'); if (t && o.qm) t.dis = 1; return; }
+  const d = L.find(q => q.k === 'siX'); if (!d) return; d.a = [...d.a, ['cp', '條件機率']]; const s0 = d.s; d.s = v => { if (v === 'cp') sw28(o, 'cpr'); else s0(v); };
+}); skg28('cpr', { top: 'siX qm qg' }); delete SKG['cpr/sw28'];
+/* ---------- 新增時放在左右功能框中間看得到的地方 ---------- */
+function fit34(o) { const c = $('ink'), tv = $('tv'); if (!c || !tv || o.p.length !== 4) return; const R = c.getBoundingClientRect(), u = VU() / R.width; let a = 30, b = (VU() - 30); tv.querySelectorAll('.tvo.sd, .tvd').forEach(m => { if (m.hidden || !m.offsetWidth) return; const r = m.getBoundingClientRect(); if (r.height < R.height * 0.5) return; if (r.left + r.right < R.left + R.right) a = Math.max(a, (r.right - R.left) * u + 40); else b = Math.min(b, (r.left - R.left) * u - 40); }); const W = o.p[2] - o.p[0]; if (b - a < 1500 || (o.p[0] >= a && o.p[2] <= b)) return; const w = Math.min(W, b - a), x = Math.max(a, Math.min(b - w, (o.p[0] + o.p[2] - w) / 2)); o.p[0] = Math.round(x); o.p[2] = Math.round(x + w); iStale(); inkPaint(); if (typeof mnShow === 'function') mnShow(); tPanel(); }
+{ const f0 = iPut; iPut = function (k) { const n = iL().length, r = f0.apply(this, arguments), o = INK.sel; if (k === 'ctr' && o && o.k === 'ctr' && iL().length > n) fit34(o); return r; }; }
+/* ===== 第三十六批：hlp36 功能說明（功能框標題旁的「？」，沒有大功能框的放在小工具列）：說明＋範例、操作手勢、全部功能。內容在 hlp36（fn、tree、lgs）和 hlp37 ===== */
+const HL36 = { /* 一句話；全部功能那一頁用 */
+  pt: '放一個點，自動取名', seg: '線段', line: '通過兩點的直線', ray: '從一點出發的射線', vec: '有方向的箭頭', va: '兩向量相加、相減', vp: '投影、夾角和內積', pon: '在線上移動的點，可畫軌跡', int: '兩條線或圓的交點', eq: '打出算式，放在畫面上', vlc: 'xa + yb 走到哪裡',
+  tri: '三角形和它的各種心', par4: '平行四邊形、矩形、菱形、梯形', poly: '依序點出頂點', reg: '邊長都相等', star: '星形', gear: '齒輪', circ: '圓、弧、扇形、弓形', tsl: '用圖形鋪滿平面', frc: '一層一層長出來的圖形', gfm: '用面積和體積看公式',
+  mid: '找出中點', dv: '把線段分成幾等份', pbis: '垂直平分線', perp: '過一點作垂線', para: '過一點作平行線', abis: '把角分成兩半', tang: '過一點作圓的切線', an: '畫指定度數的角', rgt: '標出直角', apo: '到兩點距離成定比', lnk: '桿子轉動畫出的路線',
+  tr: '把圖形移過去', ro: '繞一點旋轉', mi: '對一條線鏡射', ps: '對一點對稱', sc: '放大或縮小', mL: '量長度', mA: '量角度', mS: '量面積', mV: '量體積', mK: '量斜率', mtx: '矩陣把圖形變成什麼樣子',
+  nl: '數線上的範圍', lgs: '對數刻度和計算尺', fn: '在坐標軸上畫各種函數', cf: '兩個函數合起來', tan: '切線和導函數', area: '曲線下面積、積分', uc: 'sin、cos 和角度', nrt: '複數的 n 次方根', qcv: '拋物線、橢圓、雙曲線', lpr: '可行解區域和最佳解', pcv: '用 t 控制的曲線', tay: '用多項式逼近曲線', slf: '每一點的斜率', sqn: '數列和級數的圖',
+  sp: '空間中的點、線、面', xpr: '外積和平行四邊形面積', pln: '一個平面或兩平面的夾角', pl3: '三個平面和方程組的解', sph: '球和截平面', earth: '經線、緯線和距離', srf: 'z = f(x, y) 的曲面', rvs: '曲線繞軸轉一圈', sdl: '兩直線的關係和距離',
+  dul: '正多面體、展開圖、對偶', ppd: '三向量張出的體積', prm: '角柱', pyd: '角錐和角錐台', cyl: '圓柱和截面', cone: '圓錐和圓台', ext: '把平面圖形拉高', con: '平面切圓錐', blk: '積木的三個方向',
+  tree: '樹狀圖和各種計數模型', venn: '集合的交集、聯集', norm: '常態、二項等分布', bar: '長條、直方、圓餅、折線', rgl: '散布圖和迴歸直線', sim: '硬幣、骰子、條件機率', bxp: '五個數看分布', psc: '二項式係數', mkv: '狀態一步一步轉移' };
+const HM36 = { tree: ['空白樹狀圖', '自己決定兩層的分支數。'], mul: ['乘法原理', '定好每一步有幾種，步驟名稱可以改成「上衣」「褲子」。'], per: ['直線排列', '用過的不再出現，所以每一層少一枝。'], rep: ['重複排列', '每一層的枝數都相同。'], set: ['有相同物', '相同的字只長一枝，所以要除以相同個數的階乘。'], com: ['組合', '灰色是重複數到的；按「只長不重複的枝」看另一種算法。'], lim: ['有限制的排列', '打叉的枝不合條件；關掉「不合的枝」只看合的。'], gam: ['比賽', '可以先設定目前比數，再看接下來的結果。'], bin: ['二項式', '同顏色是同類項，數一數就是係數。'],
+  cbx: ['填格子', '分 2 種以上情形時，點格子就換成改那一種。'], crp: ['環狀排列', '拉「轉幾格」，看出同一種坐法被數了幾次。'], sbp: ['隔板法', '拉「第幾種」，隔板會跟著移動。'], cpt: ['捷徑走法', '選「點一下封路」，再點路口或路段；再點一次取消。'], ccl: ['塗色', '相鄰的不能同色；按「用樹狀圖看」可以列出全部。'], cgp: ['分組分配', '先分堆，再切換「指定誰拿幾個」比較差別。'], cad: ['相鄰問題', '相鄰用捆綁，不相鄰用插空。'], cie: ['取捨原理', '選「倍數」會自動算好每一塊的個數。'] };
+/* 範例：[名稱, 做法(o)] */
+const cl36 = (o, k, d) => { const s = o.st28; if (typeof plStop === 'function') plStop(); Object.keys(o).forEach(q => { if (!KEEP28.test(q)) delete o[q]; }); delete o.r; o.k = k; Object.assign(o, JSON.parse(JSON.stringify(DEF[k] || {})), d); if (s) o.st28 = s; const z = PSZ[k], H = iHgt(); if (z && d.p0 !== 0) { const w = Math.max(o.p[2] - o.p[0], Math.min(z[0], 2500)), h = Math.min(H - 60, Math.max(o.p[3] - o.p[1], z[1])); o.p[0] = Math.round(Math.max(20, Math.min((VU() - 20) - w, o.p[0]))); o.p[2] = Math.round(o.p[0] + w); o.p[1] = Math.round(Math.max(30, Math.min(H - 30 - h, o.p[1]))); o.p[3] = Math.round(o.p[1] + h); } }, ct36 = (k, d) => o => cl36(o, 'ctr', { cm: k, ...d });
+const fx36 = (F, a = {}) => o => { const L = iL(), A = o.k === 'ax' ? o : L.find(q => q.id === o.ax); if (!A) return; for (let i = L.length - 1; i >= 0; i--) if (L[i].k === 'fn' && L[i].ax === A.id) L.splice(i, 1); A.pi = a.pi || 0; INK.sel = A; F.forEach(([f, v]) => { INK.sel = A; iFnNew(f); const q = INK.sel; Object.assign(q.v, v || {}); }); A.pi = a.pi || 0; iStale(); iPick(A); };
+const HP36 = {
+  fn: { n: '函數畫圖', u: '多項式函數、三角函數、指對數函數', s: '在坐標軸上畫函數，拉滑桿就看到圖形怎麼變。', st: ['點畫面，放上坐標軸。', '在功能框按「二次」「sin」等，加上函數。', '拉係數的滑桿，或連點兩下數字自己打。'], tp: ['按「＋」可以再加一個函數，最適合比較平移和伸縮。', '改 x、y 的範圍，可以看比較遠或比較近的地方。', '畫三角函數時，按「x 軸用 π」。'], ex: [['二次函數平移', fx36([['q', { a: 1, b: 0, c: 0 }], ['q', { a: 1, b: -4, c: 5 }]])], ['sin 和 2 sin', fx36([['s'], ['s', { a: 2 }]], { pi: 1 })], ['拋物線與直線', fx36([['q', { a: 1, b: 0, c: -2 }], ['l', { a: 1, b: 0 }]])]] },
+  tree: { n: '排列組合', u: '排列組合', s: '把每一種可能都畫出來，看出公式為什麼這樣算。', st: ['選「樹狀圖」或「圖解」，再選模型。', '改人數或個數，圖和算式一起變。', '按「從頭展開」，再按「下一層」一層一層講。'], tp: ['點樹上任何一枝，會標出那一條，寫出第幾種。', '按「藏答案」，讓學生先算。', '枝太多時只展開一枝；點別的枝，就改成展開那一枝。'], ex: [['AABC 排列', ct36('set', { ca: 2, cb: 1, cc: 1, cd: 0 })], ['4 人選 2 人', ct36('com', { cn: 4, ck: 2 })], ['A、B 不相鄰', ct36('lim', { cn: 4, lr: 'non' })], ['有封路的捷徑', o => cl36(o, 'cpt', { pw: 4, ph: 3, cx: ['n,2,1'] })], ['地圖塗 4 色', o => cl36(o, 'ccl', { cg: 'map', ck: 4, si: 1 })], ['1～100 的倍數', o => cl36(o, 'cie', {})]] },
+  lgs: { n: '對數尺', u: '指數與對數函數', s: '刻度照 log 排，長度相加就是把數相乘。', st: ['選「對數尺」看刻度，或選「計算尺」算數。', '計算尺：選要算什麼，再改數字。', '按「從頭開始」，再按「下一步」跟著做。'], tp: ['直接拖黃色滑尺和紅色游標線，可以自己量。', '拖過以後，按「回到算式」就回到原本的題目。', '按「寫原理」，會標出 log a 和 log b 的長度。'], ex: [['2 × 3', o => cl36(o, 'lgs', { lm: 'b', lop: 'mul', la: 2, lb: 3, lpr: 1, h36: 1 })], ['√(250)', o => cl36(o, 'lgs', { lm: 'b', lop: 'sr', la: 250, h36: 1 })], ['sin 30°', o => cl36(o, 'lgs', { lm: 'b', lop: 'sin', lt: 30, h36: 1 })]] }
+};
+{ const g = HP36.lgs.ex; g.forEach(e => { const f = e[1]; e[1] = o => { f(o); delete o.h36; const H = iHgt(); if (o.p[3] - o.p[1] < 1600) { o.p[3] = Math.min(H - 20, o.p[1] + 1600); o.p[1] = Math.max(20, o.p[3] - 1600); } if (o.p[2] - o.p[0] < 2400) { o.p[0] = Math.min(o.p[0], (VU() - 20) - 2400); o.p[2] = o.p[0] + 2400; } }; }); }
+const HG36 = [['放圖形', [['選功能後點一下', '放上一個剛好的大小'], ['選功能後拖曳', '自己決定大小']]], ['選取', [['點圖形', '選起來，出現控制點'], ['再點一次', '只選其中一條邊或一個點'], ['從空白處拖曳', '一次框選好幾個']]], ['改數字和名稱', [['連點兩下數字', '打開數字鍵盤'], ['連點兩下圖上的名稱', '直接改名'], ['拖圖上的文字', '移到不擋住的地方']]], ['筆和橡皮擦', [['點一下按鈕', '直接寫或擦'], ['連點兩下按鈕', '選顏色、粗細'], ['畫完停住不放', '變成直的線或圓']]]];
+const FX36 = { on: 'pon', int: 'int', mid: 'mid', perp: 'perp', para: 'para', pbis: 'pbis', ab: 'abis', to: 'tang' }, GP36 = { ax: 'fn', ar: 'area', tg: 'tan', dsp: 'sim', cin: 'sim', cpr: 'sim', tsv: 'tri', sup: 'uc', sad: 'uc', smp: 'dul', rect: 'par4', rhom: 'par4', trap: 'par4', sect: 'circ', pbl: 'qcv', ell: 'qcv', hyp: 'qcv', cub: 'ppd', cube: 'dul', tet: 'dul', oct: 'dul', dod: 'dul', ico: 'dul', pr3: 'prm', pr6: 'prm', py3: 'pyd', pyr: 'pyd', py6: 'pyd', fr4: 'pyd', fco: 'cone', dco: 'con', hem: 'sph', cel: 'qcv', tpt: 'sdl', dst: 'norm', net: 'dul', arc: 'circ', ac: 'circ', c3: 'circ', quad: 'poly' };
+const hk36 = o => { if (!o) return null; if (o.k === 'ctr' || GK34.includes(o.k)) return 'tree'; if (o.fx && FX36[o.fx.t] && HP36[FX36[o.fx.t]]) return FX36[o.fx.t]; if (o.k === 'fn') return o.f === 'z' ? 'cf' : 'fn'; if (o.k === 'mz') return { l: 'mL', g: 'mA', s: 'mS', v: 'mV', k: 'mK' }[o.t] || null; if (o.k === 'vo') return o.t === 'vp' ? 'vp' : 'va'; if (o.k === 'tf') return HP36[o.t] ? o.t : null; if (o.k === 'poly') return o.p.length === 6 ? 'tri' : 'poly'; if (HP36[o.k]) return o.k; if (GP36[o.k]) return GP36[o.k]; const g = grp28(o.k), q = g && g.map(a => a[0]).find(a => HP36[a]); return q || null; }, HO36 = { on: 0, tab: 's', cat: -1, k: '' };
+const mn36 = () => { const m = $('tv') && $('tv').querySelector('.tvmn'); return m && !m.hidden ? m.querySelector('.mnr') : null; };
+function mb36() { /* 沒有大功能框的圖：小工具列最後放「？」 */
+  const o = INK && INK.sel, r = T && T.pan === 'sel' && o && !INK.prt ? mn36() : null; if (!r) return; const big = optSet3(o).length && !boxInline(o), b0 = r.querySelector('.hq36'); if (big || !hk36(o)) { if (b0) b0.remove(); return; } if (b0) { b0.setAttribute('aria-pressed', !!HO36.on); return; }
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'hq36'; b.dataset.h36 = 'q'; b.title = '說明'; b.setAttribute('aria-label', '說明'); b.setAttribute('aria-pressed', !!HO36.on); b.textContent = '？'; r.appendChild(b);
+}
+function hv36() {
+  const tv = $('tv'), e = tv && tv.querySelector('.tvo.sd:not(.tvd)'), old = tv && tv.querySelector('.hp36'), o = INK && INK.sel, k0 = T && T.pan === 'sel' && o ? hk36(o) : null, hd = e && !e.hidden && e.querySelector(':scope > .sdh');
+  if (!k0) { if (old) old.remove(); HO36.on = 0; return; } if (HO36.o !== o) { HO36.o = o; HO36.k = ''; }
+  if (hd) { if (!hd.querySelector('.hq36')) { const b = document.createElement('button'); b.type = 'button'; b.className = 'isd hq36'; b.dataset.h36 = 'q'; b.title = '說明'; b.setAttribute('aria-label', '說明'); b.textContent = '？'; hd.insertBefore(b, hd.querySelector('[data-k="shut"]')); } hd.querySelector('.hq36').setAttribute('aria-pressed', !!HO36.on); } mb36(); const k = HO36.k || k0, me = k === k0;
+  if (!HO36.on) { if (old) old.remove(); return; } const h = HP36[k], bt = (a, s, c = '', x = '') => `<button type="button" data-h36="${a}" class="${c}"${x}>${s}</button>`, m = o.k === 'ctr' ? o.cm || 'per' : o.k; let H = `${hd ? '' : `<div class="hh36"><b>${fnNm(k0)}</b>${bt('q', XIC, 'hx', ' aria-label="關閉" title="關閉"')}</div>`}<div class="ht36">${[['s', '說明'], ['g', '操作'], ['a', '全部功能']].map(([t, n]) => bt('t|' + t, n, '', ` aria-pressed="${HO36.tab === t}"`)).join('')}</div><div class="hb36">`;
+  if (HO36.tab === 's') H += `${me ? '' : `<div class="hn36"><b>${fnNm(k)}</b>${bt('b', '回來')}${bt('f|' + k, '開始畫')}</div>`}<p class="hs36">${h.s}</p>${me && h.ex.length ? `<h5>試試看</h5><div class="hx36">${h.ex.map((x, i) => bt('x|' + i, x[0].replace(/√\((\d+)\)/, '√$1'))).join('')}</div>` : ''}<h5>怎麼做</h5><ol>${h.st.map(s => `<li>${s}</li>`).join('')}</ol>${me && k === 'tree' && HM36[m] ? `<h5>現在：${HM36[m][0]}</h5><p>${HM36[m][1]}</p>` : ''}<h5>小技巧</h5><ul>${h.tp.map(s => `<li>${s}</li>`).join('')}</ul>${h.u ? `<p class="hu36">小書單元：${h.u}</p>` : ''}`;
+  else if (HO36.tab === 'g') H += HG36.map(([t, L]) => `<h5>${t}</h5><dl>${L.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`).join('');
+  else { const c = HO36.cat < 0 ? Math.max(0, ITAB.findIndex(t => t[1].includes(k))) : HO36.cat; H += `<div class="hc36">${ITAB.map((t, i) => bt('c|' + i, t[0], '', ` aria-pressed="${i === c}"`)).join('')}</div><div class="hl36">${ITAB[c][1].filter(Boolean).map(q => `<div>${bt('f|' + q, `${iIcon(q)}<span><b>${fnNm(q)}</b><i>${HL36[q] || ''}</i></span>`)}${HP36[q] ? bt('k|' + q, '？', 'hi36', ` aria-label="${fnNm(q)}的說明"`) : ''}</div>`).join('')}</div>`; }
+  H += '</div>'; const d = old || document.createElement('div'), st = old && old.dataset.w === k + HO36.tab + HO36.cat ? old.querySelector('.hb36').scrollTop : 0; d.className = 'hp36'; d.dataset.w = k + HO36.tab + HO36.cat; if (d._h !== H) { d.innerHTML = H; d._h = H; } if (!old) tv.querySelector('.tvb').appendChild(d); hq36(); d.querySelector('.hb36').scrollTop = st;
+}
+function hq36() {
+  const tv = $('tv'), d = tv && tv.querySelector('.hp36'); if (!d) return; const e = tv.querySelector('.tvo.sd:not(.tvd)'), hd = e && !e.hidden && e.querySelector(':scope > .sdh'), B = (tv.querySelector('.tvb') || d.parentNode).getBoundingClientRect(), P = d.offsetParent ? d.offsetParent.getBoundingClientRect() : B;
+  if (hd) { const R = e.getBoundingClientRect(), h = hd.getBoundingClientRect(), t = h.bottom + 6, b = Math.min(B.bottom, Math.max(R.bottom - 2, t + 420)); d.classList.remove('own'); d.style.cssText = `left:${R.left - P.left + 1}px;top:${t - P.top}px;width:${R.width - 3}px;height:${b - t}px`; return; }
+  const m = tv.querySelector('.tvd'), q = m && !m.hidden && m.offsetWidth ? m.getBoundingClientRect() : null, w = Math.min(B.width * 0.9, Math.max(300, B.width * 0.29)), lf = q && q.height > B.height * 0.5 && q.left - B.left < B.width / 2; d.classList.add('own'); d.style.cssText = `left:${(lf ? B.right - w : B.left) - P.left}px;top:${B.top - P.top}px;width:${w}px;height:${B.height}px`;
+}
+{ const f0 = tPanel; tPanel = function () { const r = f0.apply(this, arguments); if (T && INK) hv36(); return r; }; }
+queueMicrotask(() => { const f0 = mnDraw; mnDraw = function () { const r = f0.apply(this, arguments); if (T && INK) mb36(); return r; }; }); /* 等鎖定、複製、刪除排好再放 */
+onWin.addEventListener('resize', () => requestAnimationFrame(hq36));
+onDoc.addEventListener('click', ev => {
+  const b = ev.target.closest && ev.target.closest('[data-h36]'); if (!b || !T || !INK) return; ev.preventDefault(); ev.stopPropagation(); const [a, v] = b.dataset.h36.split('|'), o = INK.sel;
+  if (a === 'q') { HO36.on = HO36.on ? 0 : 1; HO36.tab = 's'; HO36.cat = -1; HO36.k = ''; hv36(); mb36(); } else if (a === 'k') { HO36.k = v; HO36.tab = 's'; hv36(); } else if (a === 'b') { HO36.tab = 'a'; HO36.k = ''; hv36(); } else if (a === 't') { HO36.tab = v; hv36(); } else if (a === 'c') { HO36.cat = Number(v); hv36(); }
+  else if (a === 'f') { HO36.on = 0; const n = fnNm(v); ipAct('sh', v); toast(STEP[v] ? STEP[v][0] : `點一下畫面，放上「${n}」`); }
+  else if (a === 'x' && o) { if (o.lk) { toast('這個圖鎖住了，先按鎖頭解開'); return; } const k = hk36(o), x = HP36[k].ex[Number(v)]; if (k !== 'fn') { const st0 = 'ctr cbx crp sbp cpt ccl cgp cad cie lgs'.includes(o.k); iPush(); x[1](o); iStale(); if (st0) fit34(o); iDone(); tPanel(); inkPaint(); } else { const u = tKey(), n = (INK.u[u] || []).length; iPush(); x[1](o); iDone(); const U = INK.u[u]; if (U && U.length > n + 1) U.length = n + 1; tPanel(); inkPaint(); tFoot(); } }
+}, true);
+document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `
+#tv .hp36 { font-family: var(--serif); position: absolute; z-index: 31; display: flex; flex-direction: column; background: var(--ep, #fff); color: var(--ek, var(--ink)); font-size: calc(0.72rem * var(--sf, 1)); line-height: 1.55; text-align: left; box-sizing: border-box; padding: 0 0.45rem; overflow: hidden; }
+#tv .hp36 button { font: inherit; color: inherit; background: var(--eb, #eef2f7); border: 1px solid var(--el, #c9d2dc); border-radius: 0.3rem; min-height: 1.75rem; padding: 0.1rem 0.4rem; cursor: pointer; } #tv .hp36 button[aria-pressed="true"] { background: #d9e6ff; border-color: var(--accent, #2352c8); color: #12306e; font-weight: 700; }
+#tv .ht36 { flex: none; display: grid; grid-template-columns: 1fr 1fr 1.35fr; } #tv .hp36 .ht36 button { border-radius: 0; padding: 0; white-space: nowrap; font-size: 0.94em; } #tv .hb36 { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0.35rem 0.1rem 0.6rem; }
+#tv .hb36 p { margin: 0 0 0.2rem; } #tv .hb36 .hs36 { font-weight: 700; } #tv .hb36 h5 { margin: 0.45rem 0 0.15rem; font: inherit; font-weight: 900; color: var(--accent, #2352c8); border-top: 1px solid var(--el, #c9d2dc); padding-top: 0.3rem; } #tv .hb36 :is(ol, ul) { margin: 0; padding-left: 1.25em; } #tv .hb36 li { margin: 0.05rem 0; }
+#tv .hx36 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem; } #tv .hb36 .hu36 { margin-top: 0.5rem; color: var(--muted, #5a6775); }
+#tv .hb36 dl { margin: 0; } #tv .hb36 dl div { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0.12rem 0; } #tv .hb36 :is(dt, dd) { margin: 0; } #tv .hb36 dt { font-weight: 700; }
+#tv .hc36 { display: grid; grid-template-columns: repeat(4, 1fr); margin-bottom: 0.35rem; } #tv .hb36 h5:first-child { margin-top: 0; border-top: 0; } #tv .hp36 .hc36 button { border-radius: 0; padding: 0; font-size: 0.88em; min-height: 1.6rem; } #tv .hl36 { display: grid; } #tv .hl36 > div { display: grid; grid-template-columns: 1fr auto; border-bottom: 1px solid var(--el, #c9d2dc); } #tv .hp36 .hl36 button.hi36 { border: 0; justify-content: center; width: 2rem; font-weight: 900; color: var(--accent, #2352c8); } #tv .hp36.own { border: 0 solid var(--ek, #15202b); border-width: 0 1px; } #tv .hh36 { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0.3rem 0.1rem; } #tv .hh36 b { font-size: 1.05em; font-weight: 900; } #tv .hp36 .hh36 button { background: none; border: 0; width: 2rem; padding: 0.4rem; } #tv .hh36 svg { display: block; width: 1rem; height: 1rem; } #tv .hn36 { display: flex; align-items: center; gap: 0.3rem; margin-bottom: 0.3rem; } #tv .hn36 b { flex: 1; font-size: 1.05em; font-weight: 900; } html #tv .tvmn .mnr .hq36 { font-weight: 900; } html #tv .tvmn .mnr .hq36[aria-pressed="true"] { color: var(--accent, #2352c8); background: #d9e6ff; } #tv .hp36 .hl36 button { display: flex; align-items: center; gap: 0.5rem; text-align: left; background: none; border: 0; border-radius: 0; padding: 0.2rem; } #tv .hl36 svg { flex: none; width: 1.7rem; height: 1.2rem; } #tv .hl36 span { display: grid; line-height: 1.35; } #tv .hl36 i { font-style: normal; color: var(--muted, #5a6775); }
+html #tv .tvo.sd > .sdh .hq36 { flex: none; font-size: 0.8rem; font-weight: 900; line-height: 1; } html #tv .tvo.sd > .sdh .hq36[aria-pressed="true"] { color: var(--accent, #2352c8); background: #d9e6ff; }
+` }));
+/* ===== 第三十七批：hlp37 其他功能的說明。[單元, 一句話, 步驟, 小技巧, 範例 [名稱, [[選項代號, 值]…]]]；範例用選項的設定方式套用 ===== */
+const HD37 = {
+  pt: ['直線與圓', '放一個點，自動取名 A、B、C。', ['點一下畫面，放一個點。', '拖點，就移到別的地方。', '按名稱的按鈕，可以改名或不顯示。'], ['放在坐標軸上時，可以按「坐標」顯示坐標。', '按「軌跡」再拖點，會留下走過的路線。']],
+  seg: ['平面向量', '連接兩點的線段。', ['從一點拖到另一點，或點兩個端點。', '拖端點改長度和方向。', '按「長度」標出長度。'], ['在坐標軸上時，可以標出兩端點的坐標。', '選起來再點一次，可以只選其中一個端點。']],
+  line: ['直線與圓', '通過兩點、兩邊無限延伸的直線。', ['拖出方向，或點線上兩點。', '拖線上的點，改變方向。', '按名稱的按鈕，標上 L。'], ['在坐標軸上時，可以標出兩點的坐標。', '要畫有方程式的直線，用「函數畫圖」。']],
+  ray: ['三角比', '從一點出發，往一個方向延伸。', ['從起點拖出方向，或點兩點。', '拖端點改變方向。'], ['兩條射線同一個起點，就能標角度。']],
+  vec: ['平面向量', '有方向和大小的箭頭。', ['從起點拖到終點。', '按「長度」標出大小。', '在坐標軸上時，按「向量」寫出坐標表示。'], ['按「名稱上加箭頭」，名稱寫成向量的樣子。', '畫好兩個向量，可以接著用「向量加減」「正射影」。']],
+  va: ['平面向量', '把兩個向量相加或相減。', ['點空白處，直接放好範例；或依序點兩個畫好的向量。', '選「相加」或「相減」。', '拖向量的終點，結果跟著變。'], ['也可以先框選兩個向量，再按這個功能。', '相減時按「前後交換」，方向會相反。'], [['相加', [['vas', 'va']]], ['相減', [['vas', 'vs']]]]],
+  vp: ['平面向量', '看出一個向量投影到另一個向量上有多長。', ['點空白處，直接放好範例；或依序點兩個向量。', '拉「夾角」的滑桿。', '按「內積」或「柯西不等式」看算式。'], ['夾角大於 90° 時，正射影的方向相反。', '按「前後交換」，改成投影到另一個向量上。'], [['夾角 60°', [['vag', 60]]], ['夾角 120°', [['vag', 120]]], ['夾角 90°', [['vag', 90]]]]],
+  pon: ['直線與圓', '只能在線、圓或函數圖形上移動的點。', ['先畫好線、圓或函數。', '選這個功能，點圖形上的一個位置。', '拖點，或按播放讓它自己走。'], ['按「軌跡」，可以畫出它走過的路線。', '把其他圖形連到這個點，就會一起動。']],
+  int: ['直線與圓', '找出兩個圖形的交點。', ['先畫好兩個圖形。', '直接點交點；或依序點兩個圖形。', '移動圖形，交點跟著動。'], ['在坐標軸上時，可以按「坐標」顯示坐標。']],
+  eq: ['', '打出算式，放在畫面上。', ['點一下畫面，打開公式視窗。', '用按鍵打分數、根號、次方、矩陣等。', '按完成，放上畫面。'], ['點畫面上的公式兩下，可以再修改。', '也可以複製到別的地方。']],
+  vlc: ['平面向量', '看 xa + yb 的終點會走到哪裡。', ['拖 a、b 的終點，定出兩個向量。', '拉 x、y 的滑桿。', '選一種範圍，看可能的位置。'], ['x + y = 1 時，終點都在同一條直線上。', '開「斜坐標方格」，一眼看出走幾個 a、幾個 b。'], [['平行四邊形', [['vlM', 'par']]], ['三角形', [['vlM', 'tri']]], ['直線 x + y = 1', [['vlM', 'ln']]], ['線段', [['vlM', 'sg']]]]],
+  tri: ['三角比', '三角形，以及外心、內心、重心、垂心、旁心。', ['依序點三個頂點。', '按「外心」「重心」等，看出位置。', '拖頂點，所有的心跟著動。'], ['按「相關線」「相關圓」，看出是怎麼來的。', '選「三角測量」，畫測量高度、距離的圖。']],
+  par4: ['平面向量', '平行四邊形、矩形、菱形、梯形。', ['斜斜地拖，拉出大小。', '拖頂點改形狀。', '按記號標出直角、等長、等角。'], ['拖橘色圓點可以旋轉。', '點其中一邊，可以只改那一邊的顏色。']],
+  poly: ['三角比', '依序點頂點，畫出多邊形。', ['依序點每個頂點。', '最後點回起點。', '拖頂點改形狀。'], ['畫好後，用「拉成柱或錐」可以變成立體圖形。']],
+  reg: ['三角比', '每邊、每個角都相等的多邊形。', ['從中心往外拖。', '拉「邊數」的滑桿。', '按「外接圓」「內切圓」「對角線」。'], ['邊數越多，越接近圓。', '拖橘色圓點可以旋轉。']],
+  star: ['三角函數', '各種角數的星形。', ['從中心往外拖。', '改「幾個角」和「尖銳程度」。'], ['「等邊」和「正多邊形」是兩種不同的畫法，可以切換比較。'], [['五角星', [['n', 5], ['dp', 60]]], ['八角星', [['n', 8], ['dp', 40]]]]],
+  gear: ['三角函數', '可以改齒數的齒輪。', ['從中心往外拖。', '改齒數、深度、寬度。', '拉「旋轉」讓它轉。'], ['放兩個齒數不同的齒輪，可以講轉速和齒數成反比。'], [['12 齒', [['n', 12]]], ['24 齒', [['n', 24]]]]],
+  circ: ['直線與圓', '圓、圓弧、扇形、弓形。', ['拖出半徑，或點圓心再點圓上一點。', '選「圓弧」「扇形」「弓形」。', '圓弧改起始角、結束角；扇形、弓形改圓心角。'], ['同一個圓可以來回切換成圓弧、扇形、弓形。', '按「圓心」可以不顯示中心點。'], [['半圓', [['crt', 'h'], ['g', 180]]], ['60° 扇形', [['crt', 's'], ['g', 60]]]]],
+  tsl: ['三角比', '用圖形把平面鋪滿，沒有空隙。', ['選一種鋪法。', '改大小和旋轉角度。', '看「角度和」：每個頂點加起來是 360°。'], ['選「任意形狀」，任何三角形、四邊形都鋪得滿。', '3.6.3.6 表示頂點旁依序是三角形、六邊形、三角形、六邊形。'], [['3.6.3.6', [['tsG', 's'], ['tsK', '3.6.3.6']]], ['4.8.8', [['tsG', 's'], ['tsK', '4.8.8']]], ['任意形狀', [['tsG', 'f']]]]],
+  frc: ['數列與級數', '同樣的規則一直重複，長出來的圖形。', ['選一種碎形。', '從 0 層開始，一層一層加。', '看說明裡的個數、長度怎麼變。'], ['每一層的數量是等比數列。', '畢氏樹可以改角度。'], [['科赫雪花', [['fr', 'koch'], ['fln', 4]]], ['謝爾賓斯基', [['fr', 'sier'], ['fln', 5]]], ['畢氏樹', [['fr', 'tree'], ['fln', 8]]]]],
+  gfm: ['數與式', '用面積、體積看出公式。', ['選一個公式。', '改 a、b，圖形跟著變。', '按「代入數字」對照。'], ['立體的公式可以拉「拉開」，一塊一塊看。', '算幾不等式：a = b 時兩邊相等。'], [['(a+b)²', [['fk', 's']]], ['(a+b+c)²', [['fk', 't']]], ['(a+b)³ 拉開', [['fk', 'c'], ['fe', 0.5]]], ['算幾不等式', [['fk', 'g']]]]],
+  mid: ['直線與圓', '找出線段的中點。', ['先畫好線段。', '選這個功能，點線段。'], ['移動線段，中點跟著動。']],
+  dv: ['平面向量', '把線段分成幾等份，標出分點和比例。', ['點線段，或自己拖一段。', '改「等份數」。', '改「第幾點」，看分點的比例。'], ['可以把比例寫在線的上方或下方。', '講分點公式時很好用。'], [['3 等份', [['lnq', 3], ['lni', 1]]], ['5 等份，2：3', [['lnq', 5], ['lni', 2]]]]],
+  pbis: ['直線與圓', '通過中點，而且和線段垂直。', ['先畫好線段。', '選這個功能，點線段。'], ['線上每一點到兩端點的距離都相等。', '畫兩邊的垂直平分線，交點就是外心。']],
+  perp: ['直線與圓', '過一點作已知直線的垂線。', ['先畫好直線或線段。', '選這個功能，點那條線。', '再點要通過的點。'], ['移動原來的線，垂線跟著動。', '按「直角記號」標出直角。']],
+  para: ['直線與圓', '過一點作已知直線的平行線。', ['先畫好直線或線段。', '選這個功能，點那條線。', '再點要通過的點。'], ['移動原來的線，平行線跟著動。']],
+  abis: ['三角比', '把一個角平分成兩半。', ['先畫好有共同端點的兩條線。', '選這個功能，點夾角的裡面。'], ['畫三角形兩個角的平分線，交點就是內心。']],
+  tang: ['直線與圓', '過圓上或圓外一點，作圓的切線。', ['先畫好圓。', '選這個功能，點圓。', '再點圓上或圓外的一點。'], ['點在圓外時，會畫出兩條切線。', '移動那個點，切線跟著動。']],
+  an: ['三角比', '畫一個指定度數的角。', ['拖出一邊的方向和長度。', '拉「角度」的滑桿，或自己打度數。'], ['90° 時可以改用直角記號。'], [['30°', [['g', 30]]], ['45°', [['g', 45]]], ['120°', [['g', 120]]]]],
+  rgt: ['三角比', '在兩條線的交點標出直角。', ['點第一條線。', '再點第二條線。', '位置不對時，按「換一個角」。'], ['三角形、四邊形可以直接在自己的功能框按「直角記號」。']],
+  apo: ['直線與圓', '到兩點距離的比固定時，所有的點形成一個圓。', ['點 A，再點 B。', '改 m、n，決定 PA：PB。', '拉「P 位置」，看比值不變。'], ['m = n 時不是圓，是垂直平分線。', '按「一組圓」，看不同的比例。'], [['2：1', [['rm', 2], ['rn', 1]]], ['1：1', [['rm', 1], ['rn', 1]]], ['一組圓', [['rm', 2], ['rn', 1], ['fam', 1]]]]],
+  lnk: ['三角比', '桿子轉動時，看上面的點畫出什麼路線。', ['選一種機構。', '拉「轉的角度」，或按播放。', '改桿長，看路線怎麼變。'], ['桿長不同，有的能轉一整圈，有的只能來回擺。'], [['四連桿', [['ln8', 'four']]], ['曲柄滑塊', [['ln8', 'sld']]], ['縮放尺', [['ln8', 'pan']]]]],
+  tr: ['矩陣', '把圖形整個移過去，大小和方向都不變。', ['先畫好圖形。', '選這個功能，點要移的圖形。', '拖出方向和距離。'], ['移動原來的圖形，結果跟著動。', '按「輔助線」，看每個點移動的路線。']],
+  ro: ['矩陣', '繞一個點旋轉。', ['先畫好圖形。', '選這個功能，點圖形，再點旋轉中心。', '拉「旋轉」的角度。'], ['正的角度是逆時針。', '拖旋轉中心，看結果怎麼變。'], [['90°', [['g', 90]]], ['180°', [['g', 180]]], ['−60°', [['g', -60]]]]],
+  mi: ['矩陣', '對一條線作鏡射。', ['先畫好圖形和對稱軸。', '選這個功能，點圖形。', '再點對稱軸，或直接拖一條線。'], ['按「輔助線」，看出對稱軸是垂直平分線。']],
+  ps: ['矩陣', '對一個點作對稱，就是轉 180°。', ['先畫好圖形。', '選這個功能，點圖形。', '再點對稱中心。'], ['對稱中心是每一組對應點的中點。']],
+  sc: ['矩陣', '以一個點為中心放大或縮小。', ['先畫好圖形。', '選這個功能，點圖形，再點伸縮中心。', '拉「倍率」。'], ['倍率 k，面積變成 k² 倍。', '倍率是負的，圖形會跑到中心的另一邊。'], [['2 倍', [['f', 2]]], ['0.5 倍', [['f', 0.5]]], ['−1 倍', [['f', -1]]]]],
+  mL: ['', '量線段、周長或兩點的距離。', ['先畫好圖形。', '選這個功能，點線段、稜或圓。', '也可以依序點兩個點。'], ['圖形改變，數字跟著變。', '數字可以拖到別的位置。']],
+  mA: ['三角比', '量角度。', ['先畫好角。', '選這個功能，點夾角的裡面。', '也可以依序點兩條線，或三個點。'], ['點線或點的時候，照逆時針的順序。', '記號大小可以改。']],
+  mS: ['', '量面積。', ['先畫好圖形。', '選這個功能，點圖形的裡面。', '立體圖形可以點其中一面。'], ['圖形改變，面積跟著變。']],
+  mV: ['', '量立體圖形的體積。', ['先畫好立體圖形。', '選這個功能，點它。', '按「算式」看怎麼算。'], ['按「小數」，在根號、π 和小數之間切換。']],
+  mK: ['直線與圓', '量直線的斜率。', ['先畫好直線或線段。', '選這個功能，點那條線。'], ['拖端點，看斜率從正變負。', '鉛直線沒有斜率。']],
+  mtx: ['矩陣', '看矩陣把圖形變成什麼樣子。', ['自己填矩陣 A，或選旋轉、鏡射等。', '選要變的圖形。', '拉「變換程度」，或按播放，看它慢慢變。'], ['行列式是面積的倍數；負的表示翻面。', '改「A 的 n 次」，看一直做下去會怎樣。', 'A 的兩行，就是基底向量變成的向量。'], [['旋轉', [['mxK', 'rot']]], ['鏡射', [['mxK', 'mir']]], ['推移', [['mxK', 'hx']]], ['旋轉做 3 次', [['mxK', 'rot'], ['mxN', 3]]]]],
+  nl: ['數與式', '在數線上畫出不等式的範圍。', ['點畫面，放上數線。', '填不等式的數字，選 ＜、≤ 等。', '範圍和空心、實心點自動畫好。'], ['空心點表示不包含，實心點表示包含。', '連點兩下數字，可以打分數、根號、π。']],
+  cf: ['函數與極限', '兩個函數合起來變成什麼。', ['先畫好兩個函數，再點 f、點 g；或直接選函數。', '選 f(g(x))、f + g 等。', '調整 f、g，結果跟著變。'], ['f(g(x)) 和 g(f(x)) 通常不同，可以切換比較。']],
+  tan: ['微分', '在曲線上看切線的斜率。', ['先畫好函數，再點圖形上的一點。', '拉「切點 x」，切線跟著動。', '按「導函數」，看斜率描出另一條曲線。'], ['按「改成割線」，拉近兩點，看割線變成切線。', '選「增減凹凸」或「正負號」，把表格和圖對照。'], [['切線', [['dv1', 0], ['dvt', 0]]], ['描出導函數', [['dv1', 1]]], ['增減凹凸表', [['dvt', 1]]]]],
+  area: ['積分及其應用', '曲線下的面積就是定積分。', ['先畫好函數，再點圖形。', '改「從」「到」。', '選「長條」，把長條數量加多。'], ['長條越多，總和越接近面積。', '在 x 軸下方的面積算負的。', '「累積函數」看出積分和微分互相還原。'], [['塗色', [['rm', 0]]], ['長條 20 個', [['rm', 1], ['n', 20]]], ['平均值', [['rm', 4]]]]],
+  uc: ['三角函數', '用單位圓看 sin、cos、tan。', ['拖圓上的點，或拉「角度」。', '看 x 坐標是 cos，y 坐標是 sin。', '按「tan 線段」。'], ['選「疊合」，看 a sin x + b cos x 合成一個波。', '選「和差角」，看公式怎麼來。'], [['60°', [['sw28', 'uc'], ['g', 60]]], ['210°', [['sw28', 'uc'], ['g', 210]]], ['疊合', [['sw28', 'sup']]], ['和差角', [['sw28', 'sad']]]]],
+  nrt: ['複數與多項式方程式', '複數的 n 次方根，都在同一個圓上。', ['改 n。', '改 z 的長度和角度。', '看 n 個根把圓平分。'], ['z = 1 時，根連起來是正 n 邊形。', '按「相乘」，看一個根連乘 n 次回到 z。'], [['1 的 3 次方根', [['zn', 3], ['zr', 1], ['zt', 0]]], ['1 的 6 次方根', [['zn', 6], ['zr', 1], ['zt', 0]]], ['8 的 3 次方根', [['zn', 3], ['zr', 8], ['zt', 0]]]]],
+  qcv: ['二次曲線', '拋物線、橢圓、雙曲線。', ['選曲線和方向。', '改中心 (h, k) 和 a、b。', '按焦點、準線、對稱軸等。'], ['開「反射光線」，看光從焦點出發後怎麼走。', '開「摺紙」，看曲線是一條一條摺痕圍出來的。', '最下面可以連續做平移、伸縮、旋轉、鏡射。'], [['橢圓', [['qt', 'e'], ['qa', 5], ['qb', 3]]], ['拋物線反射', [['qt', 'p'], ['qop', 1]]], ['雙曲線', [['qt', 'h']]], ['橢圓摺紙', [['qt', 'e'], ['qop', 0], ['qfd', 1]]]]],
+  lpr: ['線性規劃', '在可行解區域裡，找最大值和最小值。', ['加入限制條件。', '設定目標函數 ax + by。', '拉 k，平行移動直線，看最後碰到哪一點。'], ['最大、最小值通常在頂點。', '題目要整數解時，按「格子點」。'], [['3x + 2y', [['loa', 3], ['lob', 2]]], ['格子點', [['loa', 1], ['lob', 1], ['lgd', 1]]]]],
+  pcv: ['直線與圓', '用一個變數 t，決定點的位置。', ['選「平面」「極坐標」或「空間」。', '選一條曲線。', '拉 t，或按播放，看點怎麼走。'], ['按「切線方向」，看每一刻往哪裡走。', '選「自訂」，可以自己打式子。'], [['擺線', [['sw28', 'pcv'], ['cv', 'cyc']]], ['玫瑰線', [['sw28', 'plr'], ['rv', 'rose']]], ['萬花尺', [['sw28', 'pcv'], ['cv', 'spiro']]], ['螺旋線', [['sw28', 'c3d'], ['cs', 'hel']]]]],
+  tay: ['微分的應用', '用多項式或三角函數，逼近一條曲線。', ['選函數。', '把次數 n 或項數一個一個加上去。', '看誤差越來越小。'], ['離展開點越遠，要越多次才會準。', '傅立葉級數：用轉動的圓，疊出方波。'], [['sin 5 次', [['sw28', 'tay'], ['tyf', 'sin'], ['tyn', 5]]], ['eˣ 4 次', [['sw28', 'tay'], ['tyf', 'exp'], ['tyn', 4]]], ['方波 9 項', [['sw28', 'fou'], ['fw', 'sq'], ['fon', 9]]]]],
+  slf: ['微分的應用', '每一點畫一小段斜線，看出曲線會怎麼走。', ['選一個斜率的式子。', '拖起點，畫出通過它的曲線。', '改疏密和範圍。'], ['曲線走到哪裡，都和旁邊的小斜線同方向。', '−x/y 的曲線是圓。'], [['−x/y', [['sfk', '-x/y']]], ['y', [['sfk', 'y']]], ['y(1−y)', [['sfk', 'y(1-y)']]]]],
+  sqn: ['數列極限與無窮級數', '把數列一項一項畫成點，看會不會靠近一個數。', ['選「數列」「級數圖解」或「夾擠定理」。', '選式子，或自己打一般項、遞迴式。', '把項數加多。'], ['按「極限線」，看點越來越靠近它。', '按「部分和」，看加起來會不會收斂。'], [['(1+1/n)ⁿ', [['sw28', 'sqn'], ['qm', 'g'], ['sqp', 4]]], ['對半相加', [['sw28', 'gsr'], ['gk', 'h']]], ['夾擠定理', [['sw28', 'sqz'], ['zp', 0]]]]],
+  sp: ['空間向量', '在空間坐標中加入點、向量、平面。', ['點畫面，放上坐標軸。', '在功能框加點、向量、直線、平面，填坐標。', '拖曳可以轉動，換角度看。'], ['改「一格長度」，圖形變大或變小。', '按「畫反向軸」，看負的那一邊。']],
+  xpr: ['空間向量', '兩個向量的外積，垂直於它們。', ['先畫好立體圖形或空間中的向量。', '選這個功能，點第一個向量或稜。', '再點第二個。'], ['外積的長度，等於平行四邊形的面積。', '兩個前後交換，方向會相反。']],
+  pln: ['空間中的平面與直線', '一個平面，或兩個平面的夾角。', ['選「一個平面」或「兩個平面」。', '兩個平面時，拉「夾角」。', '拖曳可以轉動。'], ['兩平面的夾角，在交線上各作一條垂線來量。'], [['一個平面', [['sw28', 'pln']]], ['夾角 60°', [['sw28', 'pl2'], ['g', 60]]], ['互相垂直', [['sw28', 'pl2'], ['g', 90]]]]],
+  pl3: ['空間中的平面與直線', '三個平面相交的情形，對應方程組有幾組解。', ['選「三平面」，看交於一點、一線或三平行線。', '選「聯立方程式」，看增廣矩陣一步一步化簡。', '每做一步，圖形跟著變。'], ['列運算不會改變解，圖上的交點不動。', '出現 0 = 1 那種列，就是無解。'], [['交於一點', [['sw28', 'pl3'], ['ty', 0]]], ['交於一直線', [['sw28', 'pl3'], ['ty', 1]]], ['二元無解', [['sw28', 'gau'], ['gn', 2], ['gx', 1]]], ['三元恰一解', [['sw28', 'gau'], ['gn', 3], ['gx', 0]]]]],
+  sph: ['空間中的平面與直線', '球，以及平面切球得到的圓。', ['選「圖形」看切開的樣子，或選「坐標」看方程式。', '改半徑和平面的位置。', '看距離和半徑的大小關係。'], ['距離小於半徑，截面是圓；相等時剛好相切。', 'r² = R² − d²，畫面上看得到直角三角形。'], [['切開', [['sw28', 'sph'], ['sm2', 1]]], ['交圓', [['sw28', 'sqc'], ['qm', 12]]], ['不相交', [['sw28', 'sqc'], ['qm', 24]]]]],
+  earth: ['數B補充內容', '地球的經線、緯線和兩地的距離。', ['改經度、緯度，移動點的位置。', '按「畫大圓」，看兩地最短的路線。', '開「經緯網」。'], ['緯線的圈越往兩極越小：半徑是 R cos θ。', '飛機走大圓，在平面地圖上看起來是彎的。'], [['台灣附近', [['lon', 120], ['lat', 25]]], ['經緯網', [['gr', 1]]]]],
+  srf: ['空間向量', '有兩個變數的函數，圖形是一片曲面。', ['選一種曲面，或自己打式子。', '拖曳可以轉動。', '開截面或等高線。'], ['馬鞍面：一個方向是最低點，另一個方向是最高點。', '按「z = k 平面」，看等高線怎麼來。'], [['馬鞍面', [['sw28', 'srf'], ['sf', 'sad']]], ['漣漪', [['sw28', 'srf'], ['sf', 'ripple']]], ['環面', [['sw28', 'psf'], ['ps8', 'tor']]], ['莫比烏斯帶', [['sw28', 'psf'], ['ps8', 'mob']]]]],
+  rvs: ['積分及其應用', '曲線繞軸轉一圈，得到立體圖形。', ['選曲線和旋轉軸。', '拉「旋轉角」，或按播放。', '按「切成 n 片」，看體積怎麼算。'], ['每一片都是薄圓柱，體積相加。', '√x 轉一圈是拋物面，半圓轉一圈是球。'], [['√x 繞 x 軸', [['f1', 'sqrt'], ['axis', 0], ['ang', 360]]], ['半圓變成球', [['f1', 'semi'], ['axis', 0], ['ang', 360]]], ['直線變成圓錐', [['f1', 'lin'], ['axis', 0], ['ang', 360]]], ['切片', [['f1', 'sqrt'], ['ang', 360], ['nap', 1]]]]],
+  sdl: ['空間中的平面與直線', '空間中的點、線、面之間的距離。', ['選一種情形。', '填點和方向的坐標。', '看垂足和計算式。'], ['兩歪斜線的距離，要找同時垂直兩條線的那一段。', '拖曳轉到適合的角度，垂直才看得清楚。'], [['點到平面', [['zk', 'pp']]], ['兩歪斜線', [['zk', 'sk']]], ['三垂線定理', [['zk', 'tt']]]]],
+  dul: ['空間向量', '正多面體、展開圖和對偶。', ['選一種多面體。', '按「對偶」，連接每一面的中心。', '拉「展開」，看怎麼攤平。'], ['正六面體和正八面體互為對偶。', '按「表格」，核對 V − E + F = 2。', '「半正多面體」由兩種以上的正多邊形圍成。'], [['正六面體', [['sw28', 'dul'], ['so', 'cube'], ['dl', 0], ['nw', 0]]], ['對偶', [['sw28', 'dul'], ['so', 'cube'], ['dl', 1], ['nw', 0]]], ['展開圖', [['sw28', 'dul'], ['so', 'ico'], ['dl', 0], ['nw', 1]]]]],
+  ppd: ['空間向量', '三個向量張出來的立體，體積就是三階行列式。', ['改三個夾角和邊長，或選「向量」填坐標。', '按「向量名稱」。', '拖曳可以轉動。'], ['三個夾角都是 90° 時，就是長方體。', '用「量體積」點它，看算式。'], [['長方體', [['vm', 0], ['a12', 90], ['a23', 90], ['a13', 90]]], ['斜的', [['vm', 0], ['a12', 60], ['a23', 70], ['a13', 80]]]]],
+  prm: ['空間向量', '上下兩面全等的柱體。', ['改底面邊數、底邊和高。', '拖曳可以轉動。', '按「展開圖」。'], ['體積 = 底面積 × 高。', '按「三點截面」，再點三個點，看切出什麼形狀。'], [['三角柱', [['n', 3]]], ['六角柱', [['n', 6]]]]],
+  pyd: ['空間向量', '頂點連到底面的錐體。', ['改底面邊數、底邊和高。', '按「切掉頂部」，變成角錐台。', '按「展開圖」。'], ['體積是同底同高柱體的 1/3。'], [['四角錐', [['n', 4]]], ['六角錐', [['n', 6]]], ['角錐台', [['n', 4], ['ct', 1]]]]],
+  cyl: ['空間向量', '圓柱，以及平面切圓柱的截面。', ['改半徑和高。', '按「截平面」，再改夾角和高度。', '按「展開圖」。'], ['斜斜地切，截面是橢圓。', '選「翻開看」，看到截面真正的形狀。'], [['圓柱', [['cu', 0]]], ['斜切是橢圓', [['cu', 1], ['be', 35]]]]],
+  cone: ['空間向量', '圓錐和圓台。', ['改半徑和高。', '按「切掉頂部」，變成圓台。', '按「展開圖」，側面是扇形。'], ['扇形的弧長，等於底面的圓周長。'], [['圓錐', [['ct', 0]]], ['圓台', [['ct', 1]]]]],
+  ext: ['空間向量', '把畫好的平面圖形，拉成立體。', ['先畫好多邊形。', '選這個功能，點多邊形，再拖出高度。', '選「角柱」或「角錐」。'], ['底面是什麼形狀都可以。'], [['角柱', [['t', 'pr']]], ['角錐', [['t', 'py']]]]],
+  con: ['二次曲線', '平面切圓錐，得到圓、橢圓、拋物線、雙曲線。', ['拉「截面與軸夾角」。', '拉「平面位置」。', '看截痕的名稱什麼時候改變。'], ['截面和母線平行時，剛好是拋物線。', '平面通過頂點時，會退化成點或直線。'], [['圓', [['al', 30], ['th', 90]]], ['橢圓', [['al', 30], ['th', 60]]], ['拋物線', [['al', 30], ['th', 30]]], ['雙曲線', [['al', 30], ['th', 10]]]]],
+  blk: ['數B補充內容', '積木的三個方向，和透視圖。', ['點積木放上或拿掉。', '對照前視圖、右視圖、上視圖。', '按「隨機」出題。'], ['關掉立體圖，讓學生從三視圖猜。', '按「標高度」，在上視圖寫出每格有幾個。', '選「透視圖」，看消失點和視平線。'], [['凸型', [['sw28', 'blk'], ['bkx', 1]]], ['凹形', [['sw28', 'blk'], ['bkx', 2]]], ['透視圖', [['sw28', 'psp'], ['pv', 2]]]]],
+  venn: ['機率', '用圓表示集合的關係。', ['拖出大小，或點一下放好。', '選 2 個或 3 個圓。', '點其中一塊，塗上顏色。'], ['要填數字、算取捨原理，用「排列組合 → 取捨原理」。'], [['兩個圓', [['n', 2]]], ['三個圓', [['n', 3]]]]],
+  norm: ['離散型隨機變數與機率分布', '看各種分布，以及某個範圍的機率。', ['選一種分布。', '改平均數、標準差，或 n、p。', '改左右端點，看塗色的機率。'], ['常態分布：1 個標準差內約 68%，2 個約 95%。', '二項分布 n 變大，形狀越來越像常態分布。'], [['常態 68%', [['siF', 'nrm'], ['pc', 1]]], ['標準差', [['siF', 'nrm'], ['l3', 1]]], ['二項分布', [['siF', 'bin']]], ['幾何分布', [['siF', 'geo']]]]],
+  bar: ['數據分析', '長條圖、直方圖、圓餅圖、折線圖、累積次數。', ['按「填表格」，輸入資料。', '選圖的種類。', '同一份資料可以直接換另一種圖。'], ['直方圖的資料要用範圍，例如 0～10。', '累積次數圖可以看百分位數。'], [['圓餅圖', [['sw28', 'pie']]], ['折線圖', [['sw28', 'lnc']]], ['直方圖', [['sw28', 'hist']]]]],
+  rgl: ['數據分析', '散布圖和迴歸直線。', ['按「數據表格」填資料，或按「用手加點」。', '看迴歸直線和公式。', '按「鉛直坐標差」，看每點差多少。'], ['迴歸直線一定通過平均數那一點。', '按「自己找直線」，讓學生先猜，再對答案。'], [['直線', [['rt8', '']]], ['鉛直坐標差', [['rt8', ''], ['res', 1]]], ['二次', [['rt8', 'q2']]]]],
+  sim: ['機率', '讓電腦做很多次實驗，看比例越來越穩定。', ['選一種實驗。', '按「1 次」「10 次」「100 次」。', '看次數表和折線圖。'], ['次數越多，相對次數越接近機率。', '「抽籤」可以貼上名單，抽同學上台。', '「條件機率」有方塊圖和樹狀圖兩種畫法。'], [['兩顆骰子', [['siX', 'dice'], ['siDn', 2]]], ['樣本空間', [['siX', 'ds']]], ['條件機率', [['siX', 'cp'], ['qm', 1]]], ['抽籤', [['siX', 'lot']]]]],
+  bxp: ['數據分析', '用五個數看資料的分布。', ['按「填表格」，輸入資料。', '看最小、Q1、中位數、Q3、最大。', '選「點圖與標準差」，看資料平移伸縮後怎麼變。'], ['盒子裡大約有一半的資料。', '每個數都加 b，標準差不變；都乘 a，變成 |a| 倍。'], [['盒狀圖', [['sw28', 'bxp']]], ['離群值', [['sw28', 'bxp'], ['bo', 1]]], ['點圖與標準差', [['sw28', 'dtp']]]]],
+  psc: ['排列組合', '每個數是上面兩個數的和，也就是組合數。', ['改要列到第幾列。', '開「選一格」，看它是哪個組合數。', '拉「倍數上色」。'], ['第 n 列就是 (x + y)ⁿ 的係數。', '2 的倍數上色，會出現碎形的圖案。', '斜斜地加，得到費氏數列。'], [['2 的倍數', [['pN', 15], ['pmd', 2], ['ps1', 0]]], ['費氏數列', [['pN', 8], ['pmd', 0], ['pfb', 1]]]]],
+  mkv: ['矩陣', '每一步照固定的比例改變，看最後穩定在哪裡。', ['選一個情境，或自己改名稱和比例。', '拉「第幾步」，一步一步看。', '按「長期穩定值」。'], ['每一行加起來要等於 1。', '不管一開始怎麼分，最後通常會到同一個比例。'], [['天氣', [['mex', 0], ['mt', 5]]], ['搬家', [['mex', 1], ['mt', 5]]], ['三家店', [['mex', 2], ['mt', 10]]]]]
+};
+const NR37 = /^(ar|tg|circ|nl|poly|tri|an|star|gear|reg|fn|tf|vo|dv|apo|bar|hist|pie|lnc|cuf|bxp|dtp|rgl|venn|ext|mkv|blk)$/; /* 不先還原預設：和別的圖有關，或有自己填的資料 */
+function ex37(o, L) {
+  if (!NR37.test(o.k)) { const s = o.st28, r = o.r; Object.keys(o).forEach(q => { if (!KEEP28.test(q)) delete o[q]; }); Object.assign(o, JSON.parse(JSON.stringify(DEF[o.k] || {}))); if (s) o.st28 = s; if (r) o.r = r; }
+  const miss = []; L.forEach(([k, v]) => { iStale(); const d = iOpts(o).find(q => q.k === k && q.s); if (!d || d.dis) { miss.push(k); return; } if (d.y === 't') { if (!!d.g() !== !!v) d.s(); } else if (d.y === 'c') { if (String(d.g()) !== String(v) || k === 'mxK' || k === 'mex' || k === 'sqp') d.s(v); } else d.s(v); }); return miss;
+}
+Object.entries(HD37).forEach(([k, [u, s, st, tp, ex]]) => { HP36[k] = { n: '', u, s, st, tp, ex: (ex || []).map(([n, L]) => [n, o => ex37(o, L)]) }; });
 
 /* ===== 題庫銜接（host） ===== */
 /* 版面：題目在 .tvb 裡自己捲動，畫布固定蓋住看得到的範圍；筆跡以 ah 記住所屬的題目區塊，捲動或重新排版後整組平移 */
@@ -9730,7 +14890,7 @@ function hostAct(e) {
   if (a === 'tool') toolTap(k === 'pen' ? ISET.pm : k); else if (a === 'tbb') tbAct(k); else if (a === 'ip') ipAct(k, e.dataset.v); else if (a === 'close') iClose(); else if (a === 'stop') { INK.step = null; inkPaint(); tFoot(); }
   else if (a === 'bd') bdAct(k); else if (a === 'undo') iUndo(); else if (a === 'redo') iUndo(true); else if (a === 'clr') iClear(); else if (a === 'board') tBoard(!T.board);
 }
-app.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b && !H.scroll.contains(b)) tAct(b); if (T) { const f = document.activeElement; if (f && f !== document.body && H.tv.contains(f) && !H.scroll.contains(f) && !f.matches('input:not([type=range])')) f.blur(); } });
+app.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b && !H.scroll.contains(b)) tAct(b); if (T) { const f = document.activeElement; if (f && f !== document.body && H.tv.contains(f) && !H.scroll.contains(f) && !f.matches('textarea[data-sim], input:not([type=range])')) f.blur(); } });
 app.addEventListener('change', e => { if (e.target.matches('input[type=range]')) e.target.blur(); });
 
 /* ---------- 筆跡跟著內容走 ----------
@@ -9832,8 +14992,19 @@ function pinNeed() { // 空白頁上有筆跡的，至少要留幾頁
   if (!H || !INK || !H.pin) return 0; const s = rectOf(H.stage), view = H.scroll.clientHeight, k = 1 / px2u(), top0 = parseFloat(getComputedStyle(H.stage).paddingTop) || 0, base = Math.max(view, top0 + H.content.offsetHeight + 40); let m = 0;
   (INK.d.q || []).forEach(o => { if (o.k === 'line' || o.k === 'ray' || isFar(o) || (o.ah && o.ah[0])) return; m = Math.max(m, (iBox(o)[3] - s.t) * k); }); return Math.min(2, Math.max(0, Math.ceil((m - base) / view)));
 }
+/* 畫圖選單停靠時，書寫區（.tvb）整塊縮小讓位，選單放在讓出來的地方；左右停靠時題目字級跟著等比縮小（--pjz），筆跡和題目的相對位置不變。選單浮動或關閉就恢復 */
+function room() {
+  if (!H) return; const e = dwVis(), d = e && e.dataset.dk !== 'f' ? e.dataset.dk : '', s = H.b.style, W = H.b.parentElement.clientWidth; let n = 0;
+  for (let i = 0; i < 6; i++) { // 選單寬度跟著 rem 走，rem 又跟著書寫區走：算到不變為止
+    const v = !d ? 0 : Math.ceil((d === 'l' || d === 'r' ? e.offsetWidth : e.offsetHeight) * boxS(e)); if (i && Math.abs(v - n) < 1) break; n = v;
+    s.margin = d ? ({ l: `0 0 0 ${n}px`, r: `0 ${n}px 0 0`, t: `${n}px 0 0`, b: `0 0 ${n}px` })[d] : ''; H.el.style.setProperty('--pjz', d === 'l' || d === 'r' ? (W - n) / W : 1); H.el.style.setProperty('--pjn', d === 't' || d === 'b' ? n : 0);
+    if (e) { const c = e.style; c.margin = d ? ({ l: `0 0 0 ${-n}px`, r: `0 ${-n}px 0 0`, t: `${-n}px 0 0`, b: `0 0 ${-n}px` })[d] : ''; } size();
+  }
+  const k = d + n; H.tv.classList.toggle('rm', !!d); if (k !== (H.rm || '')) { H.rm = k; if (H.resize) H.resize(); }
+}
+{ const f0 = tPanel; tPanel = function () { const r = f0.apply(this, arguments); if (T && INK) room(); return r; }; }
 function size() { // 1rem ＝ 畫面寬的 1/48（最小 20px）：小書的選單、圖形大小都以它為準
-  if (!H) return false; const w = H.b.clientWidth; if (!w) return false; const r = Math.max(20, w / 48), vu = w / r * 100, ch = r !== H.rem || vu !== H.vu; H.rem = r; H.vu = vu > 4799 ? 4800 : vu; if (ch) document.documentElement.style.fontSize = r + 'px'; return ch;
+  if (!H) return false; const w = H.b.clientWidth; if (!w) return false; const W = H.b.parentElement.clientWidth || w, r = Math.max(20, W / 48) * w / W, vu = w / r * 100, ch = r !== H.rem || vu !== H.vu; H.rem = r; H.vu = vu > 4799 ? 4800 : vu; if (ch) document.documentElement.style.fontSize = r + 'px'; return ch;
 }
 const PEEK = /^(選項|提示|答案|詳解|兩種解法)/; // 開著整頁白板按這些：先回到題目
 /* 兩指（或用過觸控筆後的單指）捲動；觸控筆在寫時，手掌完全不作用 */
@@ -9875,7 +15046,7 @@ window.DRAW = {
     me.ready = inkLoad(id).then(d => { if (d) Object.keys(d).forEach(k0 => { const k = oldKey(k0), old = JSON.stringify(iOld(d[k0])); me.d[k] = [...JSON.parse(old), ...(me.d[k] || [])]; [me.u[k], me.r[k]].forEach(U => U && U.forEach((s, i) => { U[i] = JSON.stringify([...JSON.parse(old), ...JSON.parse(s)]); })); }); }).catch(() => {}).then(() => { me.loaded = 1; if (INK !== me) return; reflow(); layout(); pinOld(); inkPaint(); tFoot(); }); // 讀入期間寫的字接在舊筆跡後面
   },
   pinNeed, get loaded() { return !!(INK && INK.loaded); },
-  relayout() { if (!H || !INK) return; const ch = size(); reflow(1); layout(); if (ch) { tPanel(); nibCur(); } inkPaint(); ink0(); },
+  relayout() { if (!H || !INK) return; const ch = size(); reflow(1); layout(); if (ch) { tPanel(); nibCur(); } else room(); inkPaint(); ink0(); },
   key(e) { // 畫圖開著時先問這裡；回傳 true 表示已處理，回傳 null 表示交給引擎
     if (!H || !INK) return false; const f = document.activeElement, k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (EQ || (f && H.tv.contains(f) && f.matches('input, textarea, select, [contenteditable]'))) { if (f && f.matches('input:not([type=range])') && !EQ && (k === 'Enter' || k === 'Escape') && !e.isComposing) return null; return null; }

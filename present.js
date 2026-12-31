@@ -24,8 +24,8 @@ const CSS=`
 .pj-sb i{position:absolute;right:3px;width:9px;border-radius:5px;background:#9aa6c4}
 .pj-sb:hover i,.pj-sb.on i{background:var(--blue)}
 @media(max-width:700px){.pj-sb{width:14px}.pj-sb i{right:2px;width:6px}}
-.pj-stage{position:relative;min-height:100%;padding:clamp(12px,1.8vw,30px) clamp(12px,2.5vw,40px) 40px;isolation:isolate}
-.pj .pj-q{font-size:calc(clamp(24px,2.4vw,40px) * var(--pjk,1));line-height:1.7}
+.pj-stage{position:relative;min-height:100%;padding:clamp(12px,1.8vw,30px) calc(clamp(12px,2.5vw,40px) * var(--pjz,1)) 40px;isolation:isolate}
+.pj .pj-q{font-size:calc(clamp(24px,2.4vw,40px) * var(--pjk,1) * var(--pjz,1));line-height:1.7}
 .pj-main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"a" "f" "b";gap:8px 32px}
 .pj-a{grid-area:a}.pj-f{grid-area:f;display:grid;gap:12px;align-content:start;justify-items:center}.pj-b2{grid-area:b}
 @media(min-width:900px){.pj-main.side{grid-template-columns:minmax(0,11fr) minmax(0,9fr);grid-template-areas:"a f" "b f";grid-template-rows:auto 1fr}.pj-main.side .pj-f{position:sticky;top:12px;align-self:start}}
@@ -140,7 +140,7 @@ function present(ids,start=0,title=''){
  on(window,'keyup',e=>{if(e.key===' '&&!P.ex&&!inPop(e))e.preventDefault()},true);
  on(window,'resize',()=>{render()});
  on(document,'fullscreenchange',()=>{if(P)P.full.hidden=!!document.fullscreenElement});
- P.ro=new ResizeObserver(()=>{if(P&&P.fbox!==P.scroll.clientWidth+'x'+P.scroll.clientHeight&&!P.content.querySelector('.pad'))render();paintSoon()});P.ro.observe(P.scroll);P.ro.observe(P.content);P.ro2=new ResizeObserver(barPut);P.ro2.observe(P.stage);P.ro2.observe(P.scroll);
+ P.ro=new ResizeObserver(()=>{if(P&&P.fbox!==boxNow()&&!P.content.querySelector('.pad'))render();paintSoon()});P.ro.observe(P.scroll);P.ro.observe(P.content);P.ro2=new ResizeObserver(barPut);P.ro2.observe(P.stage);P.ro2.observe(P.scroll);
  const again=()=>{if(P){P.fkey='';if(P.content.querySelector('.pad')){fit();paintSoon()}else render()}}; // 字型載入後高度會變，重新算一次
  document.fonts?.ready.then(again);if(document.fonts)on(document.fonts,'loadingdone',again);
  goFull();DRAW.load(cur().id);render();P.el.focus({preventScroll:true});
@@ -195,7 +195,7 @@ function build(){
  P.bar=h('div',{cls:'pj-bar'},G_(b.prev,b.count,b.next,b.grade),b.exit); // 畫圖工具列由 draw.js 放在中間
  el.append(P.top,P.scroll);
  document.body.append(el);
- DRAW.mount({el,bar:P.bar,scroll:P.scroll,stage:P.stage,content:P.content,name:()=>label(cur()),pages:()=>P?.pg[cur().id]||0,
+ DRAW.mount({el,bar:P.bar,scroll:P.scroll,stage:P.stage,content:P.content,name:()=>label(cur()),pages:()=>P?.pg[cur().id]||0,resize:()=>{if(!P)return;if(P.dk!==dockH()&&!P.content.querySelector('.pad'))render();else fit();paintSoon()},
   body:()=>{const q=cur(),g=q.group&&G.get(q.group);return[g?.stem,q.stem,...(P.st.opt?q.options||[]:[]),...(P.st.sol?lines(q.solution):[])].filter(Boolean).join('\n')}});
  bar();
 }
@@ -216,13 +216,18 @@ function barPut(){if(!P?.sb)return;const c=P.scroll,e=P.sb,t=e.firstChild,H=c.sc
 // 只看題目本身，開提示、答案、詳解都不會改變字級。手動調整字級的那一題以手動的為準（P.ov，題目區寬度改變時重新配）
 function render(){
  if(!P)return;
- const q=cur(),c=P.scroll,box0=P.fbox=c.clientWidth+'x'+c.clientHeight,me=P.oid=q.id+'|'+box0,key=[me,P.k,P.ov[me]||''].join();
+ const q=cur(),c=P.scroll,box0=P.fbox=boxNow(),me=P.oid=q.id+'|'+box0,dk=dockH(),key=[me,P.k,P.ov[me]||'',dk].join();P.dk=dk;
  if(P.fkey!==key){P.fkey=key;P.fk=1;
   if(!P.ov[me]&&c.clientHeight){const st=P.st;P.st=fresh();draw();P.st=st;
-   const box=P.content.querySelector('.pj-q'),px=parseFloat(getComputedStyle(box).fontSize),cs=getComputedStyle(P.stage),pad=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)+2,ok=()=>P.content.offsetHeight+pad<=c.clientHeight;
-   if(!ok()){const low=Math.max(7,Math.ceil(165*P.k/px));let k=1,hit=false;for(let z=Math.round(P.k*10)-1;!hit&&z>=low;z--){k=z/10/P.k;scale(P.k*k,k);fit();hit=ok()}P.fk=hit?k:1;if(hit)P.sh.add(me)}}}
+   const box=P.content.querySelector('.pj-q'),px=parseFloat(getComputedStyle(box).fontSize),cs=getComputedStyle(P.stage),pad=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)+2,ok=e=>P.content.offsetHeight+pad<=c.clientHeight+(e||0);
+   if(!ok()){const low=Math.max(7,Math.ceil(165*P.k/px));let hit=0,base=ok(dk)?1:0; // base：沒有選單時的字級；讓位後放不下就維持 base，不會反而變大
+    for(let z=Math.round(P.k*10)-1;!hit&&z>=low;z--){const k=z/10/P.k;scale(P.k*k,k);fit();if(!base&&ok(dk))base=k;if(ok())hit=k}
+    P.fk=hit||base||1;if(P.fk<1)P.sh.add(me)}}}
  draw();
 }
+// 題目區大小，以畫圖選單讓位前的為準；dockH：選單停在上下時佔的高度
+const cssN=(k,d)=>+P.el.style.getPropertyValue(k)||d,dockH=()=>cssN('--pjn',0);
+const boxNow=()=>Math.round(P.scroll.clientWidth/cssN('--pjz',1)/4)+'x'+Math.round((P.scroll.clientHeight+dockH())/2);
 const scale=(k,f)=>{P.el.style.setProperty('--pjk',k);P.el.style.setProperty('--pjf',f)},sizeNow=()=>P.ov[P.oid]||P.k*P.fk;
 function draw(){
  const q=cur(),st=P.st,m=meta(q),g=q.group&&G.get(q.group),b=P.b,sol=lines(q.solution),top=P.scroll.scrollTop;
@@ -272,7 +277,7 @@ function draw(){
 function addFig(to,fig,key){const img=figure(fig);if(!img)return;img.className='pj-fig';img.dataset.a=key;
  const tag=/^\s*(?:<\?xml[^>]*>\s*)?<svg[^>]*>/.exec(fig.svg||'')?.[0]||'';
  const v=/viewBox=["']\s*[-\d.]+[ ,]+[-\d.]+[ ,]+([\d.]+)[ ,]+([\d.]+)/.exec(tag),wh=/ width=["']([\d.]+)["'][^>]*? height=["']([\d.]+)["']/.exec(tag),s=v||wh||(fig.p&&fig.h?[0,fig.w,fig.h]:null);
- if(s&&+s[2]){const ratio=s[1]/s[2],H=Math.max(260,(P.scroll.clientHeight||innerHeight)-80);img.style.width=`calc(min(100%, ${Math.round(H*ratio)}px) * var(--pjf,1))`;img.style.aspectRatio=String(ratio)}
+ if(s&&+s[2]){const ratio=s[1]/s[2],H=Math.max(260,(P.scroll.clientHeight||innerHeight)-80);img.style.width=`calc(min(100%, ${Math.round(H*ratio)}px * var(--pjz,1)) * var(--pjf,1))`;img.style.aspectRatio=String(ratio)}
  img.addEventListener('load',()=>paintSoon());to.append(img)}
 // 太寬的數學式縮小到欄寬內
 function fit(){for(const k of P.content.querySelectorAll('.katex')){if(k.closest('.katex-display'))continue;k.style.fontSize='';
