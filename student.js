@@ -241,8 +241,8 @@ function gotList(qs,r){const M=new Map();for(const q of qs){const s=srcName(q);l
    const m=new Map();for(const x of P){const c=mockName(x.s)?.c||'其他';m.has(c)?m.get(c).push(x):m.set(c,[x])}
    return[...m].sort((a,b)=>(a[0]==='其他')-(b[0]==='其他')||a[0].localeCompare(b[0])).map(([c,X])=>fold('g'+k+c,rngName(c),`${X.length} 份`,X,()=>papers(X),'f2'))},'f1')});
  return h('div',{cls:'fds'},out,h('p',{cls:'sub',style:'margin-top:8px'},'數字是答對過的題數。題號實色是答對過，紅色是練過還沒答對，淡色是還沒練。'))}
-function sumView(){const r=rec(),qs=pool(),got=qs.filter(q=>r.q[q.id]?.ok);if(!qs.length)return none();
- return h('div',null,h('h2',null,'答對過的題目'),h('p',{cls:'got'},got.length,h('small',null,` / ${qs.length} 題`)),
+function sumView(){const r=rec(),qs=spool(),got=qs.filter(q=>r.q[q.id]?.ok);if(!qs.length)return none();
+ return h('div',null,h('div',{cls:'row',style:'justify-content:space-between'},h('h2',null,'答對過的題目'),curBtn()),h('p',{cls:'got'},got.length,h('small',null,` / ${qs.length} 題`)),
    gotList(qs,r))}
 /* 備份紀錄：換裝置時用 */
 function bkView(){const r=rec();
