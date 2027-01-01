@@ -39,7 +39,7 @@ const CSS=`
 .pj .opts{gap:0;margin-top:0;grid-auto-rows:1fr}.pj-ne .opts{grid-auto-rows:auto}
 .pj .opt{grid-template-columns:1.6em minmax(0,1fr);gap:.4em;padding:0 8px;min-height:0;border-width:1px;line-height:1.5}
 .pj .opt .bub{width:1.6em;height:1.6em;font-size:.72em;justify-self:center}
-.pj .opt>.bub{width:1.9em;height:1.9em}
+.pj .opt>.bub{font-size:.9em;width:1.52em;height:1.52em}
 .pj button.opt{cursor:default}.pj button.opt>.bub{position:relative;cursor:pointer}.pj button.opt>.bub::after{content:'';position:absolute;inset:-2px -9px}
 .pj .opt.r{background:var(--okb);font-weight:700}
 .pj .opts{grid-template-columns:minmax(0,1fr)}
@@ -51,7 +51,7 @@ const CSS=`
 .pj button.opt:hover .bub{border-color:var(--tc)}.pj button.opt:focus-visible .bub{outline:3px solid #ffb000;outline-offset:2px}
 .pj .opt .bub.miss{border-width:3px}
 .pj .tapf small{font-size:max(16px,.5em)}.pj .fill .sub{font-size:max(16px,.6em)}
-.pj .pad{width:min(100%,560px);font-size:max(20px,.8em)}.pj .pad button{min-height:52px;line-height:1.2}
+.pj .pad{width:min(100%,560px);font-size:max(20px,.8em)}.pj .pad button{font-size:1.2em;min-height:52px;line-height:1.2}.pj .pad button[style]{font-size:1em}
 .pj .cell{min-height:52px}
 .pj-vd{display:flex;flex-wrap:wrap;gap:0 16px;margin:12px 0 0;padding:4px 14px;border-radius:10px;background:var(--nob);color:var(--no);font-size:.8em}
 .pj-vd.ok{background:var(--okb);color:var(--ok)}

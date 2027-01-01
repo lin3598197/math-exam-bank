@@ -135,7 +135,7 @@ function practiceRun(){const R=ST.p.run,lv=R.mode==='lv',q=Q.get(R.ids[R.i]);
 // 題型、難度、只看還沒答對的：放在單元選單的最上面
 const nCond=()=>{const r=ST.r;return r.types.length+r.diffs.length+(r.only?1:0)};
 function clearCond(all=true){const r=ST.r;if(all)r.unit=[];r.diffs=[];r.types=[];r.only=false}
-function condBox(re){const r=ST.r,line=(t,k,L)=>h('div',{cls:'cl'},h('span',{cls:'sub b'},t),h('div',{cls:'seg'},L.map(([v,x])=>chip(x,r[k].includes(v),()=>{tog(r[k],v);re()}))));
+function condBox(re){const r=ST.r,line=(t,k,L)=>h('div',{cls:'cl'},h('span',{cls:'sub b'},t),h('div',{cls:'seg'},L.map(([v,x])=>{const e=chip(x,r[k].includes(v),()=>{tog(r[k],v);re()});if(/^\d$/.test(x))e.style.fontSize='17px';return e})));
  return h('div',{cls:'cond'},line('題型','types',Object.entries(TYPES)),line('難度','diffs',[1,2,3,4,5].map(x=>[x,x])),
   h('div',{cls:'cl'},h('span',{cls:'sub b'},'紀錄'),h('div',{cls:'seg'},chip('只看還沒答對的',r.only,()=>{r.only=!r.only;re()}),nCond()>0&&h('button',{type:'button',cls:'clr',on:{click:()=>{clearCond(false);re()}}},'清除條件'))))}
 function listView(qs){const r=ST.r;
