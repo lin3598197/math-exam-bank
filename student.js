@@ -2,8 +2,8 @@
 const ST={tab:'practice',rec:null,p:{run:null},r:{src:null,unit:[],diffs:[],types:[],only:false,n:20,ans:false,way:'list'},o:{}};
 const ST0=structuredClone({r:ST.r});
 const STABS={practice:'刷題目',wrong:'錯題本',prog:'學習成果',freq:'考點統計'};
-// q 每題紀錄、exams 評分紀錄、h 逐次作答、f 收藏、m 筆記、lv 闖關（c 錯因、plan 讀書計畫已不再使用，舊資料保留）
-function rec(){if(!ST.rec){const r=ST.rec=store.get('rec')||{q:{},exams:[]};r.h??=[];for(const k of['c','f','m','lv'])r[k]??={}}return ST.rec}
+// q 每題紀錄、exams 評分紀錄、h 逐次作答、f 收藏、m 筆記、lv 闖關、k 卡在哪裡（c 錯因、plan 讀書計畫已不再使用，舊資料保留）
+function rec(){if(!ST.rec){const r=ST.rec=store.get('rec')||{q:{},exams:[]};r.h??=[];for(const k of['c','f','m','lv','k'])r[k]??={}}return ST.rec}
 function saveRec(){store.set('rec',ST.rec)}
 function log(q,a,{sure=0,sec=0}={}){const r=rec(),x=r.q[q.id]??={n:0,ok:0,last:0},P=+q.points||0;x.n++;const f=full(q,a);if(f)x.ok++;x.last=f?1:0;x.t=Date.now();if(f&&sure===1)x.g=1;else delete x.g;if(f)delete r.c[q.id];
  r.h.push([Math.round(x.t/1000),q.id,P?Math.round(100*score(q,a)/P)/100:0,sure,Math.round(Math.min(sec,1800))]);if(r.h.length>3000)r.h.splice(0,r.h.length-3000);saveRec();return f}
@@ -117,11 +117,16 @@ function practiceRun(){const R=ST.p.run,lv=R.mode==='lv',q=Q.get(R.ids[R.i]);
  const finish=a=>{R.a[q.id]=a;const f=log(q,a,{sec:(Date.now()-R.t1)/1000});R.done[q.id]=f?'ok':'no';if(lv)lvStep(R,f);studentView();scrollTo(0,0)};
  const [s0]=lv?lvState(R.unit):[];
  ap(wrap,h('div',{cls:'runbar row'},h('b',null,lv?`${R.unit}　難度 ${s0.l}`:`第 ${R.i+1} / ${R.ids.length} 題`),h('span',{cls:'sp'}),btn('結束',()=>{if(Object.keys(R.done).length){R.end=1;studentView();scrollTo(0,0)}else quit()})));
- if(d){const s=score(q,R.a[q.id]),ok=d==='ok';
-  ap(wrap,h('p',{cls:'note '+(ok?'':'bad'),style:'margin-bottom:10px;'+(ok?'background:var(--okb);color:var(--ok)':'')},h('b',null,ok?'答對了':s>0?'部分正確':'答錯了'),`，得 ${num(s)} / ${num(+q.points)} 分`),
+ // re：答錯後再做一次（1 作答中、ok、no），不計分；so：已按「看詳解」；w：選的卡關原因
+ const re=R.re?.[q.id],set=(k,v)=>{(R[k]??={})[q.id]=v},up=()=>{studentView();scrollTo(0,0)};
+ if(d&&re===1){const go=btn('送出',()=>{const f=full(q,R.b[q.id]);set('re',f?'ok':'no');if(f)set('so',1);up()},'pri',{disabled:blank(q,R.b?.[q.id])});
+  ap(wrap,h('p',{cls:'note',style:'margin-bottom:10px'},'再做一次，這次不計分。'),card(q,{mode:'do',a:R.b?.[q.id],onA:a=>{set('b',a);go.disabled=blank(q,a)}}),h('div',{cls:'acts'},go,btn('看詳解',()=>{set('re',0);set('so',1);up()})))}
+ else if(d){const s=score(q,R.a[q.id]),ok=d==='ok',es=q.type==='essay',hold=!ok&&!es&&!R.so?.[q.id],a=re&&R.b?.[q.id]||R.a[q.id],nx=btn(R.i+1<R.ids.length?'下一題':'看結果',next,hold?'':'pri');
+  ap(wrap,re?h('p',{cls:'note '+(re==='ok'?'':'bad'),style:'margin-bottom:10px;'+(re==='ok'?'background:var(--okb);color:var(--ok)':'')},h('b',null,re==='ok'?'這次答對了':'還是不對'),re==='ok'?'，題目會留在錯題本，過幾天再練一次。':'，換一個原因看看，或直接看詳解。'):h('p',{cls:'note '+(ok?'':'bad'),style:'margin-bottom:10px;'+(ok?'background:var(--okb);color:var(--ok)':'')},h('b',null,ok?'答對了':s>0?'部分正確':'答錯了'),`，得 ${num(s)} / ${num(+q.points)} 分`),
    lv&&R.msg&&h('p',{cls:'note',style:'margin-bottom:10px'},R.msg),
-   card(q,{mode:'rev',a:R.a[q.id]}),
-   h('div',{cls:'acts'},btn(R.i+1<R.ids.length?'下一題':'看結果',next,'pri')))}
+   card(q,{mode:hold?'hold':'rev',a}),
+   !ok&&re!=='ok'&&stuck(q,{cur:R.w?.[q.id],pick:k=>set('w',k)}),
+   h('div',{cls:'acts'},hold&&btn('再做一次',()=>{set('re',1);set('b',null);up()},'pri'),hold&&btn('看詳解',()=>{set('so',1);up()}),nx))}
  else if(R.peek===q.id)ap(wrap,card(q,{mode:'rev'}),h('div',{cls:'acts'},h('span',{cls:'b'},'對照詳解，你寫得如何？'),btn('全對',()=>finish(+q.points),'pri'),btn('部分正確',()=>finish(+q.points/2)),btn('不會',()=>finish(0))));
  else{const H=hints(q,R.hn?.[q.id],k=>(R.hn??={})[q.id]=k),es=q.type==='essay';
   const go=es?[btn('寫完了，看詳解',()=>{R.peek=q.id;studentView();scrollTo(0,0)},'pri')]:[btn('送出',()=>finish(R.a[q.id]),'pri',{disabled:blank(q,R.a[q.id])})];
@@ -176,13 +181,13 @@ function listView(qs){const r=ST.r;
   if(e){e.s+=i-(old||0);if(old==null)e.p=Math.max(0,(e.p||0)-1);for(const u of q.units){const z=(e.u??={})[u]??=[0,0];z[0]+=i-(old||0);if(old==null)z[1]+=P}e.w=(e.w||[]).filter(x=>x!==q.id);if(i<P)e.w.push(q.id)}saveRec();keepA()};
  let g='';
  const one=q=>{const same=q.group&&q.group===g;g=q.group;const es=q.type==='essay';let on=r.ans,c=null;
-  const box=h('article',{id:'r-'+q.id,cls:'read t-'+q.type}),res=h('div',{cls:'vd'}),pa=es?h('div',{cls:'ans'},short(q)):null,sf=es?h('div',{cls:'row self'}):null,ps=h('div',{cls:'full q',hidden:true});
+  const box=h('article',{id:'r-'+q.id,cls:'read t-'+q.type}),res=h('div',{cls:'vd'}),pa=es?h('div',{cls:'ans'},short(q)):null,sf=es?h('div',{cls:'row self'}):null,ps=h('div',{cls:'full q',hidden:true}),sx=h('div',{hidden:true}),sb=h('button',{type:'button','aria-expanded':'false',on:{click:()=>{const o=sx.hidden;if(o&&!sx.firstChild)sx.append(stuck(q));sx.hidden=!o;sb.setAttribute('aria-expanded',String(o))}}},'卡在哪裡');
   // 選擇題、選填在原處作答和亮出答案；整份評分後在原處標出對錯
   const draw=()=>{const G1=!!r.g[q.id],n=card(q,{mode:es?'read':G1?'mark':on?'read':'do',grp:!same,src:many,reveal:on&&!G1,tap:true,a:r.a[q.id]??null,onA:a=>{r.a[q.id]=a;keepA();paint()}});
-   if(c)c.replaceWith(n);else box.append(n);c=n;res.replaceChildren(...(G1&&!wait(q)?[verdict(q)]:[]));key.setAttribute('aria-pressed',String(on));if(on&&!ps.firstChild&&q.solution)ps.append(solution(q));ps.hidden=!on||!q.solution;
+   if(c)c.replaceWith(n);else box.append(n);c=n;sb.hidden=!G1||wait(q)||full(q,r.a[q.id]);if(sb.hidden)sx.hidden=true;res.replaceChildren(...(G1&&!wait(q)?[verdict(q)]:[]));key.setAttribute('aria-pressed',String(on));if(on&&!ps.firstChild&&q.solution)ps.append(solution(q));ps.hidden=!on||!q.solution;
    if(es){pa.hidden=!on&&!G1;sf.replaceChildren(...(G1?[h('b',null,'自己給分'),...Array.from({length:Math.floor(+q.points||0)+1},(_,i)=>chip(i,r.a[q.id]===i,()=>{self(q,i);draw();paint()}))]:[h('span',{cls:'sub'},'寫在紙上，整份評分後再對照答案給分。')]))}};
   const key=h('button',{type:'button',on:{click:()=>{on=!on;draw()}}},'答案'),H=hints(q);if(H){H.b.className='';H.b.style.cssText=''}
-  draw();box.append(res,H?.box||'',h('div',{cls:'peek'},key,H?.b),pa||'',sf||'',ps);return box};
+  draw();box.append(res,H?.box||'',h('div',{cls:'peek'},key,H?.b,sb),sx,pa||'',sf||'',ps);return box};
  const view=h('div',{cls:'runner col',style:'width:100%'},
   h('div',{cls:'picks'},picker('r-src','試卷','份',srcG(qs),r.src,re,idle&&'sel'),picker('r-unit','單元','個',unitG(base),r.unit,re,idle&&'sel',null,condBox(re),nCond()?`・${nCond()} 個條件`:'')),
   !idle&&h('div',{cls:'rtool'},chip('顯示答案',r.ans,()=>{r.ans=!r.ans;studentView()}),h('button',{type:'button',cls:'chip drb','aria-pressed':String(drOn()),title:'顯示每題的難度',on:{click:drToggle}},'顯示難度'),L.length>0&&typeof present==='function'&&h('button',{type:'button',cls:'chip pjb',on:{click:()=>present(L.map(q=>q.id),0,shown.length>2?`${shown[0]} 等 ${shown.length} 份`:shown.join('＋'))}},'投影作答')),
@@ -225,7 +230,7 @@ function freqTab(){const k=ST.pick,L=k?k.ids.map(i=>Q.get(i)).filter(Boolean):[]
 /* 評分紀錄：每次整份評分的結果，與各單元答對率 */
 function logView(){const r=rec(),us=rate(pool().filter(q=>r.q[q.id]),q=>[r.q[q.id].ok,r.q[q.id].n]);
  return h('div',{cls:'two'},h('div',null,h('h2',{style:'margin-bottom:8px'},'每次評分'),r.exams.length?examLog(r.exams):h('p',{cls:'sub'},'還沒有評分紀錄。寫完一份試卷按「整份評分」，成績就會留在這裡。')),
-  h('div',null,h('h2',{style:'margin-bottom:8px'},'各單元答對率'),us.length?bars(us,x=>`${x.s} / ${x.f} 次`):h('p',{cls:'sub'},'練習之後，最弱的單元會排在最上面。')))}
+  h('div',null,h('h2',{style:'margin-bottom:8px'},'各單元答對率'),us.length?bars(us,x=>`${x.s} / ${x.f} 次`):h('p',{cls:'sub'},'練習之後，最弱的單元會排在最上面。'),whyView()))}
 /* 答題成果的清單：大考試題展開就列出全部試卷；模擬考先選冊數，再列出那一冊的全部試卷。先收起，展開才產生內容 */
 const RNG={1:'第 1 冊',2:'第 1～2 冊',3:'第 1～3 冊',4:'第 1～4 冊'};
 const rngName=c=>c==='其他'?c:`${RNG[c[0]]||'範圍'}${/[AB]$/.test(c)?'　數學'+c.slice(-1):/[甲乙]$/.test(c)?'數學'+c:''}`;
@@ -251,6 +256,6 @@ function bkView(){const r=rec();
   h('div',{cls:'col'},h('h2',null,'還原'),h('p',{cls:'sub'},'在新裝置貼上備份碼，再按還原。原有的紀錄會保留並合併。'),ta,
     h('div',{cls:'row'},btn('還原',()=>{try{const o=dec(ta.value);if(!o||typeof o.q!=='object'||!Array.isArray(o.exams))throw 0;for(const k in o.q){const x=o.q[k],y=r.q[k];if(!y||(x.t||0)>(y.t||0))r.q[k]={n:+x.n||0,ok:+x.ok||0,last:x.last?1:0,t:+x.t||0,...(x.g?{g:1}:{})}}
       const hs=new Set(r.h.map(x=>x[0]+x[1]));if(Array.isArray(o.h))for(const x of o.h)if(Array.isArray(x)&&!hs.has(x[0]+x[1]))r.h.push([+x[0]||0,String(x[1]),+x[2]||0,+x[3]||0,+x[4]||0]);r.h.sort((a,b)=>a[0]-b[0]);
-      for(const k in o.c||{})r.c[k]??=+o.c[k]||0;for(const k in o.f||{})r.f[k]=1;for(const k in o.m||{})r.m[k]??=String(o.m[k]);for(const k in o.lv||{})r.lv[k]??={l:+o.lv[k].l||1,s:0,x:0,...(o.lv[k].d?{d:1}:{})};if(o.plan&&!r.plan)r.plan=o.plan;
+      for(const k in o.c||{})r.c[k]??=+o.c[k]||0;for(const k in o.f||{})r.f[k]=1;for(const k in o.k||{})if(WHY[o.k[k]])r.k[k]??=o.k[k];for(const k in o.m||{})r.m[k]??=String(o.m[k]);for(const k in o.lv||{})r.lv[k]??={l:+o.lv[k].l||1,s:0,x:0,...(o.lv[k].d?{d:1}:{})};if(o.plan&&!r.plan)r.plan=o.plan;
       const have=new Set(r.exams.map(e=>e.t));for(const e of o.exams)if(!have.has(e.t))r.exams.push({t:+e.t||0,title:String(e.title),s:+e.s||0,f:+e.f||0,p:+e.p||0,...(Array.isArray(e.w)?{w:e.w.map(String),u:Object.fromEntries(Object.entries(e.u||{}).map(([k,v])=>[k,[+v?.[0]||0,+v?.[1]||0]]))}:{})});r.exams.sort((a,b)=>a.t-b.t);saveRec();studentView();toast('已還原紀錄')}catch{toast('備份碼不完整，請重新複製整段')}}),
-     h('span',{cls:'sp'}),sure('清除全部紀錄','確定清除？',()=>{const old=ST.rec;ST.rec={q:{},exams:[],h:[],c:{},f:{},m:{},lv:{}};saveRec();studentView();toast('已清除紀錄',()=>{ST.rec=old;saveRec();studentView()})},'bad'))))}
+     h('span',{cls:'sp'}),sure('清除全部紀錄','確定清除？',()=>{const old=ST.rec;ST.rec={q:{},exams:[],h:[],c:{},f:{},m:{},lv:{},k:{}};saveRec();studentView();toast('已清除紀錄',()=>{ST.rec=old;saveRec();studentView()})},'bad'))))}

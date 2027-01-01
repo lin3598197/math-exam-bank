@@ -95,7 +95,7 @@ const ansText=q=>q.type==='essay'?q.answer:q.type==='fill'?fillTex(q,q.answer,tr
 const drOn=()=>document.body.classList.contains('drs');
 function drSync(){document.querySelectorAll('.drb').forEach(b=>{b.setAttribute('aria-pressed',String(drOn()))})}
 function drToggle(){document.body.classList.toggle('drs');drSync()}
-// 題目卡。mode：do 作答、show 題目＋答案、rev 作答後檢討、read 只有題目（reveal：在選項或空格上直接顯示答案）、mark 評分後在原處標出對錯（tap：選填的按鍵點了才展開）。fav：題號那一排最後面放收藏按鈕
+// 題目卡。mode：do 作答、show 題目＋答案、rev 作答後檢討、read 只有題目（reveal：在選項或空格上直接顯示答案）、hold 答錯後先不給正解、mark 評分後在原處標出對錯（tap：選填的按鍵點了才展開）。fav：題號那一排最後面放收藏按鈕
 // 能力五等分答對率（大考中心把考生依成績分五組，各 20%）：跟著「難度」一起顯示
 const P5=['最高','次高','中間','次低','最低'];
 function five(q){const p=metaOf(q).p5;return Array.isArray(p)&&p.length===5?h('div',{cls:'p5 dr',role:'group','aria-label':'依成績分五組的答對率',title:'大考中心把考生依成績由高到低分成五組，每組 20%'},h('b',null,'五組'),p.map((x,i)=>h('span',{cls:i===2?'mid':null,style:`--p:${x}%`},h('small',null,P5[i]),x+'%'))):null}
@@ -111,8 +111,8 @@ function card(q,{mode='show',a=null,onA,head=true,grp=true,src=true,reveal=false
    if(mode==='do'){const e=h('button',{type:'button',cls:'opt',role:q.type==='single'?'radio':'checkbox','aria-checked':String(on),on:{click:()=>{
      a=q.type==='single'?(on?[]:[n]):on?[...B].filter(x=>x!==n):[...B,n].sort();onA(a);const was=n;draw();list.children[was-1].focus()}}},h('span',{cls:'bub'+(on?' on':'')},n),h('span',null,tex(t)));return e}
    if(mode==='mark'){const r=A.has(n);return h('div',{cls:'opt'+(r?' r':on?' w':'')},h('span',{cls:'bub'+(r?(on?' ok':' miss'):on?' no':''),'aria-label':n+(r?(on?'，你選對了':'，正解，你沒選'):on?'，你選錯了':'')},n),h('span',null,tex(t)))}
-   const r=(mode!=='read'||reveal)&&A.has(n),w=mode==='rev'&&on&&!r,miss=mode==='rev'&&r&&!on;
-   return h('div',{cls:'opt'+(r?' r':w?' w':'')},h('span',{cls:'bub'+(mode==='rev'?(on?' on':''):r?(reveal?' ok':' on'):''),'aria-label':reveal&&r?n+'，正解':null},n),h('span',null,tex(t)),(r||w)&&!reveal&&h('em',null,r?(miss?'正解，你沒選':'正解'):'你選的'))}))};
+   const r=(mode!=='read'&&mode!=='hold'||reveal)&&A.has(n),w=mode==='rev'&&on&&!r,miss=mode==='rev'&&r&&!on;
+   return h('div',{cls:'opt'+(r?' r':w?' w':'')},h('span',{cls:'bub'+(mode==='rev'||mode==='hold'?(on?' on':''):r?(reveal?' ok':' on'):''),'aria-label':reveal&&r?n+'，正解':null},n),h('span',null,tex(t)),(r||w)&&!reveal&&h('em',null,r?(miss?'正解，你沒選':'正解'):'你選的'))}))};
   draw();box.append(list)}
  if(q.type==='fill'){
   const w=h('div',{cls:'fill'+(reveal?' lit':'')});if(mode==='mark')w.classList.add(full(q,a)?'lit':'bad');let cur=0,open=!tap;const boxes=f=>tex(fillTex({...q,fillTpl:(q.fillTpl||q.answer.map((_,k)=>'#'+(k+1)).join('\\;')).replace(/#(\d+)/g,(_,k)=>f(k-1)||`\\boxed{\\scriptsize\\text{${String(q.no||'').replace(/[^\w-]/g,'')}-${k}}}`)}));
@@ -123,6 +123,7 @@ function card(q,{mode='show',a=null,onA,head=true,grp=true,src=true,reveal=false
     w.replaceChildren(h('div',null,tap?boxes(i=>v[i]&&`\\boxed{\\textcolor{royalblue}{${v[i]}}}`):tex(fillTex(q,v))),h('div',{cls:'cells'},q.answer.map((_,i)=>h('button',{type:'button',cls:'cell'+(i===cur?' cur':''),'aria-label':`第 ${i+1} 格`,on:{click:()=>{cur=i;draw()}}},h('small',null,`${q.no||''}-${i+1}`),v[i]||'　'))),
      h('div',{cls:'pad'},[...'1234567890'].concat('-','±').map(x=>h('button',{type:'button',on:{click:()=>put(x)}},x==='-'?'−':x)),h('button',{type:'button',style:'grid-column:span 2',on:{click:()=>put('')}},'清除'),tap&&h('button',{type:'button',style:'grid-column:1/-1;min-height:38px',on:{click:()=>{open=false;draw()}}},'收起')))}
    else if(mode==='read')w.replaceChildren(h('div',null,boxes(i=>reveal&&`\\boxed{\\textcolor{darkgreen}{${q.answer[i]??''}}}`)));
+   else if(mode==='hold')w.replaceChildren(h('div',null,h('span',{cls:'sub'},'你的答案 '),tex(fillTex(q,v))));
    else w.replaceChildren(h('div',null,(mode==='rev'||mode==='mark')&&h('span',{cls:'sub'},'你的答案 '),mode==='rev'||mode==='mark'?tex(fillTex(q,v)):null),h('div',null,h('span',{cls:'sub'},'正解 '),tex(fillTex(q,q.answer,true))))};
   draw();box.append(w)}
  if(q.type==='essay'&&mode==='do')box.append(h('p',{cls:'note',style:'margin-top:12px;font-family:"Noto Sans TC",sans-serif'},'請在紙上寫出計算過程，交卷後對照詳解自己給分。'));

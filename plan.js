@@ -6,7 +6,7 @@ document.head.append(h('style',null,`
 .pl-root button.chip,.pl-root button.btn{min-height:40px}
 .pl-root h3{margin-bottom:6px}
 .pl-ctl{display:flex;flex-wrap:wrap;gap:6px}
-.pl-box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.pl-box{background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:12px}
 .pl-empty{background:var(--soft);border-radius:10px;padding:22px 16px;color:var(--sub)}
 .pl-empty b{display:block;color:var(--ink);margin-bottom:2px}
 .pl-scroll{overflow-x:auto;overflow-y:hidden}
@@ -15,7 +15,7 @@ document.head.append(h('style',null,`
 .pl-top select{flex:0 1 230px;min-width:0;width:auto;min-height:40px;padding:6px 10px;font-size:16px}
 .pl-rg{display:flex;flex:none;background:var(--blue2);border-radius:9px;padding:3px}
 .pl-rg button{border:0;background:none;border-radius:7px;min-height:34px;padding:2px 11px}
-.pl-rg button[aria-pressed=true]{background:#fff;color:var(--blue);font-weight:700}
+.pl-rg button[aria-pressed=true]{background:var(--card,#fff);color:var(--blue);font-weight:700}
 .pl-read{display:flex;align-items:baseline;gap:10px;font-variant-numeric:tabular-nums}.pl-read b{font-size:20px}
 .pl-li{display:grid;grid-template-columns:minmax(0,1fr) auto 3em;gap:14px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.pl-li b{text-align:right}
 .pl-up{color:var(--ok)}.pl-down{color:var(--no)}
@@ -29,11 +29,11 @@ document.head.append(h('style',null,`
 .pl-bar:hover{background:var(--soft)}.pl-bar[aria-pressed=true]{border-color:var(--blue);background:var(--blue2)}
 .pl-bar svg{display:block;width:100%;height:12px}
 .pl-bar>span:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
-.pl-table{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#fff;max-width:100%}
+.pl-table{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card,#fff);max-width:100%}
 .pl-table table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
 .pl-table th,.pl-table td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:3px 6px;text-align:center;min-width:56px;line-height:1.25}
 .pl-table thead th{background:var(--soft);min-height:40px;padding-block:8px}
-.pl-table tr>:first-child{position:sticky;left:0;z-index:1;background:#fff;text-align:left;width:9.5em;min-width:9.5em;max-width:9.5em}
+.pl-table tr>:first-child{position:sticky;left:0;z-index:1;background:var(--card,#fff);text-align:left;width:9.5em;min-width:9.5em;max-width:9.5em}
 .pl-table thead tr>:first-child{background:var(--soft)}
 .pl-table th button{border:0;background:none;width:100%;min-height:40px;text-align:left;padding:0;font-weight:700;color:var(--blue)}
 .pl-table td small{display:block;font-size:13px;color:var(--sub)}
@@ -85,12 +85,12 @@ function changes(E,len,now){const end=addDays(day0(now),1),mid=addDays(end,-len)
 // 每週得分率的折線；點圖選一週，上方那一行顯示數字
 function chart(W,width,onSel,sel){const L=42,R=14,T=12,PH=150,H=T+PH+26,w=Math.max(width,L+R+W.length*18),step=(w-L-R)/W.length,x=i=>L+step*(i+.5),y=r=>T+PH*(1-r);
  const g=s('svg',{width:w,height:H,viewBox:`0 0 ${w} ${H}`,role:'img','aria-label':'每週得分率：'+W.filter(v=>v.n).map(v=>`${md(v.from)} ${pc(v.r)}`).join('、')});
- const text=(tx,ty,t,a)=>s('text',{x:tx,y:ty,'text-anchor':a||'middle','font-size':12,fill:'#5a6070'},t);
- for(const v of [0,.5,1])g.append(s('line',{x1:L,x2:w-R,y1:y(v),y2:y(v),stroke:'#e6e9f0'}),text(L-6,y(v)+4,v*100+'%','end'));
- if(sel!=null)g.append(s('line',{x1:x(sel),x2:x(sel),y1:T,y2:T+PH,stroke:'#2146c7','stroke-opacity':.35,'stroke-dasharray':'3 4'}));
+ const text=(tx,ty,t,a)=>s('text',{x:tx,y:ty,'text-anchor':a||'middle','font-size':12,fill:'#6b6353'},t);
+ for(const v of [0,.5,1])g.append(s('line',{x1:L,x2:w-R,y1:y(v),y2:y(v),stroke:'#e2d8c0'}),text(L-6,y(v)+4,v*100+'%','end'));
+ if(sel!=null)g.append(s('line',{x1:x(sel),x2:x(sel),y1:T,y2:T+PH,stroke:'#2f5d50','stroke-opacity':.35,'stroke-dasharray':'3 4'}));
  const every=Math.max(1,Math.ceil(44/step));W.forEach((v,i)=>{if((W.length-1-i)%every===0)g.append(text(x(i),H-6,md(v.from)))});
- let prev=null;W.forEach((v,i)=>{if(!v.n)return;if(prev!=null)g.append(s('line',{x1:x(prev),y1:y(W[prev].r),x2:x(i),y2:y(v.r),stroke:'#2146c7','stroke-width':2.5,'stroke-linecap':'round'}));prev=i});
- W.forEach((v,i)=>{if(v.n)g.append(s('circle',{cx:x(i),cy:y(v.r),r:i===sel?6:4,fill:'#2146c7',stroke:'#fff','stroke-width':2}))});
+ let prev=null;W.forEach((v,i)=>{if(!v.n)return;if(prev!=null)g.append(s('line',{x1:x(prev),y1:y(W[prev].r),x2:x(i),y2:y(v.r),stroke:'#2f5d50','stroke-width':2.5,'stroke-linecap':'round'}));prev=i});
+ W.forEach((v,i)=>{if(v.n)g.append(s('circle',{cx:x(i),cy:y(v.r),r:i===sel?6:4,fill:'#2f5d50',stroke:'#fbf6ea','stroke-width':2}))});
  g.addEventListener('click',ev=>{const i=Math.floor((ev.clientX-g.getBoundingClientRect().left-L)/step);if(i>=0&&i<W.length)onSel(i)});
  return g}
 
@@ -137,7 +137,7 @@ function stats(qs){const papers=new Map(),C=new Map();
  return{total,years,papers,list:[...C.values()].sort((a,b)=>b.pts-a.pts||CHAPS.indexOf(a.c)-CHAPS.indexOf(b.c))}}
 const paperName=q=>`${q.year} ${String(q.exam||'').replace(/^學測\s*([AB])$/,'數$1').replace(/^分科(?:測驗)?(?:數學)?\s*([甲乙])$/,'數$1').replace(/^學測(數學)?$/,'學測')}`;
 const byNew=(a,b)=>(+b.year||0)-(+a.year||0)||String(a.exam).localeCompare(String(b.exam))||(parseInt(a.no)||0)-(parseInt(b.no)||0);
-function bar(v,max){const g=s('svg',{viewBox:'0 0 100 12',preserveAspectRatio:'none','aria-hidden':'true'});g.append(s('rect',{x:0,y:0,width:100,height:12,fill:'#f2f4fa'}),s('rect',{x:0,y:0,width:max?100*v/max:0,height:12,fill:'#2146c7'}));return g}
+function bar(v,max){const g=s('svg',{viewBox:'0 0 100 12',preserveAspectRatio:'none','aria-hidden':'true'});g.append(s('rect',{x:0,y:0,width:100,height:12,fill:'#ece2cb'}),s('rect',{x:0,y:0,width:max?100*v/max:0,height:12,fill:'#2f5d50'}));return g}
 
 window.freqView=function({onPick}={}){const root=h('div',{cls:'pl-root'}),st=ST.o.fq??={kind:'學測試題',cur:'108',ab:'all',k:null,tb:false,no:{}};
  const choose=(ids,title)=>onPick?.({ids,title});
