@@ -1,4 +1,4 @@
-// 統計與計畫模組：trendView(rec)、planView(rec,{onStart})、freqView({onPick})、examWeight()
+// 統計模組：trendView(rec)、freqView({onPick})
 // 需要 core.js（h、chip、btn、Q、kindOf、toast）與 tags.js（CHAPS、TAGC）；metaOf 由 core.js 提供
 (()=>{
 document.head.append(h('style',null,`
@@ -10,44 +10,33 @@ document.head.append(h('style',null,`
 .pl-empty{background:var(--soft);border-radius:10px;padding:22px 16px;color:var(--sub)}
 .pl-empty b{display:block;color:var(--ink);margin-bottom:2px}
 .pl-scroll{overflow-x:auto;overflow-y:hidden}
-.pl-plot{display:grid;grid-template-columns:38px minmax(0,1fr)}
-.pl-plot svg{display:block}
-.pl-scroll svg{cursor:pointer}
-.pl-read{font-size:14px;margin-top:6px;font-variant-numeric:tabular-nums}
-.pl-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--sub);margin-bottom:6px;align-items:center}
-.pl-legend span{display:inline-flex;gap:5px;align-items:center}
-.pl-two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
-.pl-li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:15px}
-.pl-li small{display:block;color:var(--sub);font-size:13px}
-.pl-up{color:var(--ok);font-weight:700;white-space:nowrap}.pl-down{color:var(--no);font-weight:700;white-space:nowrap}
-.pl-count{font-size:clamp(28px,7vw,52px);font-weight:900;line-height:1.2;margin:0;color:var(--blue);font-variant-numeric:tabular-nums}
-.pl-count em{font-style:normal;font-size:1.35em;padding:0 .12em}
-.pl-form{display:grid;gap:12px;padding-top:4px}
-.pl-root input[type=date]{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;background:#fff;font-size:16px}
+.pl-scroll svg{cursor:pointer;display:block}
+.pl-top{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.pl-top select{flex:0 1 230px;min-width:0;width:auto;min-height:40px;padding:6px 10px;font-size:16px}
+.pl-rg{display:flex;flex:none;background:var(--blue2);border-radius:9px;padding:3px}
+.pl-rg button{border:0;background:none;border-radius:7px;min-height:34px;padding:2px 11px}
+.pl-rg button[aria-pressed=true]{background:#fff;color:var(--blue);font-weight:700}
+.pl-read{display:flex;align-items:baseline;gap:10px;font-variant-numeric:tabular-nums}.pl-read b{font-size:20px}
+.pl-li{display:grid;grid-template-columns:minmax(0,1fr) auto 3em;gap:14px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.pl-li b{text-align:right}
+.pl-up{color:var(--ok)}.pl-down{color:var(--no)}
+
 .pl-fields{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
-.pl-weeks{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));align-items:stretch}
-.pl-week{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
-.pl-week.now{border:2.5px solid var(--blue);background:var(--blue2);grid-column:1/-1}
-.pl-week .pl-h{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;justify-content:space-between}
-.pl-units{display:flex;flex-wrap:wrap;gap:5px}
-.pl-units span{background:var(--soft);border-radius:7px;padding:2px 8px;font-size:14px}
-.pl-week.now .pl-units span{background:#fff}
 .pl-prog{display:block;width:100%;height:10px}
 .pl-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}.pl-acts>.btn{flex:1}
 .pl-root details>summary{list-style:none}
 .pl-bars{display:grid;gap:4px}
-.pl-bar{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr) 4.2em;gap:8px;align-items:center;width:100%;min-height:40px;border:1.5px solid transparent;border-radius:10px;background:none;text-align:left;padding:2px 6px;font-size:14px;line-height:1.3}
+.pl-bar{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr) 4.2em;gap:8px;align-items:center;width:100%;min-height:40px;border:1.5px solid transparent;border-radius:10px;background:none;text-align:left;padding:2px 6px;font-size:15px;line-height:1.3}
 .pl-bar:hover{background:var(--soft)}.pl-bar[aria-pressed=true]{border-color:var(--blue);background:var(--blue2)}
 .pl-bar svg{display:block;width:100%;height:12px}
 .pl-bar>span:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
 .pl-table{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#fff;max-width:100%}
-.pl-table table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.pl-table table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
 .pl-table th,.pl-table td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:3px 6px;text-align:center;min-width:56px;line-height:1.25}
 .pl-table thead th{background:var(--soft);min-height:40px;padding-block:8px}
 .pl-table tr>:first-child{position:sticky;left:0;z-index:1;background:#fff;text-align:left;width:9.5em;min-width:9.5em;max-width:9.5em}
 .pl-table thead tr>:first-child{background:var(--soft)}
 .pl-table th button{border:0;background:none;width:100%;min-height:40px;text-align:left;padding:0;font-weight:700;color:var(--blue)}
-.pl-table td small{display:block;font-size:12px;color:var(--sub)}
+.pl-table td small{display:block;font-size:13px;color:var(--sub)}
 .pl-tag{border-top:1px solid var(--line);padding:8px 0;display:grid;gap:6px}
 `));
 
@@ -93,48 +82,39 @@ function changes(E,len,now){const end=addDays(day0(now),1),mid=addDays(end,-len)
  return units.map(u=>{const L=pick(E,u),a=sum(L.filter(e=>e.t>=+start&&e.t<+mid)),b=sum(L.filter(e=>e.t>=+mid&&e.t<+end));return{u,a,b,d:b.r-a.r}}).filter(x=>x.a.n>=3&&x.b.n>=3)}
 
 /* ---------- 1. 進步曲線 ---------- */
-function chart(W,width,onSel,sel){const L=6,R=16,T=10,PH=170,GAP=26,BH=46,H=T+PH+GAP+BH+22;
- const w=Math.max(width,L+R+W.length*18),step=(w-L-R)/W.length,x=i=>L+step*(i+.5),y=r=>T+PH*(1-r),base=T+PH+GAP+BH;
- const max=Math.max(1,...W.map(v=>v.n)),g=s('svg',{width:w,height:H,viewBox:`0 0 ${w} ${H}`,role:'img','aria-label':'每週得分率折線與作答題數長條'});
- const text=(tx,ty,t,a,c)=>s('text',{x:tx,y:ty,'text-anchor':a||'middle','font-size':12,fill:c||'#5a6070'},t);
- const AX=38,axis=s('svg',{width:AX,height:H,viewBox:`0 0 ${AX} ${H}`,'aria-hidden':'true'});
- if(sel!=null)g.append(s('rect',{x:x(sel)-step/2,y:T,width:step,height:base-T,fill:'#f2f4fa'}));
- for(const v of [0,.25,.5,.75,1]){g.append(s('line',{x1:0,x2:w-R+8,y1:y(v),y2:y(v),stroke:'#d9dde7'}));axis.append(text(AX-5,y(v)+4,v*100+'%','end'))}
- axis.append(text(AX-5,base-BH+10,max,'end'),text(AX-5,base,'0','end'));
- g.append(text(2,T+PH+17,'每週題數','start'),s('line',{x1:0,x2:w-R+8,y1:base,y2:base,stroke:'#d9dde7'}));
- const bw=Math.min(28,step*.62),every=Math.max(1,Math.ceil(40/step));
- W.forEach((v,i)=>{if(v.n){const bh=Math.max(2,BH*v.n/max);g.append(s('rect',{x:x(i)-bw/2,y:base-bh,width:bw,height:bh,rx:3,fill:'#cbd8f8'}))}
-  if((W.length-1-i)%every===0)g.append(text(Math.min(w-18,Math.max(18,x(i))),base+17,md(v.from)))});
- let prev=null;W.forEach((v,i)=>{if(!v.n)return;if(prev!=null)g.append(s('line',{x1:x(prev),y1:y(W[prev].r),x2:x(i),y2:y(v.r),stroke:'#2146c7','stroke-width':2.5,'stroke-dasharray':i-prev>1?'4 5':null}));prev=i});
- W.forEach((v,i)=>{if(v.n)g.append(s('circle',{cx:x(i),cy:y(v.r),r:v.n<3?4.5:5,fill:v.n<3?'#fff':'#2146c7',stroke:'#2146c7','stroke-width':2}))});
+// 每週得分率的折線；點圖選一週，上方那一行顯示數字
+function chart(W,width,onSel,sel){const L=42,R=14,T=12,PH=150,H=T+PH+26,w=Math.max(width,L+R+W.length*18),step=(w-L-R)/W.length,x=i=>L+step*(i+.5),y=r=>T+PH*(1-r);
+ const g=s('svg',{width:w,height:H,viewBox:`0 0 ${w} ${H}`,role:'img','aria-label':'每週得分率：'+W.filter(v=>v.n).map(v=>`${md(v.from)} ${pc(v.r)}`).join('、')});
+ const text=(tx,ty,t,a)=>s('text',{x:tx,y:ty,'text-anchor':a||'middle','font-size':12,fill:'#5a6070'},t);
+ for(const v of [0,.5,1])g.append(s('line',{x1:L,x2:w-R,y1:y(v),y2:y(v),stroke:'#e6e9f0'}),text(L-6,y(v)+4,v*100+'%','end'));
+ if(sel!=null)g.append(s('line',{x1:x(sel),x2:x(sel),y1:T,y2:T+PH,stroke:'#2146c7','stroke-opacity':.35,'stroke-dasharray':'3 4'}));
+ const every=Math.max(1,Math.ceil(44/step));W.forEach((v,i)=>{if((W.length-1-i)%every===0)g.append(text(x(i),H-6,md(v.from)))});
+ let prev=null;W.forEach((v,i)=>{if(!v.n)return;if(prev!=null)g.append(s('line',{x1:x(prev),y1:y(W[prev].r),x2:x(i),y2:y(v.r),stroke:'#2146c7','stroke-width':2.5,'stroke-linecap':'round'}));prev=i});
+ W.forEach((v,i)=>{if(v.n)g.append(s('circle',{cx:x(i),cy:y(v.r),r:i===sel?6:4,fill:'#2146c7',stroke:'#fff','stroke-width':2}))});
  g.addEventListener('click',ev=>{const i=Math.floor((ev.clientX-g.getBoundingClientRect().left-L)/step);if(i>=0&&i<W.length)onSel(i)});
- return[axis,g]}
-const mark=(kind)=>{const g=s('svg',{width:12,height:12,viewBox:'0 0 12 12','aria-hidden':'true'});g.append(kind==='bar'?s('rect',{x:1,y:1,width:10,height:10,rx:2,fill:'#cbd8f8'}):s('circle',{cx:6,cy:6,r:4.5,fill:kind==='hollow'?'#fff':'#2146c7',stroke:'#2146c7','stroke-width':2}));return g};
+ return g}
 
-window.trendView=function(rec){const root=h('div',{cls:'pl-root'}),st={u:'',range:'4'};let ro;
+window.trendView=function(rec){const root=h('div',{cls:'pl-root'}),st=ST.o.tr??={u:'',range:'4'};let ro;
  const E=events(rec);
  const draw=()=>{ro?.disconnect();const now=new Date();
   if(!E.length){const old=Object.keys(rec?.q||{}).length;
-   return root.replaceChildren(h('h2',null,'進步曲線'),empty(old?'還沒有附時間的作答紀錄':'還沒有作答紀錄',old?'舊的練習紀錄沒有逐次時間，畫不出曲線。從下一次作答開始會自動記錄。':'做幾題練習或寫一份試卷，這裡就會出現每週的得分率。'))}
-  const units=(typeof ALLU!=='undefined'?ALLU:[...new Set(E.flatMap(e=>e.units))]).filter(u=>E.some(e=>e.units.includes(u)));
-  if(st.u&&!units.includes(st.u))st.u='';
+   return root.replaceChildren(empty(old?'還沒有附時間的作答紀錄':'還沒有作答紀錄',old?'從下一次作答開始會自動記錄。':'做幾題或寫一份試卷，這裡就會出現每週的得分率。'))}
+  const units=ALLU.filter(u=>E.some(e=>e.units.includes(u)));if(st.u&&!units.includes(st.u))st.u='';
   const thisMon=monday(now),first=st.range==='4'?addDays(thisMon,-3*WEEK):st.range==='13'?addDays(thisMon,-12*WEEK):monday(new Date(E[0].t));
-  const count=Math.max(1,Math.floor(diffDays(first,thisMon)/WEEK)+1),mine=pick(E,st.u),W=weekly(mine,first,count),has=W.some(v=>v.n);
-  const ctl=h('div',{cls:'pl-ctl',role:'group','aria-label':'時間範圍'},[['4','近 4 週'],['13','近 3 個月'],['all','全部']].map(([k,t])=>chip(t,st.range===k,()=>{st.range=k;draw()})));
-  const us=h('div',{cls:'pl-ctl',role:'group','aria-label':'單元'},chip('全部',!st.u,()=>{st.u='';draw()}),units.map(u=>chip(u,st.u===u,()=>{st.u=u;draw()})));
+  const count=Math.max(1,Math.floor(diffDays(first,thisMon)/WEEK)+1),W=weekly(pick(E,st.u),first,count);
+  const ctl=h('div',{cls:'pl-top'},sel('tr-u',[['','全部單元'],...units.map(u=>[u,u])],st.u,v=>{st.u=v;draw();$('tr-u')?.focus()}),
+   h('div',{cls:'pl-rg',role:'group','aria-label':'時間範圍'},[['4','4 週'],['13','3 個月'],['all','全部']].map(([k,t])=>h('button',{type:'button','aria-pressed':String(st.range===k),on:{click:()=>{st.range=k;draw()}}},t))));
+  ctl.firstChild.setAttribute('aria-label','單元');
   let body;
-  if(!has)body=empty('這段時間沒有作答紀錄','改選「全部」可以看更早的紀錄。');
-  else{const sc=h('div',{cls:'pl-scroll'}),ax=h('div'),read=h('div',{cls:'pl-read',role:'status'});let sel=W.map(v=>!!v.n).lastIndexOf(true),width=0;
-   const paint=()=>{if(!width)return;const keep=sc.scrollLeft,v=W[sel],[axis,g]=chart(W,width,i=>{sel=i;paint()},sel);ax.replaceChildren(axis);sc.replaceChildren(g);sc.scrollLeft=keep;
-    read.textContent=`${md(v.from)}–${md(addDays(v.from,6))} 這週：`+(v.n?`得分率 ${pc(v.r)}，${v.n} 題${v.n<3?'（資料少，僅供參考）':''}`:'沒有作答')};
-   ro=new ResizeObserver(()=>{const c=sc.clientWidth;if(c&&c!==width){width=c;paint();sc.scrollLeft=sc.scrollWidth}});ro.observe(sc);
-   body=h('div',{cls:'pl-box'},h('div',{cls:'pl-legend'},h('span',null,mark('dot'),'每週得分率'),h('span',null,mark('hollow'),'少於 3 題'),h('span',null,mark('bar'),'作答題數'),h('span',null,'點圖看數字')),h('div',{cls:'pl-plot'},ax,sc),read,
-    mine.some(e=>e.ex)&&h('p',{cls:'sub'},'較早的整份評分沒有逐題紀錄，題數依配分約略換算。'))}
-  const len=st.range==='4'?14:st.range==='13'?45:Math.max(7,Math.ceil((diffDays(new Date(E[0].t),now)+1)/2));
-  const C=changes(E,len,now),up=C.filter(x=>x.d>=.05).sort((a,b)=>b.d-a.d).slice(0,3),down=C.filter(x=>x.d<=-.05).sort((a,b)=>a.d-b.d).slice(0,3);
-  const list=(t,L,cls,none)=>h('div',{cls:'pl-box'},h('h3',null,t),L.length?L.map(x=>h('div',{cls:'pl-li'},h('span',null,x.u,h('small',null,`${pc(x.a.r)}（${x.a.n} 題）→ ${pc(x.b.r)}（${x.b.n} 題）`)),h('span',{cls},(x.d>0?'+':'−')+Math.abs(Math.round(x.d*100))+' 分'))):h('p',{cls:'sub'},none));
-  const none=C.length?'沒有明顯變化的單元。':'兩段時間都滿 3 題的單元才會比較，目前還不夠。';
-  root.replaceChildren(h('h2',null,'進步曲線'),ctl,us,body,h('p',{cls:'sub'},`下面比較最近 ${len} 天和再往前 ${len} 天的得分率（百分制的分差）。`),h('div',{cls:'pl-two'},list('進步最多',up,'pl-up',none),list('退步',down,'pl-down',none)))};
+  if(!W.some(v=>v.n))body=empty('這段時間沒有作答紀錄','換一個單元，或改看「全部」。');
+  else{const sc=h('div',{cls:'pl-scroll'}),read=h('p',{cls:'pl-read',role:'status'});let at=W.map(v=>!!v.n).lastIndexOf(true),width=0;
+   const paint=()=>{if(!width)return;const keep=sc.scrollLeft,v=W[at];sc.replaceChildren(chart(W,width,i=>{at=i;paint()},at));sc.scrollLeft=keep;
+    read.replaceChildren(h('span',null,'得分率'),h('b',null,v.n?pc(v.r):'—'),h('span',{cls:'sub'},`${md(v.from)}–${md(addDays(v.from,6))}　${v.n?`${v.n} 題${v.n<3?'，資料少僅供參考':''}`:'沒有作答'}`))};
+   ro=new ResizeObserver(()=>{const c=sc.clientWidth;if(c&&c!==width){width=c;paint();sc.scrollLeft=sc.scrollWidth}});ro.observe(sc);body=h('div',null,read,sc,h('p',{cls:'sub'},'得分率是那一週平均每題拿到幾成分數：全對算 100%，全錯算 0%，多選部分正確按比例算。例如 80%，就是平均每題拿到八成的分數。'))}
+  // 和前一段時間相比：只列變化明顯的單元，進步在前
+  const len=st.range==='4'?14:st.range==='13'?45:Math.max(7,Math.ceil((diffDays(new Date(E[0].t),now)+1)/2)),C=changes(E,len,now).filter(x=>Math.abs(x.d)>=.05).sort((a,b)=>b.d-a.d),D=[...C.filter(x=>x.d>0).slice(0,3),...C.filter(x=>x.d<0).slice(-3)];
+  root.replaceChildren(ctl,body,h('div',null,h('h2',null,'單元變化'),h('p',{cls:'sub',style:'margin-bottom:4px'},`最近 ${len} 天的得分率，和再往前 ${len} 天相比。右邊是增減幾個百分點。`),
+   D.length?D.map(x=>h('div',{cls:'pl-li'},h('span',null,x.u),h('span',{cls:'sub'},`${pc(x.a.r)} → ${pc(x.b.r)}`),h('b',{cls:x.d>0?'pl-up':'pl-down'},(x.d>0?'+':'−')+Math.abs(Math.round(x.d*100))))):h('p',null,'目前沒有明顯變化。兩段時間各做滿 3 題的單元才會比較。')))};
  draw();return root};
 
 /* ---------- 3. 考點統計 ---------- */
@@ -155,13 +135,11 @@ function stats(qs){const papers=new Map(),C=new Map();
   const m=get(p.main);m.n++;m.y[y].n++}
  const total=[...papers.values()].reduce((a,b)=>a+b.size,0),years=[...papers.keys()].sort((a,b)=>(+b||0)-(+a||0));
  return{total,years,papers,list:[...C.values()].sort((a,b)=>b.pts-a.pts||CHAPS.indexOf(a.c)-CHAPS.indexOf(b.c))}}
-window.examWeight=function(){const S=stats(papersOf()),o={};
- for(const x of S.list)o[x.c.u]=(o[x.c.u]||0)+x.pts/S.total;return o};
 const paperName=q=>`${q.year} ${String(q.exam||'').replace(/^學測\s*([AB])$/,'數$1').replace(/^分科(?:測驗)?(?:數學)?\s*([甲乙])$/,'數$1').replace(/^學測(數學)?$/,'學測')}`;
 const byNew=(a,b)=>(+b.year||0)-(+a.year||0)||String(a.exam).localeCompare(String(b.exam))||(parseInt(a.no)||0)-(parseInt(b.no)||0);
 function bar(v,max){const g=s('svg',{viewBox:'0 0 100 12',preserveAspectRatio:'none','aria-hidden':'true'});g.append(s('rect',{x:0,y:0,width:100,height:12,fill:'#f2f4fa'}),s('rect',{x:0,y:0,width:max?100*v/max:0,height:12,fill:'#2146c7'}));return g}
 
-window.freqView=function({onPick}={}){const root=h('div',{cls:'pl-root'}),st={kind:'學測試題',cur:'108',ab:'all',k:null};
+window.freqView=function({onPick}={}){const root=h('div',{cls:'pl-root'}),st=ST.o.fq??={kind:'學測試題',cur:'108',ab:'all',k:null,tb:false,no:{}};
  const choose=(ids,title)=>onPick?.({ids,title});
  const draw=()=>{const old=root.querySelector('.pl-table')?.scrollLeft||0;
   const group=(label,key,opts)=>h('div',{cls:'pl-ctl',role:'group','aria-label':label},opts.map(([v,t])=>chip(t,st[key]===v,()=>{st[key]=v;draw()})));
@@ -182,92 +160,14 @@ window.freqView=function({onPick}={}){const root=h('div',{cls:'pl-root'}),st={ki
   const x=S.list.find(v=>v.c.k===st.k),qs=[...x.qs].sort(byNew),T=new Map();
   for(const q of qs){const tg=parts(q).tags.filter(t=>TAGC.get(t)===x.c);for(const t of tg.length?new Set(tg):['未標觀念'])T.has(t)?T.get(t).push(q):T.set(t,[q])}
   const tags=[...T].sort((a,b)=>b[1].length-a[1].length);
-  const detail=h('div',{cls:'pl-box pl-detail'},h('h3',null,`${x.c.n}：常考觀念`),h('p',{cls:'sub',style:'margin-bottom:6px'},'點觀念練習它的全部題目，點題號只看那一題。'),
-   tags.map(([t,L])=>h('div',{cls:'pl-tag'},h('div',null,btn(`${t}（${L.length} 題）`,()=>choose(L.map(q=>q.id),`${x.c.n}：${t}`),'pri')),
-    h('div',{cls:'pl-ctl'},L.map(q=>chip(`${paperName(q)} 第 ${q.no||'?'} 題`,false,()=>choose([q.id],`${paperName(q)} 第 ${q.no||'?'} 題`)))))));
+  const detail=h('div',{cls:'pl-box pl-detail'},h('h3',null,`${x.c.n}：常考觀念`),h('p',{cls:'sub',style:'margin-bottom:6px'},'點觀念，列出它的全部題目。'),
+   tags.map(([t,L])=>h('div',{cls:'pl-tag'},h('div',{cls:'row'},btn(`${t}（${L.length} 題）`,()=>choose(L.map(q=>q.id),`${x.c.n}：${t}`),'pri'),h('span',{cls:'sp'}),h('button',{type:'button',cls:'clr','aria-expanded':String(!!st.no[t]),on:{click:()=>{st.no[t]=!st.no[t];draw()}}},st.no[t]?'收起題號':'看題號')),
+    st.no[t]&&h('div',{cls:'pl-ctl'},L.map(q=>chip(`${paperName(q)} 第 ${q.no||'?'} 題`,false,()=>choose([q.id],`${paperName(q)} 第 ${q.no||'?'} 題`)))))));
   const mix=new Map();for(const set of S.papers.values())for(const k of set){const n=k.slice(k.indexOf(' ')+1);mix.set(n,(mix.get(n)||0)+1)}
   root.replaceChildren(h('h2',null,'考點統計'),ctl,
    h('p',{cls:'sub'},`共 ${S.total} 份考卷（${[...mix].map(([n,c])=>`${n} ${c} 份`).join('、')}），每份滿分 100。配分是「每份考卷」的平均；一題有多個觀念時配分平均分攤，題數算在主要觀念。`,
     !isAdv(st.kind)&&st.cur==='all'&&st.ab!=='all'&&' 110 年度以前的學測不分數A、數B，這裡不列入。'),
-   bars,h('div',null,h('h3',null,'各年度配分'),h('p',{cls:'sub',style:'margin-bottom:6px'},'大字是每份平均配分，小字是題數。表格可以左右滑動。'),table),detail);
+   bars,detail,h('details',{cls:'pl-box',open:st.tb,on:{toggle:e=>{st.tb=e.currentTarget.open}}},h('summary',null,'各年度配分'),h('p',{cls:'sub',style:'margin-bottom:6px'},'大字是每份平均配分，小字是題數。表格可以左右滑動。'),table));
   table.scrollLeft=old};
- draw();return root};
-
-/* ---------- 2. 考前倒數計畫 ---------- */
-function unitScores(rec,units){const acc={};for(const [id,v] of Object.entries(rec?.q||{}))for(const u of unitsOf(id)){const x=acc[u]??=[0,0];x[0]+=+v.ok||0;x[1]+=+v.n||0}
- const W=examWeight(),vals=units.map(u=>W[u]||0),mean=vals.reduce((a,b)=>a+b,0)/(vals.length||1);
- return Object.fromEntries(units.map(u=>{const [ok,n]=acc[u]||[0,0];
-  const weak=1-(ok+2.5)/(n+5)+.2*Math.max(0,1-n/10);   // 答錯多、或做得少，都算待加強
-  return[u,(.3+weak)*(.4+(mean?(W[u]||0)/mean:1))]}))}
-const rangeUnits=hi=>[...new Set(CHAPS.filter(c=>c.b<=(hi?5:4)).map(c=>c.u))];
-// 依分數排單元：每個單元先輪一次（弱且重要的在前），多出的週次再分給分數高的
-function arrange(units,score,sizes){const S=sizes.length,order=[...units].sort((a,b)=>score[b]-score[a]);if(!S)return[];
- const per=Math.min(5,Math.max(Math.min(2,order.length),Math.ceil(order.length/S))),slots=S*per,cnt=Object.fromEntries(order.map((u,i)=>[u,i<slots?1:0]));
- for(let left=slots-order.length;left>0;left--){const c=order.filter(u=>cnt[u]<S);if(!c.length)break;const u=c.reduce((a,b)=>score[b]/(cnt[b]+1)>score[a]/(cnt[a]+1)?b:a);cnt[u]++}
- const seq=[];for(let r=1;seq.length<Object.values(cnt).reduce((a,b)=>a+b,0);r++)seq.push(...order.filter(u=>cnt[u]>=r));
- return Array.from({length:S},()=>{const w=[];for(let i=0;w.length<per&&i<seq.length;)if(w.includes(seq[i]))i++;else w.push(...seq.splice(i,1));return w})}
-function build(rec,cfg,today,prev){const exam=parse(cfg.date),lastDay=addDays(exam,-1),thisMon=monday(today);
- const past=(prev?.weeks||[]).filter(w=>parse(w.mon)<thisMon);
- const cur=(prev?.weeks||[]).find(w=>w.mon===iso(thisMon));
- const frames=[];for(let m=thisMon;m<=lastDay;m=addDays(m,WEEK)){const from=m<today?today:m,end=addDays(m,6),to=end>lastDay?lastDay:end;
-  // 本週的完成度從週一（或原計畫起日）算起
-  const start=m<today?(cur&&parse(cur.from)<from?parse(cur.from):from):from;
-  frames.push({mon:iso(m),from:iso(start),to:iso(to),target:Math.min(cfg.days,diffDays(from,to)+1)*cfg.n,done:0})}
- const N=frames.length,F=diffDays(today,exam)<WEEK?N:N>=6?2:N>=2?1:0,S=N?Math.max(0,N-F):0;
- const units=rangeUnits(cfg.hi),score=unitScores(rec,units),top=[...units].sort((a,b)=>score[b]-score[a]);
- // 本週已經開始做就保留內容，下週起套用新設定
- const keep=cur&&S>0&&weekDone(rec,cur).done>0;
- const plan=arrange(units,score,frames.slice(keep?1:0,S));
- frames.forEach((w,i)=>{if(i>=S){w.final=true;w.mock=true;w.units=top.slice(0,4)}else{w.units=plan[i-(keep?1:0)]||[];w.mock=i%4===3}
-  if(keep&&i===0){w.units=cur.units;w.mock=cur.mock;w.final=cur.final;w.done=cur.done||0;w.mocked=cur.mocked}});
- const covered=new Set([...past,...frames].flatMap(w=>w.units));
- return{...cfg,made:Date.now(),kept:!!keep,skip:units.filter(u=>!covered.has(u)),weeks:[...past,...frames]}}
-// 依實際作答算完成題數；模擬考完成：該週有一份 60 分以上滿分的評分紀錄
-function weekDone(rec,w){const a=+parse(w.from),b=+addDays(parse(w.to),1),U=new Set(w.units);let n=0;
- for(const x of rec?.h||[]){const t=x[0]*1000;if(t>=a&&t<b&&(w.final||unitsOf(x[1]).some(u=>U.has(u))))n++}
- const mocked=(rec?.exams||[]).some(e=>e.t>=a&&e.t<b&&+e.f>=60);
- return{done:Math.max(n,w.done||0),mocked:mocked||!!w.mocked}}
-
-window.planView=function(rec,{onStart}={}){const root=h('div',{cls:'pl-root'});let open=false,later=false,before=false,draft=null;
- const save=()=>saveRec();
- const draw=()=>{const today=day0(new Date()),P=rec.plan,exam=parse(P?.date),left=exam?diffDays(today,exam):null,name=P?.name||'學測';
-  // 記下各週完成度，之後紀錄被清掉或重排也保留
-  if(P?.weeks){let changed=false;for(const w of P.weeks){if(parse(w.from)>today)continue;const d=weekDone(rec,w);if(d.done!==(w.done||0)||d.mocked!==!!w.mocked){w.done=d.done;w.mocked=d.mocked;changed=true}}if(changed)save()}
-  const f=draft??={date:P?.date||'',name,days:P?.days||3,n:P?.n||10,hi:!!P?.hi};
-  const choose=(key,opts)=>h('div',{cls:'pl-ctl'},opts.map(([v,t])=>chip(t,f[key]===v,()=>{f[key]=v;draw()})));
-  const make=()=>{const d=parse(f.date),n=d?diffDays(today,d):null;
-   if(!d||iso(d)!==f.date)return toast('請先填考試日期');
-   if(n<1)return toast('考試日期要在今天之後');
-   if(n>366)return toast('考試日期請設在一年以內');
-   rec.plan=build(rec,{date:f.date,name:f.name.trim()||'學測',days:f.days,n:f.n,hi:f.hi},today,rec.plan);save();open=false;draft=null;draw();toast(rec.plan.kept?'已排好，本週內容保留':'已排好計畫')};
-  const form=h('div',{cls:'pl-form'},h('div',{cls:'pl-fields'},
-     h('label',{cls:'f'},'考試名稱',h('input',{type:'text',maxlength:12,value:f.name,on:{input:e=>{f.name=e.target.value}}})),
-     h('label',{cls:'f'},'考試日期',h('input',{type:'date',min:iso(addDays(today,1)),max:iso(addDays(today,366)),value:f.date,on:{input:e=>{f.date=e.target.value}}}))),
-    h('div',null,h('p',{cls:'sub b'},'每週可以練習幾天'),choose('days',[1,2,3,4,5,6,7].map(d=>[d,d+' 天']))),
-    h('div',null,h('p',{cls:'sub b'},'每次幾題'),choose('n',[10,15,20].map(d=>[d,d+' 題']))),
-    h('div',null,h('p',{cls:'sub b'},'複習範圍'),choose('hi',[[false,'第一～四冊'],[true,'含高三']])),
-    h('div',null,btn(P?'依新設定重新排程':'排出每週計畫',make,'pri')));
-  if(!exam)return root.replaceChildren(h('h2',null,'考前倒數計畫'),h('p',{cls:'sub'},'填好考試日期，會依你的弱點和考點比重排出每週進度。'),h('div',{cls:'pl-box'},form));
-  const settings=h('details',{cls:'pl-box',open,on:{toggle:e=>{open=e.target.open}}},h('summary',null,'修改設定或重新排程'),form);
-  const head=left>0?h('p',{cls:'pl-count',role:'heading','aria-level':'2'},`距離${name}還有 `,h('em',null,left),' 天'):h('p',{cls:'pl-count'},left===0?`今天是${name}考試日`:`${name}的日期已過`);
-  const weeks=P.weeks||[],thisMon=iso(monday(today));
-  const card=(w,i)=>{const a=parse(w.from),b=parse(w.to),now=w.mon===thisMon&&left>0,future=a>today,done=w.done||0,r=w.target?Math.min(1,done/w.target):0;
-   const g=s('svg',{class:'pl-prog',viewBox:'0 0 100 10',preserveAspectRatio:'none','aria-hidden':'true'});g.append(s('rect',{width:100,height:10,fill:now?'#fff':'#f2f4fa'}),s('rect',{width:100*r,height:10,fill:r>=1?'#0f7a55':'#2146c7'}));
-   const start=mock=>onStart?.({units:mock?rangeUnits(P.hi):[...w.units],n:P.n,mock});
-   return h('div',{cls:'pl-week'+(now?' now':''),'aria-current':now?'date':null},
-    h('div',{cls:'pl-h'},h('b',null,now?'本週':`第 ${i+1} 週`,'　',a.getTime()===b.getTime()?md(a):`${md(a)}–${md(b)}`),h('span',{cls:'sub'},w.final?'整份試卷與錯題複習':w.mock?'含一份整卷練習':'')),
-    h('div',{cls:'pl-units'},w.units.map(u=>h('span',null,u))),
-    h('div',null,h('p',{cls:'sub'},future?`建議 ${w.target} 題`:`完成 ${done} / ${w.target} 題`,w.mock&&!future?`，整份試卷${w.mocked?'已完成':'未完成'}`:''),!future&&g),
-    left>0&&parse(w.to)>=today&&h('div',{cls:'pl-acts'},btn(w.final?'複習弱點':'開始練習',()=>start(false),now?'pri':''),w.mock&&btn('寫整份試卷',()=>start(true))))};
-  const all=weeks.map((w,i)=>[w,i]),past=all.filter(([w])=>w.mon<thisMon||parse(w.to)<today),rest=all.filter(x=>!past.includes(x)),shown=rest.slice(0,6),more=rest.slice(6);
-  const grid=L=>h('div',{cls:'pl-weeks'},L.map(([w,i])=>card(w,i)));
-  const fold=(t,L,on,set)=>L.length>0&&h('details',{open:on,on:{toggle:e=>set(e.target.open)}},h('summary',null,t),grid(L));
-  root.replaceChildren(...[head,
-   left<=0?h('p',{cls:'note warn'},left<0?'到下方填新的考試日期，就能排下一個計畫。過去的完成紀錄會保留。':'帶好證件和文具，放輕鬆作答。'):left>366?h('p',{cls:'note warn'},'考試日期超過一年，請確認日期。'):left<WEEK?h('p',{cls:'note warn'},'不到一週了，以整份試卷和錯題複習為主，不再排新進度。'):h('p',{cls:'sub'},`每週 ${P.days} 天、每次 ${P.n} 題，${P.hi?'含高三':'第一～四冊'}。進度依實際作答自動計算。`),
-   left>0&&P.skip?.length>0&&h('p',{cls:'note'},`時間有限，先排最需要的單元。沒排到：${P.skip.join('、')}。`),
-   left>0&&h('div',null,grid(shown)),
-   left>0&&fold(`之後的 ${more.length} 週`,more,later,v=>{later=v}),
-   fold(`已過的週（${past.length}）`,past,before,v=>{before=v}),
-   left<0?h('div',{cls:'pl-box'},form):settings].filter(Boolean))};
  draw();return root};
 })();

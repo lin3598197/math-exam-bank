@@ -100,8 +100,8 @@ function drToggle(){document.body.classList.toggle('drs');drSync()}
 const P5=['最高','次高','中間','次低','最低'];
 function five(q){const p=metaOf(q).p5;return Array.isArray(p)&&p.length===5?h('div',{cls:'p5 dr',role:'group','aria-label':'依成績分五組的答對率',title:'大考中心把考生依成績由高到低分成五組，每組 20%'},h('b',null,'五組'),p.map((x,i)=>h('span',{cls:i===2?'mid':null,style:`--p:${x}%`},h('small',null,P5[i]),x+'%'))):null}
 function card(q,{mode='show',a=null,onA,head=true,grp=true,src=true,reveal=false,tap=false,fav=true,extra}={}){
- const g=q.group&&G.get(q.group),box=h('div',{cls:'q t-'+q.type});
- if(head)box.append(h('div',{cls:'head'},h('span',{cls:'hi'},h('span',{cls:'no'},q.no||'·'),h('b',null,TYPES[q.type]),h('span',null,`${num(+q.points||0)} 分`),h('span',{cls:'dr'},'難度 '+q.diff),metaOf(q).r!=null&&h('span',{cls:'dr',title:metaOf(q).rs==='北北基'?'北北基模擬考官方統計，不是全國數字':metaOf(q).rs?'全國數字，取自御藍教育整理的大考中心資料':'大考中心公布的全國數字'},`${metaOf(q).rs==='北北基'?'北北基':''}${metaOf(q).rk?'得分率':'答對率'} ${Math.round(metaOf(q).r*100)}%`),h('span',null,(q.units||[]).join('、')),src&&h('span',{cls:'sub'},srcName(q))),fav&&typeof favBtn==='function'&&favBtn(q)),five(q)||'');
+ const g=q.group&&G.get(q.group),box=h('div',{cls:'q t-'+q.type}),mine=head&&fav&&typeof favRow==='function'?favRow(q):null;
+ if(head)box.append(h('div',{cls:'head'},h('span',{cls:'hi'},h('span',{cls:'no'},q.no||'·'),h('b',null,TYPES[q.type]),h('span',null,`${num(+q.points||0)} 分`),h('span',{cls:'dr'},'難度 '+q.diff),metaOf(q).r!=null&&h('span',{cls:'dr',title:metaOf(q).rs==='北北基'?'北北基模擬考官方統計，不是全國數字':metaOf(q).rs?'全國數字，取自御藍教育整理的大考中心資料':'大考中心公布的全國數字'},`${metaOf(q).rs==='北北基'?'北北基':''}${metaOf(q).rk?'得分率':'答對率'} ${Math.round(metaOf(q).r*100)}%`),h('span',null,(q.units||[]).join('、')),src&&h('span',{cls:'sub'},srcName(q))),mine?.btns),five(q)||'',mine?.pn||'');
  if(g&&grp)box.append(h('div',{cls:'grp'},h('div',{cls:'sub',style:'font-family:"Noto Sans TC",sans-serif'},'題組：'+(g.label||'')),tex(g.stem),figure(g.fig)));
  box.append(h('div',null,tex(q.stem)));const f=figure(q.fig);if(f)box.append(f);
  const A=new Set((q.type==='single'||q.type==='multi')?(q.answer||[]).map(Number):[]);
@@ -130,7 +130,9 @@ function card(q,{mode='show',a=null,onA,head=true,grp=true,src=true,reveal=false
  if(extra)box.append(extra);
  if((mode==='show'||mode==='rev')&&q.solution)box.append(h('div',{cls:'sol'},h('h3',{style:'font-family:"Noto Sans TC",sans-serif'},'詳解'),solution(q)));
  return box}
-function solution(q){return h('div',null,figure(q.solFig),h('ol',null,q.solution.split('\n').filter(x=>x.trim()).map(x=>h('li',null,tex(x)))),typeof tagRow==='function'&&tagRow(q))}
+function solution(q){return h('div',null,figure(q.solFig),h('ol',null,q.solution.split('\n').filter(x=>x.trim()).map(x=>h('li',null,tex(x)))),alt(q),typeof tagRow==='function'&&tagRow(q))}
+// 另解放在詳解的最後面，點開才看
+function alt(q){const s=metaOf(q).s2;return s?.s?h('details',{cls:'alt'},h('summary',null,'另解'+(s.t?'：'+s.t:'')),h('ol',null,s.s.split('\n').filter(x=>x.trim()).map(x=>h('li',null,tex(x))))):null}
 let toastT;function toast(t,undo){clearTimeout(toastT);$('toast').replaceChildren(h('div',{cls:'toast'},h('span',null,t),undo&&h('button',{type:'button',on:{click:()=>{$('toast').replaceChildren();undo()}}},'復原')));toastT=setTimeout(()=>$('toast').replaceChildren(),undo?7000:3200)}
 // 兩段式確認：第一次按變成「確定…？」
 function sure(t,t2,fn,cls){let on=false,tm;const b=btn(t,()=>{if(on){clearTimeout(tm);on=false;b.textContent=t;fn()}else{on=true;b.textContent=t2;tm=setTimeout(()=>{on=false;b.textContent=t},4000)}},cls);return b}
