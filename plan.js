@@ -87,10 +87,10 @@ function chart(W,width,onSel,sel){const L=42,R=14,T=12,PH=150,H=T+PH+26,w=Math.m
  const g=s('svg',{width:w,height:H,viewBox:`0 0 ${w} ${H}`,role:'img','aria-label':'每週得分率：'+W.filter(v=>v.n).map(v=>`${md(v.from)} ${pc(v.r)}`).join('、')});
  const text=(tx,ty,t,a)=>s('text',{x:tx,y:ty,'text-anchor':a||'middle','font-size':12,fill:'#6b6353'},t);
  for(const v of [0,.5,1])g.append(s('line',{x1:L,x2:w-R,y1:y(v),y2:y(v),stroke:'#e2d8c0'}),text(L-6,y(v)+4,v*100+'%','end'));
- if(sel!=null)g.append(s('line',{x1:x(sel),x2:x(sel),y1:T,y2:T+PH,stroke:'#2f5d50','stroke-opacity':.35,'stroke-dasharray':'3 4'}));
+ if(sel!=null)g.append(s('line',{x1:x(sel),x2:x(sel),y1:T,y2:T+PH,stroke:'#2c4a73','stroke-opacity':.35,'stroke-dasharray':'3 4'}));
  const every=Math.max(1,Math.ceil(44/step));W.forEach((v,i)=>{if((W.length-1-i)%every===0)g.append(text(x(i),H-6,md(v.from)))});
- let prev=null;W.forEach((v,i)=>{if(!v.n)return;if(prev!=null)g.append(s('line',{x1:x(prev),y1:y(W[prev].r),x2:x(i),y2:y(v.r),stroke:'#2f5d50','stroke-width':2.5,'stroke-linecap':'round'}));prev=i});
- W.forEach((v,i)=>{if(v.n)g.append(s('circle',{cx:x(i),cy:y(v.r),r:i===sel?6:4,fill:'#2f5d50',stroke:'#fbf6ea','stroke-width':2}))});
+ let prev=null;W.forEach((v,i)=>{if(!v.n)return;if(prev!=null)g.append(s('line',{x1:x(prev),y1:y(W[prev].r),x2:x(i),y2:y(v.r),stroke:'#2c4a73','stroke-width':2.5,'stroke-linecap':'round'}));prev=i});
+ W.forEach((v,i)=>{if(v.n)g.append(s('circle',{cx:x(i),cy:y(v.r),r:i===sel?6:4,fill:'#2c4a73',stroke:'#fbf6ea','stroke-width':2}))});
  g.addEventListener('click',ev=>{const i=Math.floor((ev.clientX-g.getBoundingClientRect().left-L)/step);if(i>=0&&i<W.length)onSel(i)});
  return g}
 
@@ -137,7 +137,7 @@ function stats(qs){const papers=new Map(),C=new Map();
  return{total,years,papers,list:[...C.values()].sort((a,b)=>b.pts-a.pts||CHAPS.indexOf(a.c)-CHAPS.indexOf(b.c))}}
 const paperName=q=>`${q.year} ${String(q.exam||'').replace(/^學測\s*([AB])$/,'數$1').replace(/^分科(?:測驗)?(?:數學)?\s*([甲乙])$/,'數$1').replace(/^學測(數學)?$/,'學測')}`;
 const byNew=(a,b)=>(+b.year||0)-(+a.year||0)||String(a.exam).localeCompare(String(b.exam))||(parseInt(a.no)||0)-(parseInt(b.no)||0);
-function bar(v,max){const g=s('svg',{viewBox:'0 0 100 12',preserveAspectRatio:'none','aria-hidden':'true'});g.append(s('rect',{x:0,y:0,width:100,height:12,fill:'#ece2cb'}),s('rect',{x:0,y:0,width:max?100*v/max:0,height:12,fill:'#2f5d50'}));return g}
+function bar(v,max){const g=s('svg',{viewBox:'0 0 100 12',preserveAspectRatio:'none','aria-hidden':'true'});g.append(s('rect',{x:0,y:0,width:100,height:12,fill:'#ece2cb'}),s('rect',{x:0,y:0,width:max?100*v/max:0,height:12,fill:'#2c4a73'}));return g}
 
 window.freqView=function({onPick}={}){const root=h('div',{cls:'pl-root'}),st=ST.o.fq??={kind:'學測試題',cur:'108',ab:'all',k:null,tb:false,no:{}};
  const choose=(ids,title)=>onPick?.({ids,title});

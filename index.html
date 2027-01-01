@@ -6,8 +6,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@500&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
 <style>
-:root{color-scheme:light;--bg:#fbf6ea;--card:#fffdf8;--ink:#2b2a26;--sub:#6b6353;--line:#e2d8c0;--soft:#f4edda;--blue:#2f5d50;--blue2:#e2ecdf;--tab:#eee4cd;--mar:#e0a396;--lead:#33302a;--ok:#0f7a55;--okb:#e0f1e6;--no:#b8391f;--nob:#fbe4da;--warn:#8a510a;--warnb:#fbebc8;--tb:#e5edf4;--tc:#2b5583;--tl:#c4d3e1}
-/* 筆記本風格：米色紙、深綠標題、藍筆作答、紅色裝訂線。--blue 是主色（沿用舊名），--tab 是分頁標籤的底色 */
+:root{color-scheme:light;--bg:#fbf6ea;--card:#fffdf8;--ink:#2b2a26;--sub:#6b6353;--line:#e2d8c0;--soft:#f4edda;--blue:#2c4a73;--blue2:#e1e7ec;--tab:#eee4cd;--mar:#e0a396;--lead:#33302a;--ok:#0f7a55;--okb:#e0f1e6;--no:#b8391f;--nob:#fbe4da;--warn:#8a510a;--warnb:#fbebc8;--tb:#e5edf4;--tc:#2b5583;--tl:#c4d3e1}
+/* 筆記本風格：米色紙、墨水藍標題、紅色裝訂線。--blue 是主色（沿用舊名），--tab 是分頁標籤的底色 */
 /* 題型淡色 */
 .t-single{--tb:#e5edf4;--tc:#2b5583;--tl:#c4d3e1}.t-multi{--tb:#ede7f3;--tc:#63418f;--tl:#d6cbe4}.t-fill{--tb:#faebd2;--tc:#8a4c0c;--tl:#ecd3a8}.t-essay{--tb:#f9e4e6;--tc:#9c2f52;--tl:#eec8cf}
 /* 投影作答維持原本的藍白配色 */
@@ -113,7 +113,7 @@ details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;g
 /* 開始解題的每一頁同寬、置中；捲軸的位置先留著，切換時畫面不會左右跳 */
 .stu main>.col,.stu .runner{width:100%;max-width:800px;margin-inline:auto}html{overflow-y:scroll}
 .cond{display:grid;gap:8px;border-bottom:1px solid var(--line);padding-bottom:12px}.cond .clr{border:0;background:none;color:var(--blue);font-weight:700;min-height:38px;padding:0 8px}.cond .cl{display:grid;grid-template-columns:36px minmax(0,1fr);gap:4px;align-items:center}
-.lvs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,164px),1fr));gap:8px}.lvs button{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;display:grid;gap:5px;text-align:left;align-content:start;min-height:64px}.lvs button:hover{border-color:var(--blue)}.lvs small{color:var(--sub);font-size:13px}.lvs .dn{background:var(--okb);border-color:#a9d9c4}.lvb{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}.lvb i{height:8px;border-radius:2px;background:#e9dfc8}.lvb .on{background:var(--blue)}.lvb .cur{background:#9fbdb0}.lvb .na{background:none;border:1px dashed var(--line)}.dn .lvb .on{background:var(--ok)}
+.lvs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,164px),1fr));gap:8px}.lvs button{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;display:grid;gap:5px;text-align:left;align-content:start;min-height:64px}.lvs button:hover{border-color:var(--blue)}.lvs small{color:var(--sub);font-size:13px}.lvs .dn{background:var(--okb);border-color:#a9d9c4}.lvb{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}.lvb i{height:8px;border-radius:2px;background:#e9dfc8}.lvb .on{background:var(--blue)}.lvb .cur{background:#a3b4c9}.lvb .na{background:none;border:1px dashed var(--line)}.dn .lvb .on{background:var(--ok)}
 
 .sd:not(:where(#tv :not(.pj-scroll, .pj-scroll *))){align-items:center}.sd:not(:where(#tv :not(.pj-scroll, .pj-scroll *))) .sub{flex-basis:100%}.sd:not(:where(#tv :not(.pj-scroll, .pj-scroll *))) .btn{flex:1;padding-inline:8px}
 
