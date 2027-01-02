@@ -1,4 +1,4 @@
-# 高中數學題庫
+# 高中數學大考題庫
 
 
 https://topomorphism.github.io/math-exam-bank/
